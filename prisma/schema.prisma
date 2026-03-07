@@ -1,14 +1,173 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+// Modèle Artiste
+model Artiste {
+  id_artiste     Int            @id @default(autoincrement())
+  nom            String
+  slug           String         @unique
+  photo          String?
+  biographie     String?        @db.Text
+  liens_sociaux  Json?
+  
+  albums         Album[]
+  chansons       Chanson[]
+  evenements     Evenement[]
+  abonnements    Abonnement[]
+  
+  @@map("artiste")
+}
+
+// Modèle Album
+model Album {
+  id_album      Int       @id @default(autoincrement())
+  id_artiste    Int
+  titre         String
+  slug          String    @unique
+  annee_sortie  Int
+  couverture    String?
+  description   String?   @db.Text
+  
+  artiste       Artiste   @relation(fields: [id_artiste], references: [id_artiste], onDelete: Cascade)
+  chansons      Chanson[]
+  
+  @@map("album")
+}
+
+// Modèle Chanson
+model Chanson {
+  id_chanson          Int           @id @default(autoincrement())
+  id_artiste          Int
+  id_album            Int?
+  titre               String
+  slug                String        @unique
+  youtube_url         String?
+  lyrics_synchronises String?       @db.Text
+  est_single          Boolean       @default(false)
+  
+  artiste             Artiste       @relation(fields: [id_artiste], references: [id_artiste], onDelete: Cascade)
+  album               Album?        @relation(fields: [id_album], references: [id_album], onDelete: SetNull)
+  commentaires        Commentaire[]
+  ecoutes             Ecoute[]
+  
+  @@map("chanson")
+}
+
+// Modèle Utilisateur
+model Utilisateur {
+  id_utilisateur   Int            @id @default(autoincrement())
+  nom              String
+  email            String         @unique
+  mot_de_passe     String
+  role             Role           @default(user)
+  date_inscription DateTime       @default(now())
+  
+  commentaires     Commentaire[]
+  ecoutes          Ecoute[]
+  articles         Article[]
+  favoris          Favori[]
+  abonnements      Abonnement[]
+  
+  @@map("utilisateur")
+}
+
+// Modèle Commentaire
+model Commentaire {
+  id_commentaire   Int         @id @default(autoincrement())
+  id_utilisateur   Int
+  id_chanson       Int
+  contenu          String      @db.Text
+  date_commentaire DateTime    @default(now())
+  
+  utilisateur      Utilisateur @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
+  chanson          Chanson     @relation(fields: [id_chanson], references: [id_chanson], onDelete: Cascade)
+  
+  @@map("commentaire")
+}
+
+// Modèle Ecoute
+model Ecoute {
+  id_ecoute      Int         @id @default(autoincrement())
+  id_utilisateur Int
+  id_chanson     Int
+  date_ecoute    DateTime    @default(now())
+  
+  utilisateur    Utilisateur @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
+  chanson        Chanson     @relation(fields: [id_chanson], references: [id_chanson], onDelete: Cascade)
+  
+  @@map("ecoute")
+}
+
+// Modèle Article
+model Article {
+  id_article       Int         @id @default(autoincrement())
+  id_utilisateur   Int
+  titre            String
+  slug             String      @unique
+  contenu          String      @db.Text
+  date_publication DateTime    @default(now())
+  
+  utilisateur      Utilisateur @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
+  
+  @@map("article")
+}
+
+// Modèle Favori
+model Favori {
+  id_favori      Int         @id @default(autoincrement())
+  id_utilisateur Int
+  id_cible       Int
+  type_cible     TypeCible
+  date_ajout     DateTime    @default(now())
+  
+  utilisateur    Utilisateur @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
+  
+  @@map("favori")
+}
+
+// Modèle Abonnement
+model Abonnement {
+  id_abonnement    Int         @id @default(autoincrement())
+  id_utilisateur   Int
+  id_artiste       Int
+  date_abonnement  DateTime    @default(now())
+  
+  utilisateur      Utilisateur @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
+  artiste          Artiste     @relation(fields: [id_artiste], references: [id_artiste], onDelete: Cascade)
+  
+  @@map("abonnement")
+}
+
+// Modèle Evenement
+model Evenement {
+  id_evenement   Int      @id @default(autoincrement())
+  titre          String
+  description    String?  @db.Text
+  date_evenement DateTime
+  lieu           String
+  affiche        String?
+  
+  artistes       Artiste[]
+  
+  @@map("evenement")
+}
+
+// Enum pour les rôles utilisateur
+enum Role {
+  admin
+  user
+}
+
+// Enum pour les types de favoris
+enum TypeCible {
+  chanson
+  artiste
 }
