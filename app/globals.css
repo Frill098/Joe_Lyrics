@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary-blue: #1e3a8a;
+  --gold: #d4af37;
+  --gray-light: #f3f4f6;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+}
