@@ -48,3 +48,42 @@ export type Utilisateur = {
   role: 'admin' | 'user'
   date_inscription: Date
 }
+
+export type Commentaire = {
+  id_commentaire: number
+  id_utilisateur: number
+  id_chanson: number
+  contenu: string
+  date_commentaire: Date
+}
+
+export type Favori = {
+  id_favori: number
+  id_utilisateur: number
+  id_cible: number
+  type_cible: 'chanson' | 'artiste'
+  date_ajout: Date
+}
+
+export type Abonnement = {
+  id_abonnement: number
+  id_utilisateur: number
+  id_artiste: number
+  date_abonnement: Date
+}
+
+export type Ecoute = {
+  id_ecoute: number
+  id_utilisateur: number
+  id_chanson: number
+  date_ecoute: Date
+}
+
+export type Evenement = {
+  id_evenement: number
+  titre: string
+  description?: string | null
+  date_evenement: Date
+  lieu: string
+  affiche?: string | null
+}
