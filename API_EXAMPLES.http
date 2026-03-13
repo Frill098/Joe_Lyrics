@@ -1,0 +1,358 @@
+### Fichier de test des API (utilisable avec REST Client VS Code)
+### Base URL
+@baseUrl = http://localhost:3000/api
+
+###############################################
+# 1. ARTISTES
+###############################################
+
+### Créer un artiste
+POST {{baseUrl}}/artistes
+Content-Type: application/json
+
+{
+  "nom": "Youssoupha",
+  "slug": "youssoupha",
+  "biographie": "Rappeur français d'origine congolaise",
+  "liens_sociaux": {
+    "instagram": "@youssoupha",
+    "twitter": "@youssoupha"
+  }
+}
+
+### Liste des artistes
+GET {{baseUrl}}/artistes?limit=10
+
+### Rechercher des artistes
+GET {{baseUrl}}/artistes?search=yous
+
+### Récupérer un artiste par slug
+GET {{baseUrl}}/artistes/youssoupha
+
+### Mettre à jour un artiste
+PUT {{baseUrl}}/artistes/youssoupha
+Content-Type: application/json
+
+{
+  "biographie": "Biographie mise à jour"
+}
+
+### Supprimer un artiste
+DELETE {{baseUrl}}/artistes/youssoupha
+
+###############################################
+# 2. ALBUMS
+###############################################
+
+### Créer un album
+POST {{baseUrl}}/albums
+Content-Type: application/json
+
+{
+  "id_artiste": 1,
+  "titre": "Noir Désir",
+  "slug": "noir-desir",
+  "annee_sortie": 2011,
+  "description": "Premier album studio"
+}
+
+### Liste des albums
+GET {{baseUrl}}/albums?limit=10
+
+### Albums d'un artiste
+GET {{baseUrl}}/albums?artiste_id=1
+
+### Récupérer un album
+GET {{baseUrl}}/albums/noir-desir
+
+### Mettre à jour un album
+PUT {{baseUrl}}/albums/noir-desir
+Content-Type: application/json
+
+{
+  "description": "Description mise à jour"
+}
+
+### Supprimer un album
+DELETE {{baseUrl}}/albums/noir-desir
+
+###############################################
+# 3. CHANSONS
+###############################################
+
+### Créer une chanson
+POST {{baseUrl}}/chansons
+Content-Type: application/json
+
+{
+  "id_artiste": 1,
+  "id_album": 1,
+  "titre": "Dreamin'",
+  "slug": "dreamin",
+  "youtube_url": "https://youtube.com/watch?v=xxx",
+  "est_single": false
+}
+
+### Liste des chansons
+GET {{baseUrl}}/chansons?limit=20
+
+### Chansons d'un artiste
+GET {{baseUrl}}/chansons?artiste_id=1
+
+### Chansons d'un album
+GET {{baseUrl}}/chansons?album_id=1
+
+### Singles uniquement
+GET {{baseUrl}}/chansons?singles=true
+
+### Rechercher des chansons
+GET {{baseUrl}}/chansons?search=dream
+
+### Récupérer une chanson
+GET {{baseUrl}}/chansons/dreamin
+
+### Mettre à jour une chanson
+PUT {{baseUrl}}/chansons/dreamin
+Content-Type: application/json
+
+{
+  "lyrics_synchronises": "[00:00] Paroles synchronisées..."
+}
+
+### Supprimer une chanson
+DELETE {{baseUrl}}/chansons/dreamin
+
+###############################################
+# 4. UTILISATEURS
+###############################################
+
+### Créer un utilisateur (inscription)
+POST {{baseUrl}}/utilisateurs
+Content-Type: application/json
+
+{
+  "nom": "John Doe",
+  "email": "john@example.com",
+  "mot_de_passe": "password123"
+}
+
+### Liste des utilisateurs
+GET {{baseUrl}}/utilisateurs?limit=10
+
+### Récupérer un utilisateur
+GET {{baseUrl}}/utilisateurs/1
+
+### Mettre à jour un utilisateur
+PUT {{baseUrl}}/utilisateurs/1
+Content-Type: application/json
+
+{
+  "nom": "John Updated"
+}
+
+### Supprimer un utilisateur
+DELETE {{baseUrl}}/utilisateurs/1
+
+###############################################
+# 5. ARTICLES
+###############################################
+
+### Créer un article
+POST {{baseUrl}}/articles
+Content-Type: application/json
+
+{
+  "id_utilisateur": 1,
+  "titre": "Nouvelle sortie de Youssoupha",
+  "slug": "nouvelle-sortie-youssoupha",
+  "contenu": "Contenu de l'article..."
+}
+
+### Liste des articles
+GET {{baseUrl}}/articles?limit=10
+
+### Rechercher des articles
+GET {{baseUrl}}/articles?search=youssoupha
+
+### Récupérer un article
+GET {{baseUrl}}/articles/nouvelle-sortie-youssoupha
+
+### Mettre à jour un article
+PUT {{baseUrl}}/articles/nouvelle-sortie-youssoupha
+Content-Type: application/json
+
+{
+  "contenu": "Contenu mis à jour"
+}
+
+### Supprimer un article
+DELETE {{baseUrl}}/articles/nouvelle-sortie-youssoupha
+
+###############################################
+# 6. COMMENTAIRES
+###############################################
+
+### Créer un commentaire
+POST {{baseUrl}}/commentaires
+Content-Type: application/json
+
+{
+  "id_utilisateur": 1,
+  "id_chanson": 1,
+  "contenu": "Super chanson !"
+}
+
+### Liste des commentaires
+GET {{baseUrl}}/commentaires?limit=20
+
+### Commentaires d'une chanson
+GET {{baseUrl}}/commentaires?chanson_id=1
+
+### Commentaires d'un utilisateur
+GET {{baseUrl}}/commentaires?utilisateur_id=1
+
+### Récupérer un commentaire
+GET {{baseUrl}}/commentaires/1
+
+### Mettre à jour un commentaire
+PUT {{baseUrl}}/commentaires/1
+Content-Type: application/json
+
+{
+  "contenu": "Commentaire modifié"
+}
+
+### Supprimer un commentaire
+DELETE {{baseUrl}}/commentaires/1
+
+###############################################
+# 7. FAVORIS
+###############################################
+
+### Ajouter un favori (chanson)
+POST {{baseUrl}}/favoris
+Content-Type: application/json
+
+{
+  "id_utilisateur": 1,
+  "id_cible": 1,
+  "type_cible": "chanson"
+}
+
+### Ajouter un favori (artiste)
+POST {{baseUrl}}/favoris
+Content-Type: application/json
+
+{
+  "id_utilisateur": 1,
+  "id_cible": 1,
+  "type_cible": "artiste"
+}
+
+### Liste des favoris d'un utilisateur
+GET {{baseUrl}}/favoris?utilisateur_id=1
+
+### Favoris chansons uniquement
+GET {{baseUrl}}/favoris?utilisateur_id=1&type_cible=chanson
+
+### Favoris artistes uniquement
+GET {{baseUrl}}/favoris?utilisateur_id=1&type_cible=artiste
+
+### Supprimer un favori
+DELETE {{baseUrl}}/favoris?utilisateur_id=1&id_cible=1&type_cible=chanson
+
+###############################################
+# 8. ABONNEMENTS
+###############################################
+
+### S'abonner à un artiste
+POST {{baseUrl}}/abonnements
+Content-Type: application/json
+
+{
+  "id_utilisateur": 1,
+  "id_artiste": 1
+}
+
+### Liste des abonnements d'un utilisateur
+GET {{baseUrl}}/abonnements?utilisateur_id=1
+
+### Liste des abonnés d'un artiste
+GET {{baseUrl}}/abonnements?artiste_id=1
+
+### Se désabonner
+DELETE {{baseUrl}}/abonnements?utilisateur_id=1&artiste_id=1
+
+###############################################
+# 9. ÉCOUTES
+###############################################
+
+### Enregistrer une écoute
+POST {{baseUrl}}/ecoutes
+Content-Type: application/json
+
+{
+  "id_utilisateur": 1,
+  "id_chanson": 1
+}
+
+### Liste des écoutes
+GET {{baseUrl}}/ecoutes?limit=50
+
+### Écoutes d'un utilisateur
+GET {{baseUrl}}/ecoutes?utilisateur_id=1
+
+### Écoutes d'une chanson
+GET {{baseUrl}}/ecoutes?chanson_id=1
+
+###############################################
+# 10. STATISTIQUES
+###############################################
+
+### Statistiques globales
+GET {{baseUrl}}/stats?type=global
+
+### Statistiques d'un artiste
+GET {{baseUrl}}/stats?type=artiste&id=1
+
+### Statistiques d'une chanson
+GET {{baseUrl}}/stats?type=chanson&id=1
+
+###############################################
+# 11. ÉVÉNEMENTS
+###############################################
+
+### Créer un événement
+POST {{baseUrl}}/evenements
+Content-Type: application/json
+
+{
+  "titre": "Concert Youssoupha",
+  "description": "Concert exceptionnel",
+  "date_evenement": "2026-06-15T20:00:00Z",
+  "lieu": "Zénith de Paris",
+  "artiste_ids": [1]
+}
+
+### Liste des événements
+GET {{baseUrl}}/evenements
+
+### Événements à venir
+GET {{baseUrl}}/evenements?a_venir=true
+
+### Événements d'un artiste
+GET {{baseUrl}}/evenements?artiste_id=1
+
+### Récupérer un événement
+GET {{baseUrl}}/evenements/1
+
+### Mettre à jour un événement
+PUT {{baseUrl}}/evenements/1
+Content-Type: application/json
+
+{
+  "lieu": "Accor Arena"
+}
+
+### Supprimer un événement
+DELETE {{baseUrl}}/evenements/1
