@@ -2,20 +2,24 @@
 // Usage: npx tsx scripts/test-supabase.ts
 
 import { createClient } from '@supabase/supabase-js'
-import * as fs from 'fs'
-import * as path from 'path'
+import { config } from 'dotenv'
+
+// Charger les variables d'environnement
+config()
 
 // Configuration
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || ''
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
 
-if (!supabaseUrl || !supabaseKey) {
+if (!supabaseUrl || !supabaseServiceKey) {
   console.error('❌ Variables d\'environnement manquantes!')
-  console.error('   Vérifiez NEXT_PUBLIC_SUPABASE_URL et NEXT_PUBLIC_SUPABASE_ANON_KEY')
+  console.error('   Vérifiez NEXT_PUBLIC_SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY')
   process.exit(1)
 }
 
-const supabase = createClient(supabaseUrl, supabaseKey)
+// Utiliser la service key pour les tests (bypass RLS)
+const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
 // Résultats des tests
 interface TestResult {
@@ -255,7 +259,7 @@ async function testPermissions() {
 }
 
 // Afficher le résumé
-function printSummary() {
+function printSummary(): number {
   console.log('\n' + '='.repeat(70))
   console.log('📊 RÉSUMÉ DES TESTS SUPABASE')
   console.log('='.repeat(70) + '\n')
@@ -280,13 +284,15 @@ function printSummary() {
     console.log('⚠️  Certains tests ont échoué.')
     console.log('   Consultez SUPABASE_SETUP.md pour la configuration.')
   }
+  
+  return errorCount
 }
 
 // Exécuter tous les tests
 async function runAllTests() {
   console.log('🧪 Démarrage des tests Supabase Storage...\n')
   console.log(`URL: ${supabaseUrl}`)
-  console.log(`Key: ${supabaseKey.substring(0, 20)}...\n`)
+  console.log(`Key: ${supabaseServiceKey.substring(0, 20)}...\n`)
   
   // Tests séquentiels
   const buckets = await testConnection()
@@ -299,7 +305,7 @@ async function runAllTests() {
   await testDelete(uploadedPath)
   
   // Résumé
-  printSummary()
+  const errorCount = printSummary()
   
   process.exit(errorCount > 0 ? 1 : 0)
 }

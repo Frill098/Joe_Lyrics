@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { parseLyrics, lyricsToJSON } from '@/lib/lyrics-parser'
+import { withAdmin } from '@/lib/auth-middleware'
 
-// POST /api/lyrics/upload - Upload et parser un fichier lyrics
-export async function POST(request: NextRequest) {
+// POST /api/lyrics/upload - Upload et parser un fichier lyrics (ADMIN ONLY)
+export const POST = withAdmin(async (request: NextRequest) => {
   try {
     const formData = await request.formData()
     const file = formData.get('file') as File
@@ -72,4 +73,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+})

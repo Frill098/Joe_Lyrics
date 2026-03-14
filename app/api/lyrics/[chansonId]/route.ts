@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { lyricsFromJSON } from '@/lib/lyrics-parser'
+import { withAdmin } from '@/lib/auth-middleware'
 
-// GET /api/lyrics/[chansonId] - Récupérer les lyrics d'une chanson
+// GET /api/lyrics/[chansonId] - Récupérer les lyrics d'une chanson (PUBLIC)
 export async function GET(
   request: NextRequest,
   { params }: { params: { chansonId: string } }
@@ -60,11 +61,11 @@ export async function GET(
   }
 }
 
-// DELETE /api/lyrics/[chansonId] - Supprimer les lyrics d'une chanson
-export async function DELETE(
+// DELETE /api/lyrics/[chansonId] - Supprimer les lyrics d'une chanson (ADMIN ONLY)
+export const DELETE = withAdmin(async (
   request: NextRequest,
   { params }: { params: { chansonId: string } }
-) {
+) => {
   try {
     await prisma.chanson.update({
       where: { id_chanson: parseInt(params.chansonId) },
@@ -92,4 +93,4 @@ export async function DELETE(
       { status: 500 }
     )
   }
-}
+})

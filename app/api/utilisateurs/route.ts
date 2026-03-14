@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { withAdmin } from '@/lib/auth-middleware'
+import { hashPassword } from '@/lib/password'
 
-// GET /api/utilisateurs - Liste tous les utilisateurs (admin only)
-export async function GET(request: NextRequest) {
+// GET /api/utilisateurs - Liste tous les utilisateurs (ADMIN ONLY)
+export const GET = withAdmin(async (request: NextRequest) => {
   try {
     const { searchParams } = new URL(request.url)
     const limit = searchParams.get('limit')
@@ -34,9 +36,9 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+})
 
-// POST /api/utilisateurs - Créer un nouvel utilisateur (inscription)
+// POST /api/utilisateurs - Créer un nouvel utilisateur (PUBLIC - inscription)
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
@@ -49,12 +51,14 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // TODO: Hasher le mot de passe avec bcrypt
+    // Hasher le mot de passe
+    const hashedPassword = await hashPassword(mot_de_passe)
+
     const utilisateur = await prisma.utilisateur.create({
       data: {
         nom,
         email,
-        mot_de_passe // À hasher en production
+        mot_de_passe: hashedPassword
       },
       select: {
         id_utilisateur: true,

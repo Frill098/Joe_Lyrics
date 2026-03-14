@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { requireAuth, canModifyResource } from '@/lib/auth-middleware'
 
-// GET /api/commentaires/[id] - Récupérer un commentaire par ID
+// GET /api/commentaires/[id] - Récupérer un commentaire par ID (PUBLIC)
 export async function GET(
   request: NextRequest,
   { params }: { params: { id: string } }
@@ -43,12 +44,33 @@ export async function GET(
   }
 }
 
-// PUT /api/commentaires/[id] - Mettre à jour un commentaire
+// PUT /api/commentaires/[id] - Mettre à jour un commentaire (OWNER OR ADMIN)
 export async function PUT(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  // Vérifier l'authentification
+  const auth = await requireAuth()
+  if (!auth.authenticated) {
+    return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
+  }
+
   try {
+    // Récupérer le commentaire
+    const commentaire = await prisma.commentaire.findUnique({
+      where: { id_commentaire: parseInt(params.id) }
+    })
+
+    if (!commentaire) {
+      return NextResponse.json({ error: 'Commentaire non trouvé' }, { status: 404 })
+    }
+
+    // Vérifier les permissions
+    const canModify = await canModifyResource(commentaire.id_utilisateur)
+    if (!canModify) {
+      return NextResponse.json({ error: 'Accès refusé' }, { status: 403 })
+    }
+
     const body = await request.json()
     const { contenu } = body
 
@@ -59,7 +81,7 @@ export async function PUT(
       )
     }
 
-    const commentaire = await prisma.commentaire.update({
+    const updated = await prisma.commentaire.update({
       where: { id_commentaire: parseInt(params.id) },
       data: { contenu },
       include: {
@@ -72,17 +94,10 @@ export async function PUT(
       }
     })
 
-    return NextResponse.json(commentaire)
+    return NextResponse.json(updated)
   } catch (error: any) {
     console.error('Erreur PUT /api/commentaires/[id]:', error)
     
-    if (error.code === 'P2025') {
-      return NextResponse.json(
-        { error: 'Commentaire non trouvé' },
-        { status: 404 }
-      )
-    }
-
     return NextResponse.json(
       { error: 'Erreur lors de la mise à jour du commentaire' },
       { status: 500 }
@@ -90,12 +105,33 @@ export async function PUT(
   }
 }
 
-// DELETE /api/commentaires/[id] - Supprimer un commentaire
+// DELETE /api/commentaires/[id] - Supprimer un commentaire (OWNER OR ADMIN)
 export async function DELETE(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  // Vérifier l'authentification
+  const auth = await requireAuth()
+  if (!auth.authenticated) {
+    return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
+  }
+
   try {
+    // Récupérer le commentaire
+    const commentaire = await prisma.commentaire.findUnique({
+      where: { id_commentaire: parseInt(params.id) }
+    })
+
+    if (!commentaire) {
+      return NextResponse.json({ error: 'Commentaire non trouvé' }, { status: 404 })
+    }
+
+    // Vérifier les permissions
+    const canModify = await canModifyResource(commentaire.id_utilisateur)
+    if (!canModify) {
+      return NextResponse.json({ error: 'Accès refusé' }, { status: 403 })
+    }
+
     await prisma.commentaire.delete({
       where: { id_commentaire: parseInt(params.id) }
     })
@@ -104,13 +140,6 @@ export async function DELETE(
   } catch (error: any) {
     console.error('Erreur DELETE /api/commentaires/[id]:', error)
     
-    if (error.code === 'P2025') {
-      return NextResponse.json(
-        { error: 'Commentaire non trouvé' },
-        { status: 404 }
-      )
-    }
-
     return NextResponse.json(
       { error: 'Erreur lors de la suppression du commentaire' },
       { status: 500 }

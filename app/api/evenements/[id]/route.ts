@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { withAdmin } from '@/lib/auth-middleware'
 
-// GET /api/evenements/[id] - Récupérer un événement par ID
+// GET /api/evenements/[id] - Récupérer un événement par ID (PUBLIC)
 export async function GET(
   request: NextRequest,
   { params }: { params: { id: string } }
@@ -31,11 +32,11 @@ export async function GET(
   }
 }
 
-// PUT /api/evenements/[id] - Mettre à jour un événement
-export async function PUT(
+// PUT /api/evenements/[id] - Mettre à jour un événement (ADMIN ONLY)
+export const PUT = withAdmin(async (
   request: NextRequest,
   { params }: { params: { id: string } }
-) {
+) => {
   try {
     const body = await request.json()
     const { titre, description, date_evenement, lieu, affiche, artiste_ids } = body
@@ -78,13 +79,13 @@ export async function PUT(
       { status: 500 }
     )
   }
-}
+})
 
-// DELETE /api/evenements/[id] - Supprimer un événement
-export async function DELETE(
+// DELETE /api/evenements/[id] - Supprimer un événement (ADMIN ONLY)
+export const DELETE = withAdmin(async (
   request: NextRequest,
   { params }: { params: { id: string } }
-) {
+) => {
   try {
     await prisma.evenement.delete({
       where: { id_evenement: parseInt(params.id) }
@@ -106,4 +107,4 @@ export async function DELETE(
       { status: 500 }
     )
   }
-}
+})

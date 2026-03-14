@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { withAdmin } from '@/lib/auth-middleware'
 
-// GET /api/articles/[slug] - Récupérer un article par slug
+// GET /api/articles/[slug] - Récupérer un article par slug (PUBLIC)
 export async function GET(
   request: NextRequest,
   { params }: { params: { slug: string } }
@@ -37,11 +38,11 @@ export async function GET(
   }
 }
 
-// PUT /api/articles/[slug] - Mettre à jour un article
-export async function PUT(
+// PUT /api/articles/[slug] - Mettre à jour un article (ADMIN ONLY)
+export const PUT = withAdmin(async (
   request: NextRequest,
   { params }: { params: { slug: string } }
-) {
+) => {
   try {
     const body = await request.json()
     const { titre, slug, contenu } = body
@@ -86,13 +87,13 @@ export async function PUT(
       { status: 500 }
     )
   }
-}
+})
 
-// DELETE /api/articles/[slug] - Supprimer un article
-export async function DELETE(
+// DELETE /api/articles/[slug] - Supprimer un article (ADMIN ONLY)
+export const DELETE = withAdmin(async (
   request: NextRequest,
   { params }: { params: { slug: string } }
-) {
+) => {
   try {
     await prisma.article.delete({
       where: { slug: params.slug }
@@ -114,4 +115,4 @@ export async function DELETE(
       { status: 500 }
     )
   }
-}
+})
