@@ -1,0 +1,173 @@
+# Exemples de Fichiers Lyrics pour Tests
+
+## Exemple 1: Format LRC (Standard Karaoke)
+
+[ti:Dreamin']
+[ar:Youssoupha]
+[al:Noir Désir]
+
+[00:12.50] Je rêve d'un monde meilleur
+[00:17.80] Où la paix règne dans les cœurs
+[00:23.20] Un monde sans haine ni douleur
+[00:28.50] Où l'amour triomphe des peurs
+
+[00:34.00] Refrain:
+[00:35.50] On verra, on verra
+[00:38.20] Si demain sera là
+[00:41.00] On verra, on verra
+[00:43.80] Si nos rêves prendront vie
+
+[00:48.50] Couplet 2:
+[00:50.00] Dans les rues de ma ville
+[00:53.50] Les enfants jouent tranquilles
+[00:57.00] Sans craindre le lendemain
+[01:00.50] Marchant main dans la main
+
+---
+
+## Exemple 2: Format SRT (Sous-titres)
+
+1
+00:00:12,500 --> 00:00:17,800
+Je rêve d'un monde meilleur
+
+2
+00:00:17,800 --> 00:00:23,200
+Où la paix règne dans les cœurs
+
+3
+00:00:23,200 --> 00:00:28,500
+Un monde sans haine ni douleur
+
+4
+00:00:28,500 --> 00:00:34,000
+Où l'amour triomphe des peurs
+
+5
+00:00:35,500 --> 00:00:38,200
+On verra, on verra
+
+6
+00:00:38,200 --> 00:00:41,000
+Si demain sera là
+
+---
+
+## Exemple 3: Format Texte Simple
+
+[00:12] Je rêve d'un monde meilleur
+[00:17] Où la paix règne dans les cœurs
+[00:23] Un monde sans haine ni douleur
+[00:28] Où l'amour triomphe des peurs
+
+[00:34] Refrain:
+[00:35] On verra, on verra
+[00:38] Si demain sera là
+[00:41] On verra, on verra
+[00:43] Si nos rêves prendront vie
+
+---
+
+## Exemple 4: Format Texte Simple (sans crochets)
+
+00:12 Je rêve d'un monde meilleur
+00:17 Où la paix règne dans les cœurs
+00:23 Un monde sans haine ni douleur
+00:28 Où l'amour triomphe des peurs
+
+00:34 Refrain:
+00:35 On verra, on verra
+00:38 Si demain sera là
+00:41 On verra, on verra
+00:43 Si nos rêves prendront vie
+
+---
+
+## Exemple 5: Chanson Complète (LRC)
+
+[ti:La Pluie]
+[ar:Orelsan]
+[al:Civilisation]
+
+[00:00.00] Intro
+[00:15.50] Couplet 1:
+[00:17.00] Quand la pluie tombe sur la ville
+[00:21.50] Je repense à nos moments fragiles
+[00:26.00] Aux promesses qu'on s'était faites
+[00:30.50] Avant que tout ne s'arrête
+
+[00:35.00] Pré-refrain:
+[00:36.50] Et je me demande encore
+[00:39.00] Si tu penses à moi dehors
+[00:41.50] Quand le ciel devient gris
+[00:44.00] Et que la nuit s'enfuit
+
+[00:47.00] Refrain:
+[00:48.50] Sous la pluie, sous la pluie
+[00:51.00] Je marche seul dans la nuit
+[00:53.50] Sous la pluie, sous la pluie
+[00:56.00] Nos souvenirs me poursuivent
+
+[01:00.00] Couplet 2:
+[01:01.50] Les gouttes frappent le bitume
+[01:06.00] Comme les larmes qui consument
+[01:10.50] Mon cœur brisé en mille morceaux
+[01:15.00] Emportés par le flot
+
+[01:19.00] Pré-refrain:
+[01:20.50] Et je me demande encore
+[01:23.00] Si tu penses à moi dehors
+[01:25.50] Quand le ciel devient gris
+[01:28.00] Et que la nuit s'enfuit
+
+[01:31.00] Refrain:
+[01:32.50] Sous la pluie, sous la pluie
+[01:35.00] Je marche seul dans la nuit
+[01:37.50] Sous la pluie, sous la pluie
+[01:40.00] Nos souvenirs me poursuivent
+
+[01:44.00] Pont:
+[01:45.50] Peut-être qu'un jour le soleil reviendra
+[01:50.00] Et séchera toutes ces larmes-là
+[01:54.50] Peut-être qu'un jour je t'oublierai
+[01:59.00] Mais pour l'instant je reste là
+
+[02:03.00] Refrain Final:
+[02:04.50] Sous la pluie, sous la pluie
+[02:07.00] Je marche seul dans la nuit
+[02:09.50] Sous la pluie, sous la pluie
+[02:12.00] Nos souvenirs me poursuivent
+
+[02:16.00] Outro:
+[02:17.50] Sous la pluie...
+[02:22.00] Sous la pluie...
+[02:26.50] Nos souvenirs...
+[02:31.00] Me poursuivent...
+
+---
+
+## Comment Utiliser Ces Exemples
+
+1. Copier le contenu d'un exemple
+2. Créer un fichier .txt
+3. Coller le contenu
+4. Uploader via l'interface admin
+5. Vérifier la synchronisation
+
+## Conseils pour Créer vos Propres Lyrics
+
+1. Écouter la chanson avec un chronomètre
+2. Noter le temps de chaque ligne
+3. Format recommandé: [MM:SS] Texte
+4. Tester et ajuster les timestamps
+5. Sauvegarder en .txt
+
+## Outils Utiles
+
+- Audacity (gratuit) - Pour voir les timestamps
+- Subtitle Edit (gratuit) - Pour créer des SRT
+- LRC Editor (en ligne) - Pour format LRC
+
+---
+
+Bon test ! 🎵
