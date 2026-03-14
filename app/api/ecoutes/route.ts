@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { withAuth } from '@/lib/auth-middleware'
 
-// GET /api/ecoutes - Liste les écoutes
+// GET /api/ecoutes - Liste les écoutes (PUBLIC)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
@@ -53,8 +54,8 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST /api/ecoutes - Enregistrer une écoute
-export async function POST(request: NextRequest) {
+// POST /api/ecoutes - Enregistrer une écoute (AUTH REQUIRED)
+export const POST = withAuth(async (request: NextRequest) => {
   try {
     const body = await request.json()
     const { id_utilisateur, id_chanson } = body
@@ -97,4 +98,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+})

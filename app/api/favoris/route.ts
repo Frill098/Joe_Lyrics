@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { withAuth } from '@/lib/auth-middleware'
 
-// GET /api/favoris - Liste tous les favoris d'un utilisateur
+// GET /api/favoris - Liste tous les favoris d'un utilisateur (PUBLIC)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
@@ -61,8 +62,8 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST /api/favoris - Ajouter un favori
-export async function POST(request: NextRequest) {
+// POST /api/favoris - Ajouter un favori (AUTH REQUIRED)
+export const POST = withAuth(async (request: NextRequest) => {
   try {
     const body = await request.json()
     const { id_utilisateur, id_cible, type_cible } = body
@@ -121,10 +122,10 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+})
 
-// DELETE /api/favoris - Supprimer un favori
-export async function DELETE(request: NextRequest) {
+// DELETE /api/favoris - Supprimer un favori (AUTH REQUIRED)
+export const DELETE = withAuth(async (request: NextRequest) => {
   try {
     const { searchParams } = new URL(request.url)
     const utilisateurId = searchParams.get('utilisateur_id')
@@ -165,4 +166,4 @@ export async function DELETE(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+})

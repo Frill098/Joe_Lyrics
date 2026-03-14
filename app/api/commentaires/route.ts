@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { withAuth } from '@/lib/auth-middleware'
 
-// GET /api/commentaires - Liste tous les commentaires
+// GET /api/commentaires - Liste tous les commentaires (PUBLIC)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
@@ -50,8 +51,8 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST /api/commentaires - Créer un nouveau commentaire
-export async function POST(request: NextRequest) {
+// POST /api/commentaires - Créer un nouveau commentaire (AUTH REQUIRED)
+export const POST = withAuth(async (request: NextRequest) => {
   try {
     const body = await request.json()
     const { id_utilisateur, id_chanson, contenu } = body
@@ -102,4 +103,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+})

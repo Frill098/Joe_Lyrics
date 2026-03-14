@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { withAdmin } from '@/lib/auth-middleware'
 
-// GET /api/artistes - Liste tous les artistes
+// GET /api/artistes - Liste tous les artistes (PUBLIC)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
@@ -42,8 +43,8 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST /api/artistes - Créer un nouvel artiste
-export async function POST(request: NextRequest) {
+// POST /api/artistes - Créer un nouvel artiste (ADMIN ONLY)
+export const POST = withAdmin(async (request: NextRequest) => {
   try {
     const body = await request.json()
     const { nom, slug, photo, biographie, liens_sociaux } = body
@@ -81,4 +82,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+})

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { withAdmin } from '@/lib/auth-middleware'
 
-// GET /api/artistes/[slug] - Récupérer un artiste par slug
+// GET /api/artistes/[slug] - Récupérer un artiste par slug (PUBLIC)
 export async function GET(
   request: NextRequest,
   { params }: { params: { slug: string } }
@@ -45,11 +46,11 @@ export async function GET(
   }
 }
 
-// PUT /api/artistes/[slug] - Mettre à jour un artiste
-export async function PUT(
+// PUT /api/artistes/[slug] - Mettre à jour un artiste (ADMIN ONLY)
+export const PUT = withAdmin(async (
   request: NextRequest,
   { params }: { params: { slug: string } }
-) {
+) => {
   try {
     const body = await request.json()
     const { nom, slug, photo, biographie, liens_sociaux } = body
@@ -88,13 +89,13 @@ export async function PUT(
       { status: 500 }
     )
   }
-}
+})
 
-// DELETE /api/artistes/[slug] - Supprimer un artiste
-export async function DELETE(
+// DELETE /api/artistes/[slug] - Supprimer un artiste (ADMIN ONLY)
+export const DELETE = withAdmin(async (
   request: NextRequest,
   { params }: { params: { slug: string } }
-) {
+) => {
   try {
     await prisma.artiste.delete({
       where: { slug: params.slug }
@@ -116,4 +117,4 @@ export async function DELETE(
       { status: 500 }
     )
   }
-}
+})

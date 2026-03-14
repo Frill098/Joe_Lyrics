@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { withAdmin } from '@/lib/auth-middleware'
 
-// GET /api/chansons/[slug] - Récupérer une chanson par slug
+// GET /api/chansons/[slug] - Récupérer une chanson par slug (PUBLIC)
 export async function GET(
   request: NextRequest,
   { params }: { params: { slug: string } }
@@ -46,11 +47,11 @@ export async function GET(
   }
 }
 
-// PUT /api/chansons/[slug] - Mettre à jour une chanson
-export async function PUT(
+// PUT /api/chansons/[slug] - Mettre à jour une chanson (ADMIN ONLY)
+export const PUT = withAdmin(async (
   request: NextRequest,
   { params }: { params: { slug: string } }
-) {
+) => {
   try {
     const body = await request.json()
     const { titre, slug, id_album, youtube_url, lyrics_synchronises, est_single } = body
@@ -94,13 +95,13 @@ export async function PUT(
       { status: 500 }
     )
   }
-}
+})
 
-// DELETE /api/chansons/[slug] - Supprimer une chanson
-export async function DELETE(
+// DELETE /api/chansons/[slug] - Supprimer une chanson (ADMIN ONLY)
+export const DELETE = withAdmin(async (
   request: NextRequest,
   { params }: { params: { slug: string } }
-) {
+) => {
   try {
     await prisma.chanson.delete({
       where: { slug: params.slug }
@@ -122,4 +123,4 @@ export async function DELETE(
       { status: 500 }
     )
   }
-}
+})

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { withAuth } from '@/lib/auth-middleware'
 
-// GET /api/abonnements - Liste tous les abonnements d'un utilisateur
+// GET /api/abonnements - Liste tous les abonnements d'un utilisateur (PUBLIC)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
@@ -49,8 +50,8 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST /api/abonnements - S'abonner à un artiste
-export async function POST(request: NextRequest) {
+// POST /api/abonnements - S'abonner à un artiste (AUTH REQUIRED)
+export const POST = withAuth(async (request: NextRequest) => {
   try {
     const body = await request.json()
     const { id_utilisateur, id_artiste } = body
@@ -110,10 +111,10 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+})
 
-// DELETE /api/abonnements - Se désabonner d'un artiste
-export async function DELETE(request: NextRequest) {
+// DELETE /api/abonnements - Se désabonner d'un artiste (AUTH REQUIRED)
+export const DELETE = withAuth(async (request: NextRequest) => {
   try {
     const { searchParams } = new URL(request.url)
     const utilisateurId = searchParams.get('utilisateur_id')
@@ -152,4 +153,4 @@ export async function DELETE(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+})

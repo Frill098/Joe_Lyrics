@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { withAdmin } from '@/lib/auth-middleware'
 
-// GET /api/chansons - Liste toutes les chansons
+// GET /api/chansons - Liste toutes les chansons (PUBLIC)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
@@ -58,8 +59,8 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST /api/chansons - Créer une nouvelle chanson
-export async function POST(request: NextRequest) {
+// POST /api/chansons - Créer une nouvelle chanson (ADMIN ONLY)
+export const POST = withAdmin(async (request: NextRequest) => {
   try {
     const body = await request.json()
     const { id_artiste, id_album, titre, slug, youtube_url, lyrics_synchronises, est_single } = body
@@ -110,4 +111,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+})

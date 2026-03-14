@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { withAdmin } from '@/lib/auth-middleware'
 
-// GET /api/articles - Liste tous les articles
+// GET /api/articles - Liste tous les articles (PUBLIC)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
@@ -41,8 +42,8 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST /api/articles - Créer un nouvel article
-export async function POST(request: NextRequest) {
+// POST /api/articles - Créer un nouvel article (ADMIN ONLY)
+export const POST = withAdmin(async (request: NextRequest) => {
   try {
     const body = await request.json()
     const { id_utilisateur, titre, slug, contenu } = body
@@ -94,4 +95,4 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     )
   }
-}
+})
