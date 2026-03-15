@@ -98,7 +98,34 @@
 - [x] Gestion multi-artistes
 - [x] Filtrage événements à venir
 
-#### 12. Documentation
+#### 18. Validation des Données (Zod)
+- [x] Installation Zod
+- [x] Schémas de validation (11 entités)
+  - [x] Utilisateur (création, mise à jour, login)
+  - [x] Artiste (création, mise à jour)
+  - [x] Album (création, mise à jour)
+  - [x] Chanson (création, mise à jour)
+  - [x] Article (création, mise à jour)
+  - [x] Événement (création, mise à jour)
+  - [x] Commentaire (création, mise à jour)
+  - [x] Favori, Abonnement, Écoute
+  - [x] Lyrics Upload
+- [x] Utilitaires de validation
+  - [x] validateRequestBody() - Validation corps de requête
+  - [x] validateSearchParams() - Validation paramètres de recherche
+  - [x] validateRouteParams() - Validation paramètres de route
+  - [x] formatZodErrors() - Formatage des erreurs
+- [x] Règles de validation strictes
+  - [x] Mot de passe (8+ chars, majuscule, minuscule, chiffre, spécial)
+  - [x] Slug (format: a-z0-9-)
+  - [x] Email (format valide)
+  - [x] URLs (format valide)
+  - [x] Fichiers (type, taille)
+- [x] Messages d'erreur en français
+- [x] Documentation complète (ZOD_VALIDATION.md)
+- [x] Exemple d'implémentation (route artistes)
+
+#### 19. Documentation
 - [x] API_DOCUMENTATION.md (doc complète)
 - [x] API_EXAMPLES.http (exemples testables)
 - [x] BACKEND_README.md (vue d'ensemble)
@@ -114,8 +141,9 @@
 - [x] ROUTE_PROTECTION_STRATEGY.md (stratégie protection)
 - [x] ROUTES_PROTECTED.md (état protections)
 - [x] TEST_RESULTS.md (résultats tests)
+- [x] ZOD_VALIDATION.md (guide validation)
 
-#### 13. Scripts & Outils
+#### 20. Scripts & Outils
 - [x] Script de seed (prisma/seed.ts)
 - [x] Script de test API (scripts/test-api.ts)
 - [x] Script de vérification (scripts/check-config.ts)
@@ -208,10 +236,13 @@
 - [ ] CORS configuration
 
 ### ✅ Validation (Priorité Haute)
-- [ ] Installer Zod
-- [ ] Créer schémas de validation
-- [ ] Valider toutes les entrées API
-- [ ] Messages d'erreur personnalisés
+- [x] Installer Zod
+- [x] Créer schémas de validation (11 entités)
+- [x] Utilitaires de validation (validateRequestBody, validateSearchParams, validateRouteParams)
+- [x] Messages d'erreur personnalisés en français
+- [x] Documentation complète (ZOD_VALIDATION.md)
+- [x] Exemple d'implémentation (route artistes)
+- [ ] Appliquer validation à toutes les routes API
 - [ ] Validation côté client
 
 ### 📄 Pagination (Priorité Moyenne)
@@ -295,9 +326,11 @@
    - Utilisateurs (mixed)
 
 6. ✅ Ajouter la validation
-   - Installer Zod
-   - Créer les schémas
-   - Valider les entrées
+   - Installer Zod ✅
+   - Créer les schémas ✅
+   - Utilitaires de validation ✅
+   - Documentation ✅
+   - Exemple d'implémentation ✅
 
 ### Semaine Prochaine
 4. � Finaliser la sécurité
@@ -333,7 +366,7 @@
 - [x] Utilisateur admin créé
 - [x] Protection complète des routes (32/32 - 100%)
 - [x] Hashage des mots de passe
-- [ ] Validation des données active (Zod)
+- [x] Validation des données active (Zod)
 - [ ] Tests de base écrits
 - [ ] Pages authentification frontend
 

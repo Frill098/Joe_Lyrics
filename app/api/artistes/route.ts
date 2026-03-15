@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { withAdmin } from '@/lib/auth-middleware'
+import { artisteSchema } from '@/lib/validations'
+import { validateRequestBody } from '@/lib/validation-utils'
+import { apiSuccess, apiError } from '@/lib/api-response'
 
 // GET /api/artistes - Liste tous les artistes (PUBLIC)
 export async function GET(request: NextRequest) {
@@ -46,40 +49,32 @@ export async function GET(request: NextRequest) {
 // POST /api/artistes - Créer un nouvel artiste (ADMIN ONLY)
 export const POST = withAdmin(async (request: NextRequest) => {
   try {
-    const body = await request.json()
-    const { nom, slug, photo, biographie, liens_sociaux } = body
-
-    if (!nom || !slug) {
-      return NextResponse.json(
-        { error: 'Le nom et le slug sont requis' },
-        { status: 400 }
-      )
+    // Validation avec Zod
+    const validation = await validateRequestBody(request, artisteSchema);
+    if (!validation.success) {
+      return validation.response;
     }
+
+    const { nom, slug, photo, bio, dateNaissance, nationalite } = validation.data;
 
     const artiste = await prisma.artiste.create({
       data: {
         nom,
         slug,
         photo,
-        biographie,
-        liens_sociaux
+        biographie: bio,
+        liens_sociaux: null,
       }
     })
 
-    return NextResponse.json(artiste, { status: 201 })
+    return apiSuccess(artiste, 'Artiste créé avec succès', 201);
   } catch (error: any) {
     console.error('Erreur POST /api/artistes:', error)
     
     if (error.code === 'P2002') {
-      return NextResponse.json(
-        { error: 'Un artiste avec ce slug existe déjà' },
-        { status: 409 }
-      )
+      return apiError('Un artiste avec ce slug existe déjà', 409);
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de la création de l\'artiste' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la création de l\'artiste', 500);
   }
 })
