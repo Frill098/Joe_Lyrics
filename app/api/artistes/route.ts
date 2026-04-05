@@ -1,16 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { withAdmin } from '@/lib/auth-middleware'
-import { artisteSchema } from '@/lib/validations'
-import { validateRequestBody } from '@/lib/validation-utils'
+import { artisteSchema, artisteQuerySchema } from '@/lib/validations'
+import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
 
 // GET /api/artistes - Liste tous les artistes (PUBLIC)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const limit = searchParams.get('limit')
-    const search = searchParams.get('search')
+    
+    // Validation des paramètres de recherche
+    const validation = validateSearchParams(searchParams, artisteQuerySchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
+    const { limit, search } = validation.data
 
     const where = search
       ? {
@@ -32,17 +38,14 @@ export async function GET(request: NextRequest) {
           }
         }
       },
-      take: limit ? parseInt(limit) : undefined,
+      take: limit,
       orderBy: { nom: 'asc' }
     })
 
-    return NextResponse.json(artistes)
+    return apiSuccess(artistes)
   } catch (error) {
     console.error('Erreur GET /api/artistes:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors de la récupération des artistes' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la récupération des artistes', 500)
   }
 }
 
@@ -51,7 +54,7 @@ export const POST = withAdmin(async (request: NextRequest) => {
   try {
     // Validation avec Zod
     const validation = await validateRequestBody(request, artisteSchema);
-    if (!validation.success) {
+    if (validation.success === false) {
       return validation.response;
     }
 

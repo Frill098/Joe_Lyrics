@@ -1,12 +1,34 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { validateSearchParams } from '@/lib/validation-utils'
+import { apiSuccess, apiError } from '@/lib/api-response'
+import { z } from 'zod'
+
+const statsQuerySchema = z.object({
+  type: z.enum(['global', 'artiste', 'chanson'], { errorMap: () => ({ message: 'Le type doit être "global", "artiste" ou "chanson"' }) }),
+  id: z.string().regex(/^\d+$/).transform(Number).optional(),
+}).refine(
+  (data) => {
+    if ((data.type === 'artiste' || data.type === 'chanson') && !data.id) {
+      return false
+    }
+    return true
+  },
+  { message: 'L\'ID est requis pour les types "artiste" et "chanson"' }
+)
 
 // GET /api/stats - Statistiques globales
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const type = searchParams.get('type') // 'global', 'artiste', 'chanson'
-    const id = searchParams.get('id')
+    
+    // Validation des paramètres de recherche
+    const validation = validateSearchParams(searchParams, statsQuerySchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
+    const { type, id } = validation.data
 
     if (type === 'global') {
       // Statistiques globales de la plateforme
@@ -59,7 +81,7 @@ export async function GET(request: NextRequest) {
         take: 10
       })
 
-      return NextResponse.json({
+      return apiSuccess({
         totaux: {
           artistes: totalArtistes,
           albums: totalAlbums,
@@ -76,7 +98,7 @@ export async function GET(request: NextRequest) {
     if (type === 'artiste' && id) {
       // Statistiques d'un artiste spécifique
       const artiste = await prisma.artiste.findUnique({
-        where: { id_artiste: parseInt(id) },
+        where: { id_artiste: id },
         include: {
           _count: {
             select: {
@@ -89,24 +111,21 @@ export async function GET(request: NextRequest) {
       })
 
       if (!artiste) {
-        return NextResponse.json(
-          { error: 'Artiste non trouvé' },
-          { status: 404 }
-        )
+        return apiError('Artiste non trouvé', 404)
       }
 
       // Total d'écoutes pour cet artiste
       const totalEcoutes = await prisma.ecoute.count({
         where: {
           chanson: {
-            id_artiste: parseInt(id)
+            id_artiste: id
           }
         }
       })
 
       // Chansons les plus écoutées de l'artiste
       const topChansons = await prisma.chanson.findMany({
-        where: { id_artiste: parseInt(id) },
+        where: { id_artiste: id },
         include: {
           _count: {
             select: { ecoutes: true }
@@ -120,7 +139,7 @@ export async function GET(request: NextRequest) {
         take: 5
       })
 
-      return NextResponse.json({
+      return apiSuccess({
         artiste,
         totalEcoutes,
         topChansons
@@ -130,7 +149,7 @@ export async function GET(request: NextRequest) {
     if (type === 'chanson' && id) {
       // Statistiques d'une chanson spécifique
       const chanson = await prisma.chanson.findUnique({
-        where: { id_chanson: parseInt(id) },
+        where: { id_chanson: id },
         include: {
           artiste: true,
           album: true,
@@ -144,10 +163,7 @@ export async function GET(request: NextRequest) {
       })
 
       if (!chanson) {
-        return NextResponse.json(
-          { error: 'Chanson non trouvée' },
-          { status: 404 }
-        )
+        return apiError('Chanson non trouvée', 404)
       }
 
       // Écoutes par jour (7 derniers jours)
@@ -157,7 +173,7 @@ export async function GET(request: NextRequest) {
       const ecoutesRecentes = await prisma.ecoute.groupBy({
         by: ['date_ecoute'],
         where: {
-          id_chanson: parseInt(id),
+          id_chanson: id,
           date_ecoute: {
             gte: septJoursAvant
           }
@@ -165,21 +181,15 @@ export async function GET(request: NextRequest) {
         _count: true
       })
 
-      return NextResponse.json({
+      return apiSuccess({
         chanson,
         ecoutesRecentes
       })
     }
 
-    return NextResponse.json(
-      { error: 'Type de statistique invalide ou ID manquant' },
-      { status: 400 }
-    )
+    return apiError('Type de statistique invalide ou ID manquant', 400)
   } catch (error) {
     console.error('Erreur GET /api/stats:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors de la récupération des statistiques' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la récupération des statistiques', 500)
   }
 }

@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { withAdmin } from '@/lib/auth-middleware'
+import { artisteUpdateSchema, slugParamSchema } from '@/lib/validations'
+import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
+import { apiSuccess, apiError } from '@/lib/api-response'
 
 // GET /api/artistes/[slug] - Récupérer un artiste par slug (PUBLIC)
 export async function GET(
@@ -8,8 +11,14 @@ export async function GET(
   { params }: { params: { slug: string } }
 ) {
   try {
+    // Validation des paramètres de route
+    const validation = validateRouteParams(params, slugParamSchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
     const artiste = await prisma.artiste.findUnique({
-      where: { slug: params.slug },
+      where: { slug: validation.data.slug },
       include: {
         albums: {
           orderBy: { annee_sortie: 'desc' }
@@ -30,19 +39,13 @@ export async function GET(
     })
 
     if (!artiste) {
-      return NextResponse.json(
-        { error: 'Artiste non trouvé' },
-        { status: 404 }
-      )
+      return apiError('Artiste non trouvé', 404)
     }
 
-    return NextResponse.json(artiste)
+    return apiSuccess(artiste)
   } catch (error) {
     console.error('Erreur GET /api/artistes/[slug]:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors de la récupération de l\'artiste' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la récupération de l\'artiste', 500)
   }
 }
 
@@ -52,42 +55,40 @@ export const PUT = withAdmin(async (
   { params }: { params: { slug: string } }
 ) => {
   try {
-    const body = await request.json()
-    const { nom, slug, photo, biographie, liens_sociaux } = body
+    // Validation des paramètres de route
+    const paramsValidation = validateRouteParams(params, slugParamSchema)
+    if (paramsValidation.success === false) {
+      return paramsValidation.response
+    }
 
+    // Validation du corps de la requête
+    const bodyValidation = await validateRequestBody(request, artisteUpdateSchema)
+    if (bodyValidation.success === false) {
+      return bodyValidation.response
+    }
+
+    const { bio, ...rest } = bodyValidation.data
     const artiste = await prisma.artiste.update({
-      where: { slug: params.slug },
+      where: { slug: paramsValidation.data.slug },
       data: {
-        ...(nom && { nom }),
-        ...(slug && { slug }),
-        ...(photo !== undefined && { photo }),
-        ...(biographie !== undefined && { biographie }),
-        ...(liens_sociaux !== undefined && { liens_sociaux })
+        ...rest,
+        ...(bio !== undefined && { biographie: bio })
       }
     })
 
-    return NextResponse.json(artiste)
+    return apiSuccess(artiste, 'Artiste mis à jour avec succès')
   } catch (error: any) {
     console.error('Erreur PUT /api/artistes/[slug]:', error)
     
     if (error.code === 'P2025') {
-      return NextResponse.json(
-        { error: 'Artiste non trouvé' },
-        { status: 404 }
-      )
+      return apiError('Artiste non trouvé', 404)
     }
 
     if (error.code === 'P2002') {
-      return NextResponse.json(
-        { error: 'Un artiste avec ce slug existe déjà' },
-        { status: 409 }
-      )
+      return apiError('Un artiste avec ce slug existe déjà', 409)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de la mise à jour de l\'artiste' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la mise à jour de l\'artiste', 500)
   }
 })
 
@@ -97,24 +98,24 @@ export const DELETE = withAdmin(async (
   { params }: { params: { slug: string } }
 ) => {
   try {
+    // Validation des paramètres de route
+    const validation = validateRouteParams(params, slugParamSchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
     await prisma.artiste.delete({
-      where: { slug: params.slug }
+      where: { slug: validation.data.slug }
     })
 
-    return NextResponse.json({ message: 'Artiste supprimé avec succès' })
+    return apiSuccess({ message: 'Artiste supprimé avec succès' })
   } catch (error: any) {
     console.error('Erreur DELETE /api/artistes/[slug]:', error)
     
     if (error.code === 'P2025') {
-      return NextResponse.json(
-        { error: 'Artiste non trouvé' },
-        { status: 404 }
-      )
+      return apiError('Artiste non trouvé', 404)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de la suppression de l\'artiste' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la suppression de l\'artiste', 500)
   }
 })

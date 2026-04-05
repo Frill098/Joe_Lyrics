@@ -1,25 +1,31 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { withAdmin } from '@/lib/auth-middleware'
+import { chansonSchema, chansonQuerySchema } from '@/lib/validations'
+import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
+import { apiSuccess, apiError } from '@/lib/api-response'
 
 // GET /api/chansons - Liste toutes les chansons (PUBLIC)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const limit = searchParams.get('limit')
-    const artisteId = searchParams.get('artiste_id')
-    const albumId = searchParams.get('album_id')
-    const search = searchParams.get('search')
-    const singles = searchParams.get('singles')
+    
+    // Validation des paramètres de recherche
+    const validation = validateSearchParams(searchParams, chansonQuerySchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
+    const { limit, artiste_id, album_id, search, singles } = validation.data
 
     const where: any = {}
     
-    if (artisteId) {
-      where.id_artiste = parseInt(artisteId)
+    if (artiste_id) {
+      where.id_artiste = artiste_id
     }
     
-    if (albumId) {
-      where.id_album = parseInt(albumId)
+    if (album_id) {
+      where.id_album = album_id
     }
 
     if (singles === 'true') {
@@ -45,32 +51,27 @@ export async function GET(request: NextRequest) {
           }
         }
       },
-      take: limit ? parseInt(limit) : undefined,
+      take: limit,
       orderBy: { titre: 'asc' }
     })
 
-    return NextResponse.json(chansons)
+    return apiSuccess(chansons)
   } catch (error) {
     console.error('Erreur GET /api/chansons:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors de la récupération des chansons' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la récupération des chansons', 500)
   }
 }
 
 // POST /api/chansons - Créer une nouvelle chanson (ADMIN ONLY)
 export const POST = withAdmin(async (request: NextRequest) => {
   try {
-    const body = await request.json()
-    const { id_artiste, id_album, titre, slug, youtube_url, lyrics_synchronises, est_single } = body
-
-    if (!id_artiste || !titre || !slug) {
-      return NextResponse.json(
-        { error: 'Les champs id_artiste, titre et slug sont requis' },
-        { status: 400 }
-      )
+    // Validation avec Zod
+    const validation = await validateRequestBody(request, chansonSchema)
+    if (validation.success === false) {
+      return validation.response
     }
+
+    const { id_artiste, id_album, titre, slug, youtube_url, lyrics_synchronises, est_single } = validation.data
 
     const chanson = await prisma.chanson.create({
       data: {
@@ -80,7 +81,7 @@ export const POST = withAdmin(async (request: NextRequest) => {
         slug,
         youtube_url,
         lyrics_synchronises,
-        est_single: est_single || false
+        est_single
       },
       include: {
         artiste: true,
@@ -88,27 +89,18 @@ export const POST = withAdmin(async (request: NextRequest) => {
       }
     })
 
-    return NextResponse.json(chanson, { status: 201 })
+    return apiSuccess(chanson, 'Chanson créée avec succès', 201)
   } catch (error: any) {
     console.error('Erreur POST /api/chansons:', error)
     
     if (error.code === 'P2002') {
-      return NextResponse.json(
-        { error: 'Une chanson avec ce slug existe déjà' },
-        { status: 409 }
-      )
+      return apiError('Une chanson avec ce slug existe déjà', 409)
     }
 
     if (error.code === 'P2003') {
-      return NextResponse.json(
-        { error: 'L\'artiste ou l\'album spécifié n\'existe pas' },
-        { status: 404 }
-      )
+      return apiError('L\'artiste ou l\'album spécifié n\'existe pas', 404)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de la création de la chanson' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la création de la chanson', 500)
   }
 })

@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { withAdmin } from '@/lib/auth-middleware'
+import { evenementUpdateSchema, idParamSchema } from '@/lib/validations'
+import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
+import { apiSuccess, apiError } from '@/lib/api-response'
 
 // GET /api/evenements/[id] - Récupérer un événement par ID (PUBLIC)
 export async function GET(
@@ -8,27 +11,27 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
+    // Validation des paramètres de route
+    const validation = validateRouteParams(params, idParamSchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
     const evenement = await prisma.evenement.findUnique({
-      where: { id_evenement: parseInt(params.id) },
+      where: { id_evenement: validation.data.id },
       include: {
         artistes: true
       }
     })
 
     if (!evenement) {
-      return NextResponse.json(
-        { error: 'Événement non trouvé' },
-        { status: 404 }
-      )
+      return apiError('Événement non trouvé', 404)
     }
 
-    return NextResponse.json(evenement)
+    return apiSuccess(evenement)
   } catch (error) {
     console.error('Erreur GET /api/evenements/[id]:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors de la récupération de l\'événement' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la récupération de l\'événement', 500)
   }
 }
 
@@ -38,15 +41,24 @@ export const PUT = withAdmin(async (
   { params }: { params: { id: string } }
 ) => {
   try {
-    const body = await request.json()
-    const { titre, description, date_evenement, lieu, affiche, artiste_ids } = body
+    // Validation des paramètres de route
+    const paramsValidation = validateRouteParams(params, idParamSchema)
+    if (paramsValidation.success === false) {
+      return paramsValidation.response
+    }
 
-    const data: any = {}
-    if (titre) data.titre = titre
-    if (description !== undefined) data.description = description
-    if (date_evenement) data.date_evenement = new Date(date_evenement)
-    if (lieu) data.lieu = lieu
-    if (affiche !== undefined) data.affiche = affiche
+    // Validation du corps de la requête
+    const bodyValidation = await validateRequestBody(request, evenementUpdateSchema)
+    if (bodyValidation.success === false) {
+      return bodyValidation.response
+    }
+
+    const { date_evenement, artiste_ids, ...rest } = bodyValidation.data
+    const data: any = { ...rest }
+    
+    if (date_evenement) {
+      data.date_evenement = new Date(date_evenement)
+    }
 
     // Gérer la mise à jour des artistes
     if (artiste_ids) {
@@ -56,28 +68,22 @@ export const PUT = withAdmin(async (
     }
 
     const evenement = await prisma.evenement.update({
-      where: { id_evenement: parseInt(params.id) },
+      where: { id_evenement: paramsValidation.data.id },
       data,
       include: {
         artistes: true
       }
     })
 
-    return NextResponse.json(evenement)
+    return apiSuccess(evenement, 'Événement mis à jour avec succès')
   } catch (error: any) {
     console.error('Erreur PUT /api/evenements/[id]:', error)
     
     if (error.code === 'P2025') {
-      return NextResponse.json(
-        { error: 'Événement non trouvé' },
-        { status: 404 }
-      )
+      return apiError('Événement non trouvé', 404)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de la mise à jour de l\'événement' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la mise à jour de l\'événement', 500)
   }
 })
 
@@ -87,24 +93,24 @@ export const DELETE = withAdmin(async (
   { params }: { params: { id: string } }
 ) => {
   try {
+    // Validation des paramètres de route
+    const validation = validateRouteParams(params, idParamSchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
     await prisma.evenement.delete({
-      where: { id_evenement: parseInt(params.id) }
+      where: { id_evenement: validation.data.id }
     })
 
-    return NextResponse.json({ message: 'Événement supprimé avec succès' })
+    return apiSuccess({ message: 'Événement supprimé avec succès' })
   } catch (error: any) {
     console.error('Erreur DELETE /api/evenements/[id]:', error)
     
     if (error.code === 'P2025') {
-      return NextResponse.json(
-        { error: 'Événement non trouvé' },
-        { status: 404 }
-      )
+      return apiError('Événement non trouvé', 404)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de la suppression de l\'événement' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la suppression de l\'événement', 500)
   }
 })

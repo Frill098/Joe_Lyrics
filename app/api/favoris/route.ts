@@ -1,27 +1,29 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { withAuth } from '@/lib/auth-middleware'
+import { favoriSchema, favoriQuerySchema, favoriDeleteSchema } from '@/lib/validations'
+import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
+import { apiSuccess, apiError } from '@/lib/api-response'
 
 // GET /api/favoris - Liste tous les favoris d'un utilisateur (PUBLIC)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const utilisateurId = searchParams.get('utilisateur_id')
-    const typeCible = searchParams.get('type_cible')
-
-    if (!utilisateurId) {
-      return NextResponse.json(
-        { error: 'L\'ID utilisateur est requis' },
-        { status: 400 }
-      )
+    
+    // Validation des paramètres de recherche
+    const validation = validateSearchParams(searchParams, favoriQuerySchema)
+    if (validation.success === false) {
+      return validation.response
     }
+
+    const { utilisateur_id, type_cible } = validation.data
 
     const where: any = {
-      id_utilisateur: parseInt(utilisateurId)
+      id_utilisateur: utilisateur_id
     }
 
-    if (typeCible && (typeCible === 'chanson' || typeCible === 'artiste')) {
-      where.type_cible = typeCible
+    if (type_cible) {
+      where.type_cible = type_cible
     }
 
     const favoris = await prisma.favori.findMany({
@@ -52,35 +54,23 @@ export async function GET(request: NextRequest) {
       })
     )
 
-    return NextResponse.json(favorisEnrichis)
+    return apiSuccess(favorisEnrichis)
   } catch (error) {
     console.error('Erreur GET /api/favoris:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors de la récupération des favoris' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la récupération des favoris', 500)
   }
 }
 
 // POST /api/favoris - Ajouter un favori (AUTH REQUIRED)
 export const POST = withAuth(async (request: NextRequest) => {
   try {
-    const body = await request.json()
-    const { id_utilisateur, id_cible, type_cible } = body
-
-    if (!id_utilisateur || !id_cible || !type_cible) {
-      return NextResponse.json(
-        { error: 'Tous les champs sont requis' },
-        { status: 400 }
-      )
+    // Validation avec Zod
+    const validation = await validateRequestBody(request, favoriSchema)
+    if (validation.success === false) {
+      return validation.response
     }
 
-    if (type_cible !== 'chanson' && type_cible !== 'artiste') {
-      return NextResponse.json(
-        { error: 'Le type_cible doit être "chanson" ou "artiste"' },
-        { status: 400 }
-      )
-    }
+    const { id_utilisateur, id_cible, type_cible } = validation.data
 
     // Vérifier si le favori existe déjà
     const existant = await prisma.favori.findFirst({
@@ -92,10 +82,7 @@ export const POST = withAuth(async (request: NextRequest) => {
     })
 
     if (existant) {
-      return NextResponse.json(
-        { error: 'Ce favori existe déjà' },
-        { status: 409 }
-      )
+      return apiError('Ce favori existe déjà', 409)
     }
 
     const favori = await prisma.favori.create({
@@ -106,21 +93,15 @@ export const POST = withAuth(async (request: NextRequest) => {
       }
     })
 
-    return NextResponse.json(favori, { status: 201 })
+    return apiSuccess(favori, 'Favori ajouté avec succès', 201)
   } catch (error: any) {
     console.error('Erreur POST /api/favoris:', error)
     
     if (error.code === 'P2003') {
-      return NextResponse.json(
-        { error: 'L\'utilisateur spécifié n\'existe pas' },
-        { status: 404 }
-      )
+      return apiError('L\'utilisateur spécifié n\'existe pas', 404)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de l\'ajout du favori' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de l\'ajout du favori', 500)
   }
 })
 
@@ -128,42 +109,34 @@ export const POST = withAuth(async (request: NextRequest) => {
 export const DELETE = withAuth(async (request: NextRequest) => {
   try {
     const { searchParams } = new URL(request.url)
-    const utilisateurId = searchParams.get('utilisateur_id')
-    const idCible = searchParams.get('id_cible')
-    const typeCible = searchParams.get('type_cible')
-
-    if (!utilisateurId || !idCible || !typeCible) {
-      return NextResponse.json(
-        { error: 'Tous les paramètres sont requis' },
-        { status: 400 }
-      )
+    
+    // Validation des paramètres de recherche
+    const validation = validateSearchParams(searchParams, favoriDeleteSchema)
+    if (validation.success === false) {
+      return validation.response
     }
+
+    const { utilisateur_id, id_cible, type_cible } = validation.data
 
     const favori = await prisma.favori.findFirst({
       where: {
-        id_utilisateur: parseInt(utilisateurId),
-        id_cible: parseInt(idCible),
-        type_cible: typeCible as any
+        id_utilisateur: utilisateur_id,
+        id_cible: id_cible,
+        type_cible: type_cible
       }
     })
 
     if (!favori) {
-      return NextResponse.json(
-        { error: 'Favori non trouvé' },
-        { status: 404 }
-      )
+      return apiError('Favori non trouvé', 404)
     }
 
     await prisma.favori.delete({
       where: { id_favori: favori.id_favori }
     })
 
-    return NextResponse.json({ message: 'Favori supprimé avec succès' })
+    return apiSuccess({ message: 'Favori supprimé avec succès' })
   } catch (error) {
     console.error('Erreur DELETE /api/favoris:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors de la suppression du favori' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la suppression du favori', 500)
   }
 })

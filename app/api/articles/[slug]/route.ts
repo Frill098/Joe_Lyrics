@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { withAdmin } from '@/lib/auth-middleware'
+import { articleUpdateSchema, slugParamSchema } from '@/lib/validations'
+import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
+import { apiSuccess, apiError } from '@/lib/api-response'
 
 // GET /api/articles/[slug] - Récupérer un article par slug (PUBLIC)
 export async function GET(
@@ -8,8 +11,14 @@ export async function GET(
   { params }: { params: { slug: string } }
 ) {
   try {
+    // Validation des paramètres de route
+    const validation = validateRouteParams(params, slugParamSchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
     const article = await prisma.article.findUnique({
-      where: { slug: params.slug },
+      where: { slug: validation.data.slug },
       include: {
         utilisateur: {
           select: {
@@ -22,19 +31,13 @@ export async function GET(
     })
 
     if (!article) {
-      return NextResponse.json(
-        { error: 'Article non trouvé' },
-        { status: 404 }
-      )
+      return apiError('Article non trouvé', 404)
     }
 
-    return NextResponse.json(article)
+    return apiSuccess(article)
   } catch (error) {
     console.error('Erreur GET /api/articles/[slug]:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors de la récupération de l\'article' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la récupération de l\'article', 500)
   }
 }
 
@@ -44,16 +47,21 @@ export const PUT = withAdmin(async (
   { params }: { params: { slug: string } }
 ) => {
   try {
-    const body = await request.json()
-    const { titre, slug, contenu } = body
+    // Validation des paramètres de route
+    const paramsValidation = validateRouteParams(params, slugParamSchema)
+    if (paramsValidation.success === false) {
+      return paramsValidation.response
+    }
+
+    // Validation du corps de la requête
+    const bodyValidation = await validateRequestBody(request, articleUpdateSchema)
+    if (bodyValidation.success === false) {
+      return bodyValidation.response
+    }
 
     const article = await prisma.article.update({
-      where: { slug: params.slug },
-      data: {
-        ...(titre && { titre }),
-        ...(slug && { slug }),
-        ...(contenu && { contenu })
-      },
+      where: { slug: paramsValidation.data.slug },
+      data: bodyValidation.data,
       include: {
         utilisateur: {
           select: {
@@ -64,28 +72,19 @@ export const PUT = withAdmin(async (
       }
     })
 
-    return NextResponse.json(article)
+    return apiSuccess(article, 'Article mis à jour avec succès')
   } catch (error: any) {
     console.error('Erreur PUT /api/articles/[slug]:', error)
     
     if (error.code === 'P2025') {
-      return NextResponse.json(
-        { error: 'Article non trouvé' },
-        { status: 404 }
-      )
+      return apiError('Article non trouvé', 404)
     }
 
     if (error.code === 'P2002') {
-      return NextResponse.json(
-        { error: 'Un article avec ce slug existe déjà' },
-        { status: 409 }
-      )
+      return apiError('Un article avec ce slug existe déjà', 409)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de la mise à jour de l\'article' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la mise à jour de l\'article', 500)
   }
 })
 
@@ -95,24 +94,24 @@ export const DELETE = withAdmin(async (
   { params }: { params: { slug: string } }
 ) => {
   try {
+    // Validation des paramètres de route
+    const validation = validateRouteParams(params, slugParamSchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
     await prisma.article.delete({
-      where: { slug: params.slug }
+      where: { slug: validation.data.slug }
     })
 
-    return NextResponse.json({ message: 'Article supprimé avec succès' })
+    return apiSuccess({ message: 'Article supprimé avec succès' })
   } catch (error: any) {
     console.error('Erreur DELETE /api/articles/[slug]:', error)
     
     if (error.code === 'P2025') {
-      return NextResponse.json(
-        { error: 'Article non trouvé' },
-        { status: 404 }
-      )
+      return apiError('Article non trouvé', 404)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de la suppression de l\'article' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la suppression de l\'article', 500)
   }
 })

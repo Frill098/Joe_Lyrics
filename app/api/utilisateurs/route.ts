@@ -2,12 +2,27 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { withAdmin } from '@/lib/auth-middleware'
 import { hashPassword } from '@/lib/password'
+import { utilisateurSchema } from '@/lib/validations'
+import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
+import { apiSuccess, apiError } from '@/lib/api-response'
+import { z } from 'zod'
+
+const utilisateurQuerySchema = z.object({
+  limit: z.string().regex(/^\d+$/).transform(Number).optional(),
+})
 
 // GET /api/utilisateurs - Liste tous les utilisateurs (ADMIN ONLY)
 export const GET = withAdmin(async (request: NextRequest) => {
   try {
     const { searchParams } = new URL(request.url)
-    const limit = searchParams.get('limit')
+    
+    // Validation des paramètres de recherche
+    const validation = validateSearchParams(searchParams, utilisateurQuerySchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
+    const { limit } = validation.data
 
     const utilisateurs = await prisma.utilisateur.findMany({
       select: {
@@ -24,41 +39,37 @@ export const GET = withAdmin(async (request: NextRequest) => {
           }
         }
       },
-      take: limit ? parseInt(limit) : undefined,
+      take: limit,
       orderBy: { date_inscription: 'desc' }
     })
 
-    return NextResponse.json(utilisateurs)
+    return apiSuccess(utilisateurs)
   } catch (error) {
     console.error('Erreur GET /api/utilisateurs:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors de la récupération des utilisateurs' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la récupération des utilisateurs', 500)
   }
 })
 
 // POST /api/utilisateurs - Créer un nouvel utilisateur (PUBLIC - inscription)
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json()
-    const { nom, email, mot_de_passe } = body
-
-    if (!nom || !email || !mot_de_passe) {
-      return NextResponse.json(
-        { error: 'Le nom, l\'email et le mot de passe sont requis' },
-        { status: 400 }
-      )
+    // Validation avec Zod
+    const validation = await validateRequestBody(request, utilisateurSchema)
+    if (validation.success === false) {
+      return validation.response
     }
 
+    const { nom, email, motDePasse, role } = validation.data
+
     // Hasher le mot de passe
-    const hashedPassword = await hashPassword(mot_de_passe)
+    const hashedPassword = await hashPassword(motDePasse)
 
     const utilisateur = await prisma.utilisateur.create({
       data: {
         nom,
         email,
-        mot_de_passe: hashedPassword
+        mot_de_passe: hashedPassword,
+        role: role || 'USER'
       },
       select: {
         id_utilisateur: true,
@@ -69,20 +80,14 @@ export async function POST(request: NextRequest) {
       }
     })
 
-    return NextResponse.json(utilisateur, { status: 201 })
+    return apiSuccess(utilisateur, 'Utilisateur créé avec succès', 201)
   } catch (error: any) {
     console.error('Erreur POST /api/utilisateurs:', error)
     
     if (error.code === 'P2002') {
-      return NextResponse.json(
-        { error: 'Un utilisateur avec cet email existe déjà' },
-        { status: 409 }
-      )
+      return apiError('Un utilisateur avec cet email existe déjà', 409)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de la création de l\'utilisateur' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la création de l\'utilisateur', 500)
   }
 }

@@ -1,4 +1,4 @@
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { apiError } from './api-response';
 import { formatZodErrors } from './validations';
@@ -10,7 +10,7 @@ import { formatZodErrors } from './validations';
 export async function validateRequestBody<T>(
   request: NextRequest,
   schema: z.ZodSchema<T>
-): Promise<{ success: true; data: T } | { success: false; response: Response }> {
+): Promise<{ success: true; data: T } | { success: false; response: NextResponse }> {
   try {
     const body = await request.json();
     const result = schema.safeParse(body);
@@ -39,7 +39,7 @@ export async function validateRequestBody<T>(
 export function validateSearchParams<T>(
   searchParams: URLSearchParams,
   schema: z.ZodSchema<T>
-): { success: true; data: T } | { success: false; response: Response } {
+): { success: true; data: T } | { success: false; response: NextResponse } {
   const params = Object.fromEntries(searchParams.entries());
   const result = schema.safeParse(params);
 
@@ -61,7 +61,7 @@ export function validateSearchParams<T>(
 export function validateRouteParams<T>(
   params: Record<string, string | string[]>,
   schema: z.ZodSchema<T>
-): { success: true; data: T } | { success: false; response: Response } {
+): { success: true; data: T } | { success: false; response: NextResponse } {
   const result = schema.safeParse(params);
 
   if (!result.success) {
