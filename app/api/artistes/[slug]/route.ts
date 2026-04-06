@@ -8,11 +8,13 @@ import { apiSuccess, apiError } from '@/lib/api-response'
 // GET /api/artistes/[slug] - Récupérer un artiste par slug (PUBLIC)
 export async function GET(
   request: NextRequest,
-  { params }: { params: { slug: string } }
+  { params }: { params: Promise<{ slug: string }> }
 ) {
   try {
+    const { slug } = await params
+    
     // Validation des paramètres de route
-    const validation = validateRouteParams(params, slugParamSchema)
+    const validation = validateRouteParams({ slug }, slugParamSchema)
     if (validation.success === false) {
       return validation.response
     }
@@ -52,11 +54,13 @@ export async function GET(
 // PUT /api/artistes/[slug] - Mettre à jour un artiste (ADMIN ONLY)
 export const PUT = withAdmin(async (
   request: NextRequest,
-  { params }: { params: { slug: string } }
+  { params }: { params: Promise<{ slug: string }> }
 ) => {
   try {
+    const { slug } = await params
+    
     // Validation des paramètres de route
-    const paramsValidation = validateRouteParams(params, slugParamSchema)
+    const paramsValidation = validateRouteParams({ slug }, slugParamSchema)
     if (paramsValidation.success === false) {
       return paramsValidation.response
     }
@@ -95,11 +99,13 @@ export const PUT = withAdmin(async (
 // DELETE /api/artistes/[slug] - Supprimer un artiste (ADMIN ONLY)
 export const DELETE = withAdmin(async (
   request: NextRequest,
-  { params }: { params: { slug: string } }
+  { params }: { params: Promise<{ slug: string }> }
 ) => {
   try {
+    const { slug } = await params
+    
     // Validation des paramètres de route
-    const validation = validateRouteParams(params, slugParamSchema)
+    const validation = validateRouteParams({ slug }, slugParamSchema)
     if (validation.success === false) {
       return validation.response
     }
