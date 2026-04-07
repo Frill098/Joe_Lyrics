@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { withAdmin } from '@/lib/auth-middleware'
+import { chansonUpdateSchema, slugParamSchema } from '@/lib/validations'
+import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
+import { apiSuccess, apiError } from '@/lib/api-response'
 
 // GET /api/chansons/[slug] - Récupérer une chanson par slug (PUBLIC)
 export async function GET(
@@ -8,8 +11,14 @@ export async function GET(
   { params }: { params: { slug: string } }
 ) {
   try {
+    // Validation des paramètres de route
+    const validation = validateRouteParams(params, slugParamSchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
     const chanson = await prisma.chanson.findUnique({
-      where: { slug: params.slug },
+      where: { slug: validation.data.slug },
       include: {
         artiste: true,
         album: true,
@@ -31,19 +40,13 @@ export async function GET(
     })
 
     if (!chanson) {
-      return NextResponse.json(
-        { error: 'Chanson non trouvée' },
-        { status: 404 }
-      )
+      return apiError('Chanson non trouvée', 404)
     }
 
-    return NextResponse.json(chanson)
+    return apiSuccess(chanson)
   } catch (error) {
     console.error('Erreur GET /api/chansons/[slug]:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors de la récupération de la chanson' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la récupération de la chanson', 500)
   }
 }
 
@@ -53,47 +56,40 @@ export const PUT = withAdmin(async (
   { params }: { params: { slug: string } }
 ) => {
   try {
-    const body = await request.json()
-    const { titre, slug, id_album, youtube_url, lyrics_synchronises, est_single } = body
+    // Validation des paramètres de route
+    const paramsValidation = validateRouteParams(params, slugParamSchema)
+    if (paramsValidation.success === false) {
+      return paramsValidation.response
+    }
+
+    // Validation du corps de la requête
+    const bodyValidation = await validateRequestBody(request, chansonUpdateSchema)
+    if (bodyValidation.success === false) {
+      return bodyValidation.response
+    }
 
     const chanson = await prisma.chanson.update({
-      where: { slug: params.slug },
-      data: {
-        ...(titre && { titre }),
-        ...(slug && { slug }),
-        ...(id_album !== undefined && { id_album }),
-        ...(youtube_url !== undefined && { youtube_url }),
-        ...(lyrics_synchronises !== undefined && { lyrics_synchronises }),
-        ...(est_single !== undefined && { est_single })
-      },
+      where: { slug: paramsValidation.data.slug },
+      data: bodyValidation.data,
       include: {
         artiste: true,
         album: true
       }
     })
 
-    return NextResponse.json(chanson)
+    return apiSuccess(chanson, 'Chanson mise à jour avec succès')
   } catch (error: any) {
     console.error('Erreur PUT /api/chansons/[slug]:', error)
     
     if (error.code === 'P2025') {
-      return NextResponse.json(
-        { error: 'Chanson non trouvée' },
-        { status: 404 }
-      )
+      return apiError('Chanson non trouvée', 404)
     }
 
     if (error.code === 'P2002') {
-      return NextResponse.json(
-        { error: 'Une chanson avec ce slug existe déjà' },
-        { status: 409 }
-      )
+      return apiError('Une chanson avec ce slug existe déjà', 409)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de la mise à jour de la chanson' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la mise à jour de la chanson', 500)
   }
 })
 
@@ -103,24 +99,24 @@ export const DELETE = withAdmin(async (
   { params }: { params: { slug: string } }
 ) => {
   try {
+    // Validation des paramètres de route
+    const validation = validateRouteParams(params, slugParamSchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
     await prisma.chanson.delete({
-      where: { slug: params.slug }
+      where: { slug: validation.data.slug }
     })
 
-    return NextResponse.json({ message: 'Chanson supprimée avec succès' })
+    return apiSuccess({ message: 'Chanson supprimée avec succès' })
   } catch (error: any) {
     console.error('Erreur DELETE /api/chansons/[slug]:', error)
     
     if (error.code === 'P2025') {
-      return NextResponse.json(
-        { error: 'Chanson non trouvée' },
-        { status: 404 }
-      )
+      return apiError('Chanson non trouvée', 404)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de la suppression de la chanson' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la suppression de la chanson', 500)
   }
 })

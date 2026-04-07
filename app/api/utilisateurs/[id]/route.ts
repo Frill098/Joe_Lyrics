@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth, canModifyResource } from '@/lib/auth-middleware'
 import { hashPassword } from '@/lib/password'
+import { utilisateurUpdateWithPasswordSchema, idParamSchema } from '@/lib/validations'
+import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
+import { apiSuccess, apiError } from '@/lib/api-response'
 
 // GET /api/utilisateurs/[id] - Récupérer un utilisateur par ID (OWNER OR ADMIN)
 export async function GET(
@@ -11,18 +14,24 @@ export async function GET(
   // Vérifier l'authentification
   const auth = await requireAuth()
   if (!auth.authenticated) {
-    return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
-  }
-
-  // Vérifier les permissions
-  const canView = await canModifyResource(parseInt(params.id))
-  if (!canView) {
-    return NextResponse.json({ error: 'Accès refusé' }, { status: 403 })
+    return apiError('Non authentifié', 401)
   }
 
   try {
+    // Validation des paramètres de route
+    const validation = validateRouteParams(params, idParamSchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
+    // Vérifier les permissions
+    const canView = await canModifyResource(validation.data.id)
+    if (!canView) {
+      return apiError('Accès refusé', 403)
+    }
+
     const utilisateur = await prisma.utilisateur.findUnique({
-      where: { id_utilisateur: parseInt(params.id) },
+      where: { id_utilisateur: validation.data.id },
       select: {
         id_utilisateur: true,
         nom: true,
@@ -59,19 +68,13 @@ export async function GET(
     })
 
     if (!utilisateur) {
-      return NextResponse.json(
-        { error: 'Utilisateur non trouvé' },
-        { status: 404 }
-      )
+      return apiError('Utilisateur non trouvé', 404)
     }
 
-    return NextResponse.json(utilisateur)
+    return apiSuccess(utilisateur)
   } catch (error) {
     console.error('Erreur GET /api/utilisateurs/[id]:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors de la récupération de l\'utilisateur' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la récupération de l\'utilisateur', 500)
   }
 }
 
@@ -83,29 +86,37 @@ export async function PUT(
   // Vérifier l'authentification
   const auth = await requireAuth()
   if (!auth.authenticated) {
-    return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
-  }
-
-  // Vérifier les permissions
-  const canModify = await canModifyResource(parseInt(params.id))
-  if (!canModify) {
-    return NextResponse.json({ error: 'Accès refusé' }, { status: 403 })
+    return apiError('Non authentifié', 401)
   }
 
   try {
-    const body = await request.json()
-    const { nom, email, mot_de_passe } = body
+    // Validation des paramètres de route
+    const paramsValidation = validateRouteParams(params, idParamSchema)
+    if (paramsValidation.success === false) {
+      return paramsValidation.response
+    }
 
-    const data: any = {}
-    if (nom) data.nom = nom
-    if (email) data.email = email
-    if (mot_de_passe) {
-      // Hasher le nouveau mot de passe
-      data.mot_de_passe = await hashPassword(mot_de_passe)
+    // Vérifier les permissions
+    const canModify = await canModifyResource(paramsValidation.data.id)
+    if (!canModify) {
+      return apiError('Accès refusé', 403)
+    }
+
+    // Validation du corps de la requête
+    const bodyValidation = await validateRequestBody(request, utilisateurUpdateWithPasswordSchema)
+    if (bodyValidation.success === false) {
+      return bodyValidation.response
+    }
+
+    const { motDePasse, ...rest } = bodyValidation.data
+    const data: any = { ...rest }
+    
+    if (motDePasse) {
+      data.mot_de_passe = await hashPassword(motDePasse)
     }
 
     const utilisateur = await prisma.utilisateur.update({
-      where: { id_utilisateur: parseInt(params.id) },
+      where: { id_utilisateur: paramsValidation.data.id },
       data,
       select: {
         id_utilisateur: true,
@@ -116,28 +127,19 @@ export async function PUT(
       }
     })
 
-    return NextResponse.json(utilisateur)
+    return apiSuccess(utilisateur, 'Utilisateur mis à jour avec succès')
   } catch (error: any) {
     console.error('Erreur PUT /api/utilisateurs/[id]:', error)
     
     if (error.code === 'P2025') {
-      return NextResponse.json(
-        { error: 'Utilisateur non trouvé' },
-        { status: 404 }
-      )
+      return apiError('Utilisateur non trouvé', 404)
     }
 
     if (error.code === 'P2002') {
-      return NextResponse.json(
-        { error: 'Cet email est déjà utilisé' },
-        { status: 409 }
-      )
+      return apiError('Cet email est déjà utilisé', 409)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de la mise à jour de l\'utilisateur' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la mise à jour de l\'utilisateur', 500)
   }
 }
 
@@ -149,34 +151,34 @@ export async function DELETE(
   // Vérifier l'authentification
   const auth = await requireAuth()
   if (!auth.authenticated) {
-    return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
-  }
-
-  // Vérifier les permissions
-  const canModify = await canModifyResource(parseInt(params.id))
-  if (!canModify) {
-    return NextResponse.json({ error: 'Accès refusé' }, { status: 403 })
+    return apiError('Non authentifié', 401)
   }
 
   try {
+    // Validation des paramètres de route
+    const validation = validateRouteParams(params, idParamSchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
+    // Vérifier les permissions
+    const canModify = await canModifyResource(validation.data.id)
+    if (!canModify) {
+      return apiError('Accès refusé', 403)
+    }
+
     await prisma.utilisateur.delete({
-      where: { id_utilisateur: parseInt(params.id) }
+      where: { id_utilisateur: validation.data.id }
     })
 
-    return NextResponse.json({ message: 'Utilisateur supprimé avec succès' })
+    return apiSuccess({ message: 'Utilisateur supprimé avec succès' })
   } catch (error: any) {
     console.error('Erreur DELETE /api/utilisateurs/[id]:', error)
     
     if (error.code === 'P2025') {
-      return NextResponse.json(
-        { error: 'Utilisateur non trouvé' },
-        { status: 404 }
-      )
+      return apiError('Utilisateur non trouvé', 404)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de la suppression de l\'utilisateur' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la suppression de l\'utilisateur', 500)
   }
 }

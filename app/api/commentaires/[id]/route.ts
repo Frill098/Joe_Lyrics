@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth, canModifyResource } from '@/lib/auth-middleware'
+import { commentaireUpdateSchema, idParamSchema } from '@/lib/validations'
+import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
+import { apiSuccess, apiError } from '@/lib/api-response'
 
 // GET /api/commentaires/[id] - Récupérer un commentaire par ID (PUBLIC)
 export async function GET(
@@ -8,8 +11,14 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
+    // Validation des paramètres de route
+    const validation = validateRouteParams(params, idParamSchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
     const commentaire = await prisma.commentaire.findUnique({
-      where: { id_commentaire: parseInt(params.id) },
+      where: { id_commentaire: validation.data.id },
       include: {
         utilisateur: {
           select: {
@@ -28,19 +37,13 @@ export async function GET(
     })
 
     if (!commentaire) {
-      return NextResponse.json(
-        { error: 'Commentaire non trouvé' },
-        { status: 404 }
-      )
+      return apiError('Commentaire non trouvé', 404)
     }
 
-    return NextResponse.json(commentaire)
+    return apiSuccess(commentaire)
   } catch (error) {
     console.error('Erreur GET /api/commentaires/[id]:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors de la récupération du commentaire' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la récupération du commentaire', 500)
   }
 }
 
@@ -52,38 +55,40 @@ export async function PUT(
   // Vérifier l'authentification
   const auth = await requireAuth()
   if (!auth.authenticated) {
-    return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
+    return apiError('Non authentifié', 401)
   }
 
   try {
+    // Validation des paramètres de route
+    const paramsValidation = validateRouteParams(params, idParamSchema)
+    if (paramsValidation.success === false) {
+      return paramsValidation.response
+    }
+
     // Récupérer le commentaire
     const commentaire = await prisma.commentaire.findUnique({
-      where: { id_commentaire: parseInt(params.id) }
+      where: { id_commentaire: paramsValidation.data.id }
     })
 
     if (!commentaire) {
-      return NextResponse.json({ error: 'Commentaire non trouvé' }, { status: 404 })
+      return apiError('Commentaire non trouvé', 404)
     }
 
     // Vérifier les permissions
     const canModify = await canModifyResource(commentaire.id_utilisateur)
     if (!canModify) {
-      return NextResponse.json({ error: 'Accès refusé' }, { status: 403 })
+      return apiError('Accès refusé', 403)
     }
 
-    const body = await request.json()
-    const { contenu } = body
-
-    if (!contenu) {
-      return NextResponse.json(
-        { error: 'Le contenu est requis' },
-        { status: 400 }
-      )
+    // Validation du corps de la requête
+    const bodyValidation = await validateRequestBody(request, commentaireUpdateSchema)
+    if (bodyValidation.success === false) {
+      return bodyValidation.response
     }
 
     const updated = await prisma.commentaire.update({
-      where: { id_commentaire: parseInt(params.id) },
-      data: { contenu },
+      where: { id_commentaire: paramsValidation.data.id },
+      data: bodyValidation.data,
       include: {
         utilisateur: {
           select: {
@@ -94,14 +99,10 @@ export async function PUT(
       }
     })
 
-    return NextResponse.json(updated)
+    return apiSuccess(updated, 'Commentaire mis à jour avec succès')
   } catch (error: any) {
     console.error('Erreur PUT /api/commentaires/[id]:', error)
-    
-    return NextResponse.json(
-      { error: 'Erreur lors de la mise à jour du commentaire' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la mise à jour du commentaire', 500)
   }
 }
 
@@ -113,36 +114,38 @@ export async function DELETE(
   // Vérifier l'authentification
   const auth = await requireAuth()
   if (!auth.authenticated) {
-    return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
+    return apiError('Non authentifié', 401)
   }
 
   try {
+    // Validation des paramètres de route
+    const validation = validateRouteParams(params, idParamSchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
     // Récupérer le commentaire
     const commentaire = await prisma.commentaire.findUnique({
-      where: { id_commentaire: parseInt(params.id) }
+      where: { id_commentaire: validation.data.id }
     })
 
     if (!commentaire) {
-      return NextResponse.json({ error: 'Commentaire non trouvé' }, { status: 404 })
+      return apiError('Commentaire non trouvé', 404)
     }
 
     // Vérifier les permissions
     const canModify = await canModifyResource(commentaire.id_utilisateur)
     if (!canModify) {
-      return NextResponse.json({ error: 'Accès refusé' }, { status: 403 })
+      return apiError('Accès refusé', 403)
     }
 
     await prisma.commentaire.delete({
-      where: { id_commentaire: parseInt(params.id) }
+      where: { id_commentaire: validation.data.id }
     })
 
-    return NextResponse.json({ message: 'Commentaire supprimé avec succès' })
+    return apiSuccess({ message: 'Commentaire supprimé avec succès' })
   } catch (error: any) {
     console.error('Erreur DELETE /api/commentaires/[id]:', error)
-    
-    return NextResponse.json(
-      { error: 'Erreur lors de la suppression du commentaire' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la suppression du commentaire', 500)
   }
 }

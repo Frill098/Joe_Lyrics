@@ -2,33 +2,58 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { parseLyrics, lyricsToJSON } from '@/lib/lyrics-parser'
 import { withAdmin } from '@/lib/auth-middleware'
+import { apiSuccess, apiError } from '@/lib/api-response'
+import { z } from 'zod'
+
+const lyricsUploadSchema = z.object({
+  file: z.instanceof(File).refine(
+    (file) => file.type === 'text/plain' || file.name.endsWith('.txt'),
+    "Le fichier doit être au format .txt"
+  ).refine(
+    (file) => file.size <= 1024 * 1024, // 1MB
+    "Le fichier ne doit pas dépasser 1MB"
+  ),
+  chanson_id: z.string().regex(/^\d+$/, "L'ID de la chanson doit être un nombre").transform(Number),
+  file_url: z.string().url("URL du fichier invalide"),
+  file_path: z.string().min(1, "Le chemin du fichier est requis"),
+})
 
 // POST /api/lyrics/upload - Upload et parser un fichier lyrics (ADMIN ONLY)
 export const POST = withAdmin(async (request: NextRequest) => {
   try {
     const formData = await request.formData()
     const file = formData.get('file') as File
-    const chansonId = formData.get('chanson_id') as string
-    const fileUrl = formData.get('file_url') as string // URL du fichier uploadé sur Supabase
-    const filePath = formData.get('file_path') as string
+    const chanson_id = formData.get('chanson_id') as string
+    const file_url = formData.get('file_url') as string
+    const file_path = formData.get('file_path') as string
 
-    if (!file || !chansonId || !fileUrl || !filePath) {
-      return NextResponse.json(
-        { error: 'Fichier, chanson_id, file_url et file_path requis' },
-        { status: 400 }
-      )
+    // Validation manuelle car FormData
+    if (!file || !chanson_id || !file_url || !file_path) {
+      return apiError('Fichier, chanson_id, file_url et file_path requis', 400)
+    }
+
+    // Valider le fichier
+    if (file.type !== 'text/plain' && !file.name.endsWith('.txt')) {
+      return apiError('Le fichier doit être au format .txt', 400)
+    }
+
+    if (file.size > 1024 * 1024) {
+      return apiError('Le fichier ne doit pas dépasser 1MB', 400)
+    }
+
+    // Valider chanson_id
+    const chansonIdNum = parseInt(chanson_id)
+    if (isNaN(chansonIdNum)) {
+      return apiError('L\'ID de la chanson doit être un nombre', 400)
     }
 
     // Vérifier que la chanson existe
     const chanson = await prisma.chanson.findUnique({
-      where: { id_chanson: parseInt(chansonId) }
+      where: { id_chanson: chansonIdNum }
     })
 
     if (!chanson) {
-      return NextResponse.json(
-        { error: 'Chanson non trouvée' },
-        { status: 404 }
-      )
+      return apiError('Chanson non trouvée', 404)
     }
 
     // Lire le contenu du fichier
@@ -42,16 +67,13 @@ export const POST = withAdmin(async (request: NextRequest) => {
 
     // Mettre à jour la chanson avec les lyrics synchronisées
     const updatedChanson = await prisma.chanson.update({
-      where: { id_chanson: parseInt(chansonId) },
+      where: { id_chanson: chansonIdNum },
       data: {
         lyrics_synchronises: lyricsJSON,
-        // Stocker aussi l'URL du fichier original
-        // On peut ajouter un champ dans le schéma ou utiliser un JSON
       }
     })
 
-    return NextResponse.json({
-      success: true,
+    return apiSuccess({
       chanson: updatedChanson,
       parsed: {
         format: parsed.format,
@@ -59,18 +81,15 @@ export const POST = withAdmin(async (request: NextRequest) => {
         preview: parsed.lines.slice(0, 5)
       },
       file: {
-        url: fileUrl,
-        path: filePath,
+        url: file_url,
+        path: file_path,
         name: file.name,
         size: file.size,
         type: file.type
       }
-    })
+    }, 'Lyrics uploadées avec succès')
   } catch (error: any) {
     console.error('Erreur upload lyrics:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors de l\'upload des lyrics' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de l\'upload des lyrics', 500)
   }
 })

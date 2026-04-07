@@ -1,18 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { withAdmin } from '@/lib/auth-middleware'
+import { evenementSchema, evenementQuerySchema } from '@/lib/validations'
+import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
+import { apiSuccess, apiError } from '@/lib/api-response'
 
 // GET /api/evenements - Liste tous les événements (PUBLIC)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const limit = searchParams.get('limit')
-    const artisteId = searchParams.get('artiste_id')
-    const aVenir = searchParams.get('a_venir')
+    
+    // Validation des paramètres de recherche
+    const validation = validateSearchParams(searchParams, evenementQuerySchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
+    const { limit, artiste_id, a_venir } = validation.data
 
     const where: any = {}
 
-    if (aVenir === 'true') {
+    if (a_venir === 'true') {
       where.date_evenement = {
         gte: new Date()
       }
@@ -23,40 +31,35 @@ export async function GET(request: NextRequest) {
       include: {
         artistes: true
       },
-      take: limit ? parseInt(limit) : undefined,
+      take: limit,
       orderBy: { date_evenement: 'asc' }
     })
 
     // Filtrer par artiste si nécessaire
     let evenementsFiltres = evenements
-    if (artisteId) {
+    if (artiste_id) {
       evenementsFiltres = evenements.filter(evt =>
-        evt.artistes.some(a => a.id_artiste === parseInt(artisteId))
+        evt.artistes.some(a => a.id_artiste === artiste_id)
       )
     }
 
-    return NextResponse.json(evenementsFiltres)
+    return apiSuccess(evenementsFiltres)
   } catch (error) {
     console.error('Erreur GET /api/evenements:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors de la récupération des événements' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la récupération des événements', 500)
   }
 }
 
 // POST /api/evenements - Créer un nouvel événement (ADMIN ONLY)
 export const POST = withAdmin(async (request: NextRequest) => {
   try {
-    const body = await request.json()
-    const { titre, description, date_evenement, lieu, affiche, artiste_ids } = body
-
-    if (!titre || !date_evenement || !lieu) {
-      return NextResponse.json(
-        { error: 'Le titre, la date et le lieu sont requis' },
-        { status: 400 }
-      )
+    // Validation avec Zod
+    const validation = await validateRequestBody(request, evenementSchema)
+    if (validation.success === false) {
+      return validation.response
     }
+
+    const { titre, description, date_evenement, lieu, affiche, artiste_ids } = validation.data
 
     const evenement = await prisma.evenement.create({
       data: {
@@ -76,20 +79,14 @@ export const POST = withAdmin(async (request: NextRequest) => {
       }
     })
 
-    return NextResponse.json(evenement, { status: 201 })
+    return apiSuccess(evenement, 'Événement créé avec succès', 201)
   } catch (error: any) {
     console.error('Erreur POST /api/evenements:', error)
     
     if (error.code === 'P2025') {
-      return NextResponse.json(
-        { error: 'Un ou plusieurs artistes spécifiés n\'existent pas' },
-        { status: 404 }
-      )
+      return apiError('Un ou plusieurs artistes spécifiés n\'existent pas', 404)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de la création de l\'événement' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la création de l\'événement', 500)
   }
 })

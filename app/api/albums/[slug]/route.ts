@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { withAdmin } from '@/lib/auth-middleware'
+import { albumUpdateSchema, slugParamSchema } from '@/lib/validations'
+import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
+import { apiSuccess, apiError } from '@/lib/api-response'
 
 // GET /api/albums/[slug] - Récupérer un album par slug (PUBLIC)
 export async function GET(
@@ -8,8 +11,14 @@ export async function GET(
   { params }: { params: { slug: string } }
 ) {
   try {
+    // Validation des paramètres de route
+    const validation = validateRouteParams(params, slugParamSchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
     const album = await prisma.album.findUnique({
-      where: { slug: params.slug },
+      where: { slug: validation.data.slug },
       include: {
         artiste: true,
         chansons: {
@@ -19,19 +28,13 @@ export async function GET(
     })
 
     if (!album) {
-      return NextResponse.json(
-        { error: 'Album non trouvé' },
-        { status: 404 }
-      )
+      return apiError('Album non trouvé', 404)
     }
 
-    return NextResponse.json(album)
+    return apiSuccess(album)
   } catch (error) {
     console.error('Erreur GET /api/albums/[slug]:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors de la récupération de l\'album' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la récupération de l\'album', 500)
   }
 }
 
@@ -41,45 +44,39 @@ export const PUT = withAdmin(async (
   { params }: { params: { slug: string } }
 ) => {
   try {
-    const body = await request.json()
-    const { titre, slug, annee_sortie, couverture, description } = body
+    // Validation des paramètres de route
+    const paramsValidation = validateRouteParams(params, slugParamSchema)
+    if (paramsValidation.success === false) {
+      return paramsValidation.response
+    }
+
+    // Validation du corps de la requête
+    const bodyValidation = await validateRequestBody(request, albumUpdateSchema)
+    if (bodyValidation.success === false) {
+      return bodyValidation.response
+    }
 
     const album = await prisma.album.update({
-      where: { slug: params.slug },
-      data: {
-        ...(titre && { titre }),
-        ...(slug && { slug }),
-        ...(annee_sortie && { annee_sortie }),
-        ...(couverture !== undefined && { couverture }),
-        ...(description !== undefined && { description })
-      },
+      where: { slug: paramsValidation.data.slug },
+      data: bodyValidation.data,
       include: {
         artiste: true
       }
     })
 
-    return NextResponse.json(album)
+    return apiSuccess(album, 'Album mis à jour avec succès')
   } catch (error: any) {
     console.error('Erreur PUT /api/albums/[slug]:', error)
     
     if (error.code === 'P2025') {
-      return NextResponse.json(
-        { error: 'Album non trouvé' },
-        { status: 404 }
-      )
+      return apiError('Album non trouvé', 404)
     }
 
     if (error.code === 'P2002') {
-      return NextResponse.json(
-        { error: 'Un album avec ce slug existe déjà' },
-        { status: 409 }
-      )
+      return apiError('Un album avec ce slug existe déjà', 409)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de la mise à jour de l\'album' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la mise à jour de l\'album', 500)
   }
 })
 
@@ -89,24 +86,24 @@ export const DELETE = withAdmin(async (
   { params }: { params: { slug: string } }
 ) => {
   try {
+    // Validation des paramètres de route
+    const validation = validateRouteParams(params, slugParamSchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
     await prisma.album.delete({
-      where: { slug: params.slug }
+      where: { slug: validation.data.slug }
     })
 
-    return NextResponse.json({ message: 'Album supprimé avec succès' })
+    return apiSuccess({ message: 'Album supprimé avec succès' })
   } catch (error: any) {
     console.error('Erreur DELETE /api/albums/[slug]:', error)
     
     if (error.code === 'P2025') {
-      return NextResponse.json(
-        { error: 'Album non trouvé' },
-        { status: 404 }
-      )
+      return apiError('Album non trouvé', 404)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de la suppression de l\'album' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la suppression de l\'album', 500)
   }
 })

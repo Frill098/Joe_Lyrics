@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { lyricsFromJSON, generateLRCFile } from '@/lib/lyrics-parser'
+import { idParamSchema } from '@/lib/validations'
+import { validateRouteParams, validateSearchParams } from '@/lib/validation-utils'
+import { apiError } from '@/lib/api-response'
+import { z } from 'zod'
+
+const lyricsDownloadQuerySchema = z.object({
+  format: z.enum(['lrc', 'txt', 'json'], { errorMap: () => ({ message: 'Le format doit être "lrc", "txt" ou "json"' }) }).default('lrc'),
+})
 
 // GET /api/lyrics/download/[chansonId] - Télécharger les lyrics au format LRC
 export async function GET(
@@ -8,11 +16,23 @@ export async function GET(
   { params }: { params: { chansonId: string } }
 ) {
   try {
+    // Validation des paramètres de route
+    const paramsValidation = validateRouteParams({ id: params.chansonId }, idParamSchema)
+    if (paramsValidation.success === false) {
+      return paramsValidation.response
+    }
+
+    // Validation des paramètres de recherche
     const { searchParams } = new URL(request.url)
-    const format = searchParams.get('format') || 'lrc' // lrc, txt, json
+    const queryValidation = validateSearchParams(searchParams, lyricsDownloadQuerySchema)
+    if (queryValidation.success === false) {
+      return queryValidation.response
+    }
+
+    const { format } = queryValidation.data
 
     const chanson = await prisma.chanson.findUnique({
-      where: { id_chanson: parseInt(params.chansonId) },
+      where: { id_chanson: paramsValidation.data.id },
       select: {
         titre: true,
         slug: true,
@@ -26,17 +46,11 @@ export async function GET(
     })
 
     if (!chanson) {
-      return NextResponse.json(
-        { error: 'Chanson non trouvée' },
-        { status: 404 }
-      )
+      return apiError('Chanson non trouvée', 404)
     }
 
     if (!chanson.lyrics_synchronises) {
-      return NextResponse.json(
-        { error: 'Aucune parole disponible pour cette chanson' },
-        { status: 404 }
-      )
+      return apiError('Aucune parole disponible pour cette chanson', 404)
     }
 
     const lines = lyricsFromJSON(chanson.lyrics_synchronises)
@@ -92,15 +106,9 @@ export async function GET(
       })
     }
 
-    return NextResponse.json(
-      { error: 'Format non supporté. Utilisez: lrc, txt ou json' },
-      { status: 400 }
-    )
+    return apiError('Format non supporté. Utilisez: lrc, txt ou json', 400)
   } catch (error) {
     console.error('Erreur download lyrics:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors du téléchargement des lyrics' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors du téléchargement des lyrics', 500)
   }
 }

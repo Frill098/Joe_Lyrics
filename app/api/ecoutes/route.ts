@@ -1,23 +1,38 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { withAuth } from '@/lib/auth-middleware'
+import { ecouteSchema } from '@/lib/validations'
+import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
+import { apiSuccess, apiError } from '@/lib/api-response'
+import { z } from 'zod'
+
+const ecouteQuerySchema = z.object({
+  utilisateur_id: z.string().regex(/^\d+$/).transform(Number).optional(),
+  chanson_id: z.string().regex(/^\d+$/).transform(Number).optional(),
+  limit: z.string().regex(/^\d+$/).transform(Number).optional(),
+})
 
 // GET /api/ecoutes - Liste les écoutes (PUBLIC)
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    const utilisateurId = searchParams.get('utilisateur_id')
-    const chansonId = searchParams.get('chanson_id')
-    const limit = searchParams.get('limit')
+    
+    // Validation des paramètres de recherche
+    const validation = validateSearchParams(searchParams, ecouteQuerySchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
+    const { utilisateur_id, chanson_id, limit } = validation.data
 
     const where: any = {}
     
-    if (utilisateurId) {
-      where.id_utilisateur = parseInt(utilisateurId)
+    if (utilisateur_id) {
+      where.id_utilisateur = utilisateur_id
     }
     
-    if (chansonId) {
-      where.id_chanson = parseInt(chansonId)
+    if (chanson_id) {
+      where.id_chanson = chanson_id
     }
 
     const ecoutes = await prisma.ecoute.findMany({
@@ -40,32 +55,27 @@ export async function GET(request: NextRequest) {
           }
         }
       },
-      take: limit ? parseInt(limit) : undefined,
+      take: limit,
       orderBy: { date_ecoute: 'desc' }
     })
 
-    return NextResponse.json(ecoutes)
+    return apiSuccess(ecoutes)
   } catch (error) {
     console.error('Erreur GET /api/ecoutes:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors de la récupération des écoutes' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la récupération des écoutes', 500)
   }
 }
 
 // POST /api/ecoutes - Enregistrer une écoute (AUTH REQUIRED)
 export const POST = withAuth(async (request: NextRequest) => {
   try {
-    const body = await request.json()
-    const { id_utilisateur, id_chanson } = body
-
-    if (!id_utilisateur || !id_chanson) {
-      return NextResponse.json(
-        { error: 'L\'ID utilisateur et l\'ID chanson sont requis' },
-        { status: 400 }
-      )
+    // Validation avec Zod
+    const validation = await validateRequestBody(request, ecouteSchema)
+    if (validation.success === false) {
+      return validation.response
     }
+
+    const { id_utilisateur, id_chanson } = validation.data
 
     const ecoute = await prisma.ecoute.create({
       data: {
@@ -82,20 +92,14 @@ export const POST = withAuth(async (request: NextRequest) => {
       }
     })
 
-    return NextResponse.json(ecoute, { status: 201 })
+    return apiSuccess(ecoute, 'Écoute enregistrée avec succès', 201)
   } catch (error: any) {
     console.error('Erreur POST /api/ecoutes:', error)
     
     if (error.code === 'P2003') {
-      return NextResponse.json(
-        { error: 'L\'utilisateur ou la chanson spécifié n\'existe pas' },
-        { status: 404 }
-      )
+      return apiError('L\'utilisateur ou la chanson spécifié n\'existe pas', 404)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de l\'enregistrement de l\'écoute' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de l\'enregistrement de l\'écoute', 500)
   }
 })

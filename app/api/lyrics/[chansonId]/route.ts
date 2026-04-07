@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { lyricsFromJSON } from '@/lib/lyrics-parser'
 import { withAdmin } from '@/lib/auth-middleware'
+import { idParamSchema } from '@/lib/validations'
+import { validateRouteParams } from '@/lib/validation-utils'
+import { apiSuccess, apiError } from '@/lib/api-response'
 
 // GET /api/lyrics/[chansonId] - Récupérer les lyrics d'une chanson (PUBLIC)
 export async function GET(
@@ -9,8 +12,14 @@ export async function GET(
   { params }: { params: { chansonId: string } }
 ) {
   try {
+    // Validation des paramètres de route
+    const validation = validateRouteParams({ id: params.chansonId }, idParamSchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
     const chanson = await prisma.chanson.findUnique({
-      where: { id_chanson: parseInt(params.chansonId) },
+      where: { id_chanson: validation.data.id },
       select: {
         id_chanson: true,
         titre: true,
@@ -27,10 +36,7 @@ export async function GET(
     })
 
     if (!chanson) {
-      return NextResponse.json(
-        { error: 'Chanson non trouvée' },
-        { status: 404 }
-      )
+      return apiError('Chanson non trouvée', 404)
     }
 
     // Parser les lyrics depuis JSON
@@ -38,7 +44,7 @@ export async function GET(
       ? lyricsFromJSON(chanson.lyrics_synchronises)
       : []
 
-    return NextResponse.json({
+    return apiSuccess({
       chanson: {
         id: chanson.id_chanson,
         titre: chanson.titre,
@@ -54,10 +60,7 @@ export async function GET(
     })
   } catch (error) {
     console.error('Erreur GET lyrics:', error)
-    return NextResponse.json(
-      { error: 'Erreur lors de la récupération des lyrics' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la récupération des lyrics', 500)
   }
 }
 
@@ -67,30 +70,27 @@ export const DELETE = withAdmin(async (
   { params }: { params: { chansonId: string } }
 ) => {
   try {
+    // Validation des paramètres de route
+    const validation = validateRouteParams({ id: params.chansonId }, idParamSchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
     await prisma.chanson.update({
-      where: { id_chanson: parseInt(params.chansonId) },
+      where: { id_chanson: validation.data.id },
       data: {
         lyrics_synchronises: null
       }
     })
 
-    return NextResponse.json({
-      success: true,
-      message: 'Lyrics supprimées avec succès'
-    })
+    return apiSuccess({ message: 'Lyrics supprimées avec succès' })
   } catch (error: any) {
     console.error('Erreur DELETE lyrics:', error)
 
     if (error.code === 'P2025') {
-      return NextResponse.json(
-        { error: 'Chanson non trouvée' },
-        { status: 404 }
-      )
+      return apiError('Chanson non trouvée', 404)
     }
 
-    return NextResponse.json(
-      { error: 'Erreur lors de la suppression des lyrics' },
-      { status: 500 }
-    )
+    return apiError('Erreur lors de la suppression des lyrics', 500)
   }
 })
