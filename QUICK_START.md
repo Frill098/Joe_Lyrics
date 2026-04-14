@@ -1,21 +1,13 @@
-# Quick Start - Backend API
+# 🚀 Démarrage Rapide - JoeLyrics
 
-## 🚀 Démarrage Rapide
+## Installation et Configuration
 
-### 1. Vérifier la configuration
+### 1. Cloner le projet
 
 ```bash
-# Vérifier que les variables d'environnement sont configurées
-cat .env
+git clone https://github.com/Frill098/Joe_Lyrics.git
+cd Joe_Lyrics
 ```
-
-Vous devriez voir :
-```
-DATABASE_URL="postgresql://..."
-DATABASE_URL_POOLER="postgresql://..."
-```
-
----
 
 ### 2. Installer les dépendances
 
@@ -23,210 +15,242 @@ DATABASE_URL_POOLER="postgresql://..."
 npm install
 ```
 
----
+### 3. Configurer les variables d'environnement
 
-### 3. Générer le client Prisma
-
-```bash
-npx prisma generate
-```
-
----
-
-### 4. Peupler la base de données
+Copiez le fichier `.env.example` vers `.env` et remplissez les valeurs :
 
 ```bash
-# Installer tsx pour exécuter le script de seed
-npm install -D tsx
-
-# Exécuter le seed
-npm run db:seed
+cp .env.example .env
 ```
 
-Cela va créer :
-- 3 utilisateurs (dont 1 admin)
-- 3 artistes (Youssoupha, Nekfeu, Orelsan)
-- 3 albums
-- 3 chansons
-- Commentaires, favoris, abonnements, écoutes
-- 2 articles
-- 2 événements
+Éditez `.env` avec vos informations :
 
----
+```env
+# Database
+DATABASE_URL="postgresql://user:password@localhost:5432/joe_lyrics"
+DATABASE_URL_POOLER="postgresql://user:password@localhost:6543/joe_lyrics?pgbouncer=true"
 
-### 5. Lancer le serveur
+# Supabase
+NEXT_PUBLIC_SUPABASE_URL="https://your-project.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY="your-anon-key"
+SUPABASE_SERVICE_ROLE_KEY="your-service-role-key"
+
+# NextAuth
+NEXTAUTH_URL="http://localhost:3000"
+NEXTAUTH_SECRET="generate-with-openssl-rand-base64-32"
+```
+
+### 4. Initialiser la base de données
+
+```bash
+# Créer les tables
+npm run db:push
+
+# Créer les comptes de test
+npm run seed:users
+```
+
+### 5. Lancer l'application
 
 ```bash
 npm run dev
 ```
 
-Le serveur démarre sur `http://localhost:3000`
+Ouvrez [http://localhost:3000](http://localhost:3000) dans votre navigateur.
 
 ---
 
-## ✅ Tester les API
+## 🔐 Identifiants de Test
 
-### Option 1 : Avec curl
+### Compte Utilisateur
+- **Email:** `user@joelyrics.com`
+- **Mot de passe:** `user123`
+- **Accès:** Dashboard utilisateur
 
-```bash
-# Tester l'API artistes
-curl http://localhost:3000/api/artistes
-
-# Tester un artiste spécifique
-curl http://localhost:3000/api/artistes/youssoupha
-
-# Tester les statistiques
-curl http://localhost:3000/api/stats?type=global
-```
+### Compte Admin
+- **Email:** `admin@joelyrics.com`
+- **Mot de passe:** `admin123`
+- **Accès:** Dashboard admin + toutes fonctionnalités
 
 ---
 
-### Option 2 : Avec REST Client (VS Code)
+## 📱 Pages Disponibles
 
-1. Installer l'extension "REST Client" dans VS Code
-2. Ouvrir le fichier `API_EXAMPLES.http`
-3. Cliquer sur "Send Request" au-dessus de chaque requête
+### Pages Publiques
+- `/` - Page d'accueil
+- `/artistes` - Liste des artistes avec filtres
+- `/chansons` - Chansons style Spotify
+- `/albums` - Albums organisés par année
+- `/actualites` - Articles et actualités
 
----
+### Pages d'Authentification
+- `/auth/login` - Connexion
+- `/auth/register` - Inscription
+- `/auth/forgot-password` - Mot de passe oublié
 
-### Option 3 : Avec Postman/Insomnia
-
-Importer les requêtes depuis `API_EXAMPLES.http`
-
----
-
-## 🔍 Explorer la base de données
-
-```bash
-# Ouvrir Prisma Studio
-npm run db:studio
-```
-
-Interface web sur `http://localhost:5555`
+### Pages Protégées
+- `/dashboard` - Dashboard utilisateur (nécessite connexion)
+- `/admin` - Dashboard admin (nécessite rôle admin)
 
 ---
 
-## 📊 Vérifier que tout fonctionne
+## 🧪 Tester l'Application
 
-### Test 1 : Liste des artistes
-```bash
-curl http://localhost:3000/api/artistes
-```
+### Test Rapide
 
-Réponse attendue : Array avec 3 artistes
+1. **Connexion utilisateur**
+   ```
+   http://localhost:3000/auth/login
+   Email: user@joelyrics.com
+   Mot de passe: user123
+   ```
 
----
+2. **Accès dashboard utilisateur**
+   ```
+   http://localhost:3000/dashboard
+   ```
 
-### Test 2 : Détails d'un artiste
-```bash
-curl http://localhost:3000/api/artistes/youssoupha
-```
+3. **Connexion admin**
+   ```
+   http://localhost:3000/auth/login
+   Email: admin@joelyrics.com
+   Mot de passe: admin123
+   ```
 
-Réponse attendue : Objet artiste avec albums et chansons
+4. **Accès dashboard admin**
+   ```
+   http://localhost:3000/admin
+   ```
 
----
+### Tests Complets
 
-### Test 3 : Statistiques globales
-```bash
-curl http://localhost:3000/api/stats?type=global
-```
-
-Réponse attendue : Objet avec totaux et tops
-
----
-
-### Test 4 : Créer un artiste
-```bash
-curl -X POST http://localhost:3000/api/artistes \
-  -H "Content-Type: application/json" \
-  -d '{
-    "nom": "Test Artiste",
-    "slug": "test-artiste",
-    "biographie": "Artiste de test"
-  }'
-```
-
-Réponse attendue : Artiste créé avec status 201
-
----
-
-## 🐛 Dépannage
-
-### Erreur : "Cannot find module '@prisma/client'"
-```bash
-npx prisma generate
-```
-
-### Erreur : "Database connection failed"
-Vérifier les variables d'environnement dans `.env`
-
-### Erreur : "Port 3000 already in use"
-```bash
-# Tuer le processus sur le port 3000
-npx kill-port 3000
-
-# Ou utiliser un autre port
-PORT=3001 npm run dev
-```
-
-### Erreur lors du seed
-```bash
-# Réinitialiser la base de données
-npx prisma migrate reset
-
-# Relancer le seed
-npm run db:seed
-```
-
----
-
-## 📝 Données de test créées
-
-### Utilisateurs
-- **Admin** : admin@example.com / admin123
-- **User 1** : jean@example.com / password123
-- **User 2** : marie@example.com / password123
-
-### Artistes
-- Youssoupha (slug: youssoupha)
-- Nekfeu (slug: nekfeu)
-- Orelsan (slug: orelsan)
-
-### Albums
-- Noir Désir (Youssoupha, 2011)
-- Feu (Nekfeu, 2015)
-- Civilisation (Orelsan, 2021)
-
-### Chansons
-- Dreamin' (Youssoupha)
-- On Verra (Nekfeu)
-- La Pluie (Orelsan)
-
----
-
-## 🎯 Prochaines étapes
-
-1. Tester tous les endpoints avec `API_EXAMPLES.http`
-2. Explorer la base de données avec Prisma Studio
-3. Consulter `API_DOCUMENTATION.md` pour la doc complète
-4. Lire `NEXT_STEPS.md` pour les fonctionnalités à ajouter
+Consultez [TESTING_GUIDE.md](./TESTING_GUIDE.md) pour les scénarios de test détaillés.
 
 ---
 
 ## 📚 Documentation
 
-- `API_DOCUMENTATION.md` - Documentation complète des endpoints
-- `API_EXAMPLES.http` - Exemples de requêtes
-- `BACKEND_README.md` - Vue d'ensemble du backend
-- `NEXT_STEPS.md` - Fonctionnalités à implémenter
+- [TEST_CREDENTIALS.md](./TEST_CREDENTIALS.md) - Identifiants et création de comptes
+- [TESTING_GUIDE.md](./TESTING_GUIDE.md) - Guide de test complet
+- [MUSIC_PAGES_COMPLETE.md](./MUSIC_PAGES_COMPLETE.md) - Documentation pages musicales
+- [AUTH_PAGES_COMPLETE.md](./AUTH_PAGES_COMPLETE.md) - Documentation authentification
+- [DASHBOARD_COMPLETE.md](./DASHBOARD_COMPLETE.md) - Documentation dashboard utilisateur
+- [ADMIN_DASHBOARD_COMPLETE.md](./ADMIN_DASHBOARD_COMPLETE.md) - Documentation dashboard admin
+- [NAVIGATION_UPDATE.md](./NAVIGATION_UPDATE.md) - Documentation navigation
 
 ---
 
-## 🆘 Besoin d'aide ?
+## 🛠️ Scripts Disponibles
 
-1. Vérifier les logs du serveur
-2. Consulter la documentation
-3. Vérifier la base de données avec Prisma Studio
-4. Tester avec les exemples fournis
+```bash
+# Développement
+npm run dev              # Lancer le serveur de développement
 
-Bon développement ! 🚀
+# Base de données
+npm run db:push          # Synchroniser le schéma Prisma
+npm run db:migrate       # Créer une migration
+npm run db:studio        # Ouvrir Prisma Studio
+npm run seed:users       # Créer les comptes de test
+
+# Build et Production
+npm run build            # Build pour production
+npm run start            # Lancer en production
+
+# Tests
+npm run test:api         # Tester les APIs
+npm run test:supabase    # Tester Supabase
+
+# Utilitaires
+npm run lint             # Linter le code
+npm run check:config     # Vérifier la configuration
+```
+
+---
+
+## 🎨 Stack Technique
+
+- **Framework:** Next.js 16 (App Router)
+- **UI:** React 18 + Tailwind CSS
+- **Base de données:** PostgreSQL (via Supabase)
+- **ORM:** Prisma
+- **Authentification:** NextAuth.js
+- **Storage:** Supabase Storage
+- **Validation:** Zod
+- **Hachage:** bcryptjs
+
+---
+
+## 🌟 Fonctionnalités Principales
+
+### Pour les Utilisateurs
+✅ Inscription et connexion sécurisées  
+✅ Dashboard personnalisé  
+✅ Favoris et historique d'écoute  
+✅ Commentaires sur chansons  
+✅ Téléchargement de paroles PDF  
+✅ Navigation intuitive  
+
+### Pour les Administrateurs
+✅ Dashboard admin complet  
+✅ Gestion des artistes (CRUD)  
+✅ Gestion des albums (CRUD)  
+✅ Gestion des paroles synchronisées  
+✅ Gestion des fichiers audio  
+✅ Statistiques en temps réel  
+
+### Pages Musicales
+✅ Style Spotify avec sections dynamiques  
+✅ Filtres et recherche avancés  
+✅ Organisation par année (albums)  
+✅ Détection artistes béninois  
+✅ Extraction automatique de genres  
+
+---
+
+## 🐛 Problèmes Courants
+
+### Erreur de connexion à la base de données
+
+```bash
+# Vérifier la connexion
+npm run db:push
+```
+
+### Erreur NextAuth
+
+```bash
+# Générer un nouveau secret
+openssl rand -base64 32
+# Ajouter dans .env
+NEXTAUTH_SECRET="votre-secret"
+```
+
+### Comptes de test non trouvés
+
+```bash
+# Recréer les comptes
+npm run seed:users
+```
+
+---
+
+## 📞 Support
+
+Pour plus d'aide :
+1. Consultez la documentation dans le dossier racine
+2. Vérifiez les logs de la console
+3. Consultez [TESTING_GUIDE.md](./TESTING_GUIDE.md)
+
+---
+
+## 🎯 Prochaines Étapes
+
+1. ✅ Tester l'application localement
+2. ✅ Créer des comptes de test
+3. ✅ Explorer toutes les pages
+4. 📝 Ajouter du contenu (artistes, albums, chansons)
+5. 🚀 Déployer en production
+
+---
+
+**Bon développement ! 🎵**
