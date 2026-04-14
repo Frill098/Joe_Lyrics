@@ -38,7 +38,16 @@ export default function LoginPage() {
       if (result?.error) {
         setError('Email ou mot de passe incorrect')
       } else {
-        router.push('/dashboard')
+        // Récupérer la session pour vérifier le rôle
+        const response = await fetch('/api/auth/session')
+        const session = await response.json()
+        
+        // Rediriger selon le rôle
+        if (session?.user?.role === 'admin') {
+          router.push('/admin')
+        } else {
+          router.push('/dashboard')
+        }
         router.refresh()
       }
     } catch (err) {

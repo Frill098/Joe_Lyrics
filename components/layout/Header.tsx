@@ -2,9 +2,11 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { useSession, signOut } from 'next-auth/react'
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const { data: session, status } = useSession()
 
   return (
     <header className="bg-white shadow-sm border-b sticky top-0 z-50">
@@ -54,18 +56,37 @@ export default function Header() {
 
           {/* Actions */}
           <div className="flex items-center gap-4">
-            <Link 
-              href="/auth/login" 
-              className="hidden md:block text-sm hover:text-blue-900 transition font-medium"
-            >
-              Se connecter
-            </Link>
-            <Link 
-              href="/auth/register" 
-              className="hidden md:block bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition"
-            >
-              S'inscrire
-            </Link>
+            {status === 'authenticated' ? (
+              <>
+                <Link 
+                  href={session?.user?.role === 'admin' ? '/admin' : '/dashboard'}
+                  className="hidden md:block text-sm hover:text-blue-900 transition font-medium"
+                >
+                  {session?.user?.role === 'admin' ? 'Admin' : 'Dashboard'}
+                </Link>
+                <button
+                  onClick={() => signOut({ callbackUrl: '/' })}
+                  className="hidden md:block text-sm text-red-600 hover:text-red-700 transition font-medium"
+                >
+                  Déconnexion
+                </button>
+              </>
+            ) : (
+              <>
+                <Link 
+                  href="/auth/login" 
+                  className="hidden md:block text-sm hover:text-blue-900 transition font-medium"
+                >
+                  Se connecter
+                </Link>
+                <Link 
+                  href="/auth/register" 
+                  className="hidden md:block bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition"
+                >
+                  S'inscrire
+                </Link>
+              </>
+            )}
             
             {/* Mobile menu button */}
             <button
@@ -100,12 +121,31 @@ export default function Header() {
                 Actualités
               </Link>
               <div className="border-t pt-3 mt-2 flex flex-col gap-2">
-                <Link href="/auth/login" className="px-4 py-2 hover:bg-gray-50 rounded-lg text-center font-medium transition">
-                  Se connecter
-                </Link>
-                <Link href="/auth/register" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-center font-semibold">
-                  S'inscrire
-                </Link>
+                {status === 'authenticated' ? (
+                  <>
+                    <Link 
+                      href={session?.user?.role === 'admin' ? '/admin' : '/dashboard'}
+                      className="px-4 py-2 hover:bg-gray-50 rounded-lg text-center font-medium transition"
+                    >
+                      {session?.user?.role === 'admin' ? 'Admin' : 'Dashboard'}
+                    </Link>
+                    <button
+                      onClick={() => signOut({ callbackUrl: '/' })}
+                      className="px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg text-center font-medium transition"
+                    >
+                      Déconnexion
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link href="/auth/login" className="px-4 py-2 hover:bg-gray-50 rounded-lg text-center font-medium transition">
+                      Se connecter
+                    </Link>
+                    <Link href="/auth/register" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-center font-semibold">
+                      S'inscrire
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           </div>
