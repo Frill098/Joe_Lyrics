@@ -12,7 +12,8 @@
     "test:supabase": "tsx scripts/test-supabase.ts",
     "check:config": "tsx scripts/check-config.ts",
     "setup:supabase": "tsx scripts/setup-supabase-buckets.ts",
-    "create:admin": "tsx scripts/create-admin.ts"
+    "create:admin": "tsx scripts/create-admin.ts",
+    "seed:users": "tsx scripts/seed-test-users.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
