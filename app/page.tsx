@@ -1,6 +1,7 @@
 import HeroSection from '@/components/home/HeroSection'
 import FeaturedArtists from '@/components/home/FeaturedArtists'
 import PopularSongs from '@/components/home/PopularSongs'
+import RecentAlbums from '@/components/home/RecentAlbums'
 import KeyFeatures from '@/components/home/KeyFeatures'
 import NewsSection from '@/components/home/NewsSection'
 
@@ -32,6 +33,20 @@ async function getPopularChansons() {
   }
 }
 
+async function getRecentAlbums() {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/albums?limit=6`, {
+      cache: 'no-store'
+    })
+    if (!res.ok) return []
+    const data = await res.json()
+    return data.data || []
+  } catch (error) {
+    console.error('Error fetching albums:', error)
+    return []
+  }
+}
+
 async function getLatestArticles() {
   try {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000'}/api/articles?limit=2`, {
@@ -47,9 +62,10 @@ async function getLatestArticles() {
 }
 
 export default async function HomePage() {
-  const [artistes, chansons, articles] = await Promise.all([
+  const [artistes, chansons, albums, articles] = await Promise.all([
     getFeaturedArtistes(),
     getPopularChansons(),
+    getRecentAlbums(),
     getLatestArticles()
   ])
 
@@ -58,6 +74,7 @@ export default async function HomePage() {
       <HeroSection />
       {artistes.length > 0 && <FeaturedArtists artistes={artistes} />}
       {chansons.length > 0 && <PopularSongs chansons={chansons} />}
+      {albums.length > 0 && <RecentAlbums albums={albums} />}
       <KeyFeatures />
       {articles.length > 0 && <NewsSection articles={articles} />}
     </main>

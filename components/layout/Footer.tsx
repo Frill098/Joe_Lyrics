@@ -14,7 +14,7 @@ export default function Footer() {
               <span className="text-xl font-bold">JoeLyrics</span>
             </div>
             <p className="text-gray-400 text-sm mb-4">
-              Dieu, et la Parole était avec Dieu, et la Parole était Dieu.
+              Au commencement était la Parole, et la parole était avec Dieu, et la Parole était Dieu.
               <br />- Jean 1:1
             </p>
           </div>

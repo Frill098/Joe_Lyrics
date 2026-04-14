@@ -38,31 +38,30 @@ export default function Header() {
               </svg>
               Chansons
             </Link>
-            <Link href="/repertoires" className="flex items-center gap-1 hover:text-blue-900 transition">
+            <Link href="/albums" className="flex items-center gap-1 hover:text-blue-900 transition">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
               </svg>
-              Répertoires
+              Albums
             </Link>
-            <Link href="/outils" className="flex items-center gap-1 hover:text-blue-900 transition">
+            <Link href="/actualites" className="flex items-center gap-1 hover:text-blue-900 transition">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
               </svg>
-              Outils
+              Actualités
             </Link>
           </div>
 
           {/* Actions */}
           <div className="flex items-center gap-4">
             <Link 
-              href="/dashboard" 
-              className="hidden md:block text-sm hover:text-blue-900 transition"
+              href="/auth/login" 
+              className="hidden md:block text-sm hover:text-blue-900 transition font-medium"
             >
               Se connecter
             </Link>
             <Link 
-              href="/dashboard" 
+              href="/auth/register" 
               className="hidden md:block bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition"
             >
               S'inscrire
@@ -94,15 +93,20 @@ export default function Header() {
               <Link href="/chansons" className="px-4 py-2 hover:bg-gray-50 rounded-lg transition">
                 Chansons
               </Link>
-              <Link href="/repertoires" className="px-4 py-2 hover:bg-gray-50 rounded-lg transition">
-                Répertoires
+              <Link href="/albums" className="px-4 py-2 hover:bg-gray-50 rounded-lg transition">
+                Albums
               </Link>
-              <Link href="/outils" className="px-4 py-2 hover:bg-gray-50 rounded-lg transition">
-                Outils
+              <Link href="/actualites" className="px-4 py-2 hover:bg-gray-50 rounded-lg transition">
+                Actualités
               </Link>
-              <Link href="/dashboard" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-center font-semibold">
-                Se connecter
-              </Link>
+              <div className="border-t pt-3 mt-2 flex flex-col gap-2">
+                <Link href="/auth/login" className="px-4 py-2 hover:bg-gray-50 rounded-lg text-center font-medium transition">
+                  Se connecter
+                </Link>
+                <Link href="/auth/register" className="px-4 py-2 bg-blue-600 text-white rounded-lg text-center font-semibold">
+                  S'inscrire
+                </Link>
+              </div>
             </div>
           </div>
         )}
