@@ -9,11 +9,13 @@ import { apiSuccess, apiError } from '@/lib/api-response'
 // GET /api/lyrics/[chansonId] - Récupérer les lyrics d'une chanson (PUBLIC)
 export async function GET(
   request: NextRequest,
-  { params }: { params: { chansonId: string } }
+  { params }: { params: Promise<{ chansonId: string }> }
 ) {
   try {
+    const { chansonId } = await params
+    
     // Validation des paramètres de route
-    const validation = validateRouteParams({ id: params.chansonId }, idParamSchema)
+    const validation = validateRouteParams({ id: chansonId }, idParamSchema)
     if (validation.success === false) {
       return validation.response
     }
@@ -67,11 +69,13 @@ export async function GET(
 // DELETE /api/lyrics/[chansonId] - Supprimer les lyrics d'une chanson (ADMIN ONLY)
 export const DELETE = withAdmin(async (
   request: NextRequest,
-  { params }: { params: { chansonId: string } }
+  { params }: { params: Promise<{ chansonId: string }> }
 ) => {
   try {
+    const { chansonId } = await params
+    
     // Validation des paramètres de route
-    const validation = validateRouteParams({ id: params.chansonId }, idParamSchema)
+    const validation = validateRouteParams({ id: chansonId }, idParamSchema)
     if (validation.success === false) {
       return validation.response
     }

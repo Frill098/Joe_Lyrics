@@ -8,11 +8,13 @@ import { apiSuccess, apiError } from '@/lib/api-response'
 // GET /api/commentaires/[id] - Récupérer un commentaire par ID (PUBLIC)
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
+    
     // Validation des paramètres de route
-    const validation = validateRouteParams(params, idParamSchema)
+    const validation = validateRouteParams({ id }, idParamSchema)
     if (validation.success === false) {
       return validation.response
     }
@@ -50,7 +52,7 @@ export async function GET(
 // PUT /api/commentaires/[id] - Mettre à jour un commentaire (OWNER OR ADMIN)
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   // Vérifier l'authentification
   const auth = await requireAuth()
@@ -59,8 +61,10 @@ export async function PUT(
   }
 
   try {
+    const { id } = await params
+    
     // Validation des paramètres de route
-    const paramsValidation = validateRouteParams(params, idParamSchema)
+    const paramsValidation = validateRouteParams({ id }, idParamSchema)
     if (paramsValidation.success === false) {
       return paramsValidation.response
     }
@@ -109,7 +113,7 @@ export async function PUT(
 // DELETE /api/commentaires/[id] - Supprimer un commentaire (OWNER OR ADMIN)
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   // Vérifier l'authentification
   const auth = await requireAuth()
@@ -118,8 +122,10 @@ export async function DELETE(
   }
 
   try {
+    const { id } = await params
+    
     // Validation des paramètres de route
-    const validation = validateRouteParams(params, idParamSchema)
+    const validation = validateRouteParams({ id }, idParamSchema)
     if (validation.success === false) {
       return validation.response
     }

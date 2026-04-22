@@ -12,7 +12,8 @@
     "test:supabase": "tsx scripts/test-supabase.ts",
     "check:config": "tsx scripts/check-config.ts",
     "setup:supabase": "tsx scripts/setup-supabase-buckets.ts",
-    "create:admin": "tsx scripts/create-admin.ts"
+    "create:admin": "tsx scripts/create-admin.ts",
+    "seed:users": "tsx scripts/seed-test-users.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -42,7 +43,7 @@
     "eslint": "^10.0.2",
     "postcss": "^8.5.8",
     "prettier": "^3.8.1",
-    "tailwindcss": "^4.2.1",
+    "tailwindcss": "^3.4.1",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   }
