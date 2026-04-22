@@ -21,16 +21,16 @@ export default function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 glass-card rounded-none border-x-0 border-t-0 shadow-sm">
+      <header className="sticky top-0 z-50 backdrop-blur-md bg-gray-900/80 border-b border-gray-800 shadow-lg">
         <nav className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between gap-4">
             {/* Logo avec icône musicale */}
             <Link href="/" className="flex items-center gap-2 group flex-shrink-0">
               <div className="w-9 h-9 rounded-full flex items-center justify-center"
-                   style={{ background: 'linear-gradient(135deg, #40E0D0, #000080)' }}>
+                   style={{ background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' }}>
                 <Music2 size={18} className="text-white" />
               </div>
-              <span className="text-xl font-bold hidden sm:block" style={{ fontFamily: 'Montserrat', color: '#000080' }}>
+              <span className="text-xl font-bold hidden sm:block text-white" style={{ fontFamily: 'Montserrat' }}>
                 Joe<span style={{ color: '#40E0D0' }}>Lyrics</span>
               </span>
             </Link>
@@ -46,14 +46,7 @@ export default function Header() {
                 <Link
                   key={href}
                   href={href}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 hover:bg-teal-50"
-                  style={{ color: '#708090' }}
-                  onMouseEnter={e => {
-                    (e.currentTarget as HTMLElement).style.color = '#40E0D0'
-                  }}
-                  onMouseLeave={e => {
-                    (e.currentTarget as HTMLElement).style.color = '#708090'
-                  }}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 text-gray-300 hover:text-white hover:bg-gray-800"
                 >
                   <Icon size={16} />
                   {label}
@@ -66,8 +59,7 @@ export default function Header() {
               {/* Search Icon - Mobile */}
               <button
                 onClick={() => setSearchOpen(!searchOpen)}
-                className="md:hidden p-2 rounded-lg hover:bg-teal-50 transition-colors"
-                style={{ color: '#000080' }}
+                className="md:hidden p-2 rounded-lg hover:bg-gray-800 transition-colors text-gray-300"
               >
                 <SearchIcon size={20} />
               </button>
@@ -95,8 +87,7 @@ export default function Header() {
 
               {/* Menu mobile */}
               <button
-                className="lg:hidden p-2 rounded-lg"
-                style={{ color: '#000080' }}
+                className="lg:hidden p-2 rounded-lg text-gray-300"
                 onClick={() => setMenuOpen(!menuOpen)}
               >
                 {menuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -113,14 +104,12 @@ export default function Header() {
 
           {/* Menu mobile */}
           {menuOpen && (
-            <div className="lg:hidden mt-4 pb-2 border-t flex flex-col gap-1 pt-4"
-                 style={{ borderColor: 'rgba(64,224,208,0.2)' }}>
+            <div className="lg:hidden mt-4 pb-2 border-t border-gray-800 flex flex-col gap-1 pt-4">
               {navItems.map(({ href, label, icon: Icon }) => (
                 <Link
                   key={href}
                   href={href}
-                  className="flex items-center gap-3 px-4 py-3 rounded-xl transition-colors"
-                  style={{ color: '#708090' }}
+                  className="flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-gray-300 hover:text-white hover:bg-gray-800"
                   onClick={() => setMenuOpen(false)}
                 >
                   <Icon size={18} style={{ color: '#40E0D0' }} />

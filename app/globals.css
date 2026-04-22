@@ -11,25 +11,28 @@
   --gold: #FFD700;             /* Or élégant */
   --coral: #FF7F50;            /* Corail dynamique */
   
-  /* Fonds */
-  --bg-main: #F0F8FF;          /* Alice Blue - blanc doux */
-  --bg-card: #FFFFFF;          /* Blanc pur pour les cards */
+  /* Fonds DARK */
+  --bg-main: #0A0E27;          /* Bleu nuit profond */
+  --bg-secondary: #111827;     /* Gris très foncé */
+  --bg-card: #1F2937;          /* Gris foncé pour cards */
   
-  /* Texte */
-  --text-primary: #000080;     /* Bleu Nuit pour les titres */
-  --text-secondary: #708090;   /* Gris Ardoise pour texte secondaire */
+  /* Texte DARK */
+  --text-primary: #FFFFFF;     /* Blanc pour les titres */
+  --text-secondary: #9CA3AF;   /* Gris clair pour texte secondaire */
   --text-on-primary: #FFFFFF;  /* Texte blanc sur fond turquoise */
   
-  /* Glassmorphism */
-  --glass-bg: rgba(64, 224, 208, 0.08);
-  --glass-border: rgba(64, 224, 208, 0.25);
+  /* Glassmorphism DARK */
+  --glass-bg: rgba(31, 41, 55, 0.7);
+  --glass-border: rgba(64, 224, 208, 0.2);
   --glass-blur: blur(16px);
 }
 
 body {
   font-family: 'Inter', system-ui, sans-serif;
-  background-color: var(--bg-main);
+  background: linear-gradient(to bottom, #0A0E27, #111827, #000000);
+  background-attachment: fixed;
   color: var(--text-primary);
+  min-height: 100vh;
 }
 
 h1, h2, h3, h4, h5, h6 {

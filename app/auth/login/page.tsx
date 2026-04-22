@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import { Music2 } from 'lucide-react'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -65,16 +66,19 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-pink-900 flex items-center justify-center px-4 py-12">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-teal-900 flex items-center justify-center px-4 py-12">
       <div className="max-w-md w-full">
         {/* Logo et titre */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-block">
-            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
-              <span className="text-3xl">🎵</span>
+            <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg"
+                 style={{ background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' }}>
+              <Music2 size={28} className="text-white" />
             </div>
           </Link>
-          <h1 className="text-4xl font-bold text-white mb-2">Bienvenue</h1>
+          <h1 className="text-4xl font-bold text-white mb-2" style={{ fontFamily: 'Montserrat' }}>
+            Bienvenue
+          </h1>
           <p className="text-gray-300">Connectez-vous à votre compte JoeLyrics</p>
         </div>
 
@@ -141,7 +145,8 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full text-white py-3 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{ background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' }}
             >
               {loading ? 'Connexion...' : 'Se connecter'}
             </button>
@@ -185,7 +190,7 @@ export default function LoginPage() {
           {/* Lien inscription */}
           <p className="mt-6 text-center text-sm text-gray-600">
             Vous n'avez pas de compte ?{' '}
-            <Link href="/auth/register" className="text-blue-600 hover:text-blue-700 font-semibold">
+            <Link href="/auth/register" className="font-semibold" style={{ color: '#40E0D0' }}>
               Créer un compte
             </Link>
           </p>

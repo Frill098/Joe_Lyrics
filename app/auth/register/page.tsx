@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 
+import { Music2 } from 'lucide-react'
+
 export default function RegisterPage() {
   const router = useRouter()
   const [formData, setFormData] = useState({
@@ -70,16 +72,19 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-pink-900 to-red-900 flex items-center justify-center px-4 py-12">
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-teal-900 flex items-center justify-center px-4 py-12">
       <div className="max-w-md w-full">
         {/* Logo et titre */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-block">
-            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
-              <span className="text-3xl">🎵</span>
+            <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg"
+                 style={{ background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' }}>
+              <Music2 size={28} className="text-white" />
             </div>
           </Link>
-          <h1 className="text-4xl font-bold text-white mb-2">Créer un compte</h1>
+          <h1 className="text-4xl font-bold text-white mb-2" style={{ fontFamily: 'Montserrat' }}>
+            Créer un compte
+          </h1>
           <p className="text-gray-300">Rejoignez la communauté JoeLyrics</p>
         </div>
 
@@ -179,7 +184,8 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-pink-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full text-white py-3 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{ background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' }}
             >
               {loading ? 'Création du compte...' : 'Créer mon compte'}
             </button>
@@ -223,7 +229,7 @@ export default function RegisterPage() {
           {/* Lien connexion */}
           <p className="mt-6 text-center text-sm text-gray-600">
             Vous avez déjà un compte ?{' '}
-            <Link href="/auth/login" className="text-purple-600 hover:text-purple-700 font-semibold">
+            <Link href="/auth/login" className="font-semibold" style={{ color: '#40E0D0' }}>
               Se connecter
             </Link>
           </p>

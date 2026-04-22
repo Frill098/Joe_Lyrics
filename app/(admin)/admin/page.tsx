@@ -34,13 +34,14 @@ export default function AdminPage() {
     if (status === 'unauthenticated') {
       router.push('/auth/login')
     } else if (status === 'authenticated') {
-      // TODO: Vérifier si l'utilisateur est admin
-      // if (session.user.role !== 'admin') {
-      //   router.push('/dashboard')
-      // }
+      // Vérifier si l'utilisateur est admin
+      if (session?.user?.role !== 'admin') {
+        router.push('/dashboard')
+        return
+      }
       fetchStats()
     }
-  }, [status, router])
+  }, [status, router, session])
 
   const fetchStats = async () => {
     try {
