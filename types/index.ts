@@ -1,3 +1,14 @@
+// Interface pour les liens sociaux des artistes
+export interface LiensSociaux {
+  youtube?: string
+  facebook?: string
+  instagram?: string
+  twitter?: string
+  spotify?: string
+  deezer?: string
+  website?: string
+}
+
 // Types pour les modèles Prisma
 export type Artiste = {
   id_artiste: number
@@ -5,7 +16,7 @@ export type Artiste = {
   slug: string
   photo?: string | null
   biographie?: string | null
-  liens_sociaux?: any
+  liens_sociaux?: LiensSociaux | null
 }
 
 export type Album = {
@@ -61,7 +72,7 @@ export type Favori = {
   id_favori: number
   id_utilisateur: number
   id_cible: number
-  type_cible: 'chanson' | 'artiste'
+  type_cible: 'chanson' | 'artiste' | 'album'
   date_ajout: Date
 }
 

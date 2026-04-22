@@ -171,4 +171,5 @@ enum Role {
 enum TypeCible {
   chanson
   artiste
+  album
 }
