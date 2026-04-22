@@ -1,19 +1,60 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Inter:wght@400;500&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --color-primary: #1e3a8a;
-  --color-primary-light: #2563eb;
-  --color-primary-dark: #1e40af;
-  --color-gold: #d4af37;
-  --color-gray-light: #f3f4f6;
-  --color-gray-dark: #1f2937;
+  /* Couleurs principales */
+  --primary: #40E0D0;          /* Turquoise vibrant */
+  --primary-dark: #30D5C8;     /* Turquoise saturé */
+  --gold: #FFD700;             /* Or élégant */
+  --coral: #FF7F50;            /* Corail dynamique */
+  
+  /* Fonds */
+  --bg-main: #F0F8FF;          /* Alice Blue - blanc doux */
+  --bg-card: #FFFFFF;          /* Blanc pur pour les cards */
+  
+  /* Texte */
+  --text-primary: #000080;     /* Bleu Nuit pour les titres */
+  --text-secondary: #708090;   /* Gris Ardoise pour texte secondaire */
+  --text-on-primary: #FFFFFF;  /* Texte blanc sur fond turquoise */
+  
+  /* Glassmorphism */
+  --glass-bg: rgba(64, 224, 208, 0.08);
+  --glass-border: rgba(64, 224, 208, 0.25);
+  --glass-blur: blur(16px);
 }
 
 body {
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  color: var(--color-gray-dark);
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Montserrat', sans-serif;
+}
+
+/* Classe utilitaire Glassmorphism */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+}
+
+/* Scrollbar custom pour le lecteur de paroles */
+.lyrics-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.lyrics-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.lyrics-scroll::-webkit-scrollbar-thumb {
+  background: var(--primary);
+  border-radius: 4px;
 }
 
 /* Smooth scrolling */
@@ -21,7 +62,7 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Custom scrollbar */
+/* Custom scrollbar global */
 ::-webkit-scrollbar {
   width: 10px;
 }
@@ -70,9 +111,39 @@ html {
   animation: fadeIn 0.5s ease-out;
 }
 
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.2s ease-out;
+}
+
 /* Focus styles for accessibility */
 *:focus-visible {
-  outline: 2px solid var(--color-primary-light);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -85,5 +156,3 @@ button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
-
-

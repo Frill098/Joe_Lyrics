@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react'
 import ReactPlayer from 'react-player/youtube'
 import { LyricLine } from '@/lib/lyrics-parser'
+import { Music4, Mic2, Play, Pause } from 'lucide-react'
 
 interface LyricsPlayerProps {
   youtubeUrl: string
@@ -64,9 +65,23 @@ export default function LyricsPlayer({
   }
 
   return (
-    <div className="lyrics-player">
+    <div className="glass-card p-6">
+      {/* En-tête avec titre et artiste */}
+      <div className="mb-6">
+        <div className="flex items-center gap-2 mb-2">
+          <Music4 size={24} style={{ color: '#40E0D0' }} />
+          <h2 className="text-2xl font-bold" style={{ fontFamily: 'Montserrat', color: '#000080' }}>
+            {titre}
+          </h2>
+        </div>
+        <div className="flex items-center gap-2">
+          <Mic2 size={16} style={{ color: '#708090' }} />
+          <p className="text-base" style={{ color: '#708090' }}>{artiste}</p>
+        </div>
+      </div>
+
       {/* Lecteur YouTube */}
-      <div className="player-container mb-6">
+      <div className="player-container mb-6 rounded-2xl overflow-hidden">
         <ReactPlayer
           ref={playerRef}
           url={youtubeUrl}
@@ -81,22 +96,21 @@ export default function LyricsPlayer({
 
       {/* Contrôles */}
       <div className="controls mb-4 flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold">{titre}</h2>
-          <p className="text-gray-600">{artiste}</p>
-        </div>
         <button
           onClick={() => setPlaying(!playing)}
-          className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+          className="flex items-center gap-2 px-6 py-3 rounded-full text-white font-semibold transition-all duration-200 hover:opacity-90 active:scale-95"
+          style={{ background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' }}
         >
-          {playing ? 'Pause' : 'Play'}
+          {playing ? <Pause size={18} /> : <Play size={18} />}
+          {playing ? 'Pause' : 'Lecture'}
         </button>
       </div>
 
       {/* Paroles synchronisées */}
       <div
         ref={lyricsContainerRef}
-        className="lyrics-container bg-gray-50 rounded-lg p-6 max-h-96 overflow-y-auto"
+        className="lyrics-container lyrics-scroll rounded-2xl p-6 max-h-96 overflow-y-auto"
+        style={{ background: 'rgba(64,224,208,0.04)' }}
       >
         {lyrics.length > 0 ? (
           <div className="space-y-2">
@@ -106,16 +120,28 @@ export default function LyricsPlayer({
                 data-line-index={index}
                 onClick={() => handleLineClick(line.timestamp)}
                 className={`
-                  lyric-line p-3 rounded transition-all duration-300 cursor-pointer
+                  lyric-line p-3 rounded-xl transition-all duration-300 cursor-pointer
                   ${
                     index === activeLine
-                      ? 'bg-blue-600 text-white font-bold scale-105 shadow-lg'
-                      : 'hover:bg-gray-200'
+                      ? 'text-white font-bold scale-105 shadow-lg'
+                      : 'hover:bg-teal-50'
                   }
                 `}
+                style={
+                  index === activeLine
+                    ? { background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' }
+                    : { color: '#708090' }
+                }
               >
                 {line.timestamp !== -1 && (
-                  <span className="text-sm opacity-70 mr-3">
+                  <span 
+                    className="text-sm mr-3"
+                    style={
+                      index === activeLine
+                        ? { opacity: 0.7 }
+                        : { color: '#40E0D0' }
+                    }
+                  >
                     {line.time}
                   </span>
                 )}
@@ -124,7 +150,7 @@ export default function LyricsPlayer({
             ))}
           </div>
         ) : (
-          <p className="text-center text-gray-500">
+          <p className="text-center" style={{ color: '#708090' }}>
             Aucune parole disponible pour cette chanson
           </p>
         )}
@@ -132,7 +158,7 @@ export default function LyricsPlayer({
 
       {/* Barre de progression */}
       <div className="progress-bar mt-4">
-        <div className="flex justify-between text-sm text-gray-600 mb-1">
+        <div className="flex justify-between text-sm mb-1" style={{ color: '#708090' }}>
           <span>{formatTime(currentTime)}</span>
           <span>
             {playerRef.current?.getDuration()
@@ -140,10 +166,11 @@ export default function LyricsPlayer({
               : '0:00'}
           </span>
         </div>
-        <div className="w-full bg-gray-200 rounded-full h-2">
+        <div className="w-full rounded-full h-2" style={{ background: 'rgba(64,224,208,0.15)' }}>
           <div
-            className="bg-blue-600 h-2 rounded-full transition-all"
+            className="h-2 rounded-full transition-all"
             style={{
+              background: 'linear-gradient(90deg, #40E0D0, #30D5C8)',
               width: `${
                 playerRef.current?.getDuration()
                   ? (currentTime / playerRef.current.getDuration()) * 100

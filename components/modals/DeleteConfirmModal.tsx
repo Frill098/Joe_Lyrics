@@ -1,0 +1,67 @@
+'use client'
+
+import ConfirmDialog from './ConfirmDialog'
+
+interface DeleteConfirmModalProps {
+  isOpen: boolean
+  onClose: () => void
+  onConfirm: () => void
+  itemType: 'artiste' | 'album' | 'chanson' | 'commentaire' | 'article' | 'événement'
+  itemName: string
+  loading?: boolean
+  additionalWarning?: string
+}
+
+export default function DeleteConfirmModal({
+  isOpen,
+  onClose,
+  onConfirm,
+  itemType,
+  itemName,
+  loading = false,
+  additionalWarning
+}: DeleteConfirmModalProps) {
+  const typeLabels = {
+    artiste: "l'artiste",
+    album: "l'album",
+    chanson: 'la chanson',
+    commentaire: 'le commentaire',
+    article: "l'article",
+    événement: "l'événement"
+  }
+
+  const message = (
+    <div className="space-y-3">
+      <p>
+        Êtes-vous sûr de vouloir supprimer {typeLabels[itemType]}{' '}
+        <span className="font-semibold text-gray-900">"{itemName}"</span> ?
+      </p>
+      
+      {additionalWarning && (
+        <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
+          <p className="text-sm text-red-800">
+            <span className="font-semibold">⚠️ Attention :</span> {additionalWarning}
+          </p>
+        </div>
+      )}
+      
+      <p className="text-sm text-gray-600">
+        Cette action est irréversible et ne peut pas être annulée.
+      </p>
+    </div>
+  )
+
+  return (
+    <ConfirmDialog
+      isOpen={isOpen}
+      onClose={onClose}
+      onConfirm={onConfirm}
+      title="Confirmer la suppression"
+      message={message}
+      confirmText="Supprimer définitivement"
+      cancelText="Annuler"
+      type="danger"
+      loading={loading}
+    />
+  )
+}

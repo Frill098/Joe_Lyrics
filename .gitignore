@@ -54,3 +54,6 @@ Thumbs.db
 
 # Kiro
 .kiro
+
+# MagicUI source (composants copiés dans components/magicui/)
+magicui-main/
