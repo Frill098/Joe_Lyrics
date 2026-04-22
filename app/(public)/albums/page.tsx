@@ -64,11 +64,11 @@ export default function AlbumsPage() {
   const years = Object.keys(albumsByYear).map(Number).sort((a, b) => b - a)
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-purple-900 via-gray-900 to-black text-white">
+    <div className="min-h-screen bg-gradient-to-b from-gray-900 to-black text-white">
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-5xl font-bold mb-6 bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent">
+          <h1 className="text-5xl font-bold mb-6 text-white">
             Albums Gospel
           </h1>
           
@@ -80,14 +80,14 @@ export default function AlbumsPage() {
                 placeholder="Rechercher un album ou un artiste..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-white placeholder-gray-400"
+                className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 text-white placeholder-gray-400"
               />
             </div>
             
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 text-white"
+              className="px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 text-white"
             >
               <option value="recent">Plus récents</option>
               <option value="oldest">Plus anciens</option>
@@ -115,7 +115,7 @@ export default function AlbumsPage() {
             {years.map(year => (
               <section key={year}>
                 <h2 className="text-3xl font-bold mb-6 flex items-center gap-3">
-                  <span className="text-purple-400">{year}</span>
+                  <span style={{ color: '#40E0D0' }}>{year}</span>
                   <span className="text-sm text-gray-500 font-normal">
                     ({albumsByYear[year].length} {albumsByYear[year].length > 1 ? 'albums' : 'album'})
                   </span>
@@ -125,7 +125,7 @@ export default function AlbumsPage() {
                   {albumsByYear[year].map(album => (
                     <Link key={album.id_album} href={`/albums/${album.slug}`}>
                       <div className="group cursor-pointer">
-                        <div className="aspect-square bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg mb-4 overflow-hidden relative shadow-lg">
+                        <div className="aspect-square bg-gradient-to-br from-teal-500 to-cyan-500 rounded-lg mb-4 overflow-hidden relative shadow-lg">
                           {album.couverture ? (
                             <img 
                               src={album.couverture} 
@@ -141,7 +141,7 @@ export default function AlbumsPage() {
                           {/* Overlay au survol */}
                           <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-60 transition-all duration-300 flex items-center justify-center">
                             <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-center">
-                              <div className="w-16 h-16 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                              <div className="w-16 h-16 bg-teal-500 rounded-full flex items-center justify-center mx-auto mb-2">
                                 <span className="text-white text-2xl">▶</span>
                               </div>
                               <p className="text-xs text-gray-300">{album._count.chansons} chansons</p>
@@ -150,7 +150,7 @@ export default function AlbumsPage() {
                         </div>
                         
                         <div>
-                          <h3 className="font-bold text-base mb-1 truncate group-hover:text-purple-400 transition-colors">
+                          <h3 className="font-bold text-base mb-1 truncate group-hover:text-teal-400 transition-colors">
                             {album.titre}
                           </h3>
                           <Link 

@@ -12,13 +12,16 @@
   --coral: #FF7F50;            /* Corail dynamique */
   
   /* Fonds DARK */
+  --bg-dark: #0f0f1a;          /* Fond principal très sombre */
+  --bg-card-dark: #1a1a2e;     /* Fond cards sombre */
+  --surface: #16213e;          /* Surface intermédiaire */
   --bg-main: #0A0E27;          /* Bleu nuit profond */
-  --bg-secondary: #111827;     /* Gris très foncé */
-  --bg-card: #1F2937;          /* Gris foncé pour cards */
+  --bg-secondary: #111827;     /* Gris très foncé (gray-900) */
+  --bg-card: #1F2937;          /* Gris foncé pour cards (gray-800) */
   
   /* Texte DARK */
   --text-primary: #FFFFFF;     /* Blanc pour les titres */
-  --text-secondary: #9CA3AF;   /* Gris clair pour texte secondaire */
+  --text-secondary: #9CA3AF;   /* Gris clair pour texte secondaire (gray-400) */
   --text-on-primary: #FFFFFF;  /* Texte blanc sur fond turquoise */
   
   /* Glassmorphism DARK */

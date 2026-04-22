@@ -1,10 +1,51 @@
 import Link from 'next/link'
 import { Music2, Users, Disc3, ArrowRight, Sparkles, BookOpen } from 'lucide-react'
 import Button from '@/components/ui/Button'
+import PopularSongs from '@/components/home/PopularSongs'
+import FeaturedArtists from '@/components/home/FeaturedArtists'
+import RecentAlbums from '@/components/home/RecentAlbums'
 
-export default function HomePage() {
+// Fonction pour récupérer les données depuis l'API
+async function getHomeData() {
+  const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000'
+  
+  try {
+    const [chansonsRes, artistesRes, albumsRes] = await Promise.all([
+      fetch(`${baseUrl}/api/chansons?limit=8`, { 
+        next: { revalidate: 3600 } 
+      }),
+      fetch(`${baseUrl}/api/artistes?limit=6`, { 
+        next: { revalidate: 3600 } 
+      }),
+      fetch(`${baseUrl}/api/albums?limit=6`, { 
+        next: { revalidate: 3600 } 
+      }),
+    ])
+
+    const chansonsData = chansonsRes.ok ? await chansonsRes.json() : { data: [] }
+    const artistesData = artistesRes.ok ? await artistesRes.json() : { data: [] }
+    const albumsData = albumsRes.ok ? await albumsRes.json() : { data: [] }
+
+    return {
+      chansons: chansonsData.data || [],
+      artistes: artistesData.data || [],
+      albums: albumsData.data || [],
+    }
+  } catch (error) {
+    console.error('Erreur lors du chargement des données:', error)
+    return {
+      chansons: [],
+      artistes: [],
+      albums: [],
+    }
+  }
+}
+
+export default async function HomePage() {
+  const { chansons, artistes, albums } = await getHomeData()
+
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen bg-gradient-to-b from-gray-900 to-black">
       
       {/* Hero Section */}
       <section className="relative overflow-hidden">
@@ -56,6 +97,21 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Chansons Populaires */}
+      {chansons.length > 0 && (
+        <PopularSongs chansons={chansons} />
+      )}
+
+      {/* Artistes à la Une */}
+      {artistes.length > 0 && (
+        <FeaturedArtists artistes={artistes} />
+      )}
+
+      {/* Albums Récents */}
+      {albums.length > 0 && (
+        <RecentAlbums albums={albums} />
+      )}
 
       {/* Section features */}
       <section className="container mx-auto px-4 py-20">

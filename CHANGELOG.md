@@ -1,5 +1,85 @@
 # Changelog - JoeLyrics Application
 
+## [2.0.0] - 2026-04-22
+
+### 🎉 Major Release - Gospel Béninois Complete
+
+#### Added
+- **Database Seed**: Complete gospel béninois dataset with 5 artists, 5 albums, 13 songs
+  - Real YouTube URLs for all songs
+  - 3 songs with synchronized LRC lyrics
+  - 4 test users (1 admin + 3 users)
+  - Sample data: favorites, subscriptions, listens, comments, articles, events
+- **Artist Genres**: New `genres` field in Artiste model (String array)
+  - Migration: `20260422015436_add_genres_to_artiste`
+  - Integrated in artist pages with filtering
+- **Dynamic Homepage**: Server Component with real data fetching
+  - PopularSongs component with real songs
+  - FeaturedArtists component with real artists
+  - RecentAlbums component with real albums
+  - Cache configured with 1-hour revalidation
+
+#### Changed
+- **Dark Theme Unification**: Complete dark theme across all pages
+  - Color palette: gray-900, gray-800, gray-700 backgrounds
+  - Turquoise (#40E0D0) and gold (#FFD700) accents
+  - Teal gradient buttons (from-teal-500 to-cyan-500)
+  - Converted 10+ pages to dark theme
+- **Header Refactoring**: Complete redesign of PublicHeader
+  - Replaced blue "J" logo with circular gradient logo (Music2 icon)
+  - All manual SVG icons replaced with Lucide React icons
+  - Dark background: bg-gray-900/95 with backdrop-blur
+  - 15+ Lucide icons integrated
+- **Auth Pages Alignment**: Unified design for login and register
+  - Matching gradient backgrounds
+  - Circular gradient logo (replaces emoji)
+  - Teal gradient buttons
+  - Lucide icons throughout
+
+#### Removed
+- **Dead Code Cleanup**: Removed obsolete files and dependencies
+  - Deleted: Header.tsx, Footer.tsx, AdminHeader.tsx, AdminSidebar.tsx
+  - Uninstalled: react-icons package (~2-3 MB saved)
+
+#### Fixed
+- **Database Connection**: Configured Transaction Mode Pooler (port 5432)
+  - Solution for IPv4-only networks
+  - Stable connection for migrations and seed
+
+#### Security
+- **Admin Protection**: Verified and active
+  - Server-side middleware blocking
+  - Client-side redirect for non-admin users
+
+### Technical Details
+
+#### Database Configuration
+- **Provider**: PostgreSQL (Supabase)
+- **Connection**: Transaction Mode Pooler
+- **URL**: `aws-1-eu-west-1.pooler.supabase.com:5432`
+- **Status**: ✅ Connected and operational
+
+#### Test Accounts
+- Admin: `admin@joelyrics.bj` / `Admin@2024`
+- User 1: `kofi@test.com` / `User@2024`
+- User 2: `amina@test.com` / `User@2024`
+- User 3: `ezekiel@test.com` / `User@2024`
+
+#### Gospel Artists
+1. Nathaniel Bassey - Worship, Afro-Gospel, Gospel Contemporain
+2. Sinach - Gospel Contemporain, Worship, Chorale Gospel
+3. Coco Fortune - Afro-Gospel, Gospel Traditionnel, Soul Gospel
+4. Prosper Nzola - Worship, Gospel Contemporain, Adoration
+5. Marcé Mozart - Afro-Gospel, Pop Gospel, Gospel Contemporain
+
+#### Files Modified
+- Total: 18 files
+- Created: 2 files (migration + docs)
+- Modified: 12 files
+- Deleted: 4 files
+
+---
+
 ## [Unreleased] - 2024
 
 ### Added

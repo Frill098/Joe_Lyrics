@@ -9,29 +9,7 @@ interface Artiste {
   nom: string
   biographie?: string | null
   photo?: string | null
-}
-
-// Fonction pour extraire des genres depuis la biographie (temporaire)
-const extractGenres = (bio?: string | null): string[] => {
-  if (!bio) return ['Gospel']
-  
-  const genres = []
-  const lowerBio = bio.toLowerCase()
-  
-  if (lowerBio.includes('afro-gospel') || lowerBio.includes('afrogospel')) genres.push('Afro-Gospel')
-  if (lowerBio.includes('gospel contemporain')) genres.push('Gospel Contemporain')
-  if (lowerBio.includes('worship') || lowerBio.includes('louange')) genres.push('Worship')
-  if (lowerBio.includes('soul')) genres.push('Soul Gospel')
-  if (lowerBio.includes('blues')) genres.push('Blues Gospel')
-  if (lowerBio.includes('traditionnel')) genres.push('Gospel Traditionnel')
-  if (lowerBio.includes('chorale')) genres.push('Chorale Gospel')
-  if (lowerBio.includes('pop')) genres.push('Pop Gospel')
-  if (lowerBio.includes('r&b')) genres.push('R&B Gospel')
-  if (lowerBio.includes('highlife')) genres.push('Highlife Gospel')
-  if (lowerBio.includes('adoration')) genres.push('Adoration')
-  if (lowerBio.includes('acoustique')) genres.push('Gospel Acoustique')
-  
-  return genres.length > 0 ? genres : ['Gospel']
+  genres: string[]
 }
 
 // Fonction pour détecter si l'artiste est béninois
@@ -70,7 +48,6 @@ export default function ArtistesPage() {
 
   const artistesWithMetadata = artistes.map(artiste => ({
     ...artiste,
-    genres: extractGenres(artiste.biographie),
     estBeninois: isBeninois(artiste.biographie, artiste.nom)
   }))
 
@@ -85,9 +62,9 @@ export default function ArtistesPage() {
   const allGenres = Array.from(new Set(artistesWithMetadata.flatMap(a => a.genres)))
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-b from-gray-900 to-gray-800 text-white">
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-4xl font-bold mb-8">Explorer les artistes</h1>
+        <h1 className="text-4xl font-bold mb-8 text-white">Explorer les artistes</h1>
         
         {/* Barre de recherche et filtres */}
         <div className="mb-8 space-y-4">
@@ -98,7 +75,7 @@ export default function ArtistesPage() {
                 placeholder="Rechercher des artistes..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
               />
             </div>
             
@@ -106,7 +83,7 @@ export default function ArtistesPage() {
               <select
                 value={selectedGenre}
                 onChange={(e) => setSelectedGenre(e.target.value)}
-                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                className="px-4 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
               >
                 <option value="">🎵 Genre</option>
                 {allGenres.sort().map(genre => (
@@ -118,8 +95,8 @@ export default function ArtistesPage() {
                 onClick={() => setBeninoisOnly(!beninoisOnly)}
                 className={`px-4 py-2 rounded-lg border transition-colors ${
                   beninoisOnly 
-                    ? 'bg-blue-500 text-white border-blue-500' 
-                    : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                    ? 'bg-teal-500 text-white border-teal-500' 
+                    : 'bg-gray-800 text-gray-300 border-gray-700 hover:bg-gray-700'
                 }`}
               >
                 🎤 Artistes Béninois
@@ -131,11 +108,11 @@ export default function ArtistesPage() {
         {/* Grille d'artistes */}
         {loading ? (
           <div className="text-center py-12">
-            <p className="text-gray-600">Chargement des artistes...</p>
+            <p className="text-gray-400">Chargement des artistes...</p>
           </div>
         ) : filteredArtistes.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-gray-600">Aucun artiste trouvé.</p>
+            <p className="text-gray-400">Aucun artiste trouvé.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

@@ -5,50 +5,46 @@ interface PopularSongsProps {
   chansons: Chanson[]
 }
 
-const genreColors: Record<string, string> = {
-  'Pop': 'bg-yellow-100 text-yellow-800',
-  'Français': 'bg-orange-100 text-orange-800',
-  'Yoruba': 'bg-green-100 text-green-800',
-  'Goun': 'bg-blue-100 text-blue-800',
-}
-
 export default function PopularSongs({ chansons }: PopularSongsProps) {
   return (
-    <section className="py-16 bg-gray-50">
+    <section className="py-16 bg-gradient-to-b from-gray-900 to-gray-800">
       <div className="container mx-auto px-4">
-        <h2 className="text-4xl font-bold text-center mb-12 text-gray-900">
+        <h2 className="text-4xl font-bold text-center mb-12 text-white"
+            style={{ fontFamily: 'Montserrat' }}>
           Chansons Populaires
         </h2>
 
         <div className="max-w-4xl mx-auto space-y-4">
           {chansons.map((chanson, index) => {
-            // Simuler un genre basé sur l'index pour la démo
-            const genres = ['Pop', 'Français', 'Yoruba', 'Goun']
-            const genre = genres[index % genres.length]
-            
             return (
               <Link
                 key={chanson.id_chanson}
                 href={`/chansons/${chanson.slug}`}
-                className="block bg-white rounded-lg p-6 shadow-sm hover:shadow-md transition-all group"
+                className="block bg-gray-800 rounded-lg p-6 shadow-sm hover:shadow-xl border border-gray-700 hover:border-teal-500 transition-all group"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
-                    <h3 className="text-xl font-bold text-gray-900 group-hover:text-blue-600 transition">
+                    <h3 className="text-xl font-bold text-white group-hover:text-teal-400 transition"
+                        style={{ fontFamily: 'Montserrat' }}>
                       {chanson.titre}
                     </h3>
-                    <p className="text-gray-600 mt-1">
+                    <p className="text-gray-400 mt-1">
                       {chanson.artiste?.nom}
                     </p>
                   </div>
                   
                   <div className="flex items-center gap-4">
-                    <span className={`px-3 py-1 rounded-full text-sm font-medium ${genreColors[genre]}`}>
-                      {genre}
-                    </span>
-                    <span className="text-gray-500 text-sm whitespace-nowrap">
-                      Lyrics synchronisées avec audio
-                    </span>
+                    {chanson.lyrics_synchronises && (
+                      <span className="px-3 py-1 rounded-full text-sm font-medium"
+                            style={{ background: 'rgba(64,224,208,0.12)', color: '#40E0D0' }}>
+                        Paroles synchronisées
+                      </span>
+                    )}
+                    {chanson.youtube_url && (
+                      <span className="text-gray-400 text-sm whitespace-nowrap">
+                        🎵 Audio disponible
+                      </span>
+                    )}
                   </div>
                 </div>
               </Link>

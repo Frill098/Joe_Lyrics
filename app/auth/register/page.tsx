@@ -3,8 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-
-import { Music2 } from 'lucide-react'
+import { Music2, Heart, Smartphone, Eye, EyeOff } from 'lucide-react'
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -16,6 +15,8 @@ export default function RegisterPage() {
   })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -72,13 +73,14 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-teal-900 flex items-center justify-center px-4 py-12">
+    <div className="min-h-screen flex items-center justify-center px-4 py-12"
+         style={{ background: 'linear-gradient(135deg, #0f0f1a 0%, #000080 50%, #0f0f1a 100%)' }}>
       <div className="max-w-md w-full">
         {/* Logo et titre */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-block">
             <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg"
-                 style={{ background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' }}>
+                 style={{ background: 'linear-gradient(135deg, #40E0D0, #000080)' }}>
               <Music2 size={28} className="text-white" />
             </div>
           </Link>
@@ -105,10 +107,11 @@ export default function RegisterPage() {
                 id="nom"
                 name="nom"
                 type="text"
+                autoComplete="name"
                 required
                 value={formData.nom}
                 onChange={handleChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all text-gray-900"
                 placeholder="Jean Dupont"
               />
             </div>
@@ -121,10 +124,11 @@ export default function RegisterPage() {
                 id="email"
                 name="email"
                 type="email"
+                autoComplete="email"
                 required
                 value={formData.email}
                 onChange={handleChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all text-gray-900"
                 placeholder="votre@email.com"
               />
             </div>
@@ -133,16 +137,27 @@ export default function RegisterPage() {
               <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
                 Mot de passe
               </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                value={formData.password}
-                onChange={handleChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
-                placeholder="••••••••"
-              />
+              <div className="relative">
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  required
+                  value={formData.password}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all text-gray-900"
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
+                  aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                >
+                  {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                </button>
+              </div>
               <p className="mt-1 text-xs text-gray-500">Au moins 6 caractères</p>
             </div>
 
@@ -150,16 +165,27 @@ export default function RegisterPage() {
               <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
                 Confirmer le mot de passe
               </label>
-              <input
-                id="confirmPassword"
-                name="confirmPassword"
-                type="password"
-                required
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
-                placeholder="••••••••"
-              />
+              <div className="relative">
+                <input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  required
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all text-gray-900"
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none"
+                  aria-label={showConfirmPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                >
+                  {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                </button>
+              </div>
             </div>
 
             <div className="flex items-start">
@@ -167,15 +193,17 @@ export default function RegisterPage() {
                 id="terms"
                 type="checkbox"
                 required
-                className="w-4 h-4 mt-1 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                className="w-4 h-4 mt-1 text-teal-500 border-gray-300 rounded focus:ring-teal-500"
               />
               <label htmlFor="terms" className="ml-2 text-sm text-gray-600">
                 J'accepte les{' '}
-                <Link href="/terms" className="text-purple-600 hover:text-purple-700 underline">
+                <Link href="/terms" className="hover:text-teal-600 underline transition"
+                      style={{ color: '#40E0D0' }}>
                   Conditions d'utilisation
                 </Link>
                 {' '}et la{' '}
-                <Link href="/privacy" className="text-purple-600 hover:text-purple-700 underline">
+                <Link href="/privacy" className="hover:text-teal-600 underline transition"
+                      style={{ color: '#40E0D0' }}>
                   Politique de confidentialité
                 </Link>
               </label>
@@ -184,7 +212,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full text-white py-3 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full text-white py-3 rounded-lg font-semibold focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-teal-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               style={{ background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' }}
             >
               {loading ? 'Création du compte...' : 'Créer mon compte'}
@@ -238,15 +266,21 @@ export default function RegisterPage() {
         {/* Avantages */}
         <div className="mt-8 grid grid-cols-3 gap-4 text-center">
           <div className="text-white">
-            <div className="text-2xl mb-1">🎵</div>
+            <div className="flex justify-center mb-1">
+              <Music2 size={24} className="text-teal-400" />
+            </div>
             <p className="text-xs">Paroles synchronisées</p>
           </div>
           <div className="text-white">
-            <div className="text-2xl mb-1">❤️</div>
+            <div className="flex justify-center mb-1">
+              <Heart size={24} className="text-teal-400" />
+            </div>
             <p className="text-xs">Favoris illimités</p>
           </div>
           <div className="text-white">
-            <div className="text-2xl mb-1">📱</div>
+            <div className="flex justify-center mb-1">
+              <Smartphone size={24} className="text-teal-400" />
+            </div>
             <p className="text-xs">Accès mobile</p>
           </div>
         </div>

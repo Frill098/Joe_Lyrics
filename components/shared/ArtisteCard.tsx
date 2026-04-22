@@ -16,9 +16,9 @@ interface ArtisteCardProps {
 export default function ArtisteCard({ artiste }: ArtisteCardProps) {
   return (
     <Link href={`/artistes/${artiste.slug}`}>
-      <Card className="group hover:scale-[1.02] cursor-pointer">
+      <Card className="group hover:scale-[1.02] cursor-pointer bg-gray-800 border-gray-700 hover:border-gray-600">
         <div className="aspect-square relative overflow-hidden"
-             style={{ background: 'linear-gradient(135deg, #F0F8FF, #E0F7F5)' }}>
+             style={{ background: 'linear-gradient(135deg, #1a1a2e, #16213e)' }}>
           {artiste.photo ? (
             <img
               src={artiste.photo}
@@ -36,15 +36,15 @@ export default function ArtisteCard({ artiste }: ArtisteCardProps) {
           )}
           {/* Overlay au hover */}
           <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-               style={{ background: 'linear-gradient(to top, rgba(0,0,128,0.6), transparent)' }} />
+               style={{ background: 'linear-gradient(to top, rgba(64,224,208,0.3), transparent)' }} />
         </div>
         <CardContent>
-          <h3 className="font-semibold text-base transition-colors group-hover:text-teal-500"
-              style={{ color: '#000080', fontFamily: 'Montserrat' }}>
+          <h3 className="font-semibold text-base transition-colors group-hover:text-teal-400 text-white"
+              style={{ fontFamily: 'Montserrat' }}>
             {artiste.nom}
           </h3>
           {artiste.bio && (
-            <p className="text-sm mt-2 line-clamp-2" style={{ color: '#708090' }}>
+            <p className="text-sm mt-2 line-clamp-2 text-gray-400">
               {artiste.bio}
             </p>
           )}
