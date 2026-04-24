@@ -21,19 +21,19 @@ export default function Button({
   const variants = {
     primary: 'text-white shadow-md hover:shadow-lg hover:opacity-90',
     secondary: 'text-white hover:opacity-90',
-    outline: 'border-2 bg-transparent hover:bg-teal-50',
+    outline: 'border-2 bg-transparent hover:bg-teal-50 dark:hover:bg-teal-500/10',
     gold: 'text-white shadow-md hover:shadow-lg hover:opacity-90',
     coral: 'text-white shadow-md hover:shadow-lg hover:opacity-90',
-    ghost: 'bg-transparent hover:bg-teal-50',
+    ghost: 'bg-transparent hover:bg-teal-50 dark:hover:bg-teal-500/10',
   }
 
   const variantStyles: Record<string, React.CSSProperties> = {
-    primary: { background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' },
+    primary: { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' },
     secondary: { background: 'linear-gradient(135deg, #000080, #001299)' },
-    outline: { borderColor: '#40E0D0', color: '#40E0D0' },
-    gold: { background: 'linear-gradient(135deg, #FFD700, #FFC000)' },
-    coral: { background: 'linear-gradient(135deg, #FF7F50, #FF6040)' },
-    ghost: { color: '#40E0D0' },
+    outline: { borderColor: '#40E0D0', color: 'var(--primary-text)' },
+    gold: { background: 'linear-gradient(135deg, #F59E0B, #D97706)' },
+    coral: { background: 'linear-gradient(135deg, #F97316, #EA580C)' },
+    ghost: { color: 'var(--primary-text)' },
   }
 
   const sizes = {

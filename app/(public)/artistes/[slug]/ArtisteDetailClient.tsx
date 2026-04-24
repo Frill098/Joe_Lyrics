@@ -96,10 +96,11 @@ export default function ArtisteDetailClient({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-900 to-black text-white flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <p className="text-gray-400">Chargement...</p>
+          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 mx-auto mb-4"
+               style={{ borderColor: 'var(--primary)' }}></div>
+          <p className="theme-text-muted">Chargement...</p>
         </div>
       </div>
     )
@@ -107,10 +108,10 @@ export default function ArtisteDetailClient({
 
   if (!artiste) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-900 to-black text-white flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
         <div className="text-center">
-          <p className="text-2xl mb-4">Artiste non trouvé</p>
-          <Link href="/artistes" className="text-blue-400 hover:text-blue-300">
+          <p className="text-2xl mb-4 theme-text">Artiste non trouvé</p>
+          <Link href="/artistes" className="theme-text-accent hover:underline">
             Retour aux artistes
           </Link>
         </div>
@@ -121,16 +122,18 @@ export default function ArtisteDetailClient({
   const popularSongs = artiste.chansons.slice(0, 5)
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-black text-white">
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
       {/* Hero Section */}
       <div className="relative h-96 overflow-hidden">
         {/* Background */}
-        <div className="absolute inset-0 bg-gradient-to-b from-blue-900/40 to-gray-900"></div>
+        <div className="absolute inset-0"
+             style={{ background: 'linear-gradient(to bottom, rgba(64,224,208,0.12), var(--bg-page))' }}></div>
         
         <div className="container mx-auto px-4 h-full flex items-end pb-8 relative">
           <div className="flex items-end gap-6">
             {/* Artist Photo */}
-            <div className="w-48 h-48 rounded-full overflow-hidden shadow-2xl flex-shrink-0 border-4 border-white/10">
+            <div className="w-48 h-48 rounded-full overflow-hidden shadow-2xl flex-shrink-0 border-4"
+                 style={{ borderColor: 'rgba(64,224,208,0.2)' }}>
               {artiste.photo ? (
                 <img
                   src={artiste.photo}
@@ -138,7 +141,8 @@ export default function ArtisteDetailClient({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                <div className="w-full h-full flex items-center justify-center"
+                     style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
                   <span className="text-white text-6xl">🎤</span>
                 </div>
               )}
@@ -147,12 +151,12 @@ export default function ArtisteDetailClient({
             {/* Artist Info */}
             <div className="pb-4">
               <div className="mb-2">
-                <span className="text-sm text-gray-300 uppercase tracking-wider">Artiste</span>
+                <span className="text-sm theme-text-muted uppercase tracking-wider">Artiste</span>
               </div>
-              <h1 className="text-6xl md:text-7xl font-bold mb-4">
+              <h1 className="text-6xl md:text-7xl font-bold mb-4 theme-text" style={{ fontFamily: 'Montserrat' }}>
                 {artiste.nom}
               </h1>
-              <div className="flex items-center gap-4 text-sm text-gray-300">
+              <div className="flex items-center gap-4 text-sm theme-text-muted">
                 <span>{artiste._count.albums} {artiste._count.albums > 1 ? 'albums' : 'album'}</span>
                 <span>•</span>
                 <span>{artiste._count.chansons} {artiste._count.chansons > 1 ? 'chansons' : 'chanson'}</span>
@@ -163,10 +167,11 @@ export default function ArtisteDetailClient({
       </div>
 
       {/* Action Buttons */}
-      <div className="bg-gray-900/50 backdrop-blur-sm sticky top-0 z-10 border-b border-gray-800">
+      <div className="theme-header sticky top-0 z-10">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center gap-4">
-            <button className="px-8 py-3 bg-blue-600 hover:bg-blue-700 rounded-full font-semibold flex items-center gap-2 transition-colors">
+            <button className="px-8 py-3 rounded-full font-semibold flex items-center gap-2 transition-colors text-white"
+                    style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M8 5v14l11-7z"/>
               </svg>
@@ -182,10 +187,10 @@ export default function ArtisteDetailClient({
 
             <button
               onClick={handleShare}
-              className="p-3 rounded-full hover:bg-gray-800 transition-colors"
+              className="p-3 rounded-full theme-hover transition-colors"
               title="Partager"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-5 h-5 theme-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
               </svg>
             </button>
@@ -195,44 +200,47 @@ export default function ArtisteDetailClient({
 
       {/* Tabs */}
       <div className="container mx-auto px-4 py-8">
-        <div className="flex gap-6 border-b border-gray-800 mb-8">
+        <div className="flex gap-6 border-b theme-divider mb-8">
           <button
             onClick={() => setActiveTab('overview')}
             className={`pb-4 px-2 font-semibold transition-colors relative ${
               activeTab === 'overview'
-                ? 'text-white'
-                : 'text-gray-400 hover:text-white'
+                ? 'theme-text'
+                : 'theme-text-muted hover:theme-text'
             }`}
           >
             Vue d'ensemble
             {activeTab === 'overview' && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"></div>
+              <div className="absolute bottom-0 left-0 right-0 h-0.5"
+                   style={{ backgroundColor: 'var(--primary)' }}></div>
             )}
           </button>
           <button
             onClick={() => setActiveTab('albums')}
             className={`pb-4 px-2 font-semibold transition-colors relative ${
               activeTab === 'albums'
-                ? 'text-white'
-                : 'text-gray-400 hover:text-white'
+                ? 'theme-text'
+                : 'theme-text-muted hover:theme-text'
             }`}
           >
             Albums ({artiste._count.albums})
             {activeTab === 'albums' && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"></div>
+              <div className="absolute bottom-0 left-0 right-0 h-0.5"
+                   style={{ backgroundColor: 'var(--primary)' }}></div>
             )}
           </button>
           <button
             onClick={() => setActiveTab('chansons')}
             className={`pb-4 px-2 font-semibold transition-colors relative ${
               activeTab === 'chansons'
-                ? 'text-white'
-                : 'text-gray-400 hover:text-white'
+                ? 'theme-text'
+                : 'theme-text-muted hover:theme-text'
             }`}
           >
             Chansons ({artiste._count.chansons})
             {activeTab === 'chansons' && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"></div>
+              <div className="absolute bottom-0 left-0 right-0 h-0.5"
+                   style={{ backgroundColor: 'var(--primary)' }}></div>
             )}
           </button>
         </div>
@@ -242,15 +250,15 @@ export default function ArtisteDetailClient({
           <div className="space-y-12">
             {/* Popular Songs */}
             <section>
-              <h2 className="text-2xl font-bold mb-6">Titres populaires</h2>
+              <h2 className="text-2xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>Titres populaires</h2>
               <div className="space-y-2">
                 {popularSongs.map((chanson, index) => (
                   <Link
                     key={chanson.id_chanson}
                     href={`/chansons/${chanson.slug}`}
-                    className="flex items-center gap-4 p-3 rounded-lg hover:bg-gray-800/50 transition-colors group"
+                    className="flex items-center gap-4 p-3 rounded-lg theme-hover transition-colors group"
                   >
-                    <span className="text-gray-400 w-6 text-center">{index + 1}</span>
+                    <span className="theme-text-muted w-6 text-center">{index + 1}</span>
                     
                     {chanson.album?.couverture ? (
                       <img
@@ -259,17 +267,18 @@ export default function ArtisteDetailClient({
                         className="w-12 h-12 rounded object-cover"
                       />
                     ) : (
-                      <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded flex items-center justify-center">
+                      <div className="w-12 h-12 rounded flex items-center justify-center"
+                           style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
                         <span className="text-white">🎵</span>
                       </div>
                     )}
 
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold group-hover:text-blue-400 transition-colors truncate">
+                      <h3 className="font-semibold theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors truncate">
                         {chanson.titre}
                       </h3>
                       {chanson.album && (
-                        <p className="text-sm text-gray-400 truncate">{chanson.album.titre}</p>
+                        <p className="text-sm theme-text-muted truncate">{chanson.album.titre}</p>
                       )}
                     </div>
 
@@ -288,9 +297,9 @@ export default function ArtisteDetailClient({
             {/* Biography */}
             {artiste.biographie && (
               <section>
-                <h2 className="text-2xl font-bold mb-6">À propos</h2>
-                <div className="bg-gray-800/30 rounded-lg p-6">
-                  <p className="text-gray-300 leading-relaxed whitespace-pre-line">
+                <h2 className="text-2xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>À propos</h2>
+                <div className="theme-card p-6">
+                  <p className="theme-text-muted leading-relaxed whitespace-pre-line">
                     {artiste.biographie}
                   </p>
                 </div>
@@ -301,11 +310,11 @@ export default function ArtisteDetailClient({
             {artiste.albums.length > 0 && (
               <section>
                 <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-2xl font-bold">Albums récents</h2>
+                  <h2 className="text-2xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>Albums récents</h2>
                   {artiste.albums.length > 4 && (
                     <button
                       onClick={() => setActiveTab('albums')}
-                      className="text-blue-400 hover:text-blue-300 text-sm font-medium"
+                      className="theme-text-accent hover:underline text-sm font-medium"
                     >
                       Voir tout →
                     </button>
@@ -315,7 +324,8 @@ export default function ArtisteDetailClient({
                   {artiste.albums.slice(0, 4).map(album => (
                     <Link key={album.id_album} href={`/albums/${album.slug}`}>
                       <div className="group cursor-pointer">
-                        <div className="aspect-square bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg mb-3 overflow-hidden relative">
+                        <div className="aspect-square rounded-lg mb-3 overflow-hidden relative"
+                             style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
                           {album.couverture ? (
                             <img
                               src={album.couverture}
@@ -328,11 +338,11 @@ export default function ArtisteDetailClient({
                             </div>
                           )}
                         </div>
-                        <h3 className="font-semibold truncate group-hover:text-blue-400 transition-colors">
+                        <h3 className="font-semibold truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
                           {album.titre}
                         </h3>
-                        <p className="text-sm text-gray-400">
-                          {album.annee_sortie} • {album._count.chansons} titres
+                        <p className="text-sm theme-text-muted">
+                          {album.annee_sortie} • {album._count?.chansons || 0} titres
                         </p>
                       </div>
                     </Link>

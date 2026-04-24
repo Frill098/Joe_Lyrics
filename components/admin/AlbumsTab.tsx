@@ -83,9 +83,9 @@ export default function AlbumsTab() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-8">Gestion des Albums</h1>
+      <h1 className="text-3xl font-bold mb-8 text-white">Gestion des Albums</h1>
 
-      <div className="bg-white rounded-xl shadow-sm p-6">
+      <div className="bg-gray-800/50 rounded-xl shadow-sm p-6 border border-gray-700">
         <div className="flex items-center justify-between mb-6">
           <div className="flex-1 max-w-md">
             <input
@@ -93,12 +93,12 @@ export default function AlbumsTab() {
               placeholder="Rechercher un album..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-gray-600 bg-gray-800 text-white rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent placeholder-gray-400"
             />
           </div>
           <button
             onClick={handleAdd}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
+            className="px-4 py-2 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-lg hover:from-teal-600 hover:to-cyan-600 flex items-center gap-2 font-semibold"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -109,17 +109,17 @@ export default function AlbumsTab() {
 
         {loading ? (
           <div className="text-center py-12">
-            <p className="text-gray-600">Chargement...</p>
+            <p className="text-gray-400">Chargement...</p>
           </div>
         ) : filteredAlbums.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-gray-600">Aucun album trouvé</p>
+            <p className="text-gray-400">Aucun album trouvé</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="border-b">
-                <tr className="text-left text-sm text-gray-600">
+              <thead className="border-b border-gray-700">
+                <tr className="text-left text-sm text-gray-400">
                   <th className="pb-3 font-medium">Titre</th>
                   <th className="pb-3 font-medium">Artiste</th>
                   <th className="pb-3 font-medium">Année</th>
@@ -127,25 +127,25 @@ export default function AlbumsTab() {
                   <th className="pb-3 font-medium">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y">
+              <tbody className="divide-y divide-gray-700">
                 {filteredAlbums.map((album) => (
-                  <tr key={album.id_album} className="hover:bg-gray-50">
+                  <tr key={album.id_album} className="hover:bg-gray-700/50">
                     <td className="py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-gradient-to-br from-purple-400 to-pink-500 rounded flex items-center justify-center text-white">
+                        <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded flex items-center justify-center text-white">
                           💿
                         </div>
-                        <span className="font-medium">{album.titre}</span>
+                        <span className="font-medium text-white">{album.titre}</span>
                       </div>
                     </td>
-                    <td className="py-4 text-gray-600">{album.artiste.nom}</td>
-                    <td className="py-4 text-gray-600">{album.annee_sortie}</td>
-                    <td className="py-4 text-gray-600">{album._count?.chansons || 0}</td>
+                    <td className="py-4 text-gray-400">{album.artiste.nom}</td>
+                    <td className="py-4 text-gray-400">{album.annee_sortie}</td>
+                    <td className="py-4 text-gray-400">{album._count?.chansons || 0}</td>
                     <td className="py-4">
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleEdit(album)}
-                          className="p-2 hover:bg-blue-50 rounded text-blue-600"
+                          className="p-2 hover:bg-teal-500/20 rounded text-teal-400"
                           title="Modifier"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -154,7 +154,7 @@ export default function AlbumsTab() {
                         </button>
                         <button
                           onClick={() => handleDeleteClick(album)}
-                          className="p-2 hover:bg-red-50 rounded text-red-600"
+                          className="p-2 hover:bg-red-500/20 rounded text-red-400"
                           title="Supprimer"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

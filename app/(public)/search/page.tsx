@@ -1,10 +1,10 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 
-export default function SearchPage() {
+function SearchResults() {
   const searchParams = useSearchParams()
   const query = searchParams.get('q') || ''
   
@@ -45,10 +45,10 @@ export default function SearchPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-black py-12">
+    <div className="min-h-screen py-12" style={{ backgroundColor: 'var(--bg-page)' }}>
       <div className="max-w-7xl mx-auto px-4">
-        <h1 className="text-4xl font-bold mb-2">Résultats de recherche</h1>
-        <p className="text-gray-400 mb-8">
+        <h1 className="text-4xl font-bold mb-2 theme-text">Résultats de recherche</h1>
+        <p className="theme-text-muted mb-8">
           {results.length} résultat{results.length > 1 ? 's' : ''} pour "{query}"
         </p>
 
@@ -56,41 +56,45 @@ export default function SearchPage() {
         <div className="flex gap-3 mb-8 overflow-x-auto pb-2">
           <button
             onClick={() => setFilter('all')}
-            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap ${
+            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap transition-all ${
               filter === 'all'
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                ? 'text-white'
+                : 'theme-card theme-hover'
             }`}
+            style={filter === 'all' ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
           >
             Tout ({counts.all})
           </button>
           <button
             onClick={() => setFilter('chanson')}
-            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap ${
+            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap transition-all ${
               filter === 'chanson'
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                ? 'text-white'
+                : 'theme-card theme-hover'
             }`}
+            style={filter === 'chanson' ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
           >
             🎵 Chansons ({counts.chanson})
           </button>
           <button
             onClick={() => setFilter('album')}
-            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap ${
+            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap transition-all ${
               filter === 'album'
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                ? 'text-white'
+                : 'theme-card theme-hover'
             }`}
+            style={filter === 'album' ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
           >
             💿 Albums ({counts.album})
           </button>
           <button
             onClick={() => setFilter('artiste')}
-            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap ${
+            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap transition-all ${
               filter === 'artiste'
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                ? 'text-white'
+                : 'theme-card theme-hover'
             }`}
+            style={filter === 'artiste' ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
           >
             🎤 Artistes ({counts.artiste})
           </button>
@@ -99,13 +103,13 @@ export default function SearchPage() {
         {/* Results */}
         {loading ? (
           <div className="text-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500 mx-auto"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary)] mx-auto"></div>
           </div>
         ) : filteredResults.length === 0 ? (
-          <div className="bg-gray-800/30 rounded-lg p-12 text-center">
+          <div className="theme-card p-12 text-center">
             <div className="text-5xl mb-4">🔍</div>
-            <h3 className="text-xl font-bold mb-2">Aucun résultat</h3>
-            <p className="text-gray-400">
+            <h3 className="text-xl font-bold mb-2 theme-text">Aucun résultat</h3>
+            <p className="theme-text-muted">
               Essayez avec d'autres mots-clés
             </p>
           </div>
@@ -115,7 +119,7 @@ export default function SearchPage() {
               <Link
                 key={`${result.type}-${result.id}`}
                 href={`/${result.type === 'chanson' ? 'chansons' : result.type === 'album' ? 'albums' : 'artistes'}/${result.slug}`}
-                className="bg-gray-800/50 rounded-lg p-4 border border-gray-700 hover:border-gray-600 hover:bg-gray-800/70 transition-all"
+                className="theme-card p-4 hover:shadow-[var(--shadow-hover)] transition-all"
               >
                 <div className="flex items-center gap-4">
                   {result.image ? (
@@ -125,7 +129,8 @@ export default function SearchPage() {
                       className="w-16 h-16 rounded object-cover"
                     />
                   ) : (
-                    <div className="w-16 h-16 bg-gradient-to-br from-blue-400 to-purple-500 rounded flex items-center justify-center">
+                    <div className="w-16 h-16 rounded flex items-center justify-center"
+                         style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
                       <span className="text-2xl">
                         {result.type === 'chanson' ? '🎵' : result.type === 'album' ? '💿' : '🎤'}
                       </span>
@@ -133,15 +138,15 @@ export default function SearchPage() {
                   )}
 
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold truncate">
+                    <p className="font-semibold truncate theme-text">
                       {result.titre || result.nom}
                     </p>
                     {result.subtitle && (
-                      <p className="text-sm text-gray-400 truncate">
+                      <p className="text-sm theme-text-muted truncate">
                         {result.subtitle}
                       </p>
                     )}
-                    <p className="text-xs text-gray-500 mt-1">
+                    <p className="text-xs theme-text-faint mt-1">
                       {result.type === 'chanson' ? 'Chanson' : result.type === 'album' ? 'Album' : 'Artiste'}
                     </p>
                   </div>
@@ -152,5 +157,21 @@ export default function SearchPage() {
         )}
       </div>
     </div>
+  )
+}
+
+export default function SearchPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen py-12" style={{ backgroundColor: 'var(--bg-page)' }}>
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="text-center py-12">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary)] mx-auto"></div>
+          </div>
+        </div>
+      </div>
+    }>
+      <SearchResults />
+    </Suspense>
   )
 }

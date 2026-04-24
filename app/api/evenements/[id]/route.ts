@@ -8,11 +8,13 @@ import { apiSuccess, apiError } from '@/lib/api-response'
 // GET /api/evenements/[id] - Récupérer un événement par ID (PUBLIC)
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params
+    
     // Validation des paramètres de route
-    const validation = validateRouteParams(params, idParamSchema)
+    const validation = validateRouteParams({ id }, idParamSchema)
     if (validation.success === false) {
       return validation.response
     }
@@ -38,11 +40,13 @@ export async function GET(
 // PUT /api/evenements/[id] - Mettre à jour un événement (ADMIN ONLY)
 export const PUT = withAdmin(async (
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) => {
   try {
+    const { id } = await params
+    
     // Validation des paramètres de route
-    const paramsValidation = validateRouteParams(params, idParamSchema)
+    const paramsValidation = validateRouteParams({ id }, idParamSchema)
     if (paramsValidation.success === false) {
       return paramsValidation.response
     }
@@ -90,11 +94,13 @@ export const PUT = withAdmin(async (
 // DELETE /api/evenements/[id] - Supprimer un événement (ADMIN ONLY)
 export const DELETE = withAdmin(async (
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) => {
   try {
+    const { id } = await params
+    
     // Validation des paramètres de route
-    const validation = validateRouteParams(params, idParamSchema)
+    const validation = validateRouteParams({ id }, idParamSchema)
     if (validation.success === false) {
       return validation.response
     }

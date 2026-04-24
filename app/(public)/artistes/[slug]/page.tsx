@@ -26,9 +26,10 @@ async function getArtiste(slug: string) {
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }): Promise<Metadata> {
-  const artiste = await getArtiste(params.slug)
+  const { slug } = await params
+  const artiste = await getArtiste(slug)
 
   if (!artiste) {
     return {
@@ -73,9 +74,10 @@ export async function generateMetadata({
 export default async function ArtisteDetailPage({
   params,
 }: {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }) {
-  const artiste = await getArtiste(params.slug)
+  const { slug } = await params
+  const artiste = await getArtiste(slug)
 
   if (!artiste) {
     notFound()

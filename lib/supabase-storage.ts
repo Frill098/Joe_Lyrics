@@ -169,7 +169,8 @@ export async function uploadLyricsFile(
 ): Promise<UploadResult | null> {
   try {
     // Validation
-    if (!ACCEPTED_TYPES.LYRICS.includes(file.type) && !file.name.endsWith('.txt')) {
+    const acceptedTypes = ACCEPTED_TYPES.LYRICS as readonly string[]
+    if (!acceptedTypes.includes(file.type) && !file.name.endsWith('.txt')) {
       throw new Error('Type de fichier non accepté pour les lyrics')
     }
 
@@ -223,7 +224,8 @@ export async function uploadImage(
 ): Promise<UploadResult | null> {
   try {
     // Validation
-    if (!ACCEPTED_TYPES.IMAGES.includes(file.type)) {
+    const acceptedTypes = ACCEPTED_TYPES.IMAGES as readonly string[]
+    if (!acceptedTypes.includes(file.type)) {
       throw new Error('Type d\'image non accepté')
     }
 
@@ -282,16 +284,16 @@ export function validateFile(
   file: File,
   type: 'lyrics' | 'image'
 ): { valid: boolean; error?: string } {
-  const acceptedTypes = type === 'lyrics' 
+  const acceptedTypes = (type === 'lyrics' 
     ? ACCEPTED_TYPES.LYRICS 
-    : ACCEPTED_TYPES.IMAGES
+    : ACCEPTED_TYPES.IMAGES) as readonly string[]
   
   const maxSize = type === 'lyrics' 
     ? MAX_FILE_SIZE.LYRICS 
     : MAX_FILE_SIZE.IMAGES
 
   // Vérifier le type
-  const isValidType = acceptedTypes.includes(file.type as any) || 
+  const isValidType = acceptedTypes.includes(file.type) || 
     (type === 'lyrics' && file.name.endsWith('.txt'))
 
   if (!isValidType) {

@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-import { X, Mail, Lock, User, Loader2 } from 'lucide-react'
+import { X, Mail, Lock, User, Loader2, Eye, EyeOff } from 'lucide-react'
 import { useToast } from '@/lib/toast'
 
 interface AuthModalProps {
@@ -16,13 +17,20 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   const toast = useToast()
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [loading, setLoading] = useState(false)
+  const [mounted, setMounted] = useState(false)
 
   // Form states
   const [nom, setNom] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
 
-  if (!isOpen) return null
+  useEffect(() => {
+    setMounted(true)
+    return () => setMounted(false)
+  }, [])
+
+  if (!isOpen || !mounted) return null
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -30,49 +38,26 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
 
     try {
       if (mode === 'register') {
-        // Inscription
-        const response = await fetch('/api/auth/register', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ nom, email, password })
-        })
-
-        if (!response.ok) {
-          const data = await response.json()
-          throw new Error(data.error || 'Erreur lors de l\'inscription')
-        }
-
-        toast.success('Compte créé avec succès !')
-        
-        // Connexion automatique après inscription
-        const result = await signIn('credentials', {
-          email,
-          password,
-          redirect: false
-        })
-
-        if (result?.error) {
-          throw new Error('Erreur lors de la connexion')
-        }
-
-        router.refresh()
+        // Rediriger vers la page d'inscription classique
+        router.push('/auth/register')
         onClose()
-      } else {
-        // Connexion
-        const result = await signIn('credentials', {
-          email,
-          password,
-          redirect: false
-        })
-
-        if (result?.error) {
-          throw new Error('Email ou mot de passe incorrect')
-        }
-
-        toast.success('Connexion réussie !')
-        router.refresh()
-        onClose()
+        return
       }
+
+      // Connexion
+      const result = await signIn('credentials', {
+        email,
+        password,
+        redirect: false
+      })
+
+      if (result?.error) {
+        throw new Error('Email ou mot de passe incorrect')
+      }
+
+      toast.success('Connexion réussie !')
+      router.refresh()
+      onClose()
     } catch (error: any) {
       toast.error(error.message || 'Une erreur est survenue')
     } finally {
@@ -85,18 +70,19 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     setNom('')
     setEmail('')
     setPassword('')
+    setShowPassword(false)
   }
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+  const modalContent = (
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 overflow-y-auto">
       {/* Backdrop */}
       <div 
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        className="fixed inset-0 bg-black/5 backdrop-blur-sm"
         onClick={onClose}
       />
 
       {/* Modal */}
-      <div className="relative w-full max-w-md glass-card p-8 animate-scale-in">
+      <div className="relative w-full max-w-md glass-card p-8 animate-scale-in my-8 z-[10000]">
         {/* Close button */}
         <button
           onClick={onClose}
@@ -175,10 +161,10 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             <div className="relative">
               <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: '#708090' }} />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all"
+                className="w-full pl-10 pr-12 py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all"
                 style={{ 
                   borderColor: 'rgba(64,224,208,0.3)',
                   background: 'rgba(255,255,255,0.8)'
@@ -187,6 +173,15 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 required
                 minLength={8}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 hover:opacity-70 transition-opacity"
+                style={{ color: '#708090' }}
+                aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
             </div>
             {mode === 'register' && (
               <p className="text-xs mt-1" style={{ color: '#708090' }}>
@@ -234,4 +229,6 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
       </div>
     </div>
   )
+
+  return createPortal(modalContent, document.body)
 }

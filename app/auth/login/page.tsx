@@ -1,12 +1,12 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Music2, Eye, EyeOff } from 'lucide-react'
 
-export default function LoginPage() {
+function LoginForm() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const [formData, setFormData] = useState({
@@ -31,6 +31,8 @@ export default function LoginPage() {
     setLoading(true)
 
     try {
+      const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
+      
       const result = await signIn('credentials', {
         email: formData.email,
         password: formData.password,
@@ -44,11 +46,11 @@ export default function LoginPage() {
         const response = await fetch('/api/auth/session')
         const session = await response.json()
         
-        // Rediriger selon le rôle
+        // Rediriger selon le rôle ou vers callbackUrl
         if (session?.user?.role === 'admin') {
           router.push('/admin')
         } else {
-          router.push('/dashboard')
+          router.push(callbackUrl)
         }
         router.refresh()
       }
@@ -224,5 +226,18 @@ export default function LoginPage() {
         </p>
       </div>
     </div>
+  )
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center"
+           style={{ background: 'linear-gradient(135deg, #0f0f1a 0%, #000080 50%, #0f0f1a 100%)' }}>
+        <div className="text-white">Chargement...</div>
+      </div>
+    }>
+      <LoginForm />
+    </Suspense>
   )
 }

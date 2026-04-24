@@ -7,6 +7,8 @@ import '@fontsource/inter/500.css'
 import './globals.css'
 import SessionProvider from '@/components/providers/SessionProvider'
 import ToastProvider from '@/components/ui/ToastProvider'
+import { ThemeProvider } from '@/components/providers/ThemeProvider'
+import ThemeToggle from '@/components/ui/ThemeToggle'
 
 export const metadata: Metadata = {
   title: 'JoeLyrics - Paroles Gospel Béninois',
@@ -19,12 +21,32 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="fr">
-      <body className="flex flex-col min-h-screen">
+    <html lang="fr" suppressHydrationWarning>
+      {/* Script anti-flash : s'exécute avant tout rendu */}
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                const saved = localStorage.getItem('joelyrics-theme');
+                const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const theme = saved || (systemDark ? 'dark' : 'light');
+                if (theme === 'dark') {
+                  document.documentElement.classList.add('dark');
+                }
+              })();
+            `,
+          }}
+        />
+      </head>
+      <body className="flex flex-col min-h-screen" suppressHydrationWarning>
         <SessionProvider>
-          <ToastProvider>
-            {children}
-          </ToastProvider>
+          <ThemeProvider>
+            <ToastProvider>
+              {children}
+              <ThemeToggle />
+            </ToastProvider>
+          </ThemeProvider>
         </SessionProvider>
       </body>
     </html>

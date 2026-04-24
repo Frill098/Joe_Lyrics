@@ -93,10 +93,11 @@ export default function ChansonDetailClient({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-900 to-black text-white flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <p className="text-gray-400">Chargement...</p>
+          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 mx-auto mb-4"
+               style={{ borderColor: 'var(--primary)' }}></div>
+          <p className="theme-text-muted">Chargement...</p>
         </div>
       </div>
     )
@@ -104,10 +105,10 @@ export default function ChansonDetailClient({
 
   if (!chanson) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-900 to-black text-white flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
         <div className="text-center">
-          <p className="text-2xl mb-4">Chanson non trouvée</p>
-          <Link href="/chansons" className="text-blue-400 hover:text-blue-300">
+          <p className="text-2xl mb-4 theme-text">Chanson non trouvée</p>
+          <Link href="/chansons" className="theme-text-accent hover:underline">
             Retour aux chansons
           </Link>
         </div>
@@ -119,14 +120,15 @@ export default function ChansonDetailClient({
   const hasLyrics = lyrics.length > 0
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-black text-white">
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
       {/* Hero Section */}
-      <div className="relative bg-gradient-to-b from-purple-900/30 to-transparent">
-        <div className="container mx-auto px-4 py-12">
+      <div className="relative py-16" style={{ background: 'linear-gradient(to bottom, var(--bg-surface), var(--bg-page))' }}>
+        <div className="container mx-auto px-4">
           <div className="flex flex-col md:flex-row gap-8 items-start">
             {/* Cover Art */}
             <div className="w-full md:w-80 flex-shrink-0">
-              <div className="aspect-square bg-gradient-to-br from-blue-500 to-purple-500 rounded-2xl shadow-2xl overflow-hidden">
+              <div className="aspect-square rounded-2xl shadow-2xl overflow-hidden"
+                   style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
                 {chanson.album?.couverture ? (
                   <img
                     src={chanson.album.couverture}
@@ -144,12 +146,12 @@ export default function ChansonDetailClient({
             {/* Song Info */}
             <div className="flex-1">
               <div className="mb-4">
-                <span className="text-sm text-gray-400 uppercase tracking-wider">
+                <span className="text-sm theme-text-muted uppercase tracking-wider">
                   {chanson.est_single ? 'Single' : 'Chanson'}
                 </span>
               </div>
               
-              <h1 className="text-5xl md:text-6xl font-bold mb-6">
+              <h1 className="text-5xl md:text-6xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>
                 {chanson.titre}
               </h1>
 
@@ -163,11 +165,12 @@ export default function ChansonDetailClient({
                         className="w-12 h-12 rounded-full object-cover"
                       />
                     ) : (
-                      <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
+                      <div className="w-12 h-12 rounded-full flex items-center justify-center"
+                           style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
                         <span className="text-white text-xl">🎤</span>
                       </div>
                     )}
-                    <span className="text-xl font-semibold">{chanson.artiste.nom}</span>
+                    <span className="text-xl font-semibold theme-text">{chanson.artiste.nom}</span>
                   </div>
                 </Link>
               </div>
@@ -175,16 +178,16 @@ export default function ChansonDetailClient({
               {chanson.album && (
                 <Link
                   href={`/albums/${chanson.album.slug}`}
-                  className="inline-flex items-center gap-2 text-gray-300 hover:text-white transition-colors mb-6"
+                  className="inline-flex items-center gap-2 theme-text-muted hover:theme-text transition-colors mb-6"
                 >
                   <span>De l'album</span>
                   <span className="font-semibold">{chanson.album.titre}</span>
-                  <span className="text-gray-500">({chanson.album.annee_sortie})</span>
+                  <span className="theme-text-faint">({chanson.album.annee_sortie})</span>
                 </Link>
               )}
 
               {chanson.duree && (
-                <div className="text-sm text-gray-400 mb-8">
+                <div className="text-sm theme-text-muted mb-8">
                   Durée : {chanson.duree}
                 </div>
               )}
@@ -214,7 +217,7 @@ export default function ChansonDetailClient({
 
                 <button
                   onClick={handleShare}
-                  className="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-full font-semibold flex items-center gap-2 transition-colors"
+                  className="px-6 py-3 rounded-full font-semibold flex items-center gap-2 transition-colors theme-card theme-hover"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
@@ -229,44 +232,47 @@ export default function ChansonDetailClient({
 
       {/* Tabs */}
       <div className="container mx-auto px-4 py-8">
-        <div className="flex gap-6 border-b border-gray-800 mb-8">
+        <div className="flex gap-6 border-b theme-divider mb-8">
           <button
             onClick={() => setActiveTab('lyrics')}
             className={`pb-4 px-2 font-semibold transition-colors relative ${
               activeTab === 'lyrics'
-                ? 'text-white'
-                : 'text-gray-400 hover:text-white'
+                ? 'theme-text'
+                : 'theme-text-muted hover:theme-text'
             }`}
           >
             Paroles
             {activeTab === 'lyrics' && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"></div>
+              <div className="absolute bottom-0 left-0 right-0 h-0.5"
+                   style={{ backgroundColor: 'var(--primary)' }}></div>
             )}
           </button>
           <button
             onClick={() => setActiveTab('about')}
             className={`pb-4 px-2 font-semibold transition-colors relative ${
               activeTab === 'about'
-                ? 'text-white'
-                : 'text-gray-400 hover:text-white'
+                ? 'theme-text'
+                : 'theme-text-muted hover:theme-text'
             }`}
           >
             À propos
             {activeTab === 'about' && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"></div>
+              <div className="absolute bottom-0 left-0 right-0 h-0.5"
+                   style={{ backgroundColor: 'var(--primary)' }}></div>
             )}
           </button>
           <button
             onClick={() => setActiveTab('comments')}
             className={`pb-4 px-2 font-semibold transition-colors relative ${
               activeTab === 'comments'
-                ? 'text-white'
-                : 'text-gray-400 hover:text-white'
+                ? 'theme-text'
+                : 'theme-text-muted hover:theme-text'
             }`}
           >
             Commentaires
             {activeTab === 'comments' && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-blue-600"></div>
+              <div className="absolute bottom-0 left-0 right-0 h-0.5"
+                   style={{ backgroundColor: 'var(--primary)' }}></div>
             )}
           </button>
         </div>

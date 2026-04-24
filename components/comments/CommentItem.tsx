@@ -35,7 +35,7 @@ export default function CommentItem({
   const [deleting, setDeleting] = useState(false)
   const [showReplies, setShowReplies] = useState(true)
 
-  const isOwner = session?.user?.id === comment.utilisateur.id_utilisateur
+  const isOwner = session?.user?.id === String(comment.utilisateur.id_utilisateur)
   const isAdmin = session?.user?.role === 'admin'
   const canDelete = isOwner || isAdmin
 
@@ -84,7 +84,8 @@ export default function CommentItem({
     <div className={`${level > 0 ? 'ml-12 mt-4' : ''}`}>
       <div className="flex gap-4">
         {/* Avatar */}
-        <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
+        <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+             style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
           <span className="text-white font-semibold">
             {comment.utilisateur.nom.charAt(0).toUpperCase()}
           </span>
@@ -92,13 +93,13 @@ export default function CommentItem({
 
         {/* Content */}
         <div className="flex-1">
-          <div className="bg-gray-800/30 rounded-lg p-4">
+          <div className="theme-card p-4">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-white">
+                <span className="font-semibold theme-text">
                   {comment.utilisateur.nom}
                 </span>
-                <span className="text-xs text-gray-500">
+                <span className="text-xs theme-text-faint">
                   {formatDate(comment.date_commentaire)}
                 </span>
               </div>
@@ -106,7 +107,7 @@ export default function CommentItem({
               {canDelete && (
                 <button
                   onClick={() => setShowDeleteModal(true)}
-                  className="text-gray-400 hover:text-red-500 transition-colors"
+                  className="theme-text-muted hover:text-red-500 transition-colors"
                   title="Supprimer"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -116,7 +117,7 @@ export default function CommentItem({
               )}
             </div>
 
-            <p className="text-gray-300 whitespace-pre-wrap">{comment.contenu}</p>
+            <p className="theme-text-muted whitespace-pre-wrap">{comment.contenu}</p>
           </div>
 
           {/* Actions */}
@@ -124,7 +125,7 @@ export default function CommentItem({
             {level < maxLevel && session && (
               <button
                 onClick={() => onReply(comment.id_commentaire, comment.utilisateur.nom)}
-                className="text-sm text-gray-400 hover:text-blue-400 transition-colors flex items-center gap-1"
+                className="text-sm theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 transition-colors flex items-center gap-1"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
@@ -136,7 +137,7 @@ export default function CommentItem({
             {comment.reponses && comment.reponses.length > 0 && (
               <button
                 onClick={() => setShowReplies(!showReplies)}
-                className="text-sm text-gray-400 hover:text-white transition-colors flex items-center gap-1"
+                className="text-sm theme-text-muted hover:theme-text transition-colors flex items-center gap-1"
               >
                 <svg
                   className={`w-4 h-4 transition-transform ${showReplies ? 'rotate-180' : ''}`}

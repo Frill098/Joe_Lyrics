@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  darkMode: 'class',   // ← AJOUT CRITIQUE
   content: [
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
     './components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -9,11 +10,15 @@ module.exports = {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#1e3a8a',
-          light: '#2563eb',
-          dark: '#1e40af',
+          DEFAULT: '#40E0D0',
+          dark:    '#30D5C8',
         },
-        gold: '#d4af37',
+        gold:  '#FFD700',
+        coral: '#FF7F50',
+      },
+      fontFamily: {
+        montserrat: ['Montserrat', 'sans-serif'],
+        inter:      ['Inter', 'sans-serif'],
       },
     },
   },

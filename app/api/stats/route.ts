@@ -5,7 +5,7 @@ import { apiSuccess, apiError } from '@/lib/api-response'
 import { z } from 'zod'
 
 const statsQuerySchema = z.object({
-  type: z.enum(['global', 'artiste', 'chanson'], { errorMap: () => ({ message: 'Le type doit être "global", "artiste" ou "chanson"' }) }),
+  type: z.enum(['global', 'artiste', 'chanson']),
   id: z.string().regex(/^\d+$/).transform(Number).optional(),
 }).refine(
   (data) => {

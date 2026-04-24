@@ -65,18 +65,18 @@ export default function LyricsPlayer({
   }
 
   return (
-    <div className="glass-card p-6">
+    <div className="theme-card p-6">
       {/* En-tête avec titre et artiste */}
       <div className="mb-6">
         <div className="flex items-center gap-2 mb-2">
-          <Music4 size={24} style={{ color: '#40E0D0' }} />
-          <h2 className="text-2xl font-bold" style={{ fontFamily: 'Montserrat', color: '#000080' }}>
+          <Music4 size={24} style={{ color: 'var(--primary)' }} />
+          <h2 className="text-2xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>
             {titre}
           </h2>
         </div>
         <div className="flex items-center gap-2">
-          <Mic2 size={16} style={{ color: '#708090' }} />
-          <p className="text-base" style={{ color: '#708090' }}>{artiste}</p>
+          <Mic2 size={16} className="theme-text-muted" />
+          <p className="text-base theme-text-muted">{artiste}</p>
         </div>
       </div>
 
@@ -99,7 +99,7 @@ export default function LyricsPlayer({
         <button
           onClick={() => setPlaying(!playing)}
           className="flex items-center gap-2 px-6 py-3 rounded-full text-white font-semibold transition-all duration-200 hover:opacity-90 active:scale-95"
-          style={{ background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' }}
+          style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
         >
           {playing ? <Pause size={18} /> : <Play size={18} />}
           {playing ? 'Pause' : 'Lecture'}
@@ -110,7 +110,7 @@ export default function LyricsPlayer({
       <div
         ref={lyricsContainerRef}
         className="lyrics-container lyrics-scroll rounded-2xl p-6 max-h-96 overflow-y-auto"
-        style={{ background: 'rgba(64,224,208,0.04)' }}
+        style={{ background: 'var(--bg-surface)' }}
       >
         {lyrics.length > 0 ? (
           <div className="space-y-2">
@@ -124,13 +124,13 @@ export default function LyricsPlayer({
                   ${
                     index === activeLine
                       ? 'text-white font-bold scale-105 shadow-lg'
-                      : 'hover:bg-teal-50'
+                      : 'theme-hover theme-text-muted'
                   }
                 `}
                 style={
                   index === activeLine
-                    ? { background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' }
-                    : { color: '#708090' }
+                    ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }
+                    : {}
                 }
               >
                 {line.timestamp !== -1 && (
@@ -139,7 +139,7 @@ export default function LyricsPlayer({
                     style={
                       index === activeLine
                         ? { opacity: 0.7 }
-                        : { color: '#40E0D0' }
+                        : { color: 'var(--primary-text)' }
                     }
                   >
                     {line.time}
@@ -150,7 +150,7 @@ export default function LyricsPlayer({
             ))}
           </div>
         ) : (
-          <p className="text-center" style={{ color: '#708090' }}>
+          <p className="text-center theme-text-muted">
             Aucune parole disponible pour cette chanson
           </p>
         )}
@@ -158,7 +158,7 @@ export default function LyricsPlayer({
 
       {/* Barre de progression */}
       <div className="progress-bar mt-4">
-        <div className="flex justify-between text-sm mb-1" style={{ color: '#708090' }}>
+        <div className="flex justify-between text-sm mb-1 theme-text-muted">
           <span>{formatTime(currentTime)}</span>
           <span>
             {playerRef.current?.getDuration()
@@ -166,11 +166,11 @@ export default function LyricsPlayer({
               : '0:00'}
           </span>
         </div>
-        <div className="w-full rounded-full h-2" style={{ background: 'rgba(64,224,208,0.15)' }}>
+        <div className="w-full rounded-full h-2" style={{ background: 'var(--bg-surface-2)' }}>
           <div
             className="h-2 rounded-full transition-all"
             style={{
-              background: 'linear-gradient(90deg, #40E0D0, #30D5C8)',
+              background: 'linear-gradient(90deg, #40E0D0, #0D9488)',
               width: `${
                 playerRef.current?.getDuration()
                   ? (currentTime / playerRef.current.getDuration()) * 100

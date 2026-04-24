@@ -39,7 +39,7 @@ export function apiSuccess(data: any, message?: string, status: number = 200) {
   if (message) {
     return NextResponse.json({ success: true, message, data }, { status })
   }
-  return NextResponse.json(data, { status })
+  return NextResponse.json({ data }, { status })
 }
 
 export function apiError(message: string, status: number = 500, errors?: any) {

@@ -26,9 +26,10 @@ async function getChanson(slug: string) {
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }): Promise<Metadata> {
-  const chanson = await getChanson(params.slug)
+  const { slug } = await params
+  const chanson = await getChanson(slug)
 
   if (!chanson) {
     return {
@@ -73,13 +74,14 @@ export async function generateMetadata({
 export default async function ChansonDetailPage({
   params,
 }: {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }) {
-  const chanson = await getChanson(params.slug)
+  const { slug } = await params
+  const chanson = await getChanson(slug)
 
   if (!chanson) {
     notFound()
   }
 
-  return <ChansonDetailClient initialChanson={chanson} slug={params.slug} />
+  return <ChansonDetailClient initialChanson={chanson} slug={slug} />
 }

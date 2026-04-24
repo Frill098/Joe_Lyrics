@@ -23,6 +23,13 @@ export async function GET(
       where: { slug: validation.data.slug },
       include: {
         albums: {
+          include: {
+            _count: {
+              select: {
+                chansons: true
+              }
+            }
+          },
           orderBy: { annee_sortie: 'desc' }
         },
         chansons: {

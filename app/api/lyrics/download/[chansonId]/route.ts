@@ -7,17 +7,19 @@ import { apiError } from '@/lib/api-response'
 import { z } from 'zod'
 
 const lyricsDownloadQuerySchema = z.object({
-  format: z.enum(['lrc', 'txt', 'json'], { errorMap: () => ({ message: 'Le format doit être "lrc", "txt" ou "json"' }) }).default('lrc'),
+  format: z.enum(['lrc', 'txt', 'json']).default('lrc'),
 })
 
 // GET /api/lyrics/download/[chansonId] - Télécharger les lyrics au format LRC
 export async function GET(
   request: NextRequest,
-  { params }: { params: { chansonId: string } }
+  { params }: { params: Promise<{ chansonId: string }> }
 ) {
   try {
+    const { chansonId } = await params
+    
     // Validation des paramètres de route
-    const paramsValidation = validateRouteParams({ id: params.chansonId }, idParamSchema)
+    const paramsValidation = validateRouteParams({ id: chansonId }, idParamSchema)
     if (paramsValidation.success === false) {
       return paramsValidation.response
     }

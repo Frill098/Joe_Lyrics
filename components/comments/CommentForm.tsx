@@ -72,13 +72,14 @@ export default function CommentForm({
 
   if (!session) {
     return (
-      <div className="bg-gray-800/30 rounded-lg p-6 text-center">
-        <p className="text-gray-400 mb-4">
+      <div className="theme-card p-6 text-center">
+        <p className="theme-text-muted mb-4">
           Vous devez être connecté pour laisser un commentaire
         </p>
         <button
           onClick={() => router.push('/auth/login')}
-          className="px-6 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+          className="px-6 py-2 rounded-lg transition-colors text-white font-semibold"
+          style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
         >
           Se connecter
         </button>
@@ -87,17 +88,17 @@ export default function CommentForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-gray-800/30 rounded-lg p-6">
+    <form onSubmit={handleSubmit} className="theme-card p-6">
       {replyTo && (
         <div className="mb-4 flex items-center justify-between">
-          <p className="text-sm text-gray-400">
-            En réponse à <span className="text-blue-400 font-semibold">{replyTo.userName}</span>
+          <p className="text-sm theme-text-muted">
+            En réponse à <span className="theme-text-accent font-semibold">{replyTo.userName}</span>
           </p>
           {onCancelReply && (
             <button
               type="button"
               onClick={onCancelReply}
-              className="text-sm text-gray-400 hover:text-white transition-colors"
+              className="text-sm theme-text-muted hover:theme-text transition-colors"
             >
               Annuler
             </button>
@@ -106,7 +107,8 @@ export default function CommentForm({
       )}
 
       <div className="flex gap-4">
-        <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center flex-shrink-0">
+        <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
+             style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
           <span className="text-white font-semibold">
             {session.user?.name?.charAt(0).toUpperCase() || 'U'}
           </span>
@@ -118,18 +120,19 @@ export default function CommentForm({
             onChange={(e) => setContenu(e.target.value)}
             placeholder={replyTo ? 'Écrivez votre réponse...' : 'Partagez votre avis sur cette chanson...'}
             rows={3}
-            className="w-full px-4 py-3 bg-gray-700/50 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-white placeholder-gray-400 resize-none"
+            className="theme-input resize-none"
             disabled={loading}
           />
 
           <div className="flex items-center justify-between mt-3">
-            <p className="text-xs text-gray-500">
+            <p className="text-xs theme-text-faint">
               {contenu.length}/500 caractères
             </p>
             <button
               type="submit"
               disabled={loading || !contenu.trim() || contenu.length > 500}
-              className="px-6 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-6 py-2 rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-white"
+              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
             >
               {loading ? 'Envoi...' : (replyTo ? 'Répondre' : 'Commenter')}
             </button>

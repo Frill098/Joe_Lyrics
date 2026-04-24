@@ -23,27 +23,28 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
   if (variant === 'compact') {
     return (
       <Link href={`/chansons/${chanson.slug}`}>
-        <div className="flex items-center gap-3 p-3 rounded-lg hover:bg-teal-50 transition-colors cursor-pointer group">
-          <div className="w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0"
-               style={{ background: 'linear-gradient(135deg, rgba(64,224,208,0.15), rgba(64,224,208,0.08))' }}>
-            <Music2 size={20} style={{ color: '#40E0D0' }} />
+        <div className="flex items-center gap-3 p-3 rounded-xl theme-hover transition-colors cursor-pointer group">
+          <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
+               style={{ background: 'rgba(13,148,136,0.10)', border: '1px solid rgba(64,224,208,0.2)' }}>
+            <Music2 size={20} style={{ color: 'var(--primary-text)' }} />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-semibold text-sm truncate group-hover:text-teal-500 transition-colors"
-                style={{ color: '#000080' }}>
+            <h4 className="font-semibold text-sm truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
               {chanson.titre}
             </h4>
-            <Link 
-              href={`/artistes/${chanson.artiste.slug}`}
-              className="text-xs hover:text-teal-500 transition-colors"
-              style={{ color: '#708090' }}
-              onClick={(e) => e.stopPropagation()}
+            <span 
+              className="text-xs theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer"
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                window.location.href = `/artistes/${chanson.artiste.slug}`
+              }}
             >
               {chanson.artiste.nom}
-            </Link>
+            </span>
           </div>
           {chanson.youtube_url && (
-            <Play size={16} style={{ color: '#40E0D0' }}
+            <Play size={16} style={{ color: 'var(--primary-text)' }}
                   className="opacity-0 group-hover:opacity-100 transition-opacity" />
           )}
         </div>
@@ -54,9 +55,9 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
   if (variant === 'large') {
     return (
       <Link href={`/chansons/${chanson.slug}`}>
-        <Card className="hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group">
+        <Card className="hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group theme-card">
           <div className="aspect-square relative overflow-hidden"
-               style={{ background: 'linear-gradient(135deg, #F0F8FF, #E0F7F5)' }}>
+               style={{ background: 'linear-gradient(135deg, rgba(13,148,136,0.12), rgba(64,224,208,0.08))' }}>
             {chanson.album?.couverture ? (
               <img
                 src={chanson.album.couverture}
@@ -65,7 +66,7 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
               />
             ) : (
               <div className="w-full h-full flex items-center justify-center">
-                <Music2 size={48} style={{ color: '#40E0D0' }} />
+                <Music2 size={48} style={{ color: 'var(--primary-text)' }} />
               </div>
             )}
             {chanson.youtube_url && (
@@ -78,21 +79,23 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
             )}
           </div>
           <CardContent className="p-4">
-            <h3 className="font-bold text-lg mb-1 truncate transition-colors group-hover:text-teal-500"
-                style={{ color: '#000080', fontFamily: 'Montserrat' }}>
+            <h3 className="font-bold text-lg mb-1 truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
+                style={{ fontFamily: 'Montserrat' }}>
               {chanson.titre}
             </h3>
-            <Link 
-              href={`/artistes/${chanson.artiste.slug}`}
-              className="text-sm hover:text-teal-500 transition-colors flex items-center gap-1"
-              style={{ color: '#708090' }}
-              onClick={(e) => e.stopPropagation()}
+            <span 
+              className="text-sm theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 transition-colors flex items-center gap-1 cursor-pointer"
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                window.location.href = `/artistes/${chanson.artiste.slug}`
+              }}
             >
               <Mic2 size={12} />
               {chanson.artiste.nom}
-            </Link>
+            </span>
             {chanson.album && (
-              <p className="text-xs mt-1 truncate" style={{ color: '#708090' }}>
+              <p className="text-xs mt-1 truncate theme-text-faint">
                 {chanson.album.titre}
               </p>
             )}
@@ -104,34 +107,36 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
 
   return (
     <Link href={`/chansons/${chanson.slug}`}>
-      <Card className="group hover:scale-[1.02] cursor-pointer">
+      <Card className="group hover:scale-[1.02] cursor-pointer theme-card">
         <CardContent className="py-4">
           <div className="flex items-center gap-3">
             {/* Icône musicale */}
             <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110"
-                 style={{ background: 'linear-gradient(135deg, rgba(64,224,208,0.15), rgba(64,224,208,0.08))' }}>
-              <Music2 size={20} style={{ color: '#40E0D0' }} />
+                 style={{ background: 'rgba(13,148,136,0.10)', border: '1px solid rgba(64,224,208,0.2)' }}>
+              <Music2 size={20} style={{ color: 'var(--primary-text)' }} />
             </div>
 
             {/* Texte */}
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-base truncate transition-colors duration-200 group-hover:text-teal-500"
-                  style={{ color: '#000080', fontFamily: 'Montserrat' }}>
+              <h3 className="font-semibold text-base truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors duration-200"
+                  style={{ fontFamily: 'Montserrat' }}>
                 {chanson.titre}
               </h3>
-              <Link
-                href={`/artistes/${chanson.artiste.slug}`}
-                className="flex items-center gap-1 text-sm mt-0.5 transition-colors hover:text-teal-500"
-                style={{ color: '#708090' }}
-                onClick={(e) => e.stopPropagation()}
+              <span
+                className="flex items-center gap-1 text-sm mt-0.5 theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer"
+                onClick={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  window.location.href = `/artistes/${chanson.artiste.slug}`
+                }}
               >
                 <Mic2 size={12} />
                 {chanson.artiste.nom}
-              </Link>
+              </span>
             </div>
 
             {/* Flèche */}
-            <ChevronRight size={18} style={{ color: '#40E0D0' }}
+            <ChevronRight size={18} style={{ color: 'var(--primary-text)' }}
                           className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
           </div>
         </CardContent>

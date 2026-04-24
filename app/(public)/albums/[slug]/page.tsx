@@ -26,9 +26,10 @@ async function getAlbum(slug: string) {
 export async function generateMetadata({
   params,
 }: {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }): Promise<Metadata> {
-  const album = await getAlbum(params.slug)
+  const { slug } = await params
+  const album = await getAlbum(slug)
 
   if (!album) {
     return {
@@ -73,9 +74,10 @@ export async function generateMetadata({
 export default async function AlbumDetailPage({
   params,
 }: {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }) {
-  const album = await getAlbum(params.slug)
+  const { slug } = await params
+  const album = await getAlbum(slug)
 
   if (!album) {
     notFound()

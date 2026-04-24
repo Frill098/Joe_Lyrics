@@ -4,11 +4,13 @@ import Link from 'next/link'
 import { useState, useRef, useEffect } from 'react'
 import { useSession, signOut } from 'next-auth/react'
 import GlobalSearch from '@/components/search/GlobalSearch'
-import { Music2, Users, Disc3, Newspaper, Heart, ListMusic, Clock, LayoutDashboard, Settings, ShieldCheck, LogOut, Menu, X, ChevronDown } from 'lucide-react'
+import AuthModal from '@/components/auth/AuthModal'
+import { Music2, Users, Disc3, Newspaper, Heart, ListMusic, Clock, LayoutDashboard, Settings, ShieldCheck, LogOut, Menu, X, ChevronDown, Home } from 'lucide-react'
 
 export default function PublicHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const [authModalOpen, setAuthModalOpen] = useState(false)
   const { data: session, status } = useSession()
   const userMenuRef = useRef<HTMLDivElement>(null)
 
@@ -34,7 +36,7 @@ export default function PublicHeader() {
   const isAdmin = session?.user?.role === 'admin'
 
   return (
-    <header className="bg-gray-900/95 backdrop-blur-md border-b border-gray-800 sticky top-0 z-50">
+    <header className="theme-header sticky top-0 z-50">
       <nav className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
@@ -44,11 +46,10 @@ export default function PublicHeader() {
               <Music2 size={18} className="text-white" />
             </div>
             <div>
-              <span className="text-xl font-bold text-white">
-                Joe<span style={{ color: '#40E0D0' }}>Lyrics</span>
+              <span className="text-xl font-bold theme-text">
+                Joe<span className="theme-text-accent">Lyrics</span>
               </span>
-              <span className="text-xs text-gray-400 flex items-center gap-1">
-                <span className="inline-block w-4 h-3 bg-gradient-to-b from-green-500 via-yellow-400 to-red-500 rounded-sm"></span>
+              <span className="text-xs theme-text-muted flex items-center gap-1">
                 Au commencement était la Parole
               </span>
             </div>
@@ -59,20 +60,20 @@ export default function PublicHeader() {
             <GlobalSearch />
           </div>
 
-          <div className="hidden md:flex items-center gap-6">
-            <Link href="/artistes" className="flex items-center gap-1 text-gray-300 hover:text-teal-400 transition whitespace-nowrap">
+          <div className="hidden md:flex items-center gap-2">
+            <Link href="/artistes" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 theme-hover transition whitespace-nowrap text-sm">
               <Users size={16} />
               Artistes
             </Link>
-            <Link href="/chansons" className="flex items-center gap-1 text-gray-300 hover:text-teal-400 transition whitespace-nowrap">
+            <Link href="/chansons" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 theme-hover transition whitespace-nowrap text-sm">
               <Music2 size={16} />
               Chansons
             </Link>
-            <Link href="/albums" className="flex items-center gap-1 text-gray-300 hover:text-teal-400 transition whitespace-nowrap">
+            <Link href="/albums" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 theme-hover transition whitespace-nowrap text-sm">
               <Disc3 size={16} />
               Albums
             </Link>
-            <Link href="/actualites" className="flex items-center gap-1 text-gray-300 hover:text-teal-400 transition whitespace-nowrap">
+            <Link href="/actualites" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 theme-hover transition whitespace-nowrap text-sm">
               <Newspaper size={16} />
               Actualités
             </Link>
@@ -80,11 +81,11 @@ export default function PublicHeader() {
             {/* Liens supplémentaires pour utilisateurs connectés */}
             {status === 'authenticated' && !isAdmin && (
               <>
-                <Link href="/favorites" className="flex items-center gap-1 text-gray-300 hover:text-teal-400 transition whitespace-nowrap">
+                <Link href="/favorites" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 theme-hover transition whitespace-nowrap text-sm">
                   <Heart size={16} />
                   Favoris
                 </Link>
-                <Link href="/playlists" className="flex items-center gap-1 text-gray-300 hover:text-teal-400 transition whitespace-nowrap">
+                <Link href="/playlists" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 theme-hover transition whitespace-nowrap text-sm">
                   <ListMusic size={16} />
                   Playlists
                 </Link>
@@ -94,29 +95,40 @@ export default function PublicHeader() {
 
           {/* Actions */}
           <div className="flex items-center gap-4">
+            {/* Icône Home pour utilisateurs connectés */}
+            {status === 'authenticated' && (
+              <Link
+                href="/dashboard"
+                className="hidden md:flex items-center justify-center w-9 h-9 rounded-full theme-hover transition"
+                title="Mon tableau de bord"
+              >
+                <Home size={18} className="theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 transition" />
+              </Link>
+            )}
             {status === 'authenticated' ? (
               <div className="relative" ref={userMenuRef}>
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="hidden md:flex items-center gap-2 hover:bg-gray-800 rounded-full p-1 pr-3 transition"
+                  className="hidden md:flex items-center gap-2 theme-hover rounded-full p-1 pr-3 transition"
                 >
                   <div className="w-10 h-10 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-full flex items-center justify-center text-white font-semibold text-sm">
                     {getInitials(session?.user?.name || 'U')}
                   </div>
-                  <span className="text-sm font-medium text-gray-300">{session?.user?.name}</span>
+                  <span className="text-sm font-medium theme-text-muted">{session?.user?.name}</span>
                   <ChevronDown 
                     size={16}
-                    className={`transition-transform text-gray-300 ${userMenuOpen ? 'rotate-180' : ''}`}
+                    className={`transition-transform theme-text-muted ${userMenuOpen ? 'rotate-180' : ''}`}
                   />
                 </button>
 
                 {userMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-56 bg-gray-800 rounded-lg shadow-lg border border-gray-700 py-2 z-50">
-                    <div className="px-4 py-3 border-b border-gray-700">
-                      <p className="text-sm font-semibold text-white">{session?.user?.name}</p>
-                      <p className="text-xs text-gray-400 truncate">{session?.user?.email}</p>
+                  <div className="absolute right-0 mt-2 w-56 theme-card py-2 z-50">
+                    <div className="px-4 py-3 border-b theme-divider">
+                      <p className="text-sm font-semibold theme-text">{session?.user?.name}</p>
+                      <p className="text-xs theme-text-muted truncate">{session?.user?.email}</p>
                       {isAdmin && (
-                        <span className="inline-block mt-1 px-2 py-0.5 bg-teal-500/20 text-teal-400 text-xs font-medium rounded">
+                        <span className="inline-block mt-1 px-2 py-0.5 text-xs font-medium rounded"
+                              style={{ background: 'rgba(13,148,136,0.12)', color: 'var(--primary-text)' }}>
                           Administrateur
                         </span>
                       )}
@@ -125,7 +137,7 @@ export default function PublicHeader() {
                     {isAdmin ? (
                       <Link
                         href="/admin"
-                        className="flex items-center gap-3 px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition"
+                        className="flex items-center gap-3 px-4 py-2 text-sm theme-text-muted theme-hover transition"
                         onClick={() => setUserMenuOpen(false)}
                       >
                         <ShieldCheck size={16} />
@@ -135,7 +147,7 @@ export default function PublicHeader() {
                       <>
                         <Link
                           href="/dashboard"
-                          className="flex items-center gap-3 px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition"
+                          className="flex items-center gap-3 px-4 py-2 text-sm theme-text-muted theme-hover transition"
                           onClick={() => setUserMenuOpen(false)}
                         >
                           <LayoutDashboard size={16} />
@@ -144,7 +156,7 @@ export default function PublicHeader() {
 
                         <Link
                           href="/favorites"
-                          className="flex items-center gap-3 px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition"
+                          className="flex items-center gap-3 px-4 py-2 text-sm theme-text-muted theme-hover transition"
                           onClick={() => setUserMenuOpen(false)}
                         >
                           <Heart size={16} />
@@ -153,7 +165,7 @@ export default function PublicHeader() {
 
                         <Link
                           href="/playlists"
-                          className="flex items-center gap-3 px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition"
+                          className="flex items-center gap-3 px-4 py-2 text-sm theme-text-muted theme-hover transition"
                           onClick={() => setUserMenuOpen(false)}
                         >
                           <ListMusic size={16} />
@@ -162,7 +174,7 @@ export default function PublicHeader() {
 
                         <Link
                           href="/history"
-                          className="flex items-center gap-3 px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition"
+                          className="flex items-center gap-3 px-4 py-2 text-sm theme-text-muted theme-hover transition"
                           onClick={() => setUserMenuOpen(false)}
                         >
                           <Clock size={16} />
@@ -173,14 +185,14 @@ export default function PublicHeader() {
 
                     <Link
                       href="/settings"
-                      className="flex items-center gap-3 px-4 py-2 text-sm text-gray-300 hover:bg-gray-700 transition"
+                      className="flex items-center gap-3 px-4 py-2 text-sm theme-text-muted theme-hover transition"
                       onClick={() => setUserMenuOpen(false)}
                     >
                       <Settings size={16} />
                       Paramètres
                     </Link>
 
-                    <div className="border-t border-gray-700 my-2"></div>
+                    <div className="border-t theme-divider my-2"></div>
 
                     <button
                       onClick={() => {
@@ -197,15 +209,16 @@ export default function PublicHeader() {
               </div>
             ) : (
               <>
-                <Link 
-                  href="/auth/login" 
-                  className="hidden md:block text-sm text-gray-300 hover:text-white transition font-medium"
+                <button
+                  onClick={() => setAuthModalOpen(true)}
+                  className="hidden md:block text-sm theme-text-muted hover:theme-text transition font-medium"
                 >
                   Se connecter
-                </Link>
+                </button>
                 <Link 
                   href="/auth/register" 
-                  className="hidden md:block bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white px-4 py-2 rounded-full text-sm font-semibold transition"
+                  className="hidden md:block text-white px-4 py-2 rounded-full text-sm font-semibold transition"
+                  style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
                 >
                   S'inscrire
                 </Link>
@@ -215,7 +228,7 @@ export default function PublicHeader() {
             {/* Mobile menu button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 hover:bg-gray-800 rounded-lg transition text-gray-300"
+              className="md:hidden p-2 theme-hover rounded-lg transition theme-text-muted"
             >
               {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
@@ -224,53 +237,54 @@ export default function PublicHeader() {
 
         {/* Mobile menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden mt-4 pb-4 border-t border-gray-800 pt-4 bg-gray-900">
+          <div className="md:hidden mt-4 pb-4 border-t theme-divider pt-4">
             <div className="flex flex-col gap-3">
-              <Link href="/artistes" className="px-4 py-2 text-gray-300 hover:bg-gray-800 rounded-lg transition">
+              <Link href="/artistes" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
                 Artistes
               </Link>
-              <Link href="/chansons" className="px-4 py-2 text-gray-300 hover:bg-gray-800 rounded-lg transition">
+              <Link href="/chansons" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
                 Chansons
               </Link>
-              <Link href="/albums" className="px-4 py-2 text-gray-300 hover:bg-gray-800 rounded-lg transition">
+              <Link href="/albums" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
                 Albums
               </Link>
-              <Link href="/actualites" className="px-4 py-2 text-gray-300 hover:bg-gray-800 rounded-lg transition">
+              <Link href="/actualites" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
                 Actualités
               </Link>
               
               {status === 'authenticated' && !isAdmin && (
                 <>
-                  <div className="border-t border-gray-800 pt-3 mt-2"></div>
-                  <Link href="/favorites" className="px-4 py-2 text-gray-300 hover:bg-gray-800 rounded-lg transition">
+                  <div className="border-t theme-divider pt-3 mt-2"></div>
+                  <Link href="/favorites" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
                     Mes Favoris
                   </Link>
-                  <Link href="/playlists" className="px-4 py-2 text-gray-300 hover:bg-gray-800 rounded-lg transition">
+                  <Link href="/playlists" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
                     Mes Playlists
                   </Link>
-                  <Link href="/history" className="px-4 py-2 text-gray-300 hover:bg-gray-800 rounded-lg transition">
+                  <Link href="/history" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
                     Historique
                   </Link>
-                  <Link href="/dashboard" className="px-4 py-2 text-gray-300 hover:bg-gray-800 rounded-lg transition">
+                  <Link href="/dashboard" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
                     Mon Tableau de bord
                   </Link>
                 </>
               )}
 
-              <div className="border-t border-gray-800 pt-3 mt-2 flex flex-col gap-2">
+              <div className="border-t theme-divider pt-3 mt-2 flex flex-col gap-2">
                 {status === 'authenticated' ? (
                   <>
                     {isAdmin && (
                       <Link 
                         href="/admin"
-                        className="px-4 py-2 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-lg text-center font-semibold"
+                        className="px-4 py-2 text-white rounded-lg text-center font-semibold"
+                        style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
                       >
                         Administration
                       </Link>
                     )}
                     <Link 
                       href="/settings"
-                      className="px-4 py-2 text-gray-300 hover:bg-gray-800 rounded-lg text-center font-medium transition"
+                      className="px-4 py-2 theme-text-muted theme-hover rounded-lg text-center font-medium transition"
                     >
                       Paramètres
                     </Link>
@@ -283,10 +297,11 @@ export default function PublicHeader() {
                   </>
                 ) : (
                   <>
-                    <Link href="/auth/login" className="px-4 py-2 text-gray-300 hover:bg-gray-800 rounded-lg text-center font-medium transition">
+                    <Link href="/auth/login" className="px-4 py-2 theme-text-muted theme-hover rounded-lg text-center font-medium transition">
                       Se connecter
                     </Link>
-                    <Link href="/auth/register" className="px-4 py-2 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-lg text-center font-semibold">
+                    <Link href="/auth/register" className="px-4 py-2 text-white rounded-lg text-center font-semibold"
+                          style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
                       S'inscrire
                     </Link>
                   </>
@@ -296,6 +311,9 @@ export default function PublicHeader() {
           </div>
         )}
       </nav>
+
+      {/* Auth Modal */}
+      <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
     </header>
   )
 }

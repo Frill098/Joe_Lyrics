@@ -62,9 +62,9 @@ export default function ArtistesPage() {
   const allGenres = Array.from(new Set(artistesWithMetadata.flatMap(a => a.genres)))
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 to-gray-800 text-white">
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-4xl font-bold mb-8 text-white">Explorer les artistes</h1>
+        <h1 className="text-4xl font-bold mb-8 theme-text" style={{ fontFamily: 'Montserrat' }}>Explorer les artistes</h1>
         
         {/* Barre de recherche et filtres */}
         <div className="mb-8 space-y-4">
@@ -75,7 +75,7 @@ export default function ArtistesPage() {
                 placeholder="Rechercher des artistes..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full px-4 py-2 bg-gray-800 border border-gray-700 text-white placeholder-gray-400 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="theme-input"
               />
             </div>
             
@@ -83,7 +83,7 @@ export default function ArtistesPage() {
               <select
                 value={selectedGenre}
                 onChange={(e) => setSelectedGenre(e.target.value)}
-                className="px-4 py-2 bg-gray-800 border border-gray-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                className="theme-input"
               >
                 <option value="">🎵 Genre</option>
                 {allGenres.sort().map(genre => (
@@ -95,9 +95,10 @@ export default function ArtistesPage() {
                 onClick={() => setBeninoisOnly(!beninoisOnly)}
                 className={`px-4 py-2 rounded-lg border transition-colors ${
                   beninoisOnly 
-                    ? 'bg-teal-500 text-white border-teal-500' 
-                    : 'bg-gray-800 text-gray-300 border-gray-700 hover:bg-gray-700'
+                    ? 'text-white border-teal-500' 
+                    : 'theme-text-muted border-gray-300 dark:border-gray-700 theme-hover'
                 }`}
+                style={beninoisOnly ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
               >
                 🎤 Artistes Béninois
               </button>
@@ -105,17 +106,17 @@ export default function ArtistesPage() {
           </div>
         </div>
 
-        {/* Grille d'artistes */}
+        {/* Grille d'artistes - 5x4 (mobile: 2, tablette: 3, desktop: 4, large: 5) */}
         {loading ? (
           <div className="text-center py-12">
-            <p className="text-gray-400">Chargement des artistes...</p>
+            <p className="theme-text-muted">Chargement des artistes...</p>
           </div>
         ) : filteredArtistes.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-gray-400">Aucun artiste trouvé.</p>
+            <p className="theme-text-muted">Aucun artiste trouvé.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
             {filteredArtistes.map(artiste => (
               <ArtisteCard 
                 key={artiste.id_artiste} 

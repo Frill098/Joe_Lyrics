@@ -1,4 +1,7 @@
+'use client'
+
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 
 interface Album {
   id_album: number
@@ -17,23 +20,24 @@ interface RecentAlbumsProps {
 }
 
 export default function RecentAlbums({ albums }: RecentAlbumsProps) {
+  const router = useRouter()
+  
   if (albums.length === 0) return null
 
   return (
-    <section className="py-16 bg-gradient-to-b from-gray-800 to-gray-900">
+    <section className="py-16" style={{ backgroundColor: 'var(--bg-surface)' }}>
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h2 className="text-4xl font-bold mb-2 text-white"
+            <h2 className="text-4xl font-bold mb-2 theme-text"
                 style={{ fontFamily: 'Montserrat' }}>
               Albums récents
             </h2>
-            <p className="text-gray-400">Découvrez les dernières sorties gospel</p>
+            <p className="theme-text-muted">Découvrez les dernières sorties gospel</p>
           </div>
           <Link 
             href="/albums" 
-            className="font-medium flex items-center gap-2 hover:text-teal-400 transition"
-            style={{ color: '#40E0D0' }}
+            className="font-medium flex items-center gap-2 theme-text-accent hover:underline transition"
           >
             Voir tous les albums
             <span>→</span>
@@ -44,7 +48,8 @@ export default function RecentAlbums({ albums }: RecentAlbumsProps) {
           {albums.map(album => (
             <Link key={album.id_album} href={`/albums/${album.slug}`}>
               <div className="group cursor-pointer">
-                <div className="aspect-square bg-gradient-to-br from-teal-500 to-cyan-500 rounded-lg mb-3 overflow-hidden relative shadow-md hover:shadow-xl transition-shadow">
+                <div className="aspect-square rounded-xl mb-3 overflow-hidden relative shadow-md hover:shadow-xl transition-shadow"
+                     style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
                   {album.couverture ? (
                     <img
                       src={album.couverture}
@@ -65,17 +70,20 @@ export default function RecentAlbums({ albums }: RecentAlbumsProps) {
                   </div>
                 </div>
                 
-                <h3 className="font-bold text-sm mb-1 truncate text-white group-hover:text-teal-400 transition-colors">
+                <h3 className="font-bold text-sm mb-1 truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
                   {album.titre}
                 </h3>
-                <Link
-                  href={`/artistes/${album.artiste.slug}`}
-                  className="text-xs text-gray-400 hover:text-gray-300 hover:underline block truncate"
-                  onClick={(e) => e.stopPropagation()}
+                <span
+                  className="text-xs theme-text-muted hover:theme-text hover:underline block truncate cursor-pointer"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    router.push(`/artistes/${album.artiste.slug}`)
+                  }}
                 >
                   {album.artiste.nom}
-                </Link>
-                <p className="text-xs text-gray-500 mt-1">{album.annee_sortie}</p>
+                </span>
+                <p className="text-xs theme-text-faint mt-1">{album.annee_sortie}</p>
               </div>
             </Link>
           ))}

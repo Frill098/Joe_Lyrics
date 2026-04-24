@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
         nom,
         email,
         mot_de_passe: hashedPassword,
-        role: role || 'USER'
+        role: role ? role.toLowerCase() as 'user' | 'admin' : 'user'
       },
       select: {
         id_utilisateur: true,

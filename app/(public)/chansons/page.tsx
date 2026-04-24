@@ -73,31 +73,32 @@ export default function ChansonsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-900 to-gray-800 text-white">
+      <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
         <div className="container mx-auto px-4 py-8">
-          <p className="text-center">Chargement...</p>
+          <p className="text-center theme-text">Chargement...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-black text-white">
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
       <div className="container mx-auto px-4 py-8">
         {/* Header avec navigation */}
         <div className="mb-8">
-          <h1 className="text-5xl font-bold mb-6 bg-gradient-to-r from-blue-400 to-purple-500 bg-clip-text text-transparent">
+          <h1 className="text-5xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>
             Découvrir la musique
           </h1>
           
-          <div className="flex gap-4 border-b border-gray-700">
+          <div className="flex gap-4 border-b theme-divider">
             <button
               onClick={() => setActiveTab('all')}
               className={`px-4 py-2 font-semibold transition-colors ${
                 activeTab === 'all'
-                  ? 'text-white border-b-2 border-blue-500'
-                  : 'text-gray-400 hover:text-white'
+                  ? 'theme-text border-b-2'
+                  : 'theme-text-muted hover:theme-text'
               }`}
+              style={activeTab === 'all' ? { borderBottomColor: 'var(--primary)' } : {}}
             >
               Tout
             </button>
@@ -105,9 +106,10 @@ export default function ChansonsPage() {
               onClick={() => setActiveTab('singles')}
               className={`px-4 py-2 font-semibold transition-colors ${
                 activeTab === 'singles'
-                  ? 'text-white border-b-2 border-blue-500'
-                  : 'text-gray-400 hover:text-white'
+                  ? 'theme-text border-b-2'
+                  : 'theme-text-muted hover:theme-text'
               }`}
+              style={activeTab === 'singles' ? { borderBottomColor: 'var(--primary)' } : {}}
             >
               Singles
             </button>
@@ -115,9 +117,10 @@ export default function ChansonsPage() {
               onClick={() => setActiveTab('albums')}
               className={`px-4 py-2 font-semibold transition-colors ${
                 activeTab === 'albums'
-                  ? 'text-white border-b-2 border-blue-500'
-                  : 'text-gray-400 hover:text-white'
+                  ? 'theme-text border-b-2'
+                  : 'theme-text-muted hover:theme-text'
               }`}
+              style={activeTab === 'albums' ? { borderBottomColor: 'var(--primary)' } : {}}
             >
               Albums
             </button>
@@ -127,15 +130,15 @@ export default function ChansonsPage() {
         {/* Contenu selon l'onglet actif */}
         {activeTab === 'all' && (
           <div className="space-y-12">
-            {/* Pour vous */}
+            {/* Pour vous - Grille responsive */}
             <section>
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-3xl font-bold">Pour vous</h2>
-                <Link href="/chansons" className="text-sm text-gray-400 hover:text-white">
+                <h2 className="text-3xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>Pour vous</h2>
+                <Link href="/chansons" className="text-sm theme-text-muted hover:theme-text">
                   Voir tout
                 </Link>
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
                 {forYou.map(chanson => (
                   <ChansonCard key={chanson.id_chanson} chanson={chanson} variant="large" />
                 ))}
@@ -145,16 +148,18 @@ export default function ChansonsPage() {
             {/* Sons de la semaine */}
             <section>
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-3xl font-bold">Sons de la semaine</h2>
-                <Link href="/chansons" className="text-sm text-gray-400 hover:text-white">
+                <h2 className="text-3xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>Sons de la semaine</h2>
+                <Link href="/chansons" className="text-sm theme-text-muted hover:theme-text">
                   Voir tout
                 </Link>
               </div>
-              <div className="bg-gray-800 bg-opacity-50 rounded-lg p-4">
+              <div className="theme-card p-4">
                 {recentSongs.map((chanson, index) => (
-                  <div key={chanson.id_chanson} className="flex items-center gap-4 p-3 rounded-lg hover:bg-gray-700 transition-colors group">
-                    <span className="text-gray-400 font-semibold w-6">{index + 1}</span>
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded flex items-center justify-center flex-shrink-0">
+                  <div key={chanson.id_chanson} className="flex items-center gap-4 p-3 rounded-lg theme-hover transition-colors group cursor-pointer"
+                       onClick={() => window.location.href = `/chansons/${chanson.slug}`}>
+                    <span className="theme-text-muted font-semibold w-6">{index + 1}</span>
+                    <div className="w-12 h-12 rounded flex items-center justify-center flex-shrink-0"
+                         style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
                       {chanson.album?.couverture ? (
                         <img src={chanson.album.couverture} alt={chanson.titre} className="w-full h-full object-cover rounded" />
                       ) : (
@@ -162,20 +167,29 @@ export default function ChansonsPage() {
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <Link href={`/chansons/${chanson.slug}`} className="font-semibold hover:underline block truncate">
+                      <div className="font-semibold hover:underline block truncate theme-text">
                         {chanson.titre}
-                      </Link>
-                      <Link href={`/artistes/${chanson.artiste.slug}`} className="text-sm text-gray-400 hover:text-white hover:underline">
+                      </div>
+                      <span 
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          window.location.href = `/artistes/${chanson.artiste.slug}`
+                        }}
+                        className="text-sm theme-text-muted hover:theme-text hover:underline cursor-pointer"
+                      >
                         {chanson.artiste.nom}
-                      </Link>
+                      </span>
                     </div>
                     {chanson.album && (
-                      <div className="hidden md:block text-sm text-gray-400 truncate max-w-xs">
+                      <div className="hidden md:block text-sm theme-text-muted truncate max-w-xs">
                         {chanson.album.titre}
                       </div>
                     )}
                     {chanson.youtube_url && (
-                      <button className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                      <button 
+                        onClick={(e) => e.stopPropagation()}
+                        className="w-10 h-10 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                        style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
                         <span className="text-white">▶</span>
                       </button>
                     )}
@@ -184,7 +198,7 @@ export default function ChansonsPage() {
               </div>
             </section>
 
-            {/* Albums récents */}
+            {/* Albums récents - Grille responsive */}
             <section>
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-3xl font-bold">Albums récents</h2>
@@ -192,10 +206,10 @@ export default function ChansonsPage() {
                   Voir tout
                 </Link>
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
                 {recentAlbums.map(album => (
-                  <Link key={album.id_album} href={`/albums/${album.slug}`}>
-                    <div className="group cursor-pointer">
+                  <div key={album.id_album} className="group cursor-pointer">
+                    <Link href={`/albums/${album.slug}`}>
                       <div className="aspect-square bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg mb-3 overflow-hidden relative">
                         {album.couverture ? (
                           <img src={album.couverture} alt={album.titre} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
@@ -210,16 +224,18 @@ export default function ChansonsPage() {
                           </div>
                         </div>
                       </div>
+                    </Link>
+                    <Link href={`/albums/${album.slug}`}>
                       <h3 className="font-semibold text-sm truncate group-hover:underline">{album.titre}</h3>
-                      <p className="text-xs text-gray-400 truncate">{album.artiste.nom}</p>
-                      <p className="text-xs text-gray-500">{album.annee_sortie}</p>
-                    </div>
-                  </Link>
+                    </Link>
+                    <p className="text-xs text-gray-400 truncate">{album.artiste.nom}</p>
+                    <p className="text-xs text-gray-500">{album.annee_sortie}</p>
+                  </div>
                 ))}
               </div>
             </section>
 
-            {/* Singles populaires */}
+            {/* Singles populaires - Grille responsive */}
             {singles.length > 0 && (
               <section>
                 <div className="flex items-center justify-between mb-6">
@@ -228,7 +244,7 @@ export default function ChansonsPage() {
                     Voir tout
                   </button>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
                   {singles.slice(0, 8).map(chanson => (
                     <ChansonCard key={chanson.id_chanson} chanson={chanson} variant="large" />
                   ))}
@@ -238,21 +254,21 @@ export default function ChansonsPage() {
           </div>
         )}
 
-        {/* Onglet Singles */}
+        {/* Onglet Singles - Grille 5x1 (mobile: 1, tablette: 2, desktop: 3, large: 5) */}
         {activeTab === 'singles' && (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
             {singles.map(chanson => (
               <ChansonCard key={chanson.id_chanson} chanson={chanson} variant="large" />
             ))}
           </div>
         )}
 
-        {/* Onglet Albums */}
+        {/* Onglet Albums - Grille responsive */}
         {activeTab === 'albums' && (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
             {albums.map(album => (
-              <Link key={album.id_album} href={`/albums/${album.slug}`}>
-                <div className="group cursor-pointer">
+              <div key={album.id_album} className="group cursor-pointer">
+                <Link href={`/albums/${album.slug}`}>
                   <div className="aspect-square bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg mb-3 overflow-hidden relative">
                     {album.couverture ? (
                       <img src={album.couverture} alt={album.titre} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
@@ -267,11 +283,13 @@ export default function ChansonsPage() {
                       </div>
                     </div>
                   </div>
+                </Link>
+                <Link href={`/albums/${album.slug}`}>
                   <h3 className="font-semibold text-sm truncate group-hover:underline">{album.titre}</h3>
-                  <p className="text-xs text-gray-400 truncate">{album.artiste.nom}</p>
-                  <p className="text-xs text-gray-500">{album.annee_sortie}</p>
-                </div>
-              </Link>
+                </Link>
+                <p className="text-xs text-gray-400 truncate">{album.artiste.nom}</p>
+                <p className="text-xs text-gray-500">{album.annee_sortie}</p>
+              </div>
             ))}
           </div>
         )}

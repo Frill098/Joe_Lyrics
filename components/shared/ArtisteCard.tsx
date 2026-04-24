@@ -16,9 +16,9 @@ interface ArtisteCardProps {
 export default function ArtisteCard({ artiste }: ArtisteCardProps) {
   return (
     <Link href={`/artistes/${artiste.slug}`}>
-      <Card className="group hover:scale-[1.02] cursor-pointer bg-gray-800 border-gray-700 hover:border-gray-600">
+      <Card className="group hover:scale-[1.02] cursor-pointer theme-card">
         <div className="aspect-square relative overflow-hidden"
-             style={{ background: 'linear-gradient(135deg, #1a1a2e, #16213e)' }}>
+             style={{ background: 'linear-gradient(135deg, var(--bg-surface), var(--bg-surface-2))' }}>
           {artiste.photo ? (
             <img
               src={artiste.photo}
@@ -28,23 +28,23 @@ export default function ArtisteCard({ artiste }: ArtisteCardProps) {
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center gap-3">
               <div className="w-16 h-16 rounded-full flex items-center justify-center"
-                   style={{ background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' }}>
+                   style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
                 <Mic2 size={28} className="text-white" />
               </div>
-              <Star size={14} style={{ color: '#FFD700' }} />
+              <Star size={14} style={{ color: '#F59E0B' }} />
             </div>
           )}
           {/* Overlay au hover */}
           <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-               style={{ background: 'linear-gradient(to top, rgba(64,224,208,0.3), transparent)' }} />
+               style={{ background: 'linear-gradient(to top, rgba(13,148,136,0.15), transparent)' }} />
         </div>
         <CardContent>
-          <h3 className="font-semibold text-base transition-colors group-hover:text-teal-400 text-white"
+          <h3 className="font-semibold text-base theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
               style={{ fontFamily: 'Montserrat' }}>
             {artiste.nom}
           </h3>
           {artiste.bio && (
-            <p className="text-sm mt-2 line-clamp-2 text-gray-400">
+            <p className="text-sm mt-2 line-clamp-2 theme-text-muted">
               {artiste.bio}
             </p>
           )}
@@ -54,14 +54,14 @@ export default function ArtisteCard({ artiste }: ArtisteCardProps) {
                 <span
                   key={index}
                   className="px-3 py-1 rounded-full text-xs font-medium"
-                  style={{ background: 'rgba(64,224,208,0.12)', color: '#40E0D0' }}
+                  style={{ background: 'rgba(13,148,136,0.08)', color: 'var(--primary-text)' }}
                 >
                   {genre}
                 </span>
               ))}
               {artiste.estBeninois && (
                 <span className="px-3 py-1 rounded-full text-xs font-medium text-white"
-                      style={{ background: 'linear-gradient(135deg, #FFD700, #FFC000)' }}>
+                      style={{ background: 'linear-gradient(135deg, #F59E0B, #D97706)' }}>
                   Béninois
                 </span>
               )}

@@ -121,10 +121,10 @@ export default function AlbumDetailClient({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-900 to-black text-white flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <p className="text-gray-400">Chargement...</p>
+          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-[var(--primary)] mx-auto mb-4"></div>
+          <p className="theme-text-muted">Chargement...</p>
         </div>
       </div>
     )
@@ -132,10 +132,10 @@ export default function AlbumDetailClient({
 
   if (!album) {
     return (
-      <div className="min-h-screen bg-gradient-to-b from-gray-900 to-black text-white flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
         <div className="text-center">
-          <p className="text-2xl mb-4">Album non trouvé</p>
-          <Link href="/albums" className="text-blue-400 hover:text-blue-300">
+          <p className="text-2xl mb-4 theme-text">Album non trouvé</p>
+          <Link href="/albums" className="theme-text-accent hover:opacity-80">
             Retour aux albums
           </Link>
         </div>
@@ -144,17 +144,21 @@ export default function AlbumDetailClient({
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-900 via-gray-800 to-black text-white">
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
       {/* Hero Section */}
       <div className="relative">
-        {/* Background blur effect */}
-        <div className="absolute inset-0 bg-gradient-to-b from-purple-900/20 to-transparent h-96"></div>
+        {/* Background blur effect - mode sombre uniquement */}
+        <div className="absolute inset-0 dark:bg-gradient-to-b dark:from-purple-900/20 dark:to-transparent h-96"></div>
         
         <div className="container mx-auto px-4 py-12 relative">
           <div className="flex flex-col md:flex-row gap-8 items-start">
             {/* Album Cover */}
             <div className="w-full md:w-80 flex-shrink-0">
-              <div className="aspect-square bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl shadow-2xl overflow-hidden group">
+              <div className="aspect-square rounded-2xl overflow-hidden group"
+                   style={{ 
+                     background: 'linear-gradient(135deg, #0D9488, #40E0D0)',
+                     boxShadow: 'var(--shadow-card)'
+                   }}>
                 {album.couverture ? (
                   <img
                     src={album.couverture}
@@ -172,10 +176,10 @@ export default function AlbumDetailClient({
             {/* Album Info */}
             <div className="flex-1">
               <div className="mb-4">
-                <span className="text-sm text-gray-400 uppercase tracking-wider">Album</span>
+                <span className="text-sm theme-text-muted uppercase tracking-wider">Album</span>
               </div>
               
-              <h1 className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+              <h1 className="text-5xl md:text-6xl font-bold mb-6 theme-text">
                 {album.titre}
               </h1>
 
@@ -189,16 +193,17 @@ export default function AlbumDetailClient({
                         className="w-12 h-12 rounded-full object-cover"
                       />
                     ) : (
-                      <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
+                      <div className="w-12 h-12 rounded-full flex items-center justify-center"
+                           style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
                         <span className="text-white text-xl">🎤</span>
                       </div>
                     )}
-                    <span className="text-xl font-semibold">{album.artiste.nom}</span>
+                    <span className="text-xl font-semibold theme-text">{album.artiste.nom}</span>
                   </div>
                 </Link>
               </div>
 
-              <div className="flex items-center gap-6 text-sm text-gray-400 mb-8">
+              <div className="flex items-center gap-6 text-sm theme-text-muted mb-8">
                 <span>{album.annee_sortie}</span>
                 <span>•</span>
                 <span>{album._count.chansons} {album._count.chansons > 1 ? 'chansons' : 'chanson'}</span>
@@ -207,14 +212,15 @@ export default function AlbumDetailClient({
               </div>
 
               {album.description && (
-                <p className="text-gray-300 mb-8 max-w-2xl leading-relaxed">
+                <p className="theme-text-muted mb-8 max-w-2xl leading-relaxed">
                   {album.description}
                 </p>
               )}
 
               {/* Action Buttons */}
               <div className="flex flex-wrap gap-4">
-                <button className="px-8 py-3 bg-blue-600 hover:bg-blue-700 rounded-full font-semibold flex items-center gap-2 transition-colors">
+                <button className="px-8 py-3 rounded-full font-semibold flex items-center gap-2 transition-all text-white"
+                        style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
                   <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M8 5v14l11-7z"/>
                   </svg>
@@ -223,10 +229,10 @@ export default function AlbumDetailClient({
 
                 <button
                   onClick={handleToggleFavorite}
-                  className={`px-6 py-3 rounded-full font-semibold flex items-center gap-2 transition-colors ${
+                  className={`px-6 py-3 rounded-full font-semibold flex items-center gap-2 transition-all ${
                     isFavorite
-                      ? 'bg-red-600 hover:bg-red-700'
-                      : 'bg-gray-700 hover:bg-gray-600'
+                      ? 'bg-[#F97316] hover:bg-[#EA580C] text-white'
+                      : 'theme-card theme-hover'
                   }`}
                 >
                   <svg className="w-5 h-5" fill={isFavorite ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
@@ -237,7 +243,7 @@ export default function AlbumDetailClient({
 
                 <button
                   onClick={handleShare}
-                  className="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-full font-semibold flex items-center gap-2 transition-colors"
+                  className="px-6 py-3 rounded-full font-semibold flex items-center gap-2 transition-all theme-card theme-hover"
                 >
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
@@ -252,31 +258,31 @@ export default function AlbumDetailClient({
 
       {/* Tracklist */}
       <div className="container mx-auto px-4 py-12">
-        <h2 className="text-2xl font-bold mb-6">Liste des chansons</h2>
+        <h2 className="text-2xl font-bold mb-6 theme-text">Liste des chansons</h2>
         
         {album.chansons.length === 0 ? (
-          <div className="bg-gray-800 rounded-lg p-8 text-center">
-            <p className="text-gray-400">Aucune chanson dans cet album pour le moment</p>
+          <div className="theme-card p-8 text-center">
+            <p className="theme-text-muted">Aucune chanson dans cet album pour le moment</p>
           </div>
         ) : (
-          <div className="bg-gray-800/50 rounded-lg overflow-hidden">
+          <div className="theme-card overflow-hidden">
             {album.chansons
               .sort((a, b) => (a.numero_piste || 0) - (b.numero_piste || 0))
               .map((chanson, index) => (
                 <Link
                   key={chanson.id_chanson}
                   href={`/chansons/${chanson.slug}`}
-                  className="flex items-center gap-4 p-4 hover:bg-gray-700/50 transition-colors border-b border-gray-700 last:border-b-0 group"
+                  className="flex items-center gap-4 p-4 theme-hover transition-colors theme-divider border-b last:border-b-0 group"
                 >
-                  <span className="text-gray-400 w-8 text-center font-medium">
+                  <span className="theme-text-muted w-8 text-center font-medium">
                     {chanson.numero_piste || index + 1}
                   </span>
                   
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold group-hover:text-blue-400 transition-colors truncate">
+                    <h3 className="font-semibold theme-text group-hover:text-[var(--primary-text)] transition-colors truncate">
                       {chanson.titre}
                     </h3>
-                    <p className="text-sm text-gray-400">{album.artiste.nom}</p>
+                    <p className="text-sm theme-text-muted">{album.artiste.nom}</p>
                   </div>
 
                   {chanson.youtube_url && (
@@ -288,7 +294,7 @@ export default function AlbumDetailClient({
                   )}
 
                   {chanson.duree && (
-                    <span className="text-gray-400 text-sm">{chanson.duree}</span>
+                    <span className="theme-text-muted text-sm">{chanson.duree}</span>
                   )}
                 </Link>
               ))}
@@ -299,16 +305,16 @@ export default function AlbumDetailClient({
       {/* More from Artist */}
       <div className="container mx-auto px-4 py-12">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold">Plus de {album.artiste.nom}</h2>
+          <h2 className="text-2xl font-bold theme-text">Plus de {album.artiste.nom}</h2>
           <Link
             href={`/artistes/${album.artiste.slug}`}
-            className="text-blue-400 hover:text-blue-300 text-sm font-medium"
+            className="theme-text-accent hover:opacity-80 text-sm font-medium"
           >
             Voir tout →
           </Link>
         </div>
         
-        <div className="text-gray-400 text-center py-8">
+        <div className="theme-text-muted text-center py-8">
           <p>Chargement des autres albums...</p>
         </div>
       </div>

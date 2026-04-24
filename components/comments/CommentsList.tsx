@@ -77,14 +77,14 @@ export default function CommentsList({ chansonId }: CommentsListProps) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">
+        <h2 className="text-2xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>
           Commentaires ({comments.length})
         </h2>
 
         <select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as 'recent' | 'oldest')}
-          className="px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="theme-input !w-auto"
         >
           <option value="recent">Plus récents</option>
           <option value="oldest">Plus anciens</option>
@@ -104,14 +104,15 @@ export default function CommentsList({ chansonId }: CommentsListProps) {
       {/* Comments List */}
       {loading ? (
         <div className="text-center py-12">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <p className="text-gray-400">Chargement des commentaires...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 mx-auto mb-4"
+               style={{ borderColor: 'var(--primary)' }}></div>
+          <p className="theme-text-muted">Chargement des commentaires...</p>
         </div>
       ) : organizedComments.length === 0 ? (
-        <div className="bg-gray-800/30 rounded-lg p-12 text-center">
+        <div className="theme-card p-12 text-center">
           <div className="text-5xl mb-4">💬</div>
-          <h3 className="text-xl font-bold mb-2">Aucun commentaire</h3>
-          <p className="text-gray-400">
+          <h3 className="text-xl font-bold mb-2 theme-text">Aucun commentaire</h3>
+          <p className="theme-text-muted">
             Soyez le premier à partager votre avis sur cette chanson !
           </p>
         </div>
