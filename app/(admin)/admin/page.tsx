@@ -73,8 +73,8 @@ export default function AdminPage() {
 
   if (status === 'loading' || loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-900">
-        <p className="text-gray-300">Chargement...</p>
+      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
+        <p className="theme-text-muted">Chargement...</p>
       </div>
     )
   }
@@ -89,28 +89,28 @@ export default function AdminPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-900">
+    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
       {/* Header */}
-      <header className="bg-gray-800 border-b border-gray-700 sticky top-0 z-40">
+      <header className="theme-header sticky top-0 z-40">
         <div className="px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden text-gray-300 hover:text-white"
+              className="lg:hidden theme-text hover:text-[var(--primary-text)]"
             >
               {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
             <Link href="/" className="flex items-center gap-2">
               <div className="w-10 h-10 rounded-full flex items-center justify-center"
-                   style={{ background: 'linear-gradient(135deg, #40E0D0, #000080)' }}>
+                   style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
                 <Music2 size={20} className="text-white" />
               </div>
-              <span className="text-xl font-bold text-white">JoeLyrics Admin</span>
+              <span className="text-xl font-bold theme-text">JoeLyrics Admin</span>
             </Link>
           </div>
           
           <div className="flex items-center gap-4">
-            <span className="text-sm text-gray-300 hidden sm:block">
+            <span className="text-sm theme-text-muted hidden sm:block">
               {session?.user?.name || session?.user?.email}
             </span>
             <button
@@ -128,7 +128,7 @@ export default function AdminPage() {
         {/* Sidebar */}
         <aside className={`
           fixed lg:static inset-y-0 left-0 z-30
-          w-64 bg-gray-800 border-r border-gray-700
+          w-64 theme-card theme-divider border-r
           transform transition-transform duration-300 ease-in-out
           ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
           mt-[73px] lg:mt-0
@@ -144,12 +144,13 @@ export default function AdminPage() {
                     setSidebarOpen(false)
                   }}
                   className={`
-                    w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors
+                    w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all
                     ${activeTab === item.id
-                      ? 'bg-teal-600 text-white'
-                      : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+                      ? 'text-white'
+                      : 'theme-text-muted theme-hover'
                     }
                   `}
+                  style={activeTab === item.id ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
                 >
                   <Icon size={20} />
                   <span>{item.label}</span>
@@ -185,58 +186,62 @@ export default function AdminPage() {
 function DashboardTab({ stats }: { stats: Stats }) {
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-8 text-white">Tableau de Bord Administratif</h1>
+      <h1 className="text-3xl font-bold mb-8 theme-text">Tableau de Bord Administratif</h1>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <div className="bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-700">
+        <div className="theme-card p-6">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-blue-900/50 rounded-lg flex items-center justify-center border border-blue-700">
-              <Users size={24} className="text-blue-400" />
+            <div className="w-12 h-12 rounded-lg flex items-center justify-center"
+                 style={{ backgroundColor: 'rgba(59, 130, 246, 0.15)', border: '1px solid rgba(59, 130, 246, 0.3)' }}>
+              <Users size={24} className="text-blue-500" />
             </div>
             <div>
-              <p className="text-gray-400 text-sm">Artistes enregistrés</p>
-              <p className="text-3xl font-bold text-white">{stats.artistes.toLocaleString()}</p>
-              <p className="text-xs text-gray-500">+12 depuis la semaine dernière</p>
+              <p className="theme-text-muted text-sm">Artistes enregistrés</p>
+              <p className="text-3xl font-bold theme-text">{stats.artistes.toLocaleString()}</p>
+              <p className="text-xs theme-text-faint">+12 depuis la semaine dernière</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-700">
+        <div className="theme-card p-6">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-purple-900/50 rounded-lg flex items-center justify-center border border-purple-700">
-              <Disc3 size={24} className="text-purple-400" />
+            <div className="w-12 h-12 rounded-lg flex items-center justify-center"
+                 style={{ backgroundColor: 'rgba(168, 85, 247, 0.15)', border: '1px solid rgba(168, 85, 247, 0.3)' }}>
+              <Disc3 size={24} className="text-purple-500" />
             </div>
             <div>
-              <p className="text-gray-400 text-sm">Albums publiés</p>
-              <p className="text-3xl font-bold text-white">{stats.albums.toLocaleString()}</p>
-              <p className="text-xs text-gray-500">+15 depuis la semaine dernière</p>
+              <p className="theme-text-muted text-sm">Albums publiés</p>
+              <p className="text-3xl font-bold theme-text">{stats.albums.toLocaleString()}</p>
+              <p className="text-xs theme-text-faint">+15 depuis la semaine dernière</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-700">
+        <div className="theme-card p-6">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-teal-900/50 rounded-lg flex items-center justify-center border border-teal-700">
-              <Music2 size={24} className="text-teal-400" />
+            <div className="w-12 h-12 rounded-lg flex items-center justify-center"
+                 style={{ backgroundColor: 'rgba(13, 148, 136, 0.15)', border: '1px solid rgba(13, 148, 136, 0.3)' }}>
+              <Music2 size={24} className="theme-text-accent" />
             </div>
             <div>
-              <p className="text-gray-400 text-sm">Paroles synchronisées</p>
-              <p className="text-3xl font-bold text-white">{stats.chansons.toLocaleString()}</p>
-              <p className="text-xs text-gray-500">+45 depuis la semaine dernière</p>
+              <p className="theme-text-muted text-sm">Paroles synchronisées</p>
+              <p className="text-3xl font-bold theme-text">{stats.chansons.toLocaleString()}</p>
+              <p className="text-xs theme-text-faint">+45 depuis la semaine dernière</p>
             </div>
           </div>
         </div>
 
-        <div className="bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-700">
+        <div className="theme-card p-6">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 bg-orange-900/50 rounded-lg flex items-center justify-center border border-orange-700">
-              <Volume2 size={24} className="text-orange-400" />
+            <div className="w-12 h-12 rounded-lg flex items-center justify-center"
+                 style={{ backgroundColor: 'rgba(249, 115, 22, 0.15)', border: '1px solid rgba(249, 115, 22, 0.3)' }}>
+              <Volume2 size={24} className="text-orange-500" />
             </div>
             <div>
-              <p className="text-gray-400 text-sm">Audios téléchargés</p>
-              <p className="text-3xl font-bold text-white">{stats.audios.toLocaleString()}</p>
-              <p className="text-xs text-gray-500">+10 depuis la semaine dernière</p>
+              <p className="theme-text-muted text-sm">Audios téléchargés</p>
+              <p className="text-3xl font-bold theme-text">{stats.audios.toLocaleString()}</p>
+              <p className="text-xs theme-text-faint">+10 depuis la semaine dernière</p>
             </div>
           </div>
         </div>
@@ -249,9 +254,9 @@ function DashboardTab({ stats }: { stats: Stats }) {
 function LyricsTab() {
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-8 text-white">Gestion des Paroles</h1>
-      <div className="bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-700">
-        <p className="text-gray-400">Section paroles à implémenter...</p>
+      <h1 className="text-3xl font-bold mb-8 theme-text">Gestion des Paroles</h1>
+      <div className="theme-card p-6">
+        <p className="theme-text-muted">Section paroles à implémenter...</p>
       </div>
     </div>
   )
@@ -261,9 +266,9 @@ function LyricsTab() {
 function AudioTab() {
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-8 text-white">Gestion des Téléchargements Audio</h1>
-      <div className="bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-700">
-        <p className="text-gray-400">Section audio à implémenter...</p>
+      <h1 className="text-3xl font-bold mb-8 theme-text">Gestion des Téléchargements Audio</h1>
+      <div className="theme-card p-6">
+        <p className="theme-text-muted">Section audio à implémenter...</p>
       </div>
     </div>
   )
