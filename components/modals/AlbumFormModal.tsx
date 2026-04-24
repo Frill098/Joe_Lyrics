@@ -124,16 +124,17 @@ export default function AlbumFormModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
-      <div className="bg-gray-800 rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto animate-scale-in border border-gray-700">
+      <div className="theme-card shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto animate-scale-in">
         {/* Header */}
-        <div className="p-6 border-b border-gray-700 sticky top-0 bg-gray-800">
+        <div className="p-6 theme-divider border-b sticky top-0"
+             style={{ backgroundColor: 'var(--bg-card)' }}>
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-white">
+            <h2 className="text-2xl font-bold theme-text">
               {album ? 'Modifier l\'album' : 'Nouvel album'}
             </h2>
             <button
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-200 transition-colors"
+              className="theme-text-muted hover:text-[var(--text-primary)] transition-colors"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -146,7 +147,7 @@ export default function AlbumFormModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
           {/* Titre */}
           <div>
-            <label htmlFor="titre" className="block text-sm font-medium text-gray-300 mb-2">
+            <label htmlFor="titre" className="block text-sm font-medium theme-text mb-2">
               Titre de l'album <span className="text-red-500">*</span>
             </label>
             <input
@@ -162,14 +163,14 @@ export default function AlbumFormModal({
                   slug: album ? prev.slug : slugify(titre)
                 }))
               }}
-              className="w-full px-4 py-2 border border-gray-600 bg-gray-800 text-white rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="theme-input"
               placeholder="Ex: Grâce Infinie"
             />
           </div>
 
           {/* Slug */}
           <div>
-            <label htmlFor="slug" className="block text-sm font-medium text-gray-300 mb-2">
+            <label htmlFor="slug" className="block text-sm font-medium theme-text mb-2">
               Slug (URL) <span className="text-red-500">*</span>
             </label>
             <input
@@ -178,7 +179,7 @@ export default function AlbumFormModal({
               required
               value={formData.slug}
               onChange={(e) => setFormData(prev => ({ ...prev, slug: e.target.value }))}
-              className="w-full px-4 py-2 border border-gray-600 bg-gray-800 text-white rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent font-mono text-sm"
+              className="theme-input font-mono text-sm"
               placeholder="ex: grace-infinie"
               pattern="^[a-z0-9-]+$"
               title="Lettres minuscules, chiffres et tirets uniquement"
@@ -187,7 +188,7 @@ export default function AlbumFormModal({
 
           {/* Artiste */}
           <div>
-            <label htmlFor="artiste" className="block text-sm font-medium text-gray-300 mb-2">
+            <label htmlFor="artiste" className="block text-sm font-medium theme-text mb-2">
               Artiste <span className="text-red-500">*</span>
             </label>
             <select
@@ -195,7 +196,7 @@ export default function AlbumFormModal({
               required
               value={formData.id_artiste}
               onChange={(e) => setFormData(prev => ({ ...prev, id_artiste: parseInt(e.target.value) }))}
-              className="w-full px-4 py-2 border border-gray-600 bg-gray-800 text-white rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="theme-input"
             >
               <option value={0}>Sélectionner un artiste</option>
               {artistes.map(artiste => (
@@ -208,7 +209,7 @@ export default function AlbumFormModal({
 
           {/* Année de sortie */}
           <div>
-            <label htmlFor="annee" className="block text-sm font-medium text-gray-300 mb-2">
+            <label htmlFor="annee" className="block text-sm font-medium theme-text mb-2">
               Année de sortie <span className="text-red-500">*</span>
             </label>
             <input
@@ -219,13 +220,13 @@ export default function AlbumFormModal({
               max={new Date().getFullYear() + 1}
               value={formData.annee_sortie}
               onChange={(e) => setFormData(prev => ({ ...prev, annee_sortie: parseInt(e.target.value) }))}
-              className="w-full px-4 py-2 border border-gray-600 bg-gray-800 text-white rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="theme-input"
             />
           </div>
 
           {/* Description */}
           <div>
-            <label htmlFor="description" className="block text-sm font-medium text-gray-300 mb-2">
+            <label htmlFor="description" className="block text-sm font-medium theme-text mb-2">
               Description
             </label>
             <textarea
@@ -233,32 +234,34 @@ export default function AlbumFormModal({
               rows={4}
               value={formData.description}
               onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-              className="w-full px-4 py-2 border border-gray-600 bg-gray-800 text-white rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+              className="theme-input resize-none"
               placeholder="Décrivez l'album, son thème, son contexte..."
             />
           </div>
 
           {/* Info */}
-          <div className="p-4 bg-teal-500/10 rounded-lg border border-teal-500/20">
-            <p className="text-sm text-teal-300">
+          <div className="p-4 rounded-lg"
+               style={{ backgroundColor: 'rgba(13, 148, 136, 0.1)', border: '1px solid rgba(13, 148, 136, 0.2)' }}>
+            <p className="text-sm theme-text-accent">
               💡 <span className="font-semibold">Astuce :</span> Après création, vous pourrez ajouter une couverture et des chansons à cet album.
             </p>
           </div>
 
           {/* Footer */}
-          <div className="flex gap-3 justify-end pt-4 border-t border-gray-700">
+          <div className="flex gap-3 justify-end pt-4 theme-divider border-t">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="px-6 py-2 border border-gray-600 text-gray-300 rounded-lg hover:bg-gray-700/50 transition-colors disabled:opacity-50"
+              className="px-6 py-2 theme-card theme-hover rounded-lg transition-colors disabled:opacity-50"
             >
               Annuler
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2 bg-gradient-to-r from-teal-500 to-cyan-500 text-white rounded-lg hover:from-teal-600 hover:to-cyan-600 transition-colors disabled:opacity-50 font-semibold"
+              className="px-6 py-2 text-white rounded-lg transition-all disabled:opacity-50 font-semibold"
+              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
             >
               {loading ? 'Enregistrement...' : (album ? 'Modifier' : 'Créer')}
             </button>

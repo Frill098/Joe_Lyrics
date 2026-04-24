@@ -41,26 +41,27 @@ export default function ConfirmDialog({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
-      <div className="bg-white rounded-xl shadow-2xl max-w-md w-full animate-scale-in">
+      <div className="theme-card shadow-2xl max-w-md w-full animate-scale-in">
         {/* Header */}
-        <div className="p-6 border-b">
+        <div className="p-6 theme-divider border-b">
           <div className="flex items-center gap-3">
             <div className="text-3xl">{icons[type]}</div>
-            <h2 className="text-xl font-bold text-gray-900">{title}</h2>
+            <h2 className="text-xl font-bold theme-text">{title}</h2>
           </div>
         </div>
 
         {/* Body */}
         <div className="p-6">
-          <div className="text-gray-700">{message}</div>
+          <div className="theme-text">{message}</div>
         </div>
 
         {/* Footer */}
-        <div className="p-6 border-t bg-gray-50 rounded-b-xl flex gap-3 justify-end">
+        <div className="p-6 theme-divider border-t rounded-b-xl flex gap-3 justify-end"
+             style={{ backgroundColor: 'var(--bg-surface)' }}>
           <button
             onClick={onClose}
             disabled={loading}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50"
+            className="px-4 py-2 theme-card theme-hover rounded-lg transition-colors disabled:opacity-50"
           >
             {cancelText}
           </button>
