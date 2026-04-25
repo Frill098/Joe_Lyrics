@@ -8,6 +8,9 @@ import LyricsPlayer from '@/components/shared/LyricsPlayer'
 import LyricsDownloader from '@/components/shared/LyricsDownloader'
 import CommentsList from '@/components/comments/CommentsList'
 import FavoriteButton from '@/components/shared/FavoriteButton'
+import { parseLyrics, lyricsFromJSON } from '@/lib/lyrics-parser'
+import { Music2, Mic2, Play, Pause } from 'lucide-react'
+import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 
 interface Chanson {
   id_chanson: number
@@ -16,6 +19,7 @@ interface Chanson {
   duree?: string | null
   youtube_url?: string | null
   est_single: boolean
+  lyrics_synchronises?: string | null
   artiste: {
     id_artiste: number
     nom: string
@@ -28,10 +32,6 @@ interface Chanson {
     slug: string
     couverture?: string | null
     annee_sortie: number
-  } | null
-  paroles?: {
-    id_parole: number
-    contenu_json: any
   } | null
 }
 
@@ -46,6 +46,7 @@ export default function ChansonDetailClient({
 }: ChansonDetailClientProps) {
   const router = useRouter()
   const toast = useToast()
+  const { playTrack, currentTrack, isPlaying, togglePlay } = useMusicPlayer()
   const [chanson, setChanson] = useState<Chanson | null>(initialChanson)
   const [loading, setLoading] = useState(false)
   const [activeTab, setActiveTab] = useState<'lyrics' | 'about' | 'comments'>('lyrics')
@@ -116,7 +117,17 @@ export default function ChansonDetailClient({
     )
   }
 
-  const lyrics = chanson.paroles?.contenu_json || []
+  const lyrics = (() => {
+    if (!chanson.lyrics_synchronises) return []
+    try {
+      // Essai 1 : déjà en JSON (tableau sérialisé)
+      const parsed = JSON.parse(chanson.lyrics_synchronises)
+      if (Array.isArray(parsed)) return parsed
+    } catch {}
+    // Essai 2 : format LRC/texte brut → parser
+    return parseLyrics(chanson.lyrics_synchronises).lines
+  })()
+
   const hasLyrics = lyrics.length > 0
 
   return (
@@ -137,7 +148,7 @@ export default function ChansonDetailClient({
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
-                    <span className="text-white text-8xl">🎵</span>
+                    <Music2 className="w-32 h-32 text-white" />
                   </div>
                 )}
               </div>
@@ -167,7 +178,7 @@ export default function ChansonDetailClient({
                     ) : (
                       <div className="w-12 h-12 rounded-full flex items-center justify-center"
                            style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-                        <span className="text-white text-xl">🎤</span>
+                        <Mic2 className="w-6 h-6 text-white" />
                       </div>
                     )}
                     <span className="text-xl font-semibold theme-text">{chanson.artiste.nom}</span>
@@ -195,17 +206,38 @@ export default function ChansonDetailClient({
               {/* Action Buttons */}
               <div className="flex flex-wrap gap-4">
                 {chanson.youtube_url && (
-                  <a
-                    href={chanson.youtube_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-8 py-3 bg-red-600 hover:bg-red-700 rounded-full font-semibold flex items-center gap-2 transition-colors"
+                  <button
+                    onClick={() => {
+                      if (currentTrack?.id === chanson.id_chanson) {
+                        togglePlay()
+                      } else {
+                        playTrack({
+                          id: chanson.id_chanson,
+                          titre: chanson.titre,
+                          artiste: chanson.artiste.nom,
+                          artisteSlug: chanson.artiste.slug,
+                          slug: chanson.slug,
+                          youtube_url: chanson.youtube_url,
+                          image_url: chanson.album?.couverture || null,
+                          duree: chanson.duree,
+                        })
+                      }
+                    }}
+                    className="px-8 py-3 rounded-full font-semibold flex items-center gap-2 transition-all text-white hover:scale-105 active:scale-95"
+                    style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
                   >
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                    </svg>
-                    Écouter sur YouTube
-                  </a>
+                    {currentTrack?.id === chanson.id_chanson && isPlaying ? (
+                      <>
+                        <Pause size={20} />
+                        Pause
+                      </>
+                    ) : (
+                      <>
+                        <Play size={20} />
+                        Écouter
+                      </>
+                    )}
+                  </button>
                 )}
 
                 <FavoriteButton
@@ -300,24 +332,13 @@ export default function ChansonDetailClient({
               </div>
             ) : (
               <div className="bg-gray-800/30 rounded-lg p-12 text-center">
-                <div className="text-6xl mb-4">🎵</div>
+                <div className="mb-4 flex justify-center">
+                  <Music2 className="w-16 h-16 theme-text-muted" />
+                </div>
                 <h3 className="text-2xl font-bold mb-2">Paroles non disponibles</h3>
-                <p className="text-gray-400 mb-6">
+                <p className="text-gray-400">
                   Les paroles de cette chanson n'ont pas encore été ajoutées.
                 </p>
-                {chanson.youtube_url && (
-                  <a
-                    href={chanson.youtube_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
-                  >
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                    </svg>
-                    Écouter sur YouTube
-                  </a>
-                )}
               </div>
             )}
 
@@ -379,23 +400,6 @@ export default function ChansonDetailClient({
                     {chanson.est_single ? 'Single' : 'Titre d\'album'}
                   </p>
                 </div>
-
-                {chanson.youtube_url && (
-                  <div>
-                    <p className="text-gray-400 text-sm mb-1">Disponible sur</p>
-                    <a
-                      href={chanson.youtube_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-lg font-semibold text-red-500 hover:text-red-400 transition-colors flex items-center gap-2"
-                    >
-                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                      </svg>
-                      YouTube
-                    </a>
-                  </div>
-                )}
               </div>
             </div>
 

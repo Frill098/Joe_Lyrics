@@ -19,7 +19,7 @@ export default function ThemeToggle() {
       aria-label={isDark ? 'Passer en mode clair' : 'Passer en mode sombre'}
       title={isDark ? 'Mode clair' : 'Mode sombre'}
       className={`
-        fixed bottom-6 left-6 z-[9999]
+        fixed bottom-24 left-6 z-[9999]
         w-13 h-13 rounded-full
         flex items-center justify-center
         transition-all duration-500

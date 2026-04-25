@@ -11,6 +11,7 @@
     "test:api": "tsx scripts/test-api.ts",
     "test:supabase": "tsx scripts/test-supabase.ts",
     "check:config": "tsx scripts/check-config.ts",
+    "check:setup": "tsx scripts/check-setup-status.ts",
     "setup:supabase": "tsx scripts/setup-supabase-buckets.ts",
     "create:admin": "tsx scripts/create-admin.ts",
     "seed:users": "tsx scripts/seed-test-users.ts"
@@ -31,12 +32,14 @@
     "dotenv": "^17.3.1",
     "framer-motion": "^12.38.0",
     "lucide-react": "^1.8.0",
+    "mammoth": "^1.12.0",
     "next": "^16.1.6",
     "next-auth": "^4.24.13",
     "prisma": "^6.19.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-player": "^2.16.0",
+    "recharts": "^3.8.1",
     "zod": "^4.3.6"
   },
   "devDependencies": {

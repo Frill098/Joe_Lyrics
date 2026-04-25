@@ -112,10 +112,35 @@ export async function PUT(
       return bodyValidation.response
     }
 
-    const { motDePasse, ...rest } = bodyValidation.data
+    const { motDePasse, ...rest } = bodyValidation.data as any
     const data: any = { ...rest }
     
+    // Si changement de mot de passe, vérifier l'ancien
     if (motDePasse) {
+      const { currentPassword } = bodyValidation.data as any
+      
+      if (!currentPassword) {
+        return apiError('Le mot de passe actuel est requis', 400)
+      }
+
+      // Récupérer l'utilisateur pour vérifier le mot de passe
+      const user = await prisma.utilisateur.findUnique({
+        where: { id_utilisateur: paramsValidation.data.id }
+      })
+
+      if (!user) {
+        return apiError('Utilisateur non trouvé', 404)
+      }
+
+      // Vérifier le mot de passe actuel
+      const { verifyPassword } = await import('@/lib/password')
+      const isValid = await verifyPassword(currentPassword, user.mot_de_passe)
+      
+      if (!isValid) {
+        return apiError('Mot de passe actuel incorrect', 401)
+      }
+
+      // Hash du nouveau mot de passe
       data.mot_de_passe = await hashPassword(motDePasse)
     }
 

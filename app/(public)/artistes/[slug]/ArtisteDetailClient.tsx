@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useToast } from '@/lib/toast'
 import FavoriteButton from '@/components/shared/FavoriteButton'
+import { Mic2, Music2, Disc3, Play, Pause } from 'lucide-react'
+import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 
 interface Artiste {
   id_artiste: number
@@ -49,6 +51,7 @@ export default function ArtisteDetailClient({
 }: ArtisteDetailClientProps) {
   const router = useRouter()
   const toast = useToast()
+  const { playAlbum, currentTrack, isPlaying, togglePlay } = useMusicPlayer()
   const [artiste, setArtiste] = useState<Artiste | null>(initialArtiste)
   const [loading, setLoading] = useState(false)
   const [activeTab, setActiveTab] = useState<'overview' | 'albums' | 'chansons'>('overview')
@@ -81,6 +84,38 @@ export default function ArtisteDetailClient({
     }
   }
 
+  const handlePlayArtiste = () => {
+    if (!artiste) return
+    
+    // Vérifier si une chanson de cet artiste est en cours de lecture
+    const isArtistePlaying = artiste.chansons.some(c => c.id_chanson === currentTrack?.id) && isPlaying
+    
+    if (isArtistePlaying) {
+      togglePlay()
+    } else {
+      // Charger toutes les chansons de l'artiste qui ont un youtube_url
+      const tracks = artiste.chansons
+        .filter(c => c.youtube_url)
+        .map(c => ({
+          id: c.id_chanson,
+          titre: c.titre,
+          artiste: artiste.nom,
+          artisteSlug: artiste.slug,
+          slug: c.slug,
+          youtube_url: c.youtube_url!,
+          image_url: c.album?.couverture || null,
+          duree: null,
+        }))
+      
+      if (tracks.length > 0) {
+        playAlbum(tracks)
+        toast.success(`Lecture de ${tracks.length} chanson${tracks.length > 1 ? 's' : ''} de ${artiste.nom}`)
+      } else {
+        toast.error('Aucune chanson disponible pour la lecture')
+      }
+    }
+  }
+
   const handleShare = () => {
     if (navigator.share) {
       navigator.share({
@@ -93,6 +128,8 @@ export default function ArtisteDetailClient({
       toast.success('Lien copié dans le presse-papier')
     }
   }
+
+  const isArtistePlaying = artiste?.chansons.some(c => c.id_chanson === currentTrack?.id) && isPlaying
 
   if (loading) {
     return (
@@ -143,7 +180,7 @@ export default function ArtisteDetailClient({
               ) : (
                 <div className="w-full h-full flex items-center justify-center"
                      style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-                  <span className="text-white text-6xl">🎤</span>
+                  <Mic2 className="w-24 h-24 text-white" />
                 </div>
               )}
             </div>
@@ -170,12 +207,22 @@ export default function ArtisteDetailClient({
       <div className="theme-header sticky top-0 z-10">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center gap-4">
-            <button className="px-8 py-3 rounded-full font-semibold flex items-center gap-2 transition-colors text-white"
-                    style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M8 5v14l11-7z"/>
-              </svg>
-              Écouter
+            <button 
+              onClick={handlePlayArtiste}
+              className="px-8 py-3 rounded-full font-semibold flex items-center gap-2 transition-all text-white hover:scale-105 active:scale-95"
+              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+            >
+              {isArtistePlaying ? (
+                <>
+                  <Pause size={20} />
+                  Pause
+                </>
+              ) : (
+                <>
+                  <Play size={20} />
+                  Écouter
+                </>
+              )}
             </button>
 
             <FavoriteButton
@@ -269,7 +316,7 @@ export default function ArtisteDetailClient({
                     ) : (
                       <div className="w-12 h-12 rounded flex items-center justify-center"
                            style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-                        <span className="text-white">🎵</span>
+                        <Music2 className="w-6 h-6 text-white" />
                       </div>
                     )}
 
@@ -281,14 +328,6 @@ export default function ArtisteDetailClient({
                         <p className="text-sm theme-text-muted truncate">{chanson.album.titre}</p>
                       )}
                     </div>
-
-                    {chanson.youtube_url && (
-                      <div className="text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                        </svg>
-                      </div>
-                    )}
                   </Link>
                 ))}
               </div>
@@ -334,7 +373,7 @@ export default function ArtisteDetailClient({
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center">
-                              <span className="text-white text-4xl">💿</span>
+                              <Disc3 className="w-16 h-16 text-white" />
                             </div>
                           )}
                         </div>
@@ -367,7 +406,7 @@ export default function ArtisteDetailClient({
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        <span className="text-white text-5xl">💿</span>
+                        <Disc3 className="w-20 h-20 text-white" />
                       </div>
                     )}
                   </div>
@@ -401,7 +440,7 @@ export default function ArtisteDetailClient({
                   />
                 ) : (
                   <div className="w-14 h-14 bg-gradient-to-br from-blue-400 to-purple-500 rounded flex items-center justify-center">
-                    <span className="text-white text-xl">🎵</span>
+                    <Music2 className="w-7 h-7 text-white" />
                   </div>
                 )}
 
@@ -413,14 +452,6 @@ export default function ArtisteDetailClient({
                     <p className="text-sm text-gray-400 truncate">{chanson.album.titre}</p>
                   )}
                 </div>
-
-                {chanson.youtube_url && (
-                  <div className="text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                      <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                    </svg>
-                  </div>
-                )}
               </Link>
             ))}
           </div>

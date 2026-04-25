@@ -7,7 +7,7 @@ import { apiError } from '@/lib/api-response'
 import { z } from 'zod'
 
 const lyricsDownloadQuerySchema = z.object({
-  format: z.enum(['lrc', 'txt', 'json']).default('lrc'),
+  format: z.enum(['lrc', 'txt', 'pdf']).default('lrc'),
 })
 
 // GET /api/lyrics/download/[chansonId] - Télécharger les lyrics au format LRC
@@ -88,27 +88,30 @@ export async function GET(
       })
     }
 
-    // Format JSON
-    if (format === 'json') {
-      const jsonContent = JSON.stringify(
-        {
-          titre: chanson.titre,
-          artiste: chanson.artiste.nom,
-          lyrics: lines
-        },
-        null,
-        2
-      )
+    // Format PDF
+    if (format === 'pdf') {
+      // Générer le PDF avec @react-pdf/renderer
+      const React = await import('react')
+      const { renderToStream } = await import('@react-pdf/renderer')
+      const LyricsPDFDocument = (await import('@/components/pdf/LyricsPDFDocument')).default
 
-      return new NextResponse(jsonContent, {
+      const element = React.createElement(LyricsPDFDocument, {
+        titre: chanson.titre,
+        artiste: chanson.artiste.nom,
+        lines: lines,
+      })
+
+      const pdfStream = await renderToStream(element as any)
+
+      return new NextResponse(pdfStream as any, {
         headers: {
-          'Content-Type': 'application/json',
-          'Content-Disposition': `attachment; filename="${fileName}.json"`
-        }
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': `attachment; filename="${fileName}.pdf"`,
+        },
       })
     }
 
-    return apiError('Format non supporté. Utilisez: lrc, txt ou json', 400)
+    return apiError('Format non supporté. Utilisez: lrc, txt ou pdf', 400)
   } catch (error) {
     console.error('Erreur download lyrics:', error)
     return apiError('Erreur lors du téléchargement des lyrics', 500)

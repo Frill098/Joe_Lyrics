@@ -8,7 +8,9 @@ import './globals.css'
 import SessionProvider from '@/components/providers/SessionProvider'
 import ToastProvider from '@/components/ui/ToastProvider'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
+import { MusicPlayerProvider } from '@/components/providers/MusicPlayerProvider'
 import ThemeToggle from '@/components/ui/ThemeToggle'
+import GlobalMusicBar from '@/components/player/GlobalMusicBar'
 
 export const metadata: Metadata = {
   title: 'JoeLyrics - Paroles Gospel Béninois',
@@ -41,12 +43,15 @@ export default function RootLayout({
       </head>
       <body className="flex flex-col min-h-screen" suppressHydrationWarning>
         <SessionProvider>
-          <ThemeProvider>
-            <ToastProvider>
-              {children}
-              <ThemeToggle />
-            </ToastProvider>
-          </ThemeProvider>
+          <MusicPlayerProvider>
+            <ThemeProvider>
+              <ToastProvider>
+                {children}
+                <ThemeToggle />
+                <GlobalMusicBar />
+              </ToastProvider>
+            </ThemeProvider>
+          </MusicPlayerProvider>
         </SessionProvider>
       </body>
     </html>

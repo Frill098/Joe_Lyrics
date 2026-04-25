@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
+import { Music2, Disc3, Mic2, Search } from 'lucide-react'
 
 function SearchResults() {
   const searchParams = useSearchParams()
@@ -67,36 +68,39 @@ function SearchResults() {
           </button>
           <button
             onClick={() => setFilter('chanson')}
-            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap transition-all ${
+            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap transition-all flex items-center gap-2 ${
               filter === 'chanson'
                 ? 'text-white'
                 : 'theme-card theme-hover'
             }`}
             style={filter === 'chanson' ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
           >
-            🎵 Chansons ({counts.chanson})
+            <Music2 className="w-4 h-4" />
+            Chansons ({counts.chanson})
           </button>
           <button
             onClick={() => setFilter('album')}
-            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap transition-all ${
+            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap transition-all flex items-center gap-2 ${
               filter === 'album'
                 ? 'text-white'
                 : 'theme-card theme-hover'
             }`}
             style={filter === 'album' ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
           >
-            💿 Albums ({counts.album})
+            <Disc3 className="w-4 h-4" />
+            Albums ({counts.album})
           </button>
           <button
             onClick={() => setFilter('artiste')}
-            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap transition-all ${
+            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap transition-all flex items-center gap-2 ${
               filter === 'artiste'
                 ? 'text-white'
                 : 'theme-card theme-hover'
             }`}
             style={filter === 'artiste' ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
           >
-            🎤 Artistes ({counts.artiste})
+            <Mic2 className="w-4 h-4" />
+            Artistes ({counts.artiste})
           </button>
         </div>
 
@@ -107,7 +111,9 @@ function SearchResults() {
           </div>
         ) : filteredResults.length === 0 ? (
           <div className="theme-card p-12 text-center">
-            <div className="text-5xl mb-4">🔍</div>
+            <div className="mb-4 flex justify-center">
+              <Search className="w-12 h-12 theme-text-muted" />
+            </div>
             <h3 className="text-xl font-bold mb-2 theme-text">Aucun résultat</h3>
             <p className="theme-text-muted">
               Essayez avec d'autres mots-clés
@@ -131,9 +137,13 @@ function SearchResults() {
                   ) : (
                     <div className="w-16 h-16 rounded flex items-center justify-center"
                          style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-                      <span className="text-2xl">
-                        {result.type === 'chanson' ? '🎵' : result.type === 'album' ? '💿' : '🎤'}
-                      </span>
+                      {result.type === 'chanson' ? (
+                        <Music2 className="w-8 h-8 text-white" />
+                      ) : result.type === 'album' ? (
+                        <Disc3 className="w-8 h-8 text-white" />
+                      ) : (
+                        <Mic2 className="w-8 h-8 text-white" />
+                      )}
                     </div>
                   )}
 

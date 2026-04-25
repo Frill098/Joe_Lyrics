@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/lib/toast'
+import { Music2, Mic2 } from 'lucide-react'
 
 interface FavoriteModalProps {
   isOpen: boolean
@@ -105,8 +106,13 @@ export default function FavoriteModal({
         {/* Content */}
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="text-4xl">
-              {type === 'chanson' ? '🎵' : '🎤'}
+            <div className="w-12 h-12 rounded-full flex items-center justify-center"
+                 style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+              {type === 'chanson' ? (
+                <Music2 className="w-6 h-6 text-white" />
+              ) : (
+                <Mic2 className="w-6 h-6 text-white" />
+              )}
             </div>
             <div>
               <p className="text-sm text-gray-400">

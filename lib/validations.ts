@@ -18,7 +18,13 @@ export const utilisateurSchema = z.object({
   bio: z.string().max(500).optional().nullable(),
 });
 
-export const utilisateurUpdateSchema = utilisateurSchema.partial().omit({ motDePasse: true });
+export const utilisateurUpdateSchema = z.object({
+  nom: z.string().min(1).max(100).optional(),
+  email: z.string().email().optional(),
+  bio: z.string().max(500).optional().nullable(),
+  photo_profil: z.string().url().optional().nullable(),
+  role: z.enum(['admin', 'user']).optional(),
+});
 
 export const utilisateurUpdateWithPasswordSchema = utilisateurSchema.partial();
 

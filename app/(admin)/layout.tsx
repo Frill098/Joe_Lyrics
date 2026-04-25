@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import AdminHeader from '@/components/layout/admin/AdminHeader'
-import AdminFooter from '@/components/layout/admin/AdminFooter'
 
 export const metadata: Metadata = {
   title: 'Administration - JoeLyrics',
@@ -15,8 +14,9 @@ export default function AdminLayout({
   return (
     <>
       <AdminHeader />
-      <main className="flex-1 bg-gray-100">{children}</main>
-      <AdminFooter />
+      <main className="flex-1 min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
+        {children}
+      </main>
     </>
   )
 }

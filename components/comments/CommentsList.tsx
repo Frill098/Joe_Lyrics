@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useToast } from '@/lib/toast'
 import CommentForm from './CommentForm'
 import CommentItem from './CommentItem'
+import { MessageCircle } from 'lucide-react'
 
 interface CommentsListProps {
   chansonId: number
@@ -110,7 +111,9 @@ export default function CommentsList({ chansonId }: CommentsListProps) {
         </div>
       ) : organizedComments.length === 0 ? (
         <div className="theme-card p-12 text-center">
-          <div className="text-5xl mb-4">💬</div>
+          <div className="mb-4 flex justify-center">
+            <MessageCircle className="w-12 h-12 theme-text-muted" />
+          </div>
           <h3 className="text-xl font-bold mb-2 theme-text">Aucun commentaire</h3>
           <p className="theme-text-muted">
             Soyez le premier à partager votre avis sur cette chanson !

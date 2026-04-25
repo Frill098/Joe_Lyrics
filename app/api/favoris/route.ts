@@ -43,12 +43,22 @@ export async function GET(request: NextRequest) {
               }
             }
           })
-          return { ...favori, cible: chanson }
+          return {
+            ...favori,
+            id_element: favori.id_cible,
+            chanson,
+            artiste: null
+          }
         } else if (favori.type_cible === 'artiste') {
           const artiste = await prisma.artiste.findUnique({
             where: { id_artiste: favori.id_cible }
           })
-          return { ...favori, cible: artiste }
+          return {
+            ...favori,
+            id_element: favori.id_cible,
+            chanson: null,
+            artiste
+          }
         }
         return favori
       })

@@ -1,0 +1,405 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { useToast } from '@/lib/toast'
+import { 
+  BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer 
+} from 'recharts'
+import { 
+  TrendingUp, Users, Music, Disc, MessageSquare, Eye, 
+  Calendar, Award, Heart, Download 
+} from 'lucide-react'
+
+interface GlobalStats {
+  totaux: {
+    artistes: number
+    albums: number
+    chansons: number
+    utilisateurs: number
+    ecoutes: number
+    commentaires: number
+  }
+  topChansons: Array<{
+    id_chanson: number
+    titre: string
+    slug: string
+    artiste: {
+      nom: string
+      slug: string
+    }
+    _count: {
+      ecoutes: number
+    }
+  }>
+  topArtistes: Array<{
+    id_artiste: number
+    nom: string
+    slug: string
+    _count: {
+      abonnements: number
+    }
+  }>
+}
+
+const COLORS = ['#40E0D0', '#0D9488', '#14B8A6', '#2DD4BF', '#5EEAD4', '#99F6E4', '#CCFBF1', '#F0FDFA']
+
+export default function StatsTab() {
+  const toast = useToast()
+  const [stats, setStats] = useState<GlobalStats | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetchStats()
+  }, [])
+
+  const fetchStats = async () => {
+    try {
+      const response = await fetch('/api/stats?type=global')
+      if (response.ok) {
+        const data = await response.json()
+        setStats(data.data)
+      } else {
+        toast.error('Erreur lors du chargement des statistiques')
+      }
+    } catch (error) {
+      console.error('Erreur:', error)
+      toast.error('Erreur lors du chargement des statistiques')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <p className="theme-text-muted">Chargement des statistiques...</p>
+      </div>
+    )
+  }
+
+  if (!stats) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <p className="theme-text-muted">Aucune statistique disponible</p>
+      </div>
+    )
+  }
+
+  // Préparer les données pour les graphiques
+  const contentData = [
+    { name: 'Artistes', value: stats.totaux.artistes, color: '#40E0D0' },
+    { name: 'Albums', value: stats.totaux.albums, color: '#0D9488' },
+    { name: 'Chansons', value: stats.totaux.chansons, color: '#14B8A6' },
+  ]
+
+  const engagementData = [
+    { name: 'Utilisateurs', value: stats.totaux.utilisateurs, color: '#2DD4BF' },
+    { name: 'Écoutes', value: stats.totaux.ecoutes, color: '#5EEAD4' },
+    { name: 'Commentaires', value: stats.totaux.commentaires, color: '#99F6E4' },
+  ]
+
+  const topChansonsData = stats.topChansons.slice(0, 8).map(c => ({
+    name: c.titre.length > 20 ? c.titre.substring(0, 20) + '...' : c.titre,
+    ecoutes: c._count.ecoutes,
+    artiste: c.artiste.nom
+  }))
+
+  const topArtistesData = stats.topArtistes.slice(0, 8).map(a => ({
+    name: a.nom.length > 15 ? a.nom.substring(0, 15) + '...' : a.nom,
+    abonnes: a._count.abonnements
+  }))
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-8">
+        <h1 className="text-3xl font-bold theme-text">Statistiques Avancées</h1>
+        <button
+          onClick={fetchStats}
+          className="px-4 py-2 rounded-lg theme-card theme-hover text-sm"
+        >
+          🔄 Actualiser
+        </button>
+      </div>
+
+      {/* Overview Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+        <StatCard
+          icon={Users}
+          label="Artistes"
+          value={stats.totaux.artistes}
+          color="blue"
+        />
+        <StatCard
+          icon={Disc}
+          label="Albums"
+          value={stats.totaux.albums}
+          color="purple"
+        />
+        <StatCard
+          icon={Music}
+          label="Chansons"
+          value={stats.totaux.chansons}
+          color="teal"
+        />
+        <StatCard
+          icon={Users}
+          label="Utilisateurs"
+          value={stats.totaux.utilisateurs}
+          color="green"
+        />
+        <StatCard
+          icon={Eye}
+          label="Écoutes"
+          value={stats.totaux.ecoutes}
+          color="orange"
+        />
+        <StatCard
+          icon={MessageSquare}
+          label="Commentaires"
+          value={stats.totaux.commentaires}
+          color="pink"
+        />
+      </div>
+
+      {/* Charts Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        {/* Répartition du contenu */}
+        <div className="theme-card p-6">
+          <h3 className="text-lg font-bold theme-text mb-4 flex items-center gap-2">
+            <Disc size={20} className="theme-text-accent" />
+            Répartition du Contenu
+          </h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <PieChart>
+              <Pie
+                data={contentData}
+                cx="50%"
+                cy="50%"
+                labelLine={false}
+                label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                outerRadius={100}
+                fill="#8884d8"
+                dataKey="value"
+              >
+                {contentData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.color} />
+                ))}
+              </Pie>
+              <Tooltip />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Engagement utilisateurs */}
+        <div className="theme-card p-6">
+          <h3 className="text-lg font-bold theme-text mb-4 flex items-center gap-2">
+            <TrendingUp size={20} className="theme-text-accent" />
+            Engagement Utilisateurs
+          </h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <BarChart data={engagementData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
+              <XAxis 
+                dataKey="name" 
+                stroke="var(--text-muted)"
+                style={{ fontSize: '12px' }}
+              />
+              <YAxis 
+                stroke="var(--text-muted)"
+                style={{ fontSize: '12px' }}
+              />
+              <Tooltip 
+                contentStyle={{ 
+                  backgroundColor: 'var(--bg-card)',
+                  border: '1px solid var(--border-strong)',
+                  borderRadius: '8px'
+                }}
+              />
+              <Bar dataKey="value" radius={[8, 8, 0, 0]}>
+                {engagementData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.color} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Top Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Top Chansons */}
+        <div className="theme-card p-6">
+          <h3 className="text-lg font-bold theme-text mb-4 flex items-center gap-2">
+            <Award size={20} className="theme-text-accent" />
+            Top 8 Chansons les Plus Écoutées
+          </h3>
+          <ResponsiveContainer width="100%" height={400}>
+            <BarChart data={topChansonsData} layout="vertical">
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
+              <XAxis 
+                type="number" 
+                stroke="var(--text-muted)"
+                style={{ fontSize: '12px' }}
+              />
+              <YAxis 
+                type="category" 
+                dataKey="name" 
+                width={150}
+                stroke="var(--text-muted)"
+                style={{ fontSize: '11px' }}
+              />
+              <Tooltip 
+                contentStyle={{ 
+                  backgroundColor: 'var(--bg-card)',
+                  border: '1px solid var(--border-strong)',
+                  borderRadius: '8px'
+                }}
+                formatter={(value: any, name: any, props: any) => [
+                  `${value} écoutes`,
+                  props.payload.artiste
+                ]}
+              />
+              <Bar dataKey="ecoutes" fill="#40E0D0" radius={[0, 8, 8, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Top Artistes */}
+        <div className="theme-card p-6">
+          <h3 className="text-lg font-bold theme-text mb-4 flex items-center gap-2">
+            <Heart size={20} className="theme-text-accent" />
+            Top 8 Artistes les Plus Suivis
+          </h3>
+          <ResponsiveContainer width="100%" height={400}>
+            <BarChart data={topArtistesData} layout="vertical">
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
+              <XAxis 
+                type="number" 
+                stroke="var(--text-muted)"
+                style={{ fontSize: '12px' }}
+              />
+              <YAxis 
+                type="category" 
+                dataKey="name" 
+                width={120}
+                stroke="var(--text-muted)"
+                style={{ fontSize: '11px' }}
+              />
+              <Tooltip 
+                contentStyle={{ 
+                  backgroundColor: 'var(--bg-card)',
+                  border: '1px solid var(--border-strong)',
+                  borderRadius: '8px'
+                }}
+                formatter={(value: any) => [`${value} abonnés`, 'Abonnés']}
+              />
+              <Bar dataKey="abonnes" fill="#0D9488" radius={[0, 8, 8, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Detailed Lists */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+        {/* Liste détaillée Top Chansons */}
+        <div className="theme-card p-6">
+          <h3 className="text-lg font-bold theme-text mb-4">Détails Top Chansons</h3>
+          <div className="space-y-3">
+            {stats.topChansons.slice(0, 10).map((chanson, index) => (
+              <div 
+                key={chanson.id_chanson}
+                className="flex items-center gap-3 p-3 rounded-lg theme-hover"
+              >
+                <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-white"
+                     style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+                  {index + 1}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold theme-text truncate">{chanson.titre}</p>
+                  <p className="text-sm theme-text-muted truncate">{chanson.artiste.nom}</p>
+                </div>
+                <div className="text-right">
+                  <p className="font-bold theme-text">{chanson._count.ecoutes.toLocaleString()}</p>
+                  <p className="text-xs theme-text-faint">écoutes</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Liste détaillée Top Artistes */}
+        <div className="theme-card p-6">
+          <h3 className="text-lg font-bold theme-text mb-4">Détails Top Artistes</h3>
+          <div className="space-y-3">
+            {stats.topArtistes.slice(0, 10).map((artiste, index) => (
+              <div 
+                key={artiste.id_artiste}
+                className="flex items-center gap-3 p-3 rounded-lg theme-hover"
+              >
+                <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-white"
+                     style={{ background: 'linear-gradient(135deg, #0D9488, #14B8A6)' }}>
+                  {index + 1}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold theme-text truncate">{artiste.nom}</p>
+                  <p className="text-sm theme-text-muted">Artiste</p>
+                </div>
+                <div className="text-right">
+                  <p className="font-bold theme-text">{artiste._count.abonnements.toLocaleString()}</p>
+                  <p className="text-xs theme-text-faint">abonnés</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// Composant StatCard
+interface StatCardProps {
+  icon: React.ElementType
+  label: string
+  value: number
+  color: 'blue' | 'purple' | 'teal' | 'green' | 'orange' | 'pink'
+}
+
+function StatCard({ icon: Icon, label, value, color }: StatCardProps) {
+  const colorClasses = {
+    blue: 'rgba(59, 130, 246, 0.15)',
+    purple: 'rgba(168, 85, 247, 0.15)',
+    teal: 'rgba(13, 148, 136, 0.15)',
+    green: 'rgba(34, 197, 94, 0.15)',
+    orange: 'rgba(249, 115, 22, 0.15)',
+    pink: 'rgba(236, 72, 153, 0.15)',
+  }
+
+  const iconColors = {
+    blue: '#3B82F6',
+    purple: '#A855F7',
+    teal: '#0D9488',
+    green: '#22C55E',
+    orange: '#F97316',
+    pink: '#EC4899',
+  }
+
+  return (
+    <div className="theme-card p-4">
+      <div className="flex items-center gap-3 mb-2">
+        <div 
+          className="w-10 h-10 rounded-lg flex items-center justify-center"
+          style={{ 
+            backgroundColor: colorClasses[color],
+            border: `1px solid ${iconColors[color]}40`
+          }}
+        >
+          <Icon size={20} style={{ color: iconColors[color] }} />
+        </div>
+      </div>
+      <p className="text-sm theme-text-muted mb-1">{label}</p>
+      <p className="text-2xl font-bold theme-text">{value.toLocaleString()}</p>
+    </div>
+  )
+}

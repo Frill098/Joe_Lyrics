@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useToast } from '@/lib/toast'
 import ChansonCard from '@/components/shared/ChansonCard'
+import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
+import { Play, Pause, Disc3, Mic2 } from 'lucide-react'
 
 interface Album {
   id_album: number
@@ -24,6 +26,7 @@ interface Album {
     slug: string
     titre: string
     duree?: string | null
+    image_url?: string | null
     youtube_url?: string | null
     numero_piste?: number | null
   }>
@@ -43,9 +46,40 @@ export default function AlbumDetailClient({
 }: AlbumDetailClientProps) {
   const router = useRouter()
   const toast = useToast()
+  const { playAlbum, currentTrack, isPlaying, togglePlay } = useMusicPlayer()
   const [album, setAlbum] = useState<Album | null>(initialAlbum)
   const [loading, setLoading] = useState(false)
   const [isFavorite, setIsFavorite] = useState(false)
+
+  const isAlbumPlaying = album?.chansons.some(c => c.id_chanson === currentTrack?.id) && isPlaying
+
+  const handlePlayAlbum = () => {
+    if (!album) return
+    
+    if (isAlbumPlaying) {
+      togglePlay()
+    } else {
+      const tracks = album.chansons
+        .filter(c => c.youtube_url)
+        .sort((a, b) => (a.numero_piste || 0) - (b.numero_piste || 0))
+        .map(c => ({
+          id: c.id_chanson,
+          titre: c.titre,
+          artiste: album.artiste.nom,
+          artisteSlug: album.artiste.slug,
+          slug: c.slug,
+          youtube_url: c.youtube_url!,
+          image_url: c.image_url || album.couverture,
+          duree: c.duree,
+        }))
+      
+      if (tracks.length > 0) {
+        playAlbum(tracks)
+      } else {
+        toast.error('Aucune chanson disponible pour la lecture')
+      }
+    }
+  }
 
   useEffect(() => {
     if (!initialAlbum) {
@@ -167,7 +201,7 @@ export default function AlbumDetailClient({
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
-                    <span className="text-white text-8xl">💿</span>
+                    <Disc3 className="w-32 h-32 text-white" />
                   </div>
                 )}
               </div>
@@ -195,7 +229,7 @@ export default function AlbumDetailClient({
                     ) : (
                       <div className="w-12 h-12 rounded-full flex items-center justify-center"
                            style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-                        <span className="text-white text-xl">🎤</span>
+                        <Mic2 className="w-6 h-6 text-white" />
                       </div>
                     )}
                     <span className="text-xl font-semibold theme-text">{album.artiste.nom}</span>
@@ -219,12 +253,22 @@ export default function AlbumDetailClient({
 
               {/* Action Buttons */}
               <div className="flex flex-wrap gap-4">
-                <button className="px-8 py-3 rounded-full font-semibold flex items-center gap-2 transition-all text-white"
-                        style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-                  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M8 5v14l11-7z"/>
-                  </svg>
-                  Écouter
+                <button 
+                  onClick={handlePlayAlbum}
+                  className="px-8 py-3 rounded-full font-semibold flex items-center gap-2 transition-all text-white hover:scale-105 active:scale-95"
+                  style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                >
+                  {isAlbumPlaying ? (
+                    <>
+                      <Pause size={18} />
+                      Pause
+                    </>
+                  ) : (
+                    <>
+                      <Play size={18} />
+                      Écouter l'album
+                    </>
+                  )}
                 </button>
 
                 <button
@@ -284,14 +328,6 @@ export default function AlbumDetailClient({
                     </h3>
                     <p className="text-sm theme-text-muted">{album.artiste.nom}</p>
                   </div>
-
-                  {chanson.youtube_url && (
-                    <div className="text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                      </svg>
-                    </div>
-                  )}
 
                   {chanson.duree && (
                     <span className="theme-text-muted text-sm">{chanson.duree}</span>

@@ -25,6 +25,9 @@ export async function GET(
         artiste: true,
         chansons: {
           orderBy: { titre: 'asc' }
+        },
+        _count: {
+          select: { chansons: true }
         }
       }
     })

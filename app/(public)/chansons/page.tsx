@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import ChansonCard from '@/components/shared/ChansonCard'
+import { Music2, Disc3 } from 'lucide-react'
 
 interface Chanson {
   id_chanson: number
@@ -163,7 +164,7 @@ export default function ChansonsPage() {
                       {chanson.album?.couverture ? (
                         <img src={chanson.album.couverture} alt={chanson.titre} className="w-full h-full object-cover rounded" />
                       ) : (
-                        <span className="text-white text-xl">🎵</span>
+                        <Music2 className="w-6 h-6 text-white" />
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -184,14 +185,6 @@ export default function ChansonsPage() {
                       <div className="hidden md:block text-sm theme-text-muted truncate max-w-xs">
                         {chanson.album.titre}
                       </div>
-                    )}
-                    {chanson.youtube_url && (
-                      <button 
-                        onClick={(e) => e.stopPropagation()}
-                        className="w-10 h-10 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                        style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-                        <span className="text-white">▶</span>
-                      </button>
                     )}
                   </div>
                 ))}
@@ -215,14 +208,9 @@ export default function ChansonsPage() {
                           <img src={album.couverture} alt={album.titre} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center">
-                            <span className="text-white text-4xl">💿</span>
+                            <Disc3 className="w-16 h-16 text-white" />
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-center justify-center">
-                          <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                            <span className="text-white">▶</span>
-                          </div>
-                        </div>
                       </div>
                     </Link>
                     <Link href={`/albums/${album.slug}`}>
@@ -274,14 +262,9 @@ export default function ChansonsPage() {
                       <img src={album.couverture} alt={album.titre} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        <span className="text-white text-4xl">💿</span>
+                        <Disc3 className="w-16 h-16 text-white" />
                       </div>
                     )}
-                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-center justify-center">
-                      <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                        <span className="text-white">▶</span>
-                      </div>
-                    </div>
                   </div>
                 </Link>
                 <Link href={`/albums/${album.slug}`}>

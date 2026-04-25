@@ -83,5 +83,5 @@ export default async function AlbumDetailPage({
     notFound()
   }
 
-  return <AlbumDetailClient initialAlbum={album} slug={params.slug} />
+  return <AlbumDetailClient initialAlbum={album} slug={slug} />
 }

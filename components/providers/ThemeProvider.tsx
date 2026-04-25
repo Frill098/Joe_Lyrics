@@ -18,16 +18,13 @@ const ThemeContext = createContext<ThemeContextType>({
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('dark')
-  const [mounted, setMounted] = useState(false)
 
-  // Lire le thème sauvegardé au montage
   useEffect(() => {
     const saved = localStorage.getItem('joelyrics-theme') as Theme | null
     const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
     const initial = saved ?? (systemDark ? 'dark' : 'light')
     setTheme(initial)
     applyTheme(initial)
-    setMounted(true)
   }, [])
 
   const applyTheme = (t: Theme) => {
@@ -47,9 +44,6 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       return next
     })
   }
-
-  // Éviter le flash de contenu non stylé
-  if (!mounted) return null
 
   return (
     <ThemeContext.Provider value={{ theme, toggleTheme, isDark: theme === 'dark' }}>

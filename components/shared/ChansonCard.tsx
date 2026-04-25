@@ -1,11 +1,16 @@
+'use client'
 import Link from 'next/link'
 import { Card, CardContent } from '@/components/ui/Card'
-import { Music2, ChevronRight, Mic2, Play } from 'lucide-react'
+import { Music2, ChevronRight, Mic2, Play, Pause } from 'lucide-react'
+import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 
 interface ChansonCardProps {
   chanson: {
+    id_chanson: number
     slug: string
     titre: string
+    duree?: string | null
+    image_url?: string | null
     artiste: {
       nom: string
       slug: string
@@ -20,6 +25,29 @@ interface ChansonCardProps {
 }
 
 export default function ChansonCard({ chanson, variant = 'default' }: ChansonCardProps) {
+  const { playTrack, currentTrack, isPlaying, togglePlay } = useMusicPlayer()
+  const isCurrentlyPlaying = currentTrack?.id === chanson.id_chanson && isPlaying
+
+  const handlePlayClick = (e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    
+    if (currentTrack?.id === chanson.id_chanson) {
+      togglePlay()
+    } else if (chanson.youtube_url) {
+      playTrack({
+        id: chanson.id_chanson,
+        titre: chanson.titre,
+        artiste: chanson.artiste.nom,
+        artisteSlug: chanson.artiste.slug,
+        slug: chanson.slug,
+        youtube_url: chanson.youtube_url,
+        image_url: chanson.image_url || chanson.album?.couverture,
+        duree: chanson.duree,
+      })
+    }
+  }
+
   if (variant === 'compact') {
     return (
       <Link href={`/chansons/${chanson.slug}`}>
@@ -44,8 +72,17 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
             </span>
           </div>
           {chanson.youtube_url && (
-            <Play size={16} style={{ color: 'var(--primary-text)' }}
-                  className="opacity-0 group-hover:opacity-100 transition-opacity" />
+            <button
+              onClick={handlePlayClick}
+              className="w-8 h-8 rounded-full flex items-center justify-center transition-all hover:scale-110"
+              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+            >
+              {isCurrentlyPlaying ? (
+                <Pause size={14} className="text-white" />
+              ) : (
+                <Play size={14} className="text-white ml-0.5" />
+              )}
+            </button>
           )}
         </div>
       </Link>
@@ -71,10 +108,17 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
             )}
             {chanson.youtube_url && (
               <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
-                <div className="w-16 h-16 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity transform scale-75 group-hover:scale-100"
-                     style={{ background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' }}>
-                  <Play size={24} className="text-white ml-1" />
-                </div>
+                <button
+                  onClick={handlePlayClick}
+                  className="w-16 h-16 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all transform scale-75 group-hover:scale-100 hover:scale-110"
+                  style={{ background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' }}
+                >
+                  {isCurrentlyPlaying ? (
+                    <Pause size={24} className="text-white" />
+                  ) : (
+                    <Play size={24} className="text-white ml-1" />
+                  )}
+                </button>
               </div>
             )}
           </div>
@@ -135,9 +179,23 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
               </span>
             </div>
 
-            {/* Flèche */}
-            <ChevronRight size={18} style={{ color: 'var(--primary-text)' }}
-                          className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+            {/* Bouton Play ou Flèche */}
+            {chanson.youtube_url ? (
+              <button
+                onClick={handlePlayClick}
+                className="w-10 h-10 rounded-full flex items-center justify-center text-white transition-all hover:scale-110 active:scale-95 shrink-0"
+                style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+              >
+                {isCurrentlyPlaying ? (
+                  <Pause size={16} />
+                ) : (
+                  <Play size={16} className="ml-0.5" />
+                )}
+              </button>
+            ) : (
+              <ChevronRight size={18} style={{ color: 'var(--primary-text)' }}
+                            className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+            )}
           </div>
         </CardContent>
       </Card>

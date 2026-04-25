@@ -1,0 +1,198 @@
+'use client'
+import ReactPlayer from 'react-player/youtube'
+import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
+import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX,
+         Shuffle, Repeat, Repeat1, ListMusic, X, Music2 } from 'lucide-react'
+import Link from 'next/link'
+import { useState } from 'react'
+
+export default function GlobalMusicBar() {
+  const {
+    currentTrack, isPlaying, currentTime, duration, volume, isMuted,
+    isShuffled, repeatMode, queue,
+    togglePlay, nextTrack, prevTrack, seekTo, setVolume,
+    toggleMute, toggleShuffle, toggleRepeat,
+    onProgress, onDuration, onEnded, playerRef
+  } = useMusicPlayer()
+
+  const [showQueue, setShowQueue] = useState(false)
+
+  if (!currentTrack) return null
+
+  const progress = duration > 0 ? (currentTime / duration) * 100 : 0
+
+  const formatTime = (s: number) => {
+    const m = Math.floor(s / 60)
+    const sec = Math.floor(s % 60)
+    return `${m}:${sec.toString().padStart(2, '0')}`
+  }
+
+  return (
+    <>
+      {/* Lecteur YouTube caché */}
+      <div className="hidden">
+        <ReactPlayer
+          ref={playerRef}
+          url={currentTrack.youtube_url}
+          playing={isPlaying}
+          volume={isMuted ? 0 : volume}
+          onProgress={onProgress}
+          onDuration={onDuration}
+          onEnded={onEnded}
+          progressInterval={500}
+          config={
+            {
+              playerVars: {
+                controls: 0,
+              },
+            } as any
+          }
+        />
+      </div>
+
+      {/* Barre flottante */}
+      <div
+        className="fixed bottom-6 left-1/2 z-[9998] animate-fade-in"
+        style={{
+          transform: 'translateX(-50%)',
+          width: 'min(820px, calc(100vw - 48px))',
+        }}
+      >
+        <div
+          className="glass-card px-4 py-3 shadow-2xl"
+          style={{
+            borderRadius: '999px',
+            backdropFilter: 'blur(24px)',
+            WebkitBackdropFilter: 'blur(24px)',
+            boxShadow: '0 8px 40px rgba(0,0,0,0.35), 0 0 0 1px var(--glass-border)',
+          }}
+        >
+          {/* Barre de progression (au-dessus du contenu) */}
+          <div
+            className="absolute top-0 left-6 right-6 h-0.5 rounded-full cursor-pointer"
+            style={{ background: 'var(--bg-surface-2)', top: '-1px' }}
+            onClick={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect()
+              const ratio = (e.clientX - rect.left) / rect.width
+              seekTo(ratio * duration)
+            }}
+          >
+            <div
+              className="h-full rounded-full transition-all"
+              style={{
+                width: `${progress}%`,
+                background: 'linear-gradient(90deg, #40E0D0, #0D9488)',
+              }}
+            />
+          </div>
+
+          <div className="flex items-center gap-3">
+            {/* Cover + infos */}
+            <Link href={`/chansons/${currentTrack.slug}`} className="flex items-center gap-3 min-w-0 flex-1 group">
+              <div
+                className="w-10 h-10 rounded-full flex-shrink-0 overflow-hidden"
+                style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+              >
+                {currentTrack.image_url ? (
+                  <img src={currentTrack.image_url} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <Music2 size={16} className="text-white" />
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 hidden sm:block">
+                <p className="text-sm font-semibold theme-text truncate group-hover:text-teal-500 transition">
+                  {currentTrack.titre}
+                </p>
+                <p className="text-xs theme-text-muted truncate">{currentTrack.artiste}</p>
+              </div>
+            </Link>
+
+            {/* Contrôles centraux */}
+            <div className="flex items-center gap-1 flex-shrink-0">
+              <button
+                onClick={toggleShuffle}
+                className={`p-2 rounded-full transition ${isShuffled ? 'text-teal-400' : 'theme-text-muted hover:theme-text'}`}
+              >
+                <Shuffle size={14} />
+              </button>
+              <button onClick={prevTrack} className="p-2 rounded-full theme-text-muted hover:theme-text transition">
+                <SkipBack size={18} />
+              </button>
+              <button
+                onClick={togglePlay}
+                className="w-10 h-10 rounded-full flex items-center justify-center text-white transition hover:scale-105 active:scale-95"
+                style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+              >
+                {isPlaying ? <Pause size={18} /> : <Play size={18} className="ml-0.5" />}
+              </button>
+              <button onClick={nextTrack} className="p-2 rounded-full theme-text-muted hover:theme-text transition">
+                <SkipForward size={18} />
+              </button>
+              <button
+                onClick={toggleRepeat}
+                className={`p-2 rounded-full transition ${repeatMode !== 'none' ? 'text-teal-400' : 'theme-text-muted hover:theme-text'}`}
+              >
+                {repeatMode === 'one' ? <Repeat1 size={14} /> : <Repeat size={14} />}
+              </button>
+            </div>
+
+            {/* Temps + volume + queue */}
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <span className="text-xs theme-text-faint hidden md:block tabular-nums">
+                {formatTime(currentTime)} / {formatTime(duration)}
+              </span>
+              <button onClick={toggleMute} className="p-1.5 theme-text-muted hover:theme-text transition">
+                {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+              </button>
+              <input
+                type="range" min={0} max={1} step={0.05}
+                value={isMuted ? 0 : volume}
+                onChange={e => setVolume(parseFloat(e.target.value))}
+                className="w-16 hidden md:block"
+                style={{ accentColor: '#40E0D0' }}
+              />
+              <button
+                onClick={() => setShowQueue(p => !p)}
+                className={`p-1.5 rounded-full transition ${showQueue ? 'text-teal-400' : 'theme-text-muted hover:theme-text'}`}
+              >
+                <ListMusic size={16} />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* File d'attente */}
+        {showQueue && queue.length > 0 && (
+          <div
+            className="absolute bottom-full mb-3 left-1/2 theme-card shadow-2xl overflow-hidden animate-scale-in"
+            style={{ transform: 'translateX(-50%)', width: '340px', borderRadius: '16px', maxHeight: '320px', overflowY: 'auto' }}
+          >
+            <div className="sticky top-0 flex items-center justify-between px-4 py-3 border-b theme-divider"
+                 style={{ background: 'var(--bg-card)' }}>
+              <span className="font-semibold text-sm theme-text">File d'attente ({queue.length})</span>
+              <button onClick={() => setShowQueue(false)} className="theme-text-muted hover:theme-text">
+                <X size={16} />
+              </button>
+            </div>
+            {queue.map((track, i) => (
+              <div key={track.id}
+                   className={`flex items-center gap-3 px-4 py-2.5 transition theme-hover cursor-pointer
+                     ${track.id === currentTrack?.id ? 'border-l-2 border-teal-500' : ''}`}>
+                <span className="text-xs theme-text-faint w-4 text-center">{i + 1}</span>
+                <div className="flex-1 min-w-0">
+                  <p className={`text-sm font-medium truncate ${track.id === currentTrack?.id ? 'text-teal-500' : 'theme-text'}`}>
+                    {track.titre}
+                  </p>
+                  <p className="text-xs theme-text-muted truncate">{track.artiste}</p>
+                </div>
+                {track.duree && <span className="text-xs theme-text-faint">{track.duree}</span>}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
+  )
+}

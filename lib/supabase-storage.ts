@@ -9,9 +9,12 @@ export const supabase = createClient(supabaseUrl, supabaseKey)
 // Buckets Supabase
 export const BUCKETS = {
   LYRICS: 'lyrics',
-  COVERS: 'covers',
-  PHOTOS: 'photos',
-  AFFICHES: 'affiches'
+  COVERS: 'covers',        // albums
+  PHOTOS: 'photos',        // artistes
+  AFFICHES: 'affiches',    // événements
+  CHANSONS: 'chanson-images',  // images de chansons
+  ARTICLES: 'article-images',  // images d'articles
+  AVATARS: 'avatars',          // photos de profil utilisateurs
 } as const
 
 // Types de fichiers acceptés
@@ -271,6 +274,54 @@ export async function uploadEventAffiche(
   eventSlug: string
 ): Promise<UploadResult | null> {
   return await uploadImage(file, BUCKETS.AFFICHES, eventSlug)
+}
+
+/**
+ * Upload une image de chanson
+ */
+export async function uploadChansonImage(
+  file: File,
+  chansonSlug: string
+): Promise<UploadResult | null> {
+  return await uploadImage(file, BUCKETS.CHANSONS as any, chansonSlug)
+}
+
+/**
+ * Upload une image d'article
+ */
+export async function uploadArticleImage(
+  file: File,
+  articleSlug: string
+): Promise<UploadResult | null> {
+  return await uploadImage(file, BUCKETS.ARTICLES as any, articleSlug)
+}
+
+/**
+ * Upload un avatar utilisateur
+ */
+export async function uploadAvatar(
+  file: File,
+  userId: number
+): Promise<UploadResult | null> {
+  try {
+    // Validation
+    const acceptedTypes = ACCEPTED_TYPES.IMAGES as readonly string[]
+    if (!acceptedTypes.includes(file.type)) {
+      throw new Error('Type d\'image non accepté')
+    }
+
+    if (file.size > MAX_FILE_SIZE.IMAGES) {
+      throw new Error('Image trop volumineuse (max 2MB)')
+    }
+
+    const fileExt = file.name.split('.').pop()
+    const fileName = `user-${userId}-${Date.now()}.${fileExt}`
+
+    return await uploadFile(BUCKETS.AVATARS, fileName, file)
+  } catch (error) {
+    console.error('Erreur upload avatar:', error)
+    return null
+  }
 }
 
 // ============================================================================

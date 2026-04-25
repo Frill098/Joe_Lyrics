@@ -83,5 +83,5 @@ export default async function ArtisteDetailPage({
     notFound()
   }
 
-  return <ArtisteDetailClient initialArtiste={artiste} slug={params.slug} />
+  return <ArtisteDetailClient initialArtiste={artiste} slug={slug} />
 }

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useToast } from '@/lib/toast'
+import ImageUploadButton from '@/components/admin/ImageUploadButton'
 
 interface ChansonFormModalProps {
   isOpen: boolean
@@ -11,7 +12,7 @@ interface ChansonFormModalProps {
     id_chanson: number
     titre: string
     slug: string
-    duree?: string | null
+    image_url?: string | null
     youtube_url?: string | null
     est_single: boolean
     id_artiste: number
@@ -33,7 +34,7 @@ export default function ChansonFormModal({
   const [formData, setFormData] = useState({
     titre: '',
     slug: '',
-    duree: '',
+    image_url: '',
     youtube_url: '',
     est_single: false,
     id_artiste: 0,
@@ -51,7 +52,7 @@ export default function ChansonFormModal({
       setFormData({
         titre: chanson.titre,
         slug: chanson.slug || '',
-        duree: chanson.duree || '',
+        image_url: chanson.image_url || '',
         youtube_url: chanson.youtube_url || '',
         est_single: chanson.est_single,
         id_artiste: chanson.id_artiste,
@@ -61,7 +62,7 @@ export default function ChansonFormModal({
       setFormData({
         titre: '',
         slug: '',
-        duree: '',
+        image_url: '',
         youtube_url: '',
         est_single: false,
         id_artiste: 0,
@@ -120,7 +121,7 @@ export default function ChansonFormModal({
       const payload = {
         ...formData,
         id_album: formData.id_album === 0 ? null : formData.id_album,
-        duree: formData.duree || null,
+        image_url: formData.image_url || null,
         youtube_url: formData.youtube_url || null
       }
 
@@ -289,21 +290,32 @@ export default function ChansonFormModal({
             </div>
           )}
 
-          {/* Durée */}
+          {/* Image de la chanson */}
           <div>
-            <label htmlFor="duree" className="block text-sm font-medium theme-text mb-2">
-              Durée
+            <label htmlFor="image_url" className="block text-sm font-medium theme-text mb-2">
+              Image de la chanson
             </label>
-            <input
-              id="duree"
-              type="text"
-              value={formData.duree}
-              onChange={(e) => setFormData(prev => ({ ...prev, duree: e.target.value }))}
-              className="theme-input"
-              placeholder="Ex: 3:45 ou 03:45:00"
-            />
+            <div className="flex gap-2">
+              <input
+                id="image_url"
+                type="url"
+                value={formData.image_url}
+                onChange={(e) => setFormData(prev => ({ ...prev, image_url: e.target.value }))}
+                className="theme-input flex-1"
+                placeholder="https://exemple.com/image.jpg"
+              />
+              <ImageUploadButton
+                type="chanson"
+                slug={formData.slug || 'temp'}
+                onUploadSuccess={(url) => {
+                  setFormData(prev => ({ ...prev, image_url: url }))
+                  toast.success('Image uploadée avec succès')
+                }}
+                onUploadError={(error) => toast.error(error)}
+              />
+            </div>
             <p className="text-xs theme-text-faint mt-1">
-              Format: MM:SS ou HH:MM:SS
+              URL de l'image ou cliquez sur l'icône pour uploader depuis votre ordinateur
             </p>
           </div>
 

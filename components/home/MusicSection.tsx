@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Music2, Disc3, Mic2 } from 'lucide-react'
 
 interface MusicSectionProps {
   title: string
@@ -58,9 +59,9 @@ function MusicCard({ item, type }: MusicCardProps) {
   }
 
   const getIcon = () => {
-    if (type === 'song') return '🎵'
-    if (type === 'album') return '💿'
-    return '🎤'
+    if (type === 'song') return <Music2 className="w-20 h-20 text-white" />
+    if (type === 'album') return <Disc3 className="w-20 h-20 text-white" />
+    return <Mic2 className="w-20 h-20 text-white" />
   }
 
   return (
@@ -75,7 +76,7 @@ function MusicCard({ item, type }: MusicCardProps) {
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <span className="text-white text-5xl">{getIcon()}</span>
+              {getIcon()}
             </div>
           )}
           

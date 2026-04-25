@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useToast } from '@/lib/toast'
+import ImageUploadButton from '@/components/admin/ImageUploadButton'
 
 interface AlbumFormModalProps {
   isOpen: boolean
@@ -13,6 +14,7 @@ interface AlbumFormModalProps {
     slug: string
     annee_sortie: number
     description?: string | null
+    couverture?: string | null
     id_artiste: number
   } | null
 }
@@ -31,6 +33,7 @@ export default function AlbumFormModal({
     slug: '',
     annee_sortie: new Date().getFullYear(),
     description: '',
+    couverture: '',
     id_artiste: 0
   })
 
@@ -47,6 +50,7 @@ export default function AlbumFormModal({
         slug: album.slug || '',
         annee_sortie: album.annee_sortie,
         description: album.description || '',
+        couverture: album.couverture || '',
         id_artiste: album.id_artiste
       })
     } else {
@@ -55,6 +59,7 @@ export default function AlbumFormModal({
         slug: '',
         annee_sortie: new Date().getFullYear(),
         description: '',
+        couverture: '',
         id_artiste: 0
       })
     }
@@ -237,6 +242,35 @@ export default function AlbumFormModal({
               className="theme-input resize-none"
               placeholder="Décrivez l'album, son thème, son contexte..."
             />
+          </div>
+
+          {/* Couverture */}
+          <div>
+            <label htmlFor="couverture" className="block text-sm font-medium theme-text mb-2">
+              Couverture (URL)
+            </label>
+            <div className="flex gap-2">
+              <input
+                id="couverture"
+                type="url"
+                value={formData.couverture}
+                onChange={(e) => setFormData(prev => ({ ...prev, couverture: e.target.value }))}
+                className="theme-input flex-1"
+                placeholder="https://exemple.com/couverture.jpg"
+              />
+              <ImageUploadButton
+                type="album"
+                slug={formData.slug || 'temp'}
+                onUploadSuccess={(url) => {
+                  setFormData(prev => ({ ...prev, couverture: url }))
+                  toast.success('Couverture uploadée avec succès')
+                }}
+                onUploadError={(error) => toast.error(error)}
+              />
+            </div>
+            <p className="text-xs theme-text-faint mt-1">
+              URL de la couverture ou cliquez sur l'icône pour uploader depuis votre ordinateur
+            </p>
           </div>
 
           {/* Info */}

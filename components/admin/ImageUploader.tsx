@@ -1,10 +1,11 @@
 'use client'
 
 import { useState } from 'react'
-import { uploadAlbumCover, uploadArtistePhoto, uploadEventAffiche, validateFile, formatFileSize } from '@/lib/supabase-storage'
+import { uploadAlbumCover, uploadArtistePhoto, uploadEventAffiche, uploadChansonImage, uploadArticleImage, validateFile, formatFileSize } from '@/lib/supabase-storage'
+import { Upload, Link2, X } from 'lucide-react'
 
 interface ImageUploaderProps {
-  type: 'album' | 'artiste' | 'event'
+  type: 'album' | 'artiste' | 'event' | 'chanson' | 'article'
   slug: string
   currentImageUrl?: string
   onUploadSuccess?: (url: string, path: string) => void
@@ -16,7 +17,9 @@ export default function ImageUploader({
   currentImageUrl,
   onUploadSuccess
 }: ImageUploaderProps) {
+  const [mode, setMode] = useState<'upload' | 'url'>('upload')
   const [file, setFile] = useState<File | null>(null)
+  const [urlInput, setUrlInput] = useState('')
   const [preview, setPreview] = useState<string | null>(currentImageUrl || null)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -25,7 +28,9 @@ export default function ImageUploader({
   const labels = {
     album: 'Couverture d\'album',
     artiste: 'Photo d\'artiste',
-    event: 'Affiche d\'événement'
+    event: 'Affiche d\'événement',
+    chanson: 'Image de chanson',
+    article: 'Image d\'article'
   }
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -71,6 +76,12 @@ export default function ImageUploader({
         case 'event':
           result = await uploadEventAffiche(file, slug)
           break
+        case 'chanson':
+          result = await uploadChansonImage(file, slug)
+          break
+        case 'article':
+          result = await uploadArticleImage(file, slug)
+          break
       }
 
       if (!result) {
@@ -90,117 +101,175 @@ export default function ImageUploader({
     }
   }
 
+  const handleUseUrl = () => {
+    if (!urlInput) return
+    
+    setPreview(urlInput)
+    setSuccess(true)
+    
+    if (onUploadSuccess) {
+      onUploadSuccess(urlInput, urlInput)
+    }
+  }
+
   const handleRemove = () => {
     setFile(null)
+    setUrlInput('')
     setPreview(currentImageUrl || null)
     setError(null)
     setSuccess(false)
   }
 
   return (
-    <div className="image-uploader bg-white rounded-lg shadow p-6">
-      <h3 className="text-xl font-bold mb-4">
+    <div className="image-uploader theme-card p-6">
+      <h3 className="text-xl font-bold mb-4 theme-text">
         {labels[type]}
       </h3>
 
+      {/* Toggle Mode */}
+      <div className="flex gap-2 mb-4">
+        <button
+          onClick={() => setMode('upload')}
+          className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition ${
+            mode === 'upload'
+              ? 'text-white'
+              : 'theme-text-muted theme-hover'
+          }`}
+          style={mode === 'upload' ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
+        >
+          <Upload size={14} className="inline mr-1" /> Fichier
+        </button>
+        <button
+          onClick={() => setMode('url')}
+          className={`flex-1 px-4 py-2 rounded-lg text-sm font-medium transition ${
+            mode === 'url'
+              ? 'text-white'
+              : 'theme-text-muted theme-hover'
+          }`}
+          style={mode === 'url' ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
+        >
+          <Link2 size={14} className="inline mr-1" /> URL externe
+        </button>
+      </div>
+
       {/* Prévisualisation */}
       {preview && (
-        <div className="mb-4">
+        <div className="mb-4 relative">
           <img
             src={preview}
             alt="Preview"
             className="w-full max-w-md h-64 object-cover rounded-lg"
           />
-        </div>
-      )}
-
-      {/* Zone de sélection */}
-      <div className="mb-4">
-        <label className="block text-sm font-medium mb-2">
-          Sélectionner une image (JPG, PNG, WebP)
-        </label>
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/jpg"
-          onChange={handleFileChange}
-          className="block w-full text-sm text-gray-500
-            file:mr-4 file:py-2 file:px-4
-            file:rounded-lg file:border-0
-            file:text-sm file:font-semibold
-            file:bg-blue-50 file:text-blue-700
-            hover:file:bg-blue-100"
-        />
-        <p className="text-xs text-gray-500 mt-1">
-          Taille max: 2MB • Formats: JPG, PNG, WebP
-        </p>
-      </div>
-
-      {/* Informations fichier */}
-      {file && (
-        <div className="mb-4 p-3 bg-gray-50 rounded">
-          <p className="text-sm">
-            <span className="font-medium">Fichier:</span> {file.name}
-          </p>
-          <p className="text-sm text-gray-600">
-            <span className="font-medium">Taille:</span> {formatFileSize(file.size)}
-          </p>
-          <p className="text-sm text-gray-600">
-            <span className="font-medium">Type:</span> {file.type}
-          </p>
-        </div>
-      )}
-
-      {/* Boutons */}
-      <div className="flex gap-2">
-        <button
-          onClick={handleUpload}
-          disabled={!file || uploading}
-          className={`
-            flex-1 py-2 px-4 rounded-lg font-medium
-            ${
-              !file || uploading
-                ? 'bg-gray-300 cursor-not-allowed'
-                : 'bg-blue-600 hover:bg-blue-700 text-white'
-            }
-          `}
-        >
-          {uploading ? 'Upload en cours...' : 'Upload'}
-        </button>
-
-        {file && (
           <button
             onClick={handleRemove}
-            disabled={uploading}
-            className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
+            className="absolute top-2 right-2 p-2 bg-red-500 text-white rounded-full hover:bg-red-600"
           >
-            Annuler
+            <X size={16} />
           </button>
-        )}
-      </div>
+        </div>
+      )}
+
+      {/* Mode Upload */}
+      {mode === 'upload' && (
+        <>
+          <div className="mb-4">
+            <label className="block text-sm font-medium mb-2 theme-text">
+              Sélectionner une image (JPG, PNG, WebP)
+            </label>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/jpg"
+              onChange={handleFileChange}
+              className="block w-full text-sm theme-text
+                file:mr-4 file:py-2 file:px-4
+                file:rounded-lg file:border-0
+                file:text-sm file:font-semibold
+                file:text-white
+                hover:file:opacity-90"
+            />
+            <p className="text-xs theme-text-muted mt-1">
+              Taille max: 2MB • Formats: JPG, PNG, WebP
+            </p>
+          </div>
+
+          {file && (
+            <div className="mb-4 p-3 theme-card rounded">
+              <p className="text-sm theme-text">
+                <span className="font-medium">Fichier:</span> {file.name}
+              </p>
+              <p className="text-sm theme-text-muted">
+                <span className="font-medium">Taille:</span> {formatFileSize(file.size)}
+              </p>
+            </div>
+          )}
+
+          <button
+            onClick={handleUpload}
+            disabled={!file || uploading}
+            className={`
+              w-full py-2 px-4 rounded-lg font-medium text-white
+              ${!file || uploading ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-90'}
+            `}
+            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+          >
+            {uploading ? 'Upload en cours...' : 'Upload'}
+          </button>
+        </>
+      )}
+
+      {/* Mode URL */}
+      {mode === 'url' && (
+        <>
+          <div className="mb-4">
+            <label className="block text-sm font-medium mb-2 theme-text">
+              URL de l'image
+            </label>
+            <input
+              type="url"
+              value={urlInput}
+              onChange={(e) => setUrlInput(e.target.value)}
+              placeholder="https://exemple.com/image.jpg"
+              className="theme-input w-full"
+            />
+          </div>
+
+          {urlInput && !preview && (
+            <div className="mb-4">
+              <img
+                src={urlInput}
+                alt="Aperçu"
+                className="w-full max-w-xs h-48 object-cover rounded-xl"
+                onError={() => setError('URL d\'image invalide')}
+              />
+            </div>
+          )}
+
+          <button
+            onClick={handleUseUrl}
+            disabled={!urlInput}
+            className={`
+              w-full py-2 px-4 rounded-lg font-medium text-white
+              ${!urlInput ? 'opacity-50 cursor-not-allowed' : 'hover:opacity-90'}
+            `}
+            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+          >
+            Utiliser cette URL
+          </button>
+        </>
+      )}
 
       {/* Messages */}
       {error && (
-        <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded text-red-700 text-sm">
+        <div className="mt-4 p-3 bg-red-500/10 border border-red-500/30 rounded text-red-500 text-sm">
           {error}
         </div>
       )}
 
       {success && (
-        <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded text-green-700 text-sm">
-          ✓ Image uploadée avec succès !
+        <div className="mt-4 p-3 bg-green-500/10 border border-green-500/30 rounded text-green-500 text-sm">
+          ✓ Image configurée avec succès !
         </div>
       )}
-
-      {/* Conseils */}
-      <div className="mt-6 p-4 bg-blue-50 rounded text-sm">
-        <p className="font-medium mb-2">💡 Conseils:</p>
-        <ul className="list-disc list-inside space-y-1 text-gray-700">
-          <li>Utilisez des images de haute qualité</li>
-          <li>Format carré recommandé (1:1)</li>
-          <li>Résolution minimale: 500x500px</li>
-          <li>Compressez vos images avant upload</li>
-        </ul>
-      </div>
     </div>
   )
 }

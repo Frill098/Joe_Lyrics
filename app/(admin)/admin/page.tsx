@@ -1,15 +1,18 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useSession, signOut } from 'next-auth/react'
+import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-import Link from 'next/link'
-import { Users, Disc3, Music2, FileText, Volume2, LayoutDashboard, LogOut, Menu, X } from 'lucide-react'
+import { Users, Disc3, Music2, LayoutDashboard, Calendar, Newspaper, Users2, BarChart2, Volume2 } from 'lucide-react'
 import ArtistesTab from '@/components/admin/ArtistesTab'
 import AlbumsTab from '@/components/admin/AlbumsTab'
 import ChansonsTab from '@/components/admin/ChansonsTab'
+import UtilisateursTabComponent from '@/components/admin/UtilisateursTab'
+import EvenementsTabComponent from '@/components/admin/EvenementsTab'
+import ArticlesTabComponent from '@/components/admin/ArticlesTab'
+import StatsTabComponent from '@/components/admin/StatsTab'
 
-type TabType = 'dashboard' | 'artistes' | 'albums' | 'chansons' | 'lyrics' | 'audio'
+type TabType = 'dashboard' | 'artistes' | 'albums' | 'chansons' | 'evenements' | 'articles' | 'utilisateurs' | 'stats'
 
 interface Stats {
   artistes: number
@@ -22,7 +25,6 @@ export default function AdminPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
   const [activeTab, setActiveTab] = useState<TabType>('dashboard')
-  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [stats, setStats] = useState<Stats>({
     artistes: 0,
     albums: 0,
@@ -84,65 +86,24 @@ export default function AdminPage() {
     { id: 'artistes' as TabType, label: 'Artistes', icon: Users },
     { id: 'albums' as TabType, label: 'Albums', icon: Disc3 },
     { id: 'chansons' as TabType, label: 'Chansons', icon: Music2 },
-    { id: 'lyrics' as TabType, label: 'Paroles', icon: FileText },
-    { id: 'audio' as TabType, label: 'Audio', icon: Volume2 },
+    { id: 'evenements' as TabType, label: 'Événements', icon: Calendar },
+    { id: 'articles' as TabType, label: 'Articles', icon: Newspaper },
+    { id: 'utilisateurs' as TabType, label: 'Utilisateurs', icon: Users2 },
+    { id: 'stats' as TabType, label: 'Statistiques', icon: BarChart2 },
   ]
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
-      {/* Header */}
-      <header className="theme-header sticky top-0 z-40">
-        <div className="px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="lg:hidden theme-text hover:text-[var(--primary-text)]"
-            >
-              {sidebarOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
-            <Link href="/" className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-full flex items-center justify-center"
-                   style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-                <Music2 size={20} className="text-white" />
-              </div>
-              <span className="text-xl font-bold theme-text">JoeLyrics Admin</span>
-            </Link>
-          </div>
-          
-          <div className="flex items-center gap-4">
-            <span className="text-sm theme-text-muted hidden sm:block">
-              {session?.user?.name || session?.user?.email}
-            </span>
-            <button
-              onClick={() => signOut({ callbackUrl: '/' })}
-              className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
-            >
-              <LogOut size={18} />
-              <span className="hidden sm:inline">Déconnexion</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
       <div className="flex">
         {/* Sidebar */}
-        <aside className={`
-          fixed lg:static inset-y-0 left-0 z-30
-          w-64 theme-card theme-divider border-r
-          transform transition-transform duration-300 ease-in-out
-          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
-          mt-[73px] lg:mt-0
-        `}>
+        <aside className="w-64 theme-card theme-divider border-r fixed left-0 top-[73px] bottom-0 overflow-y-auto hidden lg:block z-30">
           <nav className="p-4 space-y-2">
             {menuItems.map((item) => {
               const Icon = item.icon
               return (
                 <button
                   key={item.id}
-                  onClick={() => {
-                    setActiveTab(item.id)
-                    setSidebarOpen(false)
-                  }}
+                  onClick={() => setActiveTab(item.id)}
                   className={`
                     w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all
                     ${activeTab === item.id
@@ -160,22 +121,42 @@ export default function AdminPage() {
           </nav>
         </aside>
 
-        {/* Overlay pour mobile */}
-        {sidebarOpen && (
-          <div
-            className="fixed inset-0 bg-black bg-opacity-50 z-20 lg:hidden"
-            onClick={() => setSidebarOpen(false)}
-          />
-        )}
-
         {/* Main Content */}
-        <main className="flex-1 p-4 lg:p-8">
+        <main className="flex-1 p-4 lg:p-8 lg:ml-64">
+          {/* Mobile tabs */}
+          <div className="lg:hidden mb-6 overflow-x-auto">
+            <div className="flex gap-2 pb-2">
+              {menuItems.map((item) => {
+                const Icon = item.icon
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveTab(item.id)}
+                    className={`
+                      flex items-center gap-2 px-4 py-2 rounded-lg whitespace-nowrap transition-all
+                      ${activeTab === item.id
+                        ? 'text-white'
+                        : 'theme-text-muted theme-card'
+                      }
+                    `}
+                    style={activeTab === item.id ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
+                  >
+                    <Icon size={18} />
+                    <span className="text-sm">{item.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
           {activeTab === 'dashboard' && <DashboardTab stats={stats} />}
           {activeTab === 'artistes' && <ArtistesTab />}
           {activeTab === 'albums' && <AlbumsTab />}
           {activeTab === 'chansons' && <ChansonsTab />}
-          {activeTab === 'lyrics' && <LyricsTab />}
-          {activeTab === 'audio' && <AudioTab />}
+          {activeTab === 'evenements' && <EvenementsTab />}
+          {activeTab === 'articles' && <ArticlesTab />}
+          {activeTab === 'utilisateurs' && <UtilisateursTab />}
+          {activeTab === 'stats' && <StatsTabComponent />}
         </main>
       </div>
     </div>
@@ -250,26 +231,19 @@ function DashboardTab({ stats }: { stats: Stats }) {
   )
 }
 
-// Lyrics Tab
-function LyricsTab() {
-  return (
-    <div>
-      <h1 className="text-3xl font-bold mb-8 theme-text">Gestion des Paroles</h1>
-      <div className="theme-card p-6">
-        <p className="theme-text-muted">Section paroles à implémenter...</p>
-      </div>
-    </div>
-  )
+// Événements Tab
+function EvenementsTab() {
+  return <EvenementsTabComponent />
 }
 
-// Audio Tab
-function AudioTab() {
-  return (
-    <div>
-      <h1 className="text-3xl font-bold mb-8 theme-text">Gestion des Téléchargements Audio</h1>
-      <div className="theme-card p-6">
-        <p className="theme-text-muted">Section audio à implémenter...</p>
-      </div>
-    </div>
-  )
+// Articles Tab
+function ArticlesTab() {
+  return <ArticlesTabComponent />
 }
+
+// Utilisateurs Tab
+function UtilisateursTab() {
+  return <UtilisateursTabComponent />
+}
+
+

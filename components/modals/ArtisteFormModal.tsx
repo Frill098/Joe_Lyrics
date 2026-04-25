@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useToast } from '@/lib/toast'
+import ImageUploadButton from '@/components/admin/ImageUploadButton'
 
 interface ArtisteFormModalProps {
   isOpen: boolean
@@ -160,14 +161,28 @@ export default function ArtisteFormModal({
             <label htmlFor="photo" className="block text-sm font-medium theme-text mb-2">
               Photo (URL)
             </label>
-            <input
-              id="photo"
-              type="url"
-              value={formData.photo}
-              onChange={(e) => setFormData(prev => ({ ...prev, photo: e.target.value }))}
-              className="theme-input"
-              placeholder="https://exemple.com/photo.jpg"
-            />
+            <div className="flex gap-2">
+              <input
+                id="photo"
+                type="url"
+                value={formData.photo}
+                onChange={(e) => setFormData(prev => ({ ...prev, photo: e.target.value }))}
+                className="theme-input flex-1"
+                placeholder="https://exemple.com/photo.jpg"
+              />
+              <ImageUploadButton
+                type="artiste"
+                slug={formData.slug || 'temp'}
+                onUploadSuccess={(url) => {
+                  setFormData(prev => ({ ...prev, photo: url }))
+                  toast.success('Photo uploadée avec succès')
+                }}
+                onUploadError={(error) => toast.error(error)}
+              />
+            </div>
+            <p className="text-xs theme-text-faint mt-1">
+              URL de la photo ou cliquez sur l'icône pour uploader depuis votre ordinateur
+            </p>
           </div>
 
           {/* Biographie */}

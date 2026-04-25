@@ -31,12 +31,16 @@ export default function FavoriteButton({
   }, [session, itemId, type])
 
   const checkFavoriteStatus = async () => {
+    if (!session?.user?.id) return
+    
     try {
-      const response = await fetch(`/api/favoris?type=${type}`)
+      const response = await fetch(
+        `/api/favoris?utilisateur_id=${session.user.id}&type_cible=${type}`
+      )
       if (response.ok) {
         const data = await response.json()
         const favorites = data.data || []
-        const exists = favorites.some((fav: any) => fav.id_element === itemId)
+        const exists = favorites.some((fav: any) => fav.id_cible === itemId)
         setIsFavorite(exists)
       }
     } catch (error) {

@@ -5,7 +5,7 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useToast } from '@/lib/toast'
-import { Heart } from 'lucide-react'
+import { Heart, Music2, Mic2 } from 'lucide-react'
 
 export default function FavoritesPage() {
   const { data: session } = useSession()
@@ -82,23 +82,25 @@ export default function FavoritesPage() {
         <div className="flex gap-4 mb-8 theme-divider border-b">
           <button
             onClick={() => setActiveTab('chansons')}
-            className={`px-4 py-3 font-semibold ${
+            className={`px-4 py-3 font-semibold flex items-center gap-2 ${
               activeTab === 'chansons'
                 ? 'theme-text-accent border-b-2 border-[var(--primary-text)]'
                 : 'theme-text-muted hover:text-[var(--text-primary)]'
             }`}
           >
-            🎵 Chansons
+            <Music2 className="w-5 h-5" />
+            Chansons
           </button>
           <button
             onClick={() => setActiveTab('artistes')}
-            className={`px-4 py-3 font-semibold ${
+            className={`px-4 py-3 font-semibold flex items-center gap-2 ${
               activeTab === 'artistes'
                 ? 'theme-text-accent border-b-2 border-[var(--primary-text)]'
                 : 'theme-text-muted hover:text-[var(--text-primary)]'
             }`}
           >
-            🎤 Artistes
+            <Mic2 className="w-5 h-5" />
+            Artistes
           </button>
         </div>
 
@@ -109,8 +111,12 @@ export default function FavoritesPage() {
           </div>
         ) : favorites.length === 0 ? (
           <div className="theme-card p-12 text-center">
-            <div className="text-6xl mb-4">
-              {activeTab === 'chansons' ? '🎵' : '🎤'}
+            <div className="mb-4 flex justify-center">
+              {activeTab === 'chansons' ? (
+                <Music2 className="w-16 h-16 theme-text-muted" />
+              ) : (
+                <Mic2 className="w-16 h-16 theme-text-muted" />
+              )}
             </div>
             <h3 className="text-2xl font-bold mb-2 theme-text">Aucun favori</h3>
             <p className="theme-text-muted mb-6">
@@ -143,9 +149,11 @@ export default function FavoritesPage() {
                   ) : (
                     <div className="w-16 h-16 rounded flex items-center justify-center"
                          style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-                      <span className="text-2xl">
-                        {activeTab === 'chansons' ? '🎵' : '🎤'}
-                      </span>
+                      {activeTab === 'chansons' ? (
+                        <Music2 className="w-8 h-8 text-white" />
+                      ) : (
+                        <Mic2 className="w-8 h-8 text-white" />
+                      )}
                     </div>
                   )}
 

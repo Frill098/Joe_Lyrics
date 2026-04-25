@@ -50,6 +50,24 @@ const bucketsConfig: BucketConfig[] = [
     public: true,
     fileSizeLimit: 3145728, // 3MB
     allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/jpg']
+  },
+  {
+    name: 'chanson-images',
+    public: true,
+    fileSizeLimit: 2097152, // 2MB
+    allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/jpg']
+  },
+  {
+    name: 'article-images',
+    public: true,
+    fileSizeLimit: 2097152, // 2MB
+    allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/jpg']
+  },
+  {
+    name: 'avatars',
+    public: true,
+    fileSizeLimit: 2097152, // 2MB
+    allowedMimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/jpg']
   }
 ]
 

@@ -1,10 +1,11 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/lib/toast'
-import { User, Mail, Eye, EyeOff, Shield, Trash2 } from 'lucide-react'
+import { User, Mail, Eye, EyeOff, Shield, Trash2, Camera } from 'lucide-react'
+import { uploadAvatar } from '@/lib/supabase-storage'
 
 export default function SettingsPage() {
   const { data: session, update } = useSession()
@@ -17,6 +18,8 @@ export default function SettingsPage() {
   const [nom, setNom] = useState('')
   const [email, setEmail] = useState('')
   const [bio, setBio] = useState('')
+  const [profilePhoto, setProfilePhoto] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Password form
   const [currentPassword, setCurrentPassword] = useState('')
@@ -57,9 +60,42 @@ export default function SettingsPage() {
         setNom(user.nom || '')
         setEmail(user.email || '')
         setBio(user.bio || '')
+        setProfilePhoto(user.photo_profil || null)
       }
     } catch (error) {
       console.error('Erreur chargement données:', error)
+    }
+  }
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file || !session?.user?.id) return
+
+    setLoading(true)
+    try {
+      const result = await uploadAvatar(file, Number(session.user.id))
+      if (!result) {
+        throw new Error('Échec de l\'upload')
+      }
+
+      // Sauvegarder l'URL en DB
+      const response = await fetch(`/api/utilisateurs/${session.user.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ photo_profil: result.url })
+      })
+
+      if (!response.ok) {
+        throw new Error('Erreur lors de la sauvegarde')
+      }
+
+      setProfilePhoto(result.url)
+      await update() // Rafraîchir la session
+      toast.success('Photo de profil mise à jour')
+    } catch (error: any) {
+      toast.error(error.message || 'Erreur lors de l\'upload')
+    } finally {
+      setLoading(false)
     }
   }
 
@@ -117,6 +153,11 @@ export default function SettingsPage() {
       return
     }
 
+    if (!currentPassword) {
+      toast.error('Le mot de passe actuel est requis')
+      return
+    }
+
     setLoading(true)
 
     try {
@@ -124,8 +165,8 @@ export default function SettingsPage() {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          currentPassword,
-          newPassword
+          mot_de_passe: newPassword,
+          currentPassword: currentPassword
         })
       })
 
@@ -202,9 +243,28 @@ export default function SettingsPage() {
             {/* Avatar Section */}
             <div className="theme-card p-6">
               <div className="flex items-center gap-6">
-                <div className="w-24 h-24 rounded-full flex items-center justify-center text-3xl font-bold text-white flex-shrink-0"
-                     style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-                  {session?.user?.name?.charAt(0).toUpperCase()}
+                <div 
+                  className="relative w-24 h-24 rounded-full flex items-center justify-center text-3xl font-bold text-white flex-shrink-0 cursor-pointer group"
+                  style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  {profilePhoto ? (
+                    <img src={profilePhoto} alt="Avatar" className="w-full h-full rounded-full object-cover" />
+                  ) : (
+                    <span>{session?.user?.name?.charAt(0).toUpperCase()}</span>
+                  )}
+                  {/* Overlay upload au hover */}
+                  <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                    <Camera size={24} className="text-white" />
+                  </div>
+                  <input 
+                    ref={fileInputRef}
+                    type="file" 
+                    accept="image/*" 
+                    className="hidden"
+                    onChange={handleAvatarUpload}
+                    disabled={loading}
+                  />
                 </div>
                 <div>
                   <p className="theme-text font-bold text-2xl">{session?.user?.name}</p>
@@ -213,6 +273,7 @@ export default function SettingsPage() {
                         style={{ background: 'rgba(13, 148, 136, 0.15)', color: 'var(--primary-text)' }}>
                     {session?.user?.role === 'admin' ? 'Administrateur' : 'Membre'}
                   </span>
+                  <p className="text-xs theme-text-faint mt-2">Cliquez sur l'avatar pour changer la photo</p>
                 </div>
               </div>
             </div>
@@ -462,8 +523,24 @@ export default function SettingsPage() {
                   Annuler
                 </button>
                 <button
-                  onClick={() => {
-                    toast.error('Fonctionnalité en développement')
+                  onClick={async () => {
+                    if (!session?.user?.id) return
+                    
+                    try {
+                      const response = await fetch(`/api/utilisateurs/${session.user.id}`, {
+                        method: 'DELETE'
+                      })
+
+                      if (response.ok) {
+                        toast.success('Compte supprimé')
+                        // Déconnexion et redirection
+                        window.location.href = '/auth/login'
+                      } else {
+                        toast.error('Erreur lors de la suppression')
+                      }
+                    } catch (error) {
+                      toast.error('Erreur lors de la suppression')
+                    }
                     setShowDeleteModal(false)
                   }}
                   className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition font-semibold"

@@ -38,18 +38,21 @@ model Album {
 }
 
 model Chanson {
-  id_chanson          Int           @id @default(autoincrement())
+  id_chanson          Int               @id @default(autoincrement())
   id_artiste          Int
   id_album            Int?
   titre               String
-  slug                String        @unique
+  slug                String            @unique
   youtube_url         String?
+  image_url           String?
+  duree               String?
   lyrics_synchronises String?
-  est_single          Boolean       @default(false)
-  album               Album?        @relation(fields: [id_album], references: [id_album])
-  artiste             Artiste       @relation(fields: [id_artiste], references: [id_artiste], onDelete: Cascade)
+  est_single          Boolean           @default(false)
+  album               Album?            @relation(fields: [id_album], references: [id_album])
+  artiste             Artiste           @relation(fields: [id_artiste], references: [id_artiste], onDelete: Cascade)
   commentaires        Commentaire[]
   ecoutes             Ecoute[]
+  playlist_chansons   PlaylistChanson[]
 
   @@map("chanson")
 }
@@ -60,12 +63,15 @@ model Utilisateur {
   email            String        @unique
   mot_de_passe     String
   role             Role          @default(user)
+  photo_profil     String?
+  bio              String?
   date_inscription DateTime      @default(now())
   abonnements      Abonnement[]
   articles         Article[]
   commentaires     Commentaire[]
   ecoutes          Ecoute[]
   favoris          Favori[]
+  playlists        Playlist[]
 
   @@map("utilisateur")
 }
@@ -99,6 +105,7 @@ model Article {
   titre            String
   slug             String      @unique
   contenu          String
+  image_url        String?
   date_publication DateTime    @default(now())
   utilisateur      Utilisateur @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
 
@@ -137,6 +144,32 @@ model Evenement {
   artistes       Artiste[] @relation("ArtisteToEvenement")
 
   @@map("evenement")
+}
+
+model Playlist {
+  id_playlist    Int               @id @default(autoincrement())
+  id_utilisateur Int
+  nom            String
+  description    String?
+  est_publique   Boolean           @default(false)
+  date_creation  DateTime          @default(now())
+  utilisateur    Utilisateur       @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
+  chansons       PlaylistChanson[]
+
+  @@map("playlist")
+}
+
+model PlaylistChanson {
+  id          Int      @id @default(autoincrement())
+  id_playlist Int
+  id_chanson  Int
+  position    Int      @default(0)
+  date_ajout  DateTime @default(now())
+  playlist    Playlist @relation(fields: [id_playlist], references: [id_playlist], onDelete: Cascade)
+  chanson     Chanson  @relation(fields: [id_chanson], references: [id_chanson], onDelete: Cascade)
+
+  @@unique([id_playlist, id_chanson])
+  @@map("playlist_chanson")
 }
 
 enum Role {

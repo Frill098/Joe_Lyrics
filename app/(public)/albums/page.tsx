@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { Disc3 } from 'lucide-react'
 
 interface Album {
   id_album: number
@@ -135,20 +136,9 @@ export default function AlbumsPage() {
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center">
-                              <span className="text-white text-6xl">💿</span>
+                              <Disc3 className="w-24 h-24 text-white" />
                             </div>
                           )}
-                          
-                          {/* Overlay au survol */}
-                          <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-60 transition-all duration-300 flex items-center justify-center">
-                            <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-center">
-                              <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-2"
-                                   style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-                                <span className="text-white text-2xl">▶</span>
-                              </div>
-                              <p className="text-xs text-gray-300">{album._count.chansons} chansons</p>
-                            </div>
-                          </div>
                         </div>
                       </Link>
                       

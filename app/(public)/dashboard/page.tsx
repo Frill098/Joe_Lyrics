@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { Music2, Mic2, Heart, MessageCircle } from 'lucide-react'
 
 interface Favori {
   id_favori: number
@@ -71,7 +72,7 @@ export default function DashboardPage() {
       }
 
       // Récupérer l'historique d'écoutes
-      const ecoutesRes = await fetch('/api/ecoutes?limit=10')
+      const ecoutesRes = await fetch(`/api/ecoutes?utilisateur_id=${session?.user?.id}&limit=10`)
       if (ecoutesRes.ok) {
         const ecoutesData = await ecoutesRes.json()
         setEcoutes(ecoutesData.data || [])
@@ -140,7 +141,7 @@ export default function DashboardPage() {
 
               {favoris.length === 0 ? (
                 <div className="text-center py-8">
-                  <div className="text-5xl mb-3">❤️</div>
+                  <Heart size={48} className="mx-auto mb-3 theme-text-muted" />
                   <p className="theme-text-muted mb-4">Aucun favori pour le moment</p>
                   <Link href="/chansons" className="theme-text-accent hover:opacity-80 font-medium transition">
                     Découvrir des chansons
@@ -152,9 +153,11 @@ export default function DashboardPage() {
                     <div key={favori.id_favori} className="flex items-center gap-3 p-3 rounded-lg theme-hover transition">
                       <div className="w-16 h-16 rounded-lg flex items-center justify-center flex-shrink-0"
                            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-                        <span className="text-white text-2xl">
-                          {favori.type_cible === 'chanson' ? '🎵' : '🎤'}
-                        </span>
+                        {favori.type_cible === 'chanson' ? (
+                          <Music2 size={24} className="text-white" />
+                        ) : (
+                          <Mic2 size={24} className="text-white" />
+                        )}
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-semibold text-sm truncate theme-text">
@@ -283,7 +286,7 @@ export default function DashboardPage() {
                     <div key={fav.id_favori} className="flex items-start gap-3">
                       <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
                            style={{ backgroundColor: 'rgba(13, 148, 136, 0.2)' }}>
-                        <span className="theme-text-accent">❤️</span>
+                        <Heart size={16} className="theme-text-accent" />
                       </div>
                       <p className="text-sm theme-text">
                         Vous avez ajouté {fav.type_cible === 'chanson' ? `'${fav.chanson?.titre}'` : fav.artiste?.nom} à vos favoris
@@ -294,7 +297,7 @@ export default function DashboardPage() {
                     <div key={c.id_commentaire} className="flex items-start gap-3">
                       <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
                            style={{ backgroundColor: 'rgba(168, 85, 247, 0.2)' }}>
-                        <span className="text-purple-400">💬</span>
+                        <MessageCircle size={16} className="text-purple-400" />
                       </div>
                       <p className="text-sm theme-text">
                         Vous avez commenté '{c.chanson.titre}'

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { Newspaper } from 'lucide-react'
 
 interface Article {
   id_article: number
@@ -60,7 +61,9 @@ export default function ActualitesPage() {
           </div>
         ) : articles.length === 0 ? (
           <div className="text-center py-12 theme-card">
-            <div className="text-6xl mb-4">📰</div>
+            <div className="mb-4 flex justify-center">
+              <Newspaper className="w-16 h-16 theme-text-muted" />
+            </div>
             <h2 className="text-2xl font-bold mb-2 theme-text" style={{ fontFamily: 'Montserrat' }}>Aucun article pour le moment</h2>
             <p className="theme-text-muted">Les actualités seront bientôt disponibles ici.</p>
           </div>
@@ -72,7 +75,7 @@ export default function ActualitesPage() {
                   <div className="aspect-video relative overflow-hidden"
                        style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-white text-6xl">📰</span>
+                      <Newspaper className="w-24 h-24 text-white" />
                     </div>
                   </div>
                   
