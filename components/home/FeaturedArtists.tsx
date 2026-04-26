@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Artiste } from '@/types'
 import { Mic2 } from 'lucide-react'
+import ImageWithFallback from '@/components/shared/ImageWithFallback'
 
 interface FeaturedArtistsProps {
   artistes: Artiste[]
@@ -23,22 +24,14 @@ export default function FeaturedArtists({ artistes }: FeaturedArtistsProps) {
               className="group"
             >
               <div className="theme-card overflow-hidden hover:border-teal-500/40 transition-all transform hover:-translate-y-1">
-                <div className="aspect-square relative overflow-hidden"
-                     style={{ background: 'linear-gradient(135deg, #E0F7F5, #F0F8FF)' }}>
-                  {artiste.photo ? (
-                    <img
-                      src={artiste.photo}
-                      alt={artiste.nom}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <div className="w-20 h-20 rounded-full flex items-center justify-center"
-                           style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-                        <Mic2 size={36} className="text-white" />
-                      </div>
-                    </div>
-                  )}
+                <div className="aspect-square relative overflow-hidden">
+                  <ImageWithFallback
+                    src={artiste.photo}
+                    alt={artiste.nom}
+                    type="artiste"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    iconSize={64}
+                  />
                 </div>
                 
                 <div className="p-6 text-center">

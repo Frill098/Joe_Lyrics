@@ -2,8 +2,10 @@
 
 import { useState, useEffect } from 'react'
 import { useToast } from '@/lib/toast'
+import { FileText } from 'lucide-react'
 import ChansonFormModal from '@/components/modals/ChansonFormModal'
 import DeleteConfirmModal from '@/components/modals/DeleteConfirmModal'
+import LyricsEditorDrawer from '@/components/admin/LyricsEditorDrawer'
 
 export default function ChansonsTab() {
   const toast = useToast()
@@ -16,6 +18,7 @@ export default function ChansonsTab() {
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [selectedChanson, setSelectedChanson] = useState<any>(null)
   const [deleting, setDeleting] = useState(false)
+  const [editingLyricsId, setEditingLyricsId] = useState<number | null>(null)
 
   useEffect(() => {
     fetchChansons()
@@ -167,6 +170,13 @@ export default function ChansonsTab() {
                     <td className="py-4">
                       <div className="flex items-center gap-2">
                         <button
+                          onClick={() => setEditingLyricsId(chanson.id_chanson)}
+                          className="p-2 rounded-lg theme-hover transition"
+                          title="Gérer les paroles"
+                        >
+                          <FileText size={16} className="theme-text-muted hover:text-teal-400" />
+                        </button>
+                        <button
                           onClick={() => handleEdit(chanson)}
                           className="p-2 hover:bg-[var(--primary)]/20 rounded theme-text-accent"
                           title="Modifier"
@@ -217,6 +227,14 @@ export default function ChansonsTab() {
         loading={deleting}
         additionalWarning="Les paroles et commentaires associés seront également supprimés."
       />
+
+      {/* Drawer paroles */}
+      {editingLyricsId && (
+        <LyricsEditorDrawer
+          chansonId={editingLyricsId}
+          onClose={() => setEditingLyricsId(null)}
+        />
+      )}
     </div>
   )
 }

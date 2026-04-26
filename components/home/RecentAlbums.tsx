@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import ImageWithFallback from '@/components/shared/ImageWithFallback'
 
 interface Album {
   id_album: number
@@ -48,19 +49,14 @@ export default function RecentAlbums({ albums }: RecentAlbumsProps) {
           {albums.map(album => (
             <Link key={album.id_album} href={`/albums/${album.slug}`}>
               <div className="group cursor-pointer">
-                <div className="aspect-square rounded-xl mb-3 overflow-hidden relative shadow-md hover:shadow-xl transition-shadow"
-                     style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-                  {album.couverture ? (
-                    <img
-                      src={album.couverture}
-                      alt={album.titre}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <span className="text-white text-5xl">💿</span>
-                    </div>
-                  )}
+                <div className="aspect-square rounded-xl mb-3 overflow-hidden relative shadow-md hover:shadow-xl transition-shadow">
+                  <ImageWithFallback
+                    src={album.couverture}
+                    alt={album.titre}
+                    type="album"
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                    iconSize={48}
+                  />
                   
                   <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all flex items-center justify-center">
                     <div className="w-14 h-14 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity transform scale-75 group-hover:scale-100"

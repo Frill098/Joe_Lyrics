@@ -4,10 +4,11 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useToast } from '@/lib/toast'
-import LyricsPlayer from '@/components/shared/LyricsPlayer'
+import LyricsDisplay from '@/components/shared/LyricsDisplay'
 import LyricsDownloader from '@/components/shared/LyricsDownloader'
 import CommentsList from '@/components/comments/CommentsList'
 import FavoriteButton from '@/components/shared/FavoriteButton'
+import ImageWithFallback from '@/components/shared/ImageWithFallback'
 import { parseLyrics, lyricsFromJSON } from '@/lib/lyrics-parser'
 import { Music2, Mic2, Play, Pause } from 'lucide-react'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
@@ -138,19 +139,14 @@ export default function ChansonDetailClient({
           <div className="flex flex-col md:flex-row gap-8 items-start">
             {/* Cover Art */}
             <div className="w-full md:w-80 flex-shrink-0">
-              <div className="aspect-square rounded-2xl shadow-2xl overflow-hidden"
-                   style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-                {chanson.album?.couverture ? (
-                  <img
-                    src={chanson.album.couverture}
-                    alt={chanson.titre}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <Music2 className="w-32 h-32 text-white" />
-                  </div>
-                )}
+              <div className="aspect-square rounded-2xl shadow-2xl overflow-hidden">
+                <ImageWithFallback
+                  src={chanson.album?.couverture}
+                  alt={chanson.titre}
+                  type="chanson"
+                  className="w-full h-full object-cover"
+                  iconSize={128}
+                />
               </div>
             </div>
 
@@ -169,18 +165,15 @@ export default function ChansonDetailClient({
               <div className="flex items-center gap-4 mb-6">
                 <Link href={`/artistes/${chanson.artiste.slug}`}>
                   <div className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-                    {chanson.artiste.photo ? (
-                      <img
+                    <div className="w-12 h-12 rounded-full overflow-hidden">
+                      <ImageWithFallback
                         src={chanson.artiste.photo}
                         alt={chanson.artiste.nom}
-                        className="w-12 h-12 rounded-full object-cover"
+                        type="artiste"
+                        className="w-full h-full object-cover"
+                        iconSize={24}
                       />
-                    ) : (
-                      <div className="w-12 h-12 rounded-full flex items-center justify-center"
-                           style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-                        <Mic2 className="w-6 h-6 text-white" />
-                      </div>
-                    )}
+                    </div>
                     <span className="text-xl font-semibold theme-text">{chanson.artiste.nom}</span>
                   </div>
                 </Link>
@@ -311,44 +304,114 @@ export default function ChansonDetailClient({
 
         {/* Tab Content */}
         {activeTab === 'lyrics' && (
-          <div className="space-y-8">
-            {hasLyrics && chanson.youtube_url ? (
-              <LyricsPlayer
-                youtubeUrl={chanson.youtube_url}
-                lyrics={lyrics}
-                titre={chanson.titre}
-                artiste={chanson.artiste.nom}
-              />
-            ) : hasLyrics ? (
-              <div className="bg-gray-800/30 rounded-lg p-8">
-                <h2 className="text-2xl font-bold mb-6">Paroles</h2>
-                <div className="space-y-4 text-gray-300 leading-relaxed">
-                  {lyrics.map((line: any, index: number) => (
-                    <p key={index} className="text-lg">
-                      {line.text}
-                    </p>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="bg-gray-800/30 rounded-lg p-12 text-center">
-                <div className="mb-4 flex justify-center">
-                  <Music2 className="w-16 h-16 theme-text-muted" />
-                </div>
-                <h3 className="text-2xl font-bold mb-2">Paroles non disponibles</h3>
-                <p className="text-gray-400">
-                  Les paroles de cette chanson n'ont pas encore été ajoutées.
-                </p>
-              </div>
-            )}
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
+            {/* Colonne paroles (3/5) */}
+            <div className="lg:col-span-3">
+              {hasLyrics ? (
+                <div className="theme-card rounded-2xl overflow-hidden">
+                  {/* En-tête de la section paroles */}
+                  <div className="flex items-center justify-between px-6 py-4 border-b theme-divider">
+                    <h2 className="font-bold text-lg theme-text" style={{ fontFamily: 'Montserrat' }}>
+                      Paroles
+                    </h2>
+                    {/* Badge synchronisé ou non */}
+                    {chanson.youtube_url ? (
+                      <span className="text-xs px-3 py-1 rounded-full font-medium"
+                            style={{ background: 'rgba(64,224,208,0.12)',
+                                     color: 'var(--primary-text)' }}>
+                        ✦ Synchronisées
+                      </span>
+                    ) : (
+                      <span className="text-xs theme-text-muted">Sans synchronisation</span>
+                    )}
+                  </div>
 
-            {hasLyrics && (
-              <LyricsDownloader
-                chansonId={chanson.id_chanson}
-                chansonTitre={chanson.titre}
-                hasLyrics={true}
-              />
-            )}
+                  {/* Paroles */}
+                  {chanson.youtube_url ? (
+                    // Mode synchronisé — utilise le contexte global
+                    <LyricsDisplay
+                      lyrics={lyrics}
+                      chanson={chanson}
+                    />
+                  ) : (
+                    // Mode texte brut — défilement simple
+                    <div className="p-6 space-y-3 max-h-[600px] overflow-y-auto lyrics-scroll">
+                      {lyrics.map((line: any, i: number) => (
+                        <p key={i}
+                           className={`text-lg leading-relaxed transition-colors
+                                       ${line.text === '' ? 'my-2' : 'theme-text'}`}>
+                          {line.text || '\u00A0'}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                // Aucune parole
+                <div className="theme-card rounded-2xl p-16 text-center">
+                  <Music2 size={64} className="mx-auto mb-4 theme-text-muted" />
+                  <h3 className="text-xl font-bold theme-text mb-2">
+                    Paroles non disponibles
+                  </h3>
+                  <p className="theme-text-muted text-sm">
+                    Les paroles de cette chanson n'ont pas encore été ajoutées.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Colonne droite : téléchargement + infos (2/5) */}
+            <div className="lg:col-span-2 space-y-6">
+              {hasLyrics && (
+                <LyricsDownloader
+                  chansonId={chanson.id_chanson}
+                  chansonTitre={chanson.titre}
+                  hasLyrics={true}
+                />
+              )}
+
+              {/* Détails de la chanson */}
+              <div className="theme-card rounded-2xl p-6">
+                <h3 className="font-bold text-lg theme-text mb-4">Détails</h3>
+                <div className="space-y-4">
+                  <div>
+                    <p className="text-xs theme-text-muted mb-1">Artiste</p>
+                    <Link
+                      href={`/artistes/${chanson.artiste.slug}`}
+                      className="font-semibold theme-text hover:text-[var(--primary-text)] transition"
+                    >
+                      {chanson.artiste.nom}
+                    </Link>
+                  </div>
+
+                  {chanson.album && (
+                    <div>
+                      <p className="text-xs theme-text-muted mb-1">Album</p>
+                      <Link
+                        href={`/albums/${chanson.album.slug}`}
+                        className="font-semibold theme-text hover:text-[var(--primary-text)] transition"
+                      >
+                        {chanson.album.titre}
+                      </Link>
+                    </div>
+                  )}
+
+                  {chanson.duree && (
+                    <div>
+                      <p className="text-xs theme-text-muted mb-1">Durée</p>
+                      <p className="font-semibold theme-text">{chanson.duree}</p>
+                    </div>
+                  )}
+
+                  <div>
+                    <p className="text-xs theme-text-muted mb-1">Type</p>
+                    <p className="font-semibold theme-text">
+                      {chanson.est_single ? 'Single' : 'Titre d\'album'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         )}
 

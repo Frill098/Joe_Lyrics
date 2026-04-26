@@ -109,105 +109,168 @@ export default function DashboardPage() {
         {/* Message de bienvenue */}
         <div className="rounded-2xl p-8 mb-8 theme-card"
              style={{ background: 'linear-gradient(135deg, var(--bg-card), var(--bg-surface))' }}>
-          <h1 className="text-3xl font-bold mb-2 theme-text">
-            Bienvenue, utilisateur JoeLyrics !
-          </h1>
-          <p className="theme-text-muted mb-4">
-            Plongez dans votre univers musical gospel personnalisé.
-          </p>
-          <Link
-            href="/chansons"
-            className="inline-flex items-center gap-2 text-white px-6 py-3 rounded-lg font-semibold transition-all"
-            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-            </svg>
-            Découvrir de nouvelles paroles
-          </Link>
+          <div className="flex items-center gap-4 mb-4">
+            {/* Avatar */}
+            <div className="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-xl"
+                 style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+              {session?.user?.name?.charAt(0).toUpperCase() || 'U'}
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold theme-text">
+                Bienvenue, {session?.user?.name || 'Utilisateur'} !
+              </h1>
+              <p className="theme-text-muted">
+                Plongez dans votre univers musical gospel personnalisé.
+              </p>
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <Link
+              href="/chansons"
+              className="inline-flex items-center gap-2 text-white px-6 py-3 rounded-lg font-semibold transition-all hover:opacity-90"
+              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+            >
+              <Music2 size={20} />
+              Découvrir de nouvelles paroles
+            </Link>
+            <Link
+              href="/bibliotheque"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all theme-card theme-hover"
+            >
+              <Heart size={20} />
+              Ma Bibliothèque
+            </Link>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Colonne gauche */}
           <div className="lg:col-span-2 space-y-8">
-            {/* Mes Favoris */}
+            {/* Récemment écoutés */}
             <section className="theme-card p-6">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold theme-text">Mes Favoris</h2>
-                <Link href="/favoris" className="theme-text-accent hover:opacity-80 text-sm font-medium transition">
+                <h2 className="text-2xl font-bold theme-text">Récemment écoutés</h2>
+                <Link href="/history" className="theme-text-accent hover:opacity-80 text-sm font-medium transition">
                   Voir tout
                 </Link>
               </div>
 
-              {favoris.length === 0 ? (
+              {ecoutes.length === 0 ? (
+                <div className="text-center py-8">
+                  <Music2 size={48} className="mx-auto mb-3 theme-text-muted" />
+                  <p className="theme-text-muted mb-4">Aucune écoute récente</p>
+                  <Link href="/chansons" className="theme-text-accent hover:opacity-80 font-medium transition">
+                    Découvrir des chansons
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {ecoutes.slice(0, 6).map(ecoute => (
+                    <Link
+                      key={ecoute.id_ecoute}
+                      href={`/chansons/${ecoute.chanson.slug}`}
+                      className="flex items-center gap-3 p-3 rounded-lg theme-hover transition"
+                    >
+                      <div className="w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0"
+                           style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+                        <Music2 size={20} className="text-white" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-sm truncate theme-text">
+                          {ecoute.chanson.titre}
+                        </h3>
+                        <p className="text-xs theme-text-muted truncate">
+                          {ecoute.chanson.artiste.nom}
+                        </p>
+                      </div>
+                      <span className="text-xs theme-text-faint">
+                        {formatTimeAgo(ecoute.date_ecoute)}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* Titres aimés */}
+            <section className="theme-card p-6">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold theme-text">Titres aimés</h2>
+                <Link href="/bibliotheque?tab=chansons" className="theme-text-accent hover:opacity-80 text-sm font-medium transition">
+                  Voir tout
+                </Link>
+              </div>
+
+              {favoris.filter(f => f.type_cible === 'chanson').length === 0 ? (
                 <div className="text-center py-8">
                   <Heart size={48} className="mx-auto mb-3 theme-text-muted" />
-                  <p className="theme-text-muted mb-4">Aucun favori pour le moment</p>
+                  <p className="theme-text-muted mb-4">Aucun titre aimé pour le moment</p>
                   <Link href="/chansons" className="theme-text-accent hover:opacity-80 font-medium transition">
                     Découvrir des chansons
                   </Link>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-4">
-                  {favoris.slice(0, 4).map(favori => (
-                    <div key={favori.id_favori} className="flex items-center gap-3 p-3 rounded-lg theme-hover transition">
-                      <div className="w-16 h-16 rounded-lg flex items-center justify-center flex-shrink-0"
+                  {favoris.filter(f => f.type_cible === 'chanson').slice(0, 4).map(favori => (
+                    <Link
+                      key={favori.id_favori}
+                      href={`/chansons/${favori.chanson?.slug}`}
+                      className="flex items-center gap-3 p-3 rounded-lg theme-hover transition"
+                    >
+                      <div className="w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0"
                            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-                        {favori.type_cible === 'chanson' ? (
-                          <Music2 size={24} className="text-white" />
-                        ) : (
-                          <Mic2 size={24} className="text-white" />
-                        )}
+                        <Music2 size={20} className="text-white" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-semibold text-sm truncate theme-text">
-                          {favori.type_cible === 'chanson' ? favori.chanson?.titre : favori.artiste?.nom}
+                          {favori.chanson?.titre}
                         </h3>
                         <p className="text-xs theme-text-muted truncate">
-                          {favori.type_cible === 'chanson' ? favori.chanson?.artiste.nom : 'Artiste'}
+                          {favori.chanson?.artiste.nom}
                         </p>
                       </div>
-                    </div>
+                    </Link>
                   ))}
                 </div>
               )}
             </section>
 
-            {/* Mes Téléchargements */}
+            {/* Artistes suivis */}
             <section className="theme-card p-6">
-              <h2 className="text-2xl font-bold mb-6 theme-text">Mes Téléchargements</h2>
-              
-              <div className="space-y-3">
-                <div className="flex items-center gap-3 p-3 rounded-lg theme-hover transition">
-                  <svg className="w-5 h-5 theme-text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  <div className="flex-1">
-                    <p className="font-medium text-sm theme-text">Paroles PDF de 'La grâce' de Grâce Divine</p>
-                    <p className="text-xs theme-text-muted">Il y a 1 semaine</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 p-3 rounded-lg theme-hover transition">
-                  <svg className="w-5 h-5 theme-text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  <div className="flex-1">
-                    <p className="font-medium text-sm theme-text">Paroles PDF de 'Victoire' de Pasteur Patrick</p>
-                    <p className="text-xs theme-text-muted">Il y a 2 semaines</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-3 p-3 rounded-lg theme-hover transition">
-                  <svg className="w-5 h-5 theme-text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                  <div className="flex-1">
-                    <p className="font-medium text-sm theme-text">Paroles PDF de 'Louange Éternelle' de Chorale Céleste</p>
-                    <p className="text-xs theme-text-muted">Il y a 1 mois</p>
-                  </div>
-                </div>
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-2xl font-bold theme-text">Artistes suivis</h2>
+                <Link href="/bibliotheque?tab=artistes" className="theme-text-accent hover:opacity-80 text-sm font-medium transition">
+                  Voir tout
+                </Link>
               </div>
+
+              {favoris.filter(f => f.type_cible === 'artiste').length === 0 ? (
+                <div className="text-center py-8">
+                  <Mic2 size={48} className="mx-auto mb-3 theme-text-muted" />
+                  <p className="theme-text-muted mb-4">Aucun artiste suivi</p>
+                  <Link href="/artistes" className="theme-text-accent hover:opacity-80 font-medium transition">
+                    Découvrir des artistes
+                  </Link>
+                </div>
+              ) : (
+                <div className="flex gap-4 overflow-x-auto pb-2">
+                  {favoris.filter(f => f.type_cible === 'artiste').slice(0, 6).map(favori => (
+                    <Link
+                      key={favori.id_favori}
+                      href={`/artistes/${favori.artiste?.slug}`}
+                      className="flex flex-col items-center gap-2 p-3 rounded-lg theme-hover transition min-w-[100px]"
+                    >
+                      <div className="w-16 h-16 rounded-full flex items-center justify-center"
+                           style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+                        <Mic2 size={24} className="text-white" />
+                      </div>
+                      <p className="font-semibold text-xs text-center theme-text truncate w-full">
+                        {favori.artiste?.nom}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              )}
             </section>
           </div>
 

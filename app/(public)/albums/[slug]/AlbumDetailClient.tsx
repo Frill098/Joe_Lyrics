@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useToast } from '@/lib/toast'
 import ChansonCard from '@/components/shared/ChansonCard'
+import ImageWithFallback from '@/components/shared/ImageWithFallback'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import { Play, Pause, Disc3, Mic2 } from 'lucide-react'
 
@@ -189,21 +190,14 @@ export default function AlbumDetailClient({
             {/* Album Cover */}
             <div className="w-full md:w-80 flex-shrink-0">
               <div className="aspect-square rounded-2xl overflow-hidden group"
-                   style={{ 
-                     background: 'linear-gradient(135deg, #0D9488, #40E0D0)',
-                     boxShadow: 'var(--shadow-card)'
-                   }}>
-                {album.couverture ? (
-                  <img
-                    src={album.couverture}
-                    alt={album.titre}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <Disc3 className="w-32 h-32 text-white" />
-                  </div>
-                )}
+                   style={{ boxShadow: 'var(--shadow-card)' }}>
+                <ImageWithFallback
+                  src={album.couverture}
+                  alt={album.titre}
+                  type="album"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  iconSize={128}
+                />
               </div>
             </div>
 

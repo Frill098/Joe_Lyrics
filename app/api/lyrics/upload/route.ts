@@ -21,6 +21,42 @@ const lyricsUploadSchema = z.object({
 // POST /api/lyrics/upload - Upload et parser un fichier lyrics (ADMIN ONLY)
 export const POST = withAdmin(async (request: NextRequest) => {
   try {
+    const contentType = request.headers.get('content-type') || ''
+
+    // Support JSON body (depuis l'éditeur)
+    if (contentType.includes('application/json')) {
+      const body = await request.json()
+      const { chansonId, lyrics } = body
+
+      if (!chansonId || !lyrics) {
+        return apiError('chansonId et lyrics requis', 400)
+      }
+
+      // Vérifier que la chanson existe
+      const chanson = await prisma.chanson.findUnique({
+        where: { id_chanson: chansonId }
+      })
+
+      if (!chanson) {
+        return apiError('Chanson non trouvée', 404)
+      }
+
+      // Parser les lyrics
+      const parsed = parseLyrics(lyrics)
+
+      // Convertir en JSON pour stockage
+      const lyricsJSON = lyricsToJSON(parsed)
+
+      // Mettre à jour la chanson
+      await prisma.chanson.update({
+        where: { id_chanson: chansonId },
+        data: { lyrics_synchronises: lyricsJSON }
+      })
+
+      return apiSuccess({ message: 'Paroles mises à jour' })
+    }
+
+    // Support FormData (upload fichier)
     const formData = await request.formData()
     const file = formData.get('file') as File
     const chanson_id = formData.get('chanson_id') as string

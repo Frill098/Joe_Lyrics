@@ -5,7 +5,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useSession, signOut } from 'next-auth/react'
 import GlobalSearch from '@/components/search/GlobalSearch'
 import AuthModal from '@/components/auth/AuthModal'
-import { Music2, Users, Disc3, Newspaper, Heart, ListMusic, Clock, LayoutDashboard, Settings, ShieldCheck, LogOut, Menu, X, ChevronDown, Home } from 'lucide-react'
+import { Music2, Users, Disc3, Newspaper, Library, Clock, LayoutDashboard, Settings, ShieldCheck, LogOut, Menu, X, ChevronDown, Home } from 'lucide-react'
 
 export default function PublicHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -80,16 +80,10 @@ export default function PublicHeader() {
 
             {/* Liens supplémentaires pour utilisateurs connectés */}
             {status === 'authenticated' && !isAdmin && (
-              <>
-                <Link href="/favorites" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 theme-hover transition whitespace-nowrap text-sm">
-                  <Heart size={16} />
-                  Favoris
-                </Link>
-                <Link href="/playlists" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 theme-hover transition whitespace-nowrap text-sm">
-                  <ListMusic size={16} />
-                  Playlists
-                </Link>
-              </>
+              <Link href="/bibliotheque" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 theme-hover transition whitespace-nowrap text-sm">
+                <Library size={16} />
+                Bibliothèque
+              </Link>
             )}
           </div>
 
@@ -155,21 +149,12 @@ export default function PublicHeader() {
                         </Link>
 
                         <Link
-                          href="/favorites"
+                          href="/bibliotheque"
                           className="flex items-center gap-3 px-4 py-2 text-sm theme-text-muted theme-hover transition"
                           onClick={() => setUserMenuOpen(false)}
                         >
-                          <Heart size={16} />
-                          Mes Favoris
-                        </Link>
-
-                        <Link
-                          href="/playlists"
-                          className="flex items-center gap-3 px-4 py-2 text-sm theme-text-muted theme-hover transition"
-                          onClick={() => setUserMenuOpen(false)}
-                        >
-                          <ListMusic size={16} />
-                          Mes Playlists
+                          <Library size={16} />
+                          Ma Bibliothèque
                         </Link>
 
                         <Link
@@ -255,11 +240,8 @@ export default function PublicHeader() {
               {status === 'authenticated' && !isAdmin && (
                 <>
                   <div className="border-t theme-divider pt-3 mt-2"></div>
-                  <Link href="/favorites" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
-                    Mes Favoris
-                  </Link>
-                  <Link href="/playlists" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
-                    Mes Playlists
+                  <Link href="/bibliotheque" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
+                    Ma Bibliothèque
                   </Link>
                   <Link href="/history" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
                     Historique

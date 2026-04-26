@@ -40,6 +40,10 @@ interface GlobalStats {
       abonnements: number
     }
   }>
+  catalogue?: {
+    singles: number
+    albumTracks: number
+  }
 }
 
 const COLORS = ['#40E0D0', '#0D9488', '#14B8A6', '#2DD4BF', '#5EEAD4', '#99F6E4', '#CCFBF1', '#F0FDFA']
@@ -232,7 +236,7 @@ export default function StatsTab() {
         <div className="theme-card p-6">
           <h3 className="text-lg font-bold theme-text mb-4 flex items-center gap-2">
             <Award size={20} className="theme-text-accent" />
-            Top 8 Chansons les Plus Écoutées
+            Top 10 Chansons les Plus Écoutées
           </h3>
           <ResponsiveContainer width="100%" height={400}>
             <BarChart data={topChansonsData} layout="vertical">
@@ -269,10 +273,10 @@ export default function StatsTab() {
         <div className="theme-card p-6">
           <h3 className="text-lg font-bold theme-text mb-4 flex items-center gap-2">
             <Heart size={20} className="theme-text-accent" />
-            Top 8 Artistes les Plus Suivis
+            Top 5 Artistes les Plus Suivis
           </h3>
           <ResponsiveContainer width="100%" height={400}>
-            <BarChart data={topArtistesData} layout="vertical">
+            <BarChart data={topArtistesData.slice(0, 5)} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
               <XAxis 
                 type="number" 
@@ -294,11 +298,49 @@ export default function StatsTab() {
                 }}
                 formatter={(value: any) => [`${value} abonnés`, 'Abonnés']}
               />
-              <Bar dataKey="abonnes" fill="#0D9488" radius={[0, 8, 8, 0]} />
+              <Bar dataKey="abonnes" fill="#F59E0B" radius={[0, 8, 8, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
+
+      {/* Répartition du catalogue */}
+      {stats.catalogue && (
+        <div className="theme-card p-6 mt-6">
+          <h3 className="text-lg font-bold theme-text mb-4 flex items-center gap-2">
+            <Music size={20} className="theme-text-accent" />
+            Répartition du Catalogue
+          </h3>
+          <div className="flex items-center justify-center">
+            <ResponsiveContainer width="100%" height={250}>
+              <PieChart>
+                <Pie 
+                  data={[
+                    { name: 'Singles', value: stats.catalogue.singles },
+                    { name: "Titres d'album", value: stats.catalogue.albumTracks },
+                  ]} 
+                  cx="50%" 
+                  cy="50%" 
+                  outerRadius={90} 
+                  dataKey="value"
+                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                >
+                  <Cell fill="#40E0D0" />
+                  <Cell fill="#F59E0B" />
+                </Pie>
+                <Tooltip 
+                  contentStyle={{ 
+                    backgroundColor: 'var(--bg-card)',
+                    border: '1px solid var(--border-strong)',
+                    borderRadius: '8px'
+                  }}
+                />
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
 
       {/* Detailed Lists */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">

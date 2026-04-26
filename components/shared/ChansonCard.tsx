@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Music2, ChevronRight, Mic2, Play, Pause } from 'lucide-react'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
+import ImageWithFallback from '@/components/shared/ImageWithFallback'
 
 interface ChansonCardProps {
   chanson: {
@@ -93,19 +94,15 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
     return (
       <Link href={`/chansons/${chanson.slug}`}>
         <Card className="hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group theme-card">
-          <div className="aspect-square relative overflow-hidden"
-               style={{ background: 'linear-gradient(135deg, rgba(13,148,136,0.12), rgba(64,224,208,0.08))' }}>
-            {chanson.album?.couverture ? (
-              <img
-                src={chanson.album.couverture}
-                alt={chanson.titre}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <Music2 size={48} style={{ color: 'var(--primary-text)' }} />
-              </div>
-            )}
+          <div className="aspect-square relative overflow-hidden">
+            <ImageWithFallback
+              src={chanson.image_url}
+              fallbackSrc={chanson.album?.couverture}
+              alt={chanson.titre}
+              type="chanson"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              iconSize={48}
+            />
             {chanson.youtube_url && (
               <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
                 <button

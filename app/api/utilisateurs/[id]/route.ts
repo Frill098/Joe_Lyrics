@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth, canModifyResource } from '@/lib/auth-middleware'
 import { hashPassword } from '@/lib/password'
-import { utilisateurUpdateWithPasswordSchema, idParamSchema } from '@/lib/validations'
+import { idParamSchema } from '@/lib/validations'
+import { z } from 'zod'
 import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
 
@@ -106,42 +107,58 @@ export async function PUT(
       return apiError('Accès refusé', 403)
     }
 
+    // Schema dédié pour la mise à jour du profil
+    const profileUpdateSchema = z.object({
+      nom:          z.string().min(1).max(100).optional(),
+      email:        z.string().email().optional(),
+      bio:          z.string().max(500).optional().nullable(),
+      photo_profil: z.string().url().optional().nullable(),
+      // Mot de passe — séparé, avec vérification
+      motDePasse:      z.string().min(8).optional(),
+      currentPassword: z.string().optional(),
+    })
+
     // Validation du corps de la requête
-    const bodyValidation = await validateRequestBody(request, utilisateurUpdateWithPasswordSchema)
+    const bodyValidation = await validateRequestBody(request, profileUpdateSchema)
     if (bodyValidation.success === false) {
       return bodyValidation.response
     }
 
-    const { motDePasse, ...rest } = bodyValidation.data as any
-    const data: any = { ...rest }
-    
-    // Si changement de mot de passe, vérifier l'ancien
-    if (motDePasse) {
-      const { currentPassword } = bodyValidation.data as any
-      
-      if (!currentPassword) {
-        return apiError('Le mot de passe actuel est requis', 400)
-      }
+    const { motDePasse, currentPassword, ...profileFields } = bodyValidation.data
+    const data: any = {}
 
-      // Récupérer l'utilisateur pour vérifier le mot de passe
+    // Copier uniquement les champs définis (pas undefined)
+    if (profileFields.nom          !== undefined) data.nom          = profileFields.nom
+    if (profileFields.email        !== undefined) data.email        = profileFields.email
+    if (profileFields.bio          !== undefined) data.bio          = profileFields.bio
+    if (profileFields.photo_profil !== undefined) data.photo_profil = profileFields.photo_profil
+
+    // Mot de passe — vérifier l'ancien avant de hasher
+    if (motDePasse) {
+      if (!currentPassword) {
+        return apiError('Mot de passe actuel requis', 400)
+      }
+      
       const user = await prisma.utilisateur.findUnique({
         where: { id_utilisateur: paramsValidation.data.id }
       })
-
+      
       if (!user) {
         return apiError('Utilisateur non trouvé', 404)
       }
-
-      // Vérifier le mot de passe actuel
+      
       const { verifyPassword } = await import('@/lib/password')
       const isValid = await verifyPassword(currentPassword, user.mot_de_passe)
       
       if (!isValid) {
         return apiError('Mot de passe actuel incorrect', 401)
       }
-
-      // Hash du nouveau mot de passe
+      
       data.mot_de_passe = await hashPassword(motDePasse)
+    }
+
+    if (Object.keys(data).length === 0) {
+      return apiError('Aucun champ à mettre à jour', 400)
     }
 
     const utilisateur = await prisma.utilisateur.update({

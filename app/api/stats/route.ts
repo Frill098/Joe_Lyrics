@@ -38,14 +38,18 @@ export async function GET(request: NextRequest) {
         totalChansons,
         totalUtilisateurs,
         totalEcoutes,
-        totalCommentaires
+        totalCommentaires,
+        totalSingles,
+        totalAlbumTracks
       ] = await Promise.all([
         prisma.artiste.count(),
         prisma.album.count(),
         prisma.chanson.count(),
         prisma.utilisateur.count(),
         prisma.ecoute.count(),
-        prisma.commentaire.count()
+        prisma.commentaire.count(),
+        prisma.chanson.count({ where: { est_single: true } }),
+        prisma.chanson.count({ where: { est_single: false } }),
       ])
 
       // Top 10 chansons les plus écoutées
@@ -91,7 +95,11 @@ export async function GET(request: NextRequest) {
           commentaires: totalCommentaires
         },
         topChansons,
-        topArtistes
+        topArtistes,
+        catalogue: {
+          singles: totalSingles,
+          albumTracks: totalAlbumTracks
+        }
       })
     }
 

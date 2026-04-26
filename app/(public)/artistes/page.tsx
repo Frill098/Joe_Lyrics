@@ -121,12 +121,11 @@ export default function ArtistesPage() {
               <ArtisteCard 
                 key={artiste.id_artiste} 
                 artiste={{
+                  id_artiste: artiste.id_artiste,
                   slug: artiste.slug,
                   nom: artiste.nom,
                   bio: artiste.biographie,
-                  photo: artiste.photo,
-                  genres: artiste.genres,
-                  estBeninois: artiste.estBeninois
+                  photo: artiste.photo
                 }} 
               />
             ))}

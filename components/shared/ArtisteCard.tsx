@@ -1,72 +1,101 @@
+'use client'
 import Link from 'next/link'
 import { Card, CardContent } from '@/components/ui/Card'
-import { Mic2, Star } from 'lucide-react'
+import ImageWithFallback from '@/components/shared/ImageWithFallback'
 
 interface ArtisteCardProps {
   artiste: {
+    id_artiste: number
     slug: string
     nom: string
-    bio?: string | null
     photo?: string | null
-    genres?: string[]
-    estBeninois?: boolean
+    bio?: string | null
   }
+  variant?: 'default' | 'compact' | 'large'
 }
 
-export default function ArtisteCard({ artiste }: ArtisteCardProps) {
-  return (
-    <Link href={`/artistes/${artiste.slug}`}>
-      <Card className="group hover:scale-[1.02] cursor-pointer theme-card">
-        <div className="aspect-square relative overflow-hidden"
-             style={{ background: 'linear-gradient(135deg, var(--bg-surface), var(--bg-surface-2))' }}>
-          {artiste.photo ? (
-            <img
+export default function ArtisteCard({ artiste, variant = 'default' }: ArtisteCardProps) {
+  if (variant === 'compact') {
+    return (
+      <Link href={`/artistes/${artiste.slug}`}>
+        <div className="flex items-center gap-3 p-3 rounded-xl theme-hover transition-colors cursor-pointer group">
+          <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
+            <ImageWithFallback
               src={artiste.photo}
               alt={artiste.nom}
-              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              type="artiste"
+              className="w-full h-full object-cover"
+              iconSize={20}
             />
-          ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center gap-3">
-              <div className="w-16 h-16 rounded-full flex items-center justify-center"
-                   style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-                <Mic2 size={28} className="text-white" />
-              </div>
-              <Star size={14} style={{ color: '#F59E0B' }} />
-            </div>
-          )}
-          {/* Overlay au hover */}
-          <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-               style={{ background: 'linear-gradient(to top, rgba(13,148,136,0.15), transparent)' }} />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h4 className="font-semibold text-sm truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+              {artiste.nom}
+            </h4>
+            <p className="text-xs theme-text-muted truncate">Artiste</p>
+          </div>
         </div>
-        <CardContent>
-          <h3 className="font-semibold text-base theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
-              style={{ fontFamily: 'Montserrat' }}>
-            {artiste.nom}
-          </h3>
-          {artiste.bio && (
-            <p className="text-sm mt-2 line-clamp-2 theme-text-muted">
-              {artiste.bio}
-            </p>
-          )}
-          {(artiste.genres || artiste.estBeninois) && (
-            <div className="flex flex-wrap gap-2 mt-3">
-              {artiste.genres?.slice(0, 2).map((genre, index) => (
-                <span
-                  key={index}
-                  className="px-3 py-1 rounded-full text-xs font-medium"
-                  style={{ background: 'rgba(13,148,136,0.08)', color: 'var(--primary-text)' }}
-                >
-                  {genre}
-                </span>
-              ))}
-              {artiste.estBeninois && (
-                <span className="px-3 py-1 rounded-full text-xs font-medium text-white"
-                      style={{ background: 'linear-gradient(135deg, #F59E0B, #D97706)' }}>
-                  Béninois
-                </span>
+      </Link>
+    )
+  }
+
+  if (variant === 'large') {
+    return (
+      <Link href={`/artistes/${artiste.slug}`}>
+        <Card className="hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group theme-card">
+          <div className="aspect-square relative overflow-hidden">
+            <ImageWithFallback
+              src={artiste.photo}
+              alt={artiste.nom}
+              type="artiste"
+              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+              iconSize={64}
+            />
+          </div>
+          <CardContent className="p-4">
+            <h3 className="font-bold text-lg mb-1 truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
+                style={{ fontFamily: 'Montserrat' }}>
+              {artiste.nom}
+            </h3>
+            <p className="text-sm theme-text-muted">Artiste Gospel</p>
+            {artiste.bio && (
+              <p className="text-xs theme-text-faint mt-2 line-clamp-2">
+                {artiste.bio}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      </Link>
+    )
+  }
+
+  return (
+    <Link href={`/artistes/${artiste.slug}`}>
+      <Card className="group hover:scale-[1.02] cursor-pointer theme-card transition-all">
+        <CardContent className="p-4">
+          <div className="flex items-center gap-3">
+            <div className="w-16 h-16 rounded-full overflow-hidden flex-shrink-0">
+              <ImageWithFallback
+                src={artiste.photo}
+                alt={artiste.nom}
+                type="artiste"
+                className="w-full h-full object-cover"
+                iconSize={32}
+              />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-base truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
+                  style={{ fontFamily: 'Montserrat' }}>
+                {artiste.nom}
+              </h3>
+              <p className="text-sm theme-text-muted">Artiste Gospel</p>
+              {artiste.bio && (
+                <p className="text-xs theme-text-faint mt-1 line-clamp-1">
+                  {artiste.bio}
+                </p>
               )}
             </div>
-          )}
+          </div>
         </CardContent>
       </Card>
     </Link>
