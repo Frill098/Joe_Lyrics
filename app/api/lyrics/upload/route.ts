@@ -22,12 +22,49 @@ const lyricsUploadSchema = z.object({
 // Fonction pour extraire le texte d'un fichier DOCX
 async function extractTextFromDocx(file: File): Promise<string> {
   try {
+    console.log('Début extraction DOCX:', {
+      name: file.name,
+      size: file.size,
+      type: file.type
+    })
+    
+    // Vérifier que le fichier n'est pas vide
+    if (file.size === 0) {
+      throw new Error('Le fichier DOCX est vide')
+    }
+    
+    // Convertir en ArrayBuffer
+    console.log('Conversion en ArrayBuffer...')
     const arrayBuffer = await file.arrayBuffer()
+    console.log('ArrayBuffer créé, taille:', arrayBuffer.byteLength)
+    
+    // Vérifier que l'ArrayBuffer n'est pas vide
+    if (arrayBuffer.byteLength === 0) {
+      throw new Error('Le fichier DOCX ne contient pas de données')
+    }
+    
+    // Extraire le texte avec Mammoth
+    console.log('Extraction du texte avec Mammoth...')
     const result = await mammoth.extractRawText({ arrayBuffer })
+    console.log('Extraction réussie, longueur du texte:', result.value.length)
+    
+    // Vérifier que le texte extrait n'est pas vide
+    if (!result.value || result.value.trim().length === 0) {
+      throw new Error('Le fichier DOCX ne contient pas de texte')
+    }
+    
     return result.value
-  } catch (error) {
+  } catch (error: any) {
     console.error('Erreur extraction DOCX:', error)
-    throw new Error('Impossible d\'extraire le texte du fichier DOCX')
+    console.error('Type d\'erreur:', error.constructor.name)
+    console.error('Message:', error.message)
+    console.error('Stack:', error.stack)
+    
+    // Retourner un message d'erreur plus spécifique
+    if (error.message.includes('vide') || error.message.includes('données')) {
+      throw error
+    }
+    throw new Error(`Impossible d'extraire le texte du fichier DOCX: ${error.message}`)
   }
 }
 
@@ -83,7 +120,17 @@ export const POST = withAdmin(async (request: NextRequest) => {
 
     // Valider le fichier
     const isTextFile = file.type === 'text/plain' || file.name.endsWith('.txt') || file.name.endsWith('.lrc')
-    const isDocxFile = file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || file.name.endsWith('.docx')
+    const isDocxFile = file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || 
+                       file.type === 'application/octet-stream' && file.name.endsWith('.docx') ||
+                       file.name.endsWith('.docx')
+    
+    console.log('Validation fichier:', {
+      fileName: file.name,
+      fileType: file.type,
+      fileSize: file.size,
+      isTextFile,
+      isDocxFile
+    })
     
     if (!isTextFile && !isDocxFile) {
       return apiError('Le fichier doit être au format .txt, .lrc ou .docx', 400)
@@ -111,12 +158,24 @@ export const POST = withAdmin(async (request: NextRequest) => {
     // Lire le contenu du fichier
     let content: string
     
+    console.log('Type de fichier détecté:', {
+      isTextFile,
+      isDocxFile,
+      fileName: file.name,
+      fileType: file.type,
+      fileSize: file.size
+    })
+    
     if (isDocxFile) {
       // Extraire le texte du fichier DOCX
+      console.log('Extraction DOCX en cours...')
       content = await extractTextFromDocx(file)
+      console.log('Extraction DOCX terminée, longueur:', content.length)
     } else {
       // Lire le fichier texte normalement
+      console.log('Lecture fichier texte...')
       content = await file.text()
+      console.log('Lecture terminée, longueur:', content.length)
     }
 
     // Parser les lyrics
