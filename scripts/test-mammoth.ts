@@ -22,11 +22,11 @@ async function testMammoth() {
   
   try {
     // Test avec un ArrayBuffer vide (devrait échouer proprement)
-    const emptyBuffer = new ArrayBuffer(0)
-    console.log('\n🧪 Test avec ArrayBuffer vide...')
+    const emptyBuffer = Buffer.from(new ArrayBuffer(0))
+    console.log('\n🧪 Test avec Buffer vide...')
     
     try {
-      const result = await mammoth.extractRawText({ arrayBuffer: emptyBuffer })
+      const result = await mammoth.extractRawText({ buffer: emptyBuffer })
       console.log('❌ Devrait échouer avec un buffer vide')
     } catch (error: any) {
       console.log('✅ Erreur attendue:', error.message)
@@ -34,10 +34,10 @@ async function testMammoth() {
     
     // Test avec un buffer invalide
     console.log('\n🧪 Test avec buffer invalide...')
-    const invalidBuffer = new ArrayBuffer(100)
+    const invalidBuffer = Buffer.from(new ArrayBuffer(100))
     
     try {
-      const result = await mammoth.extractRawText({ arrayBuffer: invalidBuffer })
+      const result = await mammoth.extractRawText({ buffer: invalidBuffer })
       console.log('Résultat:', result.value)
       console.log('Messages:', result.messages)
     } catch (error: any) {
@@ -54,8 +54,8 @@ async function testMammoth() {
     const docxPath = path.join(__dirname, 'test.docx')
     if (fs.existsSync(docxPath)) {
       console.log('\n🧪 Test avec fichier réel:', docxPath)
-      const buffer = fs.readFileSync(docxPath)
-      const result = await mammoth.extractRawText({ arrayBuffer: buffer.buffer })
+      const fileBuffer = fs.readFileSync(docxPath)
+      const result = await mammoth.extractRawText({ buffer: fileBuffer })
       console.log('✅ Texte extrait:', result.value.substring(0, 200))
       console.log('✅ Longueur:', result.value.length)
     }

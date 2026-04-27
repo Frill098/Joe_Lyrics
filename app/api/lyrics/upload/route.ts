@@ -43,9 +43,15 @@ async function extractTextFromDocx(file: File): Promise<string> {
       throw new Error('Le fichier DOCX ne contient pas de données')
     }
     
+    // Convertir ArrayBuffer en Buffer pour Mammoth
+    // Mammoth attend un Buffer Node.js, pas un ArrayBuffer
+    console.log('Conversion en Buffer Node.js...')
+    const buffer = Buffer.from(arrayBuffer)
+    console.log('Buffer créé, taille:', buffer.length)
+    
     // Extraire le texte avec Mammoth
     console.log('Extraction du texte avec Mammoth...')
-    const result = await mammoth.extractRawText({ arrayBuffer })
+    const result = await mammoth.extractRawText({ buffer })
     console.log('Extraction réussie, longueur du texte:', result.value.length)
     
     // Vérifier que le texte extrait n'est pas vide
