@@ -120,13 +120,27 @@ export default function ChansonDetailClient({
 
   const lyrics = (() => {
     if (!chanson.lyrics_synchronises) return []
+    
+    // Les paroles sont stockées en JSON dans la DB
     try {
-      // Essai 1 : déjà en JSON (tableau sérialisé)
       const parsed = JSON.parse(chanson.lyrics_synchronises)
-      if (Array.isArray(parsed)) return parsed
-    } catch {}
-    // Essai 2 : format LRC/texte brut → parser
-    return parseLyrics(chanson.lyrics_synchronises).lines
+      if (Array.isArray(parsed)) {
+        // Vérifier que les objets ont la bonne structure
+        if (parsed.length > 0 && 'text' in parsed[0]) {
+          return parsed
+        }
+      }
+    } catch (e) {
+      console.error('Erreur parsing JSON lyrics:', e)
+    }
+    
+    // Fallback : parser comme texte brut
+    try {
+      return parseLyrics(chanson.lyrics_synchronises).lines
+    } catch (e) {
+      console.error('Erreur parsing lyrics:', e)
+      return []
+    }
   })()
 
   const hasLyrics = lyrics.length > 0

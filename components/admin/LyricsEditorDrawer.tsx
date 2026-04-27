@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { X, FileText, Upload, Save, Trash2, Eye, Loader2 } from 'lucide-react'
 import { useToast } from '@/lib/toast'
+import { parseLyrics } from '@/lib/lyrics-parser'
 
 interface LyricsEditorDrawerProps {
   chansonId: number
@@ -164,25 +165,35 @@ export default function LyricsEditorDrawer({ chansonId, onClose }: LyricsEditorD
           ) : (
             // Preview
             <div className="space-y-2">
-              {lyricsText.split('\n').map((line, i) => {
-                const match = line.match(/^\[(\d+:\d+\.\d+)\]\s*(.*)$/)
-                return (
-                  <div key={i} className="flex gap-3 items-baseline">
-                    {match ? (
-                      <>
-                        <span className="text-xs font-mono theme-text-accent w-16 flex-shrink-0">
-                          {match[1]}
+              {(() => {
+                try {
+                  // Parser les paroles pour l'aperçu
+                  const parsed = parseLyrics(lyricsText)
+                  return parsed.lines.map((line, i) => (
+                    <div key={i} className="flex gap-3 items-baseline">
+                      {line.timestamp !== -1 ? (
+                        <>
+                          <span className="text-xs font-mono theme-text-accent w-16 flex-shrink-0">
+                            {line.time}
+                          </span>
+                          <span className="theme-text">{line.text}</span>
+                        </>
+                      ) : (
+                        <span className={`theme-text-muted ${line.text === '' ? 'h-3 block' : ''}`}>
+                          {line.text || '\u00A0'}
                         </span>
-                        <span className="theme-text">{match[2]}</span>
-                      </>
-                    ) : (
-                      <span className={`theme-text-muted ${line === '' ? 'h-3 block' : ''}`}>
-                        {line || '\u00A0'}
-                      </span>
-                    )}
-                  </div>
-                )
-              })}
+                      )}
+                    </div>
+                  ))
+                } catch (e) {
+                  return (
+                    <div className="text-center theme-text-muted py-8">
+                      <p>Erreur lors du parsing des paroles</p>
+                      <p className="text-xs mt-2">Vérifiez le format</p>
+                    </div>
+                  )
+                }
+              })()}
             </div>
           )}
         </div>
