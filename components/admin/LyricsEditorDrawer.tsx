@@ -40,10 +40,49 @@ export default function LyricsEditorDrawer({ chansonId, onClose }: LyricsEditorD
   const handleUploadFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    const text = await file.text()
-    setLyricsText(text)
-    setMode('edit')
-    toast.success(`Fichier "${file.name}" chargé — vérifiez avant de sauvegarder`)
+
+    // Vérifier si c'est un fichier DOCX
+    const isDocx = file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || 
+                   file.name.endsWith('.docx')
+
+    if (isDocx) {
+      // Pour les DOCX, envoyer directement à l'API pour extraction
+      setSaving(true)
+      try {
+        const formData = new FormData()
+        formData.append('file', file)
+        formData.append('chanson_id', chansonId.toString())
+        formData.append('file_url', 'temp') // Placeholder
+        formData.append('file_path', 'temp') // Placeholder
+
+        const res = await fetch('/api/lyrics/upload', {
+          method: 'POST',
+          body: formData,
+        })
+
+        if (!res.ok) {
+          const error = await res.json()
+          throw new Error(error.error || 'Erreur lors de l\'extraction')
+        }
+
+        const data = await res.json()
+        
+        // Récupérer les paroles extraites et les afficher dans l'éditeur
+        await fetchLyrics()
+        setMode('preview')
+        toast.success(`Fichier DOCX "${file.name}" extrait et sauvegardé avec succès`)
+      } catch (error: any) {
+        toast.error(error.message || 'Erreur lors de l\'extraction du fichier DOCX')
+      } finally {
+        setSaving(false)
+      }
+    } else {
+      // Pour les fichiers texte, lire directement
+      const text = await file.text()
+      setLyricsText(text)
+      setMode('edit')
+      toast.success(`Fichier "${file.name}" chargé — vérifiez avant de sauvegarder`)
+    }
   }
 
   const handleSave = async () => {
