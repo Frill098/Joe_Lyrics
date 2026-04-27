@@ -73,12 +73,12 @@ export const POST = withAdmin(async (request: NextRequest) => {
     const formData = await request.formData()
     const file = formData.get('file') as File
     const chanson_id = formData.get('chanson_id') as string
-    const file_url = formData.get('file_url') as string
-    const file_path = formData.get('file_path') as string
+    const file_url = formData.get('file_url') as string | null
+    const file_path = formData.get('file_path') as string | null
 
     // Validation manuelle car FormData
-    if (!file || !chanson_id || !file_url || !file_path) {
-      return apiError('Fichier, chanson_id, file_url et file_path requis', 400)
+    if (!file || !chanson_id) {
+      return apiError('Fichier et chanson_id requis', 400)
     }
 
     // Valider le fichier
@@ -141,8 +141,8 @@ export const POST = withAdmin(async (request: NextRequest) => {
         preview: parsed.lines.slice(0, 5)
       },
       file: {
-        url: file_url,
-        path: file_path,
+        url: file_url || null,
+        path: file_path || null,
         name: file.name,
         size: file.size,
         type: file.type
@@ -150,6 +150,12 @@ export const POST = withAdmin(async (request: NextRequest) => {
     }, 'Lyrics uploadées avec succès')
   } catch (error: any) {
     console.error('Erreur upload lyrics:', error)
-    return apiError('Erreur lors de l\'upload des lyrics', 500)
+    console.error('Stack trace:', error.stack)
+    console.error('Error details:', {
+      message: error.message,
+      name: error.name,
+      cause: error.cause
+    })
+    return apiError(error.message || 'Erreur lors de l\'upload des lyrics', 500)
   }
 })

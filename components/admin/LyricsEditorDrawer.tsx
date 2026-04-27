@@ -52,8 +52,6 @@ export default function LyricsEditorDrawer({ chansonId, onClose }: LyricsEditorD
         const formData = new FormData()
         formData.append('file', file)
         formData.append('chanson_id', chansonId.toString())
-        formData.append('file_url', 'temp') // Placeholder
-        formData.append('file_path', 'temp') // Placeholder
 
         const res = await fetch('/api/lyrics/upload', {
           method: 'POST',
