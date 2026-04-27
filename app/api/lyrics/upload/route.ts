@@ -4,6 +4,7 @@ import { parseLyrics, lyricsToJSON } from '@/lib/lyrics-parser'
 import { withAdmin } from '@/lib/auth-middleware'
 import { apiSuccess, apiError } from '@/lib/api-response'
 import { z } from 'zod'
+import mammoth from 'mammoth'
 
 const lyricsUploadSchema = z.object({
   file: z.instanceof(File).refine(
@@ -17,6 +18,18 @@ const lyricsUploadSchema = z.object({
   file_url: z.string().url("URL du fichier invalide"),
   file_path: z.string().min(1, "Le chemin du fichier est requis"),
 })
+
+// Fonction pour extraire le texte d'un fichier DOCX
+async function extractTextFromDocx(file: File): Promise<string> {
+  try {
+    const arrayBuffer = await file.arrayBuffer()
+    const result = await mammoth.extractRawText({ arrayBuffer })
+    return result.value
+  } catch (error) {
+    console.error('Erreur extraction DOCX:', error)
+    throw new Error('Impossible d\'extraire le texte du fichier DOCX')
+  }
+}
 
 // POST /api/lyrics/upload - Upload et parser un fichier lyrics (ADMIN ONLY)
 export const POST = withAdmin(async (request: NextRequest) => {
@@ -69,8 +82,11 @@ export const POST = withAdmin(async (request: NextRequest) => {
     }
 
     // Valider le fichier
-    if (file.type !== 'text/plain' && !file.name.endsWith('.txt')) {
-      return apiError('Le fichier doit être au format .txt', 400)
+    const isTextFile = file.type === 'text/plain' || file.name.endsWith('.txt') || file.name.endsWith('.lrc')
+    const isDocxFile = file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || file.name.endsWith('.docx')
+    
+    if (!isTextFile && !isDocxFile) {
+      return apiError('Le fichier doit être au format .txt, .lrc ou .docx', 400)
     }
 
     if (file.size > 1024 * 1024) {
@@ -93,7 +109,15 @@ export const POST = withAdmin(async (request: NextRequest) => {
     }
 
     // Lire le contenu du fichier
-    const content = await file.text()
+    let content: string
+    
+    if (isDocxFile) {
+      // Extraire le texte du fichier DOCX
+      content = await extractTextFromDocx(file)
+    } else {
+      // Lire le fichier texte normalement
+      content = await file.text()
+    }
 
     // Parser les lyrics
     const parsed = parseLyrics(content)
