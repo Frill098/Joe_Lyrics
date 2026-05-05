@@ -32,14 +32,15 @@ export default function BibliothequePage() {
   const fetchAll = async () => {
     setLoading(true)
     const uid = session?.user?.id
-    const [fCRes, fARes] = await Promise.all([
+    const [pRes, fCRes, fARes] = await Promise.all([
+      fetch('/api/playlists'),
       fetch(`/api/favoris?utilisateur_id=${uid}&type_cible=chanson`),
       fetch(`/api/favoris?utilisateur_id=${uid}&type_cible=artiste`),
     ])
-    const [fCData, fAData] = await Promise.all([
-      fCRes.json(), fARes.json()
+    const [pData, fCData, fAData] = await Promise.all([
+      pRes.json(), fCRes.json(), fARes.json()
     ])
-    setPlaylists([]) // TODO: Implement playlists API
+    setPlaylists(pData.data || [])
     setFavChansons(fCData.data || [])
     setFavArtistes(fAData.data || [])
     setLoading(false)
@@ -126,11 +127,24 @@ export default function BibliothequePage() {
 
         {/* ── PLAYLISTS ── */}
         {activeTab === 'playlists' && (
-          <EmptyState
-            icon={<ListMusic size={64} className="mx-auto mb-4 theme-text-muted" />}
-            title="Aucune playlist"
-            description="Les playlists seront bientôt disponibles"
-          />
+          <>
+            {loading ? (
+              <PlaylistSkeleton />
+            ) : playlists.length === 0 ? (
+              <EmptyState
+                icon={<ListMusic size={64} className="mx-auto mb-4 theme-text-muted" />}
+                title="Aucune playlist"
+                description="Créez votre première playlist pour organiser vos chansons préférées"
+                action={{ label: 'Créer une playlist', href: '/playlists' }}
+              />
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                {playlists.map(playlist => (
+                  <PlaylistCard key={playlist.id_playlist} playlist={playlist} />
+                ))}
+              </div>
+            )}
+          </>
         )}
 
         {/* ── TITRES AIMÉS ── */}
@@ -344,5 +358,77 @@ function ArtistSkeleton() {
         </div>
       ))}
     </div>
+  )
+}
+
+function PlaylistSkeleton() {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      {[...Array(4)].map((_, i) => (
+        <div key={i} className="theme-card p-4 rounded-xl animate-pulse">
+          <div className="w-full aspect-square bg-[var(--bg-surface)] rounded-lg mb-3" />
+          <div className="h-4 bg-[var(--bg-surface)] rounded mb-2 w-3/4" />
+          <div className="h-3 bg-[var(--bg-surface)] rounded w-1/2" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function PlaylistCard({ playlist }: { playlist: any }) {
+  const router = useRouter()
+  
+  // Récupérer les 4 premières images de chansons
+  const images = playlist.chansons
+    ?.slice(0, 4)
+    .map((pc: any) => pc.chanson?.image_url || pc.chanson?.album?.couverture)
+    .filter(Boolean) || []
+
+  const nbChansons = playlist._count?.chansons || 0
+
+  return (
+    <Link href={`/playlists/${playlist.id_playlist}`}>
+      <div className="theme-card p-4 rounded-xl hover:scale-[1.02] transition-transform cursor-pointer group">
+        {/* Grille d'images ou icône */}
+        <div className="w-full aspect-square rounded-lg overflow-hidden mb-3 relative"
+             style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+          {images.length === 0 ? (
+            <ListMusic size={48} className="text-white absolute inset-0 m-auto" />
+          ) : images.length === 1 ? (
+            <img src={images[0]} className="w-full h-full object-cover" alt="" />
+          ) : (
+            <div className="grid grid-cols-2 gap-0.5 w-full h-full">
+              {images.slice(0, 4).map((img: string, i: number) => (
+                <div key={i} className="relative bg-[var(--bg-surface)]">
+                  <img src={img} className="w-full h-full object-cover" alt="" />
+                </div>
+              ))}
+            </div>
+          )}
+          
+          {/* Badge public/privé */}
+          <div className="absolute top-2 right-2 px-2 py-1 rounded-full bg-black/50 backdrop-blur-sm">
+            {playlist.est_publique ? (
+              <Globe size={12} className="text-white" />
+            ) : (
+              <Lock size={12} className="text-white" />
+            )}
+          </div>
+        </div>
+
+        {/* Infos */}
+        <h3 className="font-bold text-sm theme-text truncate group-hover:text-[var(--primary-text)] transition">
+          {playlist.nom}
+        </h3>
+        <p className="text-xs theme-text-muted mt-1">
+          {nbChansons} {nbChansons > 1 ? 'chansons' : 'chanson'}
+        </p>
+        {playlist.description && (
+          <p className="text-xs theme-text-faint mt-1 line-clamp-2">
+            {playlist.description}
+          </p>
+        )}
+      </div>
+    </Link>
   )
 }
