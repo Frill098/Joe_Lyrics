@@ -13,8 +13,72 @@ import ThemeToggle from '@/components/ui/ThemeToggle'
 import GlobalMusicBar from '@/components/player/GlobalMusicBar'
 
 export const metadata: Metadata = {
-  title: 'JoeLyrics - Paroles Gospel Béninois',
-  description: 'Au commencement était la Parole - Plateforme dédiée aux paroles des chants gospel béninois',
+  metadataBase: new URL(process.env.NEXTAUTH_URL || 'http://localhost:3000'),
+  title: {
+    default: 'JoeLyrics - Paroles Gospel Béninois',
+    template: '%s | JoeLyrics'
+  },
+  description: 'Au commencement était la Parole - Plateforme dédiée aux paroles des chants gospel béninois. Découvrez les paroles synchronisées, les artistes, albums et actualités gospel du Bénin.',
+  keywords: [
+    'gospel',
+    'bénin',
+    'paroles',
+    'lyrics',
+    'musique',
+    'chants',
+    'chrétien',
+    'fon',
+    'artistes',
+    'albums',
+    'JoeLyrics'
+  ],
+  authors: [{ name: 'JoeLyrics' }],
+  creator: 'JoeLyrics',
+  publisher: 'JoeLyrics',
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'fr_FR',
+    url: '/',
+    siteName: 'JoeLyrics',
+    title: 'JoeLyrics - Paroles Gospel Béninois',
+    description: 'Au commencement était la Parole - Plateforme dédiée aux paroles des chants gospel béninois',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'JoeLyrics - Paroles Gospel Béninois',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'JoeLyrics - Paroles Gospel Béninois',
+    description: 'Au commencement était la Parole - Plateforme dédiée aux paroles des chants gospel béninois',
+    images: ['/og-image.png'],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
+  verification: {
+    // Ajouter les codes de vérification ici
+    // google: 'google-site-verification-code',
+    // yandex: 'yandex-verification-code',
+    // bing: 'bing-verification-code',
+  },
 }
 
 export default function RootLayout({

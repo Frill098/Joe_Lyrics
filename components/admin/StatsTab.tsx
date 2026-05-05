@@ -20,6 +20,16 @@ interface GlobalStats {
     ecoutes: number
     commentaires: number
   }
+  metriquesAvancees?: {
+    utilisateursActifs30j: number
+    inscriptionsRecentes30j: number
+    chansonsAvecLyrics: number
+    ratioLyrics: number
+    ecoutesParJour: Array<{
+      date: string
+      count: number
+    }>
+  }
   topChansons: Array<{
     id_chanson: number
     titre: string
@@ -114,6 +124,12 @@ export default function StatsTab() {
     abonnes: a._count.abonnements
   }))
 
+  // Formater les données d'écoutes par jour
+  const ecoutesParJourData = stats.metriquesAvancees?.ecoutesParJour.map(e => ({
+    date: new Date(e.date).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }),
+    ecoutes: e.count
+  })) || []
+
   return (
     <div>
       <div className="flex items-center justify-between mb-8">
@@ -165,6 +181,162 @@ export default function StatsTab() {
           color="pink"
         />
       </div>
+
+      {/* Advanced Metrics Cards */}
+      {stats.metriquesAvancees && (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          {/* Utilisateurs actifs */}
+          <div className="theme-card p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div 
+                className="w-12 h-12 rounded-lg flex items-center justify-center"
+                style={{ 
+                  backgroundColor: 'rgba(34, 197, 94, 0.15)',
+                  border: '1px solid #22C55E40'
+                }}
+              >
+                <Users size={24} style={{ color: '#22C55E' }} />
+              </div>
+              <div>
+                <p className="text-sm theme-text-muted">Utilisateurs actifs</p>
+                <p className="text-xs theme-text-faint">30 derniers jours</p>
+              </div>
+            </div>
+            <p className="text-3xl font-bold theme-text mb-2">
+              {stats.metriquesAvancees.utilisateursActifs30j.toLocaleString()}
+            </p>
+            <div className="flex items-center gap-2 text-sm">
+              <span className="theme-text-muted">sur</span>
+              <span className="font-semibold theme-text">{stats.totaux.utilisateurs}</span>
+              <span className="theme-text-muted">utilisateurs</span>
+            </div>
+            <div className="mt-3 text-xs theme-text-accent">
+              {stats.totaux.utilisateurs > 0 
+                ? `${Math.round((stats.metriquesAvancees.utilisateursActifs30j / stats.totaux.utilisateurs) * 100)}% d'engagement`
+                : '0% d\'engagement'
+              }
+            </div>
+          </div>
+
+          {/* Inscriptions récentes */}
+          <div className="theme-card p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div 
+                className="w-12 h-12 rounded-lg flex items-center justify-center"
+                style={{ 
+                  backgroundColor: 'rgba(59, 130, 246, 0.15)',
+                  border: '1px solid #3B82F640'
+                }}
+              >
+                <Calendar size={24} style={{ color: '#3B82F6' }} />
+              </div>
+              <div>
+                <p className="text-sm theme-text-muted">Inscriptions récentes</p>
+                <p className="text-xs theme-text-faint">30 derniers jours</p>
+              </div>
+            </div>
+            <p className="text-3xl font-bold theme-text mb-2">
+              {stats.metriquesAvancees.inscriptionsRecentes30j.toLocaleString()}
+            </p>
+            <div className="flex items-center gap-2 text-sm">
+              <span className="theme-text-muted">nouveaux membres</span>
+            </div>
+            <div className="mt-3 text-xs theme-text-accent">
+              {stats.metriquesAvancees.inscriptionsRecentes30j > 0 
+                ? `+${stats.metriquesAvancees.inscriptionsRecentes30j} ce mois`
+                : 'Aucune inscription ce mois'
+              }
+            </div>
+          </div>
+
+          {/* Chansons avec lyrics */}
+          <div className="theme-card p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div 
+                className="w-12 h-12 rounded-lg flex items-center justify-center"
+                style={{ 
+                  backgroundColor: 'rgba(168, 85, 247, 0.15)',
+                  border: '1px solid #A855F740'
+                }}
+              >
+                <Music size={24} style={{ color: '#A855F7' }} />
+              </div>
+              <div>
+                <p className="text-sm theme-text-muted">Chansons avec lyrics</p>
+                <p className="text-xs theme-text-faint">Paroles synchronisées</p>
+              </div>
+            </div>
+            <p className="text-3xl font-bold theme-text mb-2">
+              {stats.metriquesAvancees.chansonsAvecLyrics.toLocaleString()}
+            </p>
+            <div className="flex items-center gap-2 text-sm mb-3">
+              <span className="theme-text-muted">sur</span>
+              <span className="font-semibold theme-text">{stats.totaux.chansons}</span>
+              <span className="theme-text-muted">chansons</span>
+            </div>
+            {/* Barre de progression */}
+            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5 mb-2">
+              <div 
+                className="h-2.5 rounded-full transition-all duration-500"
+                style={{ 
+                  width: `${stats.metriquesAvancees.ratioLyrics}%`,
+                  background: 'linear-gradient(90deg, #A855F7, #EC4899)'
+                }}
+              />
+            </div>
+            <div className="text-xs theme-text-accent text-right">
+              {stats.metriquesAvancees.ratioLyrics}% complété
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Écoutes par jour (7 derniers jours) */}
+      {stats.metriquesAvancees && ecoutesParJourData.length > 0 && (
+        <div className="theme-card p-6 mb-8">
+          <h3 className="text-lg font-bold theme-text mb-4 flex items-center gap-2">
+            <TrendingUp size={20} className="theme-text-accent" />
+            Écoutes par jour (7 derniers jours)
+          </h3>
+          <ResponsiveContainer width="100%" height={300}>
+            <LineChart data={ecoutesParJourData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
+              <XAxis 
+                dataKey="date" 
+                stroke="var(--text-muted)"
+                style={{ fontSize: '12px' }}
+              />
+              <YAxis 
+                stroke="var(--text-muted)"
+                style={{ fontSize: '12px' }}
+              />
+              <Tooltip 
+                contentStyle={{ 
+                  backgroundColor: 'var(--bg-card)',
+                  border: '1px solid var(--border-strong)',
+                  borderRadius: '8px'
+                }}
+                formatter={(value: any) => [`${value} écoutes`, 'Écoutes']}
+              />
+              <Line 
+                type="monotone" 
+                dataKey="ecoutes" 
+                stroke="#40E0D0" 
+                strokeWidth={3}
+                dot={{ fill: '#40E0D0', r: 5 }}
+                activeDot={{ r: 7 }}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+          <div className="mt-4 text-center">
+            <p className="text-sm theme-text-muted">
+              Total sur 7 jours : <span className="font-bold theme-text">
+                {ecoutesParJourData.reduce((sum, d) => sum + d.ecoutes, 0).toLocaleString()}
+              </span> écoutes
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">

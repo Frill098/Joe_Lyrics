@@ -4,6 +4,10 @@ import { withAdmin } from '@/lib/auth-middleware'
 import { evenementSchema, evenementQuerySchema } from '@/lib/validations'
 import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { logModification } from '@/lib/audit-log'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+import { notifyNewEvent } from '@/lib/notifications'
 
 // GET /api/evenements - Liste tous les événements (PUBLIC)
 export async function GET(request: NextRequest) {
@@ -53,6 +57,8 @@ export async function GET(request: NextRequest) {
 // POST /api/evenements - Créer un nouvel événement (ADMIN ONLY)
 export const POST = withAdmin(async (request: NextRequest) => {
   try {
+    const session = await getServerSession(authOptions)
+    
     // Validation avec Zod
     const validation = await validateRequestBody(request, evenementSchema)
     if (validation.success === false) {
@@ -78,6 +84,33 @@ export const POST = withAdmin(async (request: NextRequest) => {
         artistes: true
       }
     })
+
+    // Journaliser la création
+    if (session?.user?.id) {
+      await logModification({
+        userId: parseInt(session.user.id),
+        action: 'CREATE',
+        entite: 'evenement',
+        idEntite: evenement.id_evenement,
+        nomEntite: evenement.titre,
+        details: {
+          date_evenement: evenement.date_evenement,
+          lieu: evenement.lieu,
+          artistes: evenement.artistes.map(a => a.nom).join(', ')
+        }
+      })
+    }
+
+    // Notifier les abonnés des artistes participants
+    if (artiste_ids && artiste_ids.length > 0) {
+      await notifyNewEvent({
+        artisteIds: artiste_ids,
+        eventTitre: evenement.titre,
+        eventId: evenement.id_evenement,
+        eventDate: evenement.date_evenement,
+        eventLieu: evenement.lieu
+      })
+    }
 
     return apiSuccess(evenement, 'Événement créé avec succès', 201)
   } catch (error: any) {

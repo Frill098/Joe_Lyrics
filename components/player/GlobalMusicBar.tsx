@@ -2,10 +2,14 @@
 import ReactPlayer from 'react-player/youtube'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX,
-         Shuffle, Repeat, Repeat1, ListMusic, X, Music2 } from 'lucide-react'
+         Shuffle, Repeat, Repeat1, ListMusic, X, Music2, Heart, ListPlus } from 'lucide-react'
 import Link from 'next/link'
 import { useState, useEffect } from 'react'
+import { useSession } from 'next-auth/react'
+import { useRouter } from 'next/navigation'
+import { useToast } from '@/lib/toast'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
+import AddToPlaylistModal from '@/components/modals/AddToPlaylistModal'
 
 export default function GlobalMusicBar() {
   const {
@@ -16,13 +20,81 @@ export default function GlobalMusicBar() {
     onProgress, onDuration, onEnded, playerRef
   } = useMusicPlayer()
 
+  const { data: session } = useSession()
+  const router = useRouter()
+  const toast = useToast()
   const [showQueue, setShowQueue] = useState(false)
   const [isVisible, setIsVisible] = useState(true)
+  const [isFavorite, setIsFavorite] = useState(false)
+  const [loadingFavorite, setLoadingFavorite] = useState(false)
+  const [showPlaylistModal, setShowPlaylistModal] = useState(false)
 
   // Quand une nouvelle piste démarre, ré-afficher automatiquement
   useEffect(() => {
     if (currentTrack) setIsVisible(true)
   }, [currentTrack?.id])
+
+  // Vérifier si la piste courante est en favori
+  useEffect(() => {
+    if (!currentTrack || !session) {
+      setIsFavorite(false)
+      return
+    }
+
+    const checkFavorite = async () => {
+      try {
+        const response = await fetch('/api/favoris')
+        if (!response.ok) return
+        
+        const data = await response.json()
+        const favoris = data.data || []
+        const isFav = favoris.some((f: any) => 
+          f.type_cible === 'chanson' && f.id_cible === currentTrack.id
+        )
+        setIsFavorite(isFav)
+      } catch (error) {
+        console.error('Erreur vérification favori:', error)
+      }
+    }
+
+    checkFavorite()
+  }, [currentTrack?.id, session])
+
+  const toggleFavorite = async () => {
+    if (!session) {
+      toast.info('Connectez-vous pour ajouter des favoris')
+      router.push('/auth/login')
+      return
+    }
+
+    if (!currentTrack) return
+
+    setLoadingFavorite(true)
+
+    try {
+      const method = isFavorite ? 'DELETE' : 'POST'
+      const response = await fetch('/api/favoris', {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type_favori: 'chanson',
+          id_element: currentTrack.id
+        })
+      })
+
+      if (!response.ok) {
+        throw new Error('Erreur')
+      }
+
+      setIsFavorite(!isFavorite)
+      toast.success(isFavorite ? 'Retiré des favoris' : 'Ajouté aux favoris')
+    } catch (error) {
+      console.error('Erreur toggle favori:', error)
+      toast.error('Erreur lors de la mise à jour')
+    } finally {
+      setLoadingFavorite(false)
+    }
+  }
 
   if (!currentTrack) return null
 
@@ -126,6 +198,40 @@ export default function GlobalMusicBar() {
                 </div>
               </Link>
 
+              {/* Bouton Favoris */}
+              <button
+                onClick={toggleFavorite}
+                disabled={loadingFavorite}
+                className={`p-2 rounded-full transition-all flex-shrink-0 disabled:opacity-50 ${
+                  isFavorite 
+                    ? 'text-red-500 hover:text-red-600' 
+                    : 'theme-text-muted hover:text-red-500'
+                }`}
+                title={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+              >
+                <Heart 
+                  size={18} 
+                  fill={isFavorite ? 'currentColor' : 'none'}
+                  className="transition-all"
+                />
+              </button>
+
+              {/* Bouton Playlist */}
+              <button
+                onClick={() => {
+                  if (!session) {
+                    toast.info('Connectez-vous pour gérer vos playlists')
+                    router.push('/auth/login')
+                    return
+                  }
+                  setShowPlaylistModal(true)
+                }}
+                className="p-2 rounded-full transition-all flex-shrink-0 theme-text-muted hover:text-teal-500"
+                title="Ajouter à une playlist"
+              >
+                <ListPlus size={18} />
+              </button>
+
               {/* Contrôles centraux */}
               <div className="flex items-center gap-1 flex-shrink-0">
                 <button
@@ -210,6 +316,16 @@ export default function GlobalMusicBar() {
             </div>
           )}
         </div>
+      )}
+
+      {/* Modal Playlist */}
+      {currentTrack && (
+        <AddToPlaylistModal
+          isOpen={showPlaylistModal}
+          onClose={() => setShowPlaylistModal(false)}
+          chansonId={currentTrack.id}
+          chansonTitre={currentTrack.titre}
+        />
       )}
 
       {/* Mini bouton rouvrir */}

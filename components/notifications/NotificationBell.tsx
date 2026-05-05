@@ -1,0 +1,285 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { useSession } from 'next-auth/react'
+import { Bell, Check, Trash2, X } from 'lucide-react'
+import Link from 'next/link'
+
+interface Notification {
+  id_notification: number
+  type: string
+  titre: string
+  message: string
+  lien: string | null
+  lu: boolean
+  date_creation: string
+}
+
+export default function NotificationBell() {
+  const { data: session } = useSession()
+  const [notifications, setNotifications] = useState<Notification[]>([])
+  const [countNonLues, setCountNonLues] = useState(0)
+  const [isOpen, setIsOpen] = useState(false)
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (session?.user) {
+      fetchNotifications()
+      // Rafraîchir toutes les 30 secondes
+      const interval = setInterval(fetchNotifications, 30000)
+      return () => clearInterval(interval)
+    }
+  }, [session])
+
+  const fetchNotifications = async () => {
+    try {
+      const response = await fetch('/api/notifications?limit=10')
+      if (response.ok) {
+        const data = await response.json()
+        setNotifications(data.data.notifications || [])
+        setCountNonLues(data.data.count_non_lues || 0)
+      }
+    } catch (error) {
+      console.error('Erreur lors du chargement des notifications:', error)
+    }
+  }
+
+  const markAsRead = async (ids: number[]) => {
+    try {
+      const response = await fetch('/api/notifications', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids })
+      })
+
+      if (response.ok) {
+        fetchNotifications()
+      }
+    } catch (error) {
+      console.error('Erreur lors du marquage comme lu:', error)
+    }
+  }
+
+  const markAllAsRead = async () => {
+    setLoading(true)
+    try {
+      const response = await fetch('/api/notifications', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tout_marquer: true })
+      })
+
+      if (response.ok) {
+        fetchNotifications()
+      }
+    } catch (error) {
+      console.error('Erreur lors du marquage de toutes les notifications:', error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const deleteNotification = async (id: number) => {
+    try {
+      const response = await fetch('/api/notifications', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids: [id] })
+      })
+
+      if (response.ok) {
+        fetchNotifications()
+      }
+    } catch (error) {
+      console.error('Erreur lors de la suppression:', error)
+    }
+  }
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString)
+    const now = new Date()
+    const diffMs = now.getTime() - date.getTime()
+    const diffMins = Math.floor(diffMs / 60000)
+    const diffHours = Math.floor(diffMs / 3600000)
+    const diffDays = Math.floor(diffMs / 86400000)
+
+    if (diffMins < 1) return 'À l\'instant'
+    if (diffMins < 60) return `Il y a ${diffMins} min`
+    if (diffHours < 24) return `Il y a ${diffHours}h`
+    if (diffDays < 7) return `Il y a ${diffDays}j`
+    
+    return date.toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: 'short'
+    })
+  }
+
+  const getNotificationIcon = (type: string) => {
+    switch (type) {
+      case 'NOUVEL_ALBUM':
+        return '💿'
+      case 'NOUVELLE_CHANSON':
+        return '🎵'
+      case 'NOUVEL_EVENEMENT':
+        return '📅'
+      case 'NOUVEAU_COMMENTAIRE':
+        return '💬'
+      default:
+        return '🔔'
+    }
+  }
+
+  if (!session?.user) {
+    return null
+  }
+
+  return (
+    <div className="relative">
+      {/* Bouton cloche */}
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="relative p-2 rounded-lg theme-text hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+      >
+        <Bell className="w-6 h-6" />
+        {countNonLues > 0 && (
+          <span className="absolute top-0 right-0 bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+            {countNonLues > 9 ? '9+' : countNonLues}
+          </span>
+        )}
+      </button>
+
+      {/* Dropdown */}
+      {isOpen && (
+        <>
+          {/* Overlay pour fermer */}
+          <div
+            className="fixed inset-0 z-40"
+            onClick={() => setIsOpen(false)}
+          />
+
+          {/* Panel notifications */}
+          <div className="absolute right-0 mt-2 w-96 max-h-[600px] theme-card rounded-lg shadow-xl z-50 overflow-hidden">
+            {/* Header */}
+            <div className="p-4 border-b theme-divider flex items-center justify-between">
+              <h3 className="font-bold theme-text">Notifications</h3>
+              <div className="flex items-center gap-2">
+                {countNonLues > 0 && (
+                  <button
+                    onClick={markAllAsRead}
+                    disabled={loading}
+                    className="text-sm text-teal-600 hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300 transition"
+                  >
+                    <Check className="w-4 h-4" />
+                  </button>
+                )}
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="theme-text-muted hover:theme-text transition"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Liste des notifications */}
+            <div className="max-h-[500px] overflow-y-auto">
+              {notifications.length === 0 ? (
+                <div className="p-8 text-center">
+                  <Bell className="w-12 h-12 mx-auto mb-3 theme-text-muted" />
+                  <p className="theme-text-muted">Aucune notification</p>
+                </div>
+              ) : (
+                notifications.map((notif) => (
+                  <div
+                    key={notif.id_notification}
+                    className={`p-4 border-b theme-divider hover:bg-gray-50 dark:hover:bg-gray-800/50 transition ${
+                      !notif.lu ? 'bg-teal-50/50 dark:bg-teal-900/10' : ''
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      {/* Icône */}
+                      <div className="text-2xl flex-shrink-0">
+                        {getNotificationIcon(notif.type)}
+                      </div>
+
+                      {/* Contenu */}
+                      <div className="flex-1 min-w-0">
+                        {notif.lien ? (
+                          <Link
+                            href={notif.lien}
+                            onClick={() => {
+                              if (!notif.lu) {
+                                markAsRead([notif.id_notification])
+                              }
+                              setIsOpen(false)
+                            }}
+                            className="block"
+                          >
+                            <h4 className="font-semibold theme-text text-sm mb-1 hover:text-teal-600 dark:hover:text-teal-400 transition">
+                              {notif.titre}
+                            </h4>
+                            <p className="text-sm theme-text-muted line-clamp-2">
+                              {notif.message}
+                            </p>
+                            <p className="text-xs theme-text-muted mt-1">
+                              {formatDate(notif.date_creation)}
+                            </p>
+                          </Link>
+                        ) : (
+                          <>
+                            <h4 className="font-semibold theme-text text-sm mb-1">
+                              {notif.titre}
+                            </h4>
+                            <p className="text-sm theme-text-muted line-clamp-2">
+                              {notif.message}
+                            </p>
+                            <p className="text-xs theme-text-muted mt-1">
+                              {formatDate(notif.date_creation)}
+                            </p>
+                          </>
+                        )}
+                      </div>
+
+                      {/* Actions */}
+                      <div className="flex items-center gap-1 flex-shrink-0">
+                        {!notif.lu && (
+                          <button
+                            onClick={() => markAsRead([notif.id_notification])}
+                            className="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+                            title="Marquer comme lu"
+                          >
+                            <Check className="w-4 h-4 theme-text-muted" />
+                          </button>
+                        )}
+                        <button
+                          onClick={() => deleteNotification(notif.id_notification)}
+                          className="p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+                          title="Supprimer"
+                        >
+                          <Trash2 className="w-4 h-4 theme-text-muted" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+
+            {/* Footer */}
+            {notifications.length > 0 && (
+              <div className="p-3 border-t theme-divider text-center">
+                <Link
+                  href="/notifications"
+                  onClick={() => setIsOpen(false)}
+                  className="text-sm text-teal-600 hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300 transition font-medium"
+                >
+                  Voir toutes les notifications
+                </Link>
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  )
+}

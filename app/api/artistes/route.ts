@@ -4,6 +4,7 @@ import { withAdmin } from '@/lib/auth-middleware'
 import { artisteSchema, artisteQuerySchema } from '@/lib/validations'
 import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { logModification } from '@/lib/audit-log'
 
 // GET /api/artistes - Liste tous les artistes (PUBLIC)
 export async function GET(request: NextRequest) {
@@ -50,23 +51,40 @@ export async function GET(request: NextRequest) {
 }
 
 // POST /api/artistes - Créer un nouvel artiste (ADMIN ONLY)
-export const POST = withAdmin(async (request: NextRequest) => {
+export const POST = withAdmin(async (request: NextRequest, session: any) => {
   try {
-    // Validation avec Zod
-    const validation = await validateRequestBody(request, artisteSchema);
-    if (validation.success === false) {
-      return validation.response;
-    }
+    const body = await request.json()
+    const { nom, slug, photo, bio, liens_sociaux } = body
 
-    const { nom, slug, photo, bio, dateNaissance, nationalite } = validation.data;
+    if (!nom || !slug) {
+      return apiError('Le nom et le slug sont requis', 400)
+    }
 
     const artiste = await prisma.artiste.create({
       data: {
         nom,
         slug,
-        photo,
-        biographie: bio,
-        liens_sociaux: null,
+        photo: photo || null,
+        biographie: bio || null,
+        liens_sociaux: liens_sociaux || null,
+      }
+    })
+
+    // Journaliser la création
+    await logModification({
+      userId: parseInt(session.user.id),
+      action: 'CREATE',
+      entite: 'artiste',
+      idEntite: artiste.id_artiste,
+      nomEntite: artiste.nom,
+      details: {
+        apres: {
+          nom: artiste.nom,
+          slug: artiste.slug,
+          photo: artiste.photo,
+          biographie: artiste.biographie,
+          liens_sociaux: artiste.liens_sociaux
+        }
       }
     })
 

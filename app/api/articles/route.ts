@@ -4,6 +4,9 @@ import { withAdmin } from '@/lib/auth-middleware'
 import { articleSchema, articleQuerySchema } from '@/lib/validations'
 import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { logModification } from '@/lib/audit-log'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
 
 // GET /api/articles - Liste tous les articles (PUBLIC)
 export async function GET(request: NextRequest) {
@@ -51,6 +54,8 @@ export async function GET(request: NextRequest) {
 // POST /api/articles - Créer un nouvel article (ADMIN ONLY)
 export const POST = withAdmin(async (request: NextRequest) => {
   try {
+    const session = await getServerSession(authOptions)
+    
     // Validation avec Zod
     const validation = await validateRequestBody(request, articleSchema)
     if (validation.success === false) {
@@ -75,6 +80,22 @@ export const POST = withAdmin(async (request: NextRequest) => {
         }
       }
     })
+
+    // Journaliser la création
+    if (session?.user?.id) {
+      await logModification({
+        userId: parseInt(session.user.id),
+        action: 'CREATE',
+        entite: 'article',
+        idEntite: article.id_article,
+        nomEntite: article.titre,
+        details: {
+          auteur: article.utilisateur.nom,
+          slug: article.slug,
+          date_publication: article.date_publication
+        }
+      })
+    }
 
     return apiSuccess(article, 'Article créé avec succès', 201)
   } catch (error: any) {

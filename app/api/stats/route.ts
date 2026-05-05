@@ -32,6 +32,10 @@ export async function GET(request: NextRequest) {
 
     if (type === 'global') {
       // Statistiques globales de la plateforme
+      const now = new Date()
+      const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000)
+      const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000)
+
       const [
         totalArtistes,
         totalAlbums,
@@ -40,7 +44,10 @@ export async function GET(request: NextRequest) {
         totalEcoutes,
         totalCommentaires,
         totalSingles,
-        totalAlbumTracks
+        totalAlbumTracks,
+        utilisateursActifs,
+        inscriptionsRecentes,
+        chansonsAvecLyrics
       ] = await Promise.all([
         prisma.artiste.count(),
         prisma.album.count(),
@@ -50,6 +57,34 @@ export async function GET(request: NextRequest) {
         prisma.commentaire.count(),
         prisma.chanson.count({ where: { est_single: true } }),
         prisma.chanson.count({ where: { est_single: false } }),
+        // Utilisateurs actifs (ayant écouté au moins une chanson dans les 30 derniers jours)
+        prisma.utilisateur.count({
+          where: {
+            ecoutes: {
+              some: {
+                date_ecoute: {
+                  gte: thirtyDaysAgo
+                }
+              }
+            }
+          }
+        }),
+        // Inscriptions récentes (30 derniers jours)
+        prisma.utilisateur.count({
+          where: {
+            date_inscription: {
+              gte: thirtyDaysAgo
+            }
+          }
+        }),
+        // Chansons avec lyrics
+        prisma.chanson.count({
+          where: {
+            lyrics_synchronises: {
+              not: null
+            }
+          }
+        })
       ])
 
       // Top 10 chansons les plus écoutées
@@ -85,6 +120,30 @@ export async function GET(request: NextRequest) {
         take: 10
       })
 
+      // Écoutes par jour (7 derniers jours)
+      const ecoutesParJour = await prisma.$queryRaw<Array<{ date: Date; count: bigint }>>`
+        SELECT DATE(date_ecoute) as date, COUNT(*)::int as count
+        FROM ecoute
+        WHERE date_ecoute >= ${sevenDaysAgo}
+        GROUP BY DATE(date_ecoute)
+        ORDER BY date ASC
+      `
+
+      // Formater les écoutes par jour pour remplir les jours manquants
+      const ecoutesParJourFormatted = []
+      for (let i = 6; i >= 0; i--) {
+        const date = new Date(now.getTime() - i * 24 * 60 * 60 * 1000)
+        const dateStr = date.toISOString().split('T')[0]
+        const found = ecoutesParJour.find(e => {
+          const eDate = new Date(e.date).toISOString().split('T')[0]
+          return eDate === dateStr
+        })
+        ecoutesParJourFormatted.push({
+          date: dateStr,
+          count: found ? Number(found.count) : 0
+        })
+      }
+
       return apiSuccess({
         totaux: {
           artistes: totalArtistes,
@@ -93,6 +152,13 @@ export async function GET(request: NextRequest) {
           utilisateurs: totalUtilisateurs,
           ecoutes: totalEcoutes,
           commentaires: totalCommentaires
+        },
+        metriquesAvancees: {
+          utilisateursActifs30j: utilisateursActifs,
+          inscriptionsRecentes30j: inscriptionsRecentes,
+          chansonsAvecLyrics: chansonsAvecLyrics,
+          ratioLyrics: totalChansons > 0 ? Math.round((chansonsAvecLyrics / totalChansons) * 100) : 0,
+          ecoutesParJour: ecoutesParJourFormatted
         },
         topChansons,
         topArtistes,

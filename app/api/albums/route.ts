@@ -4,6 +4,10 @@ import { withAdmin } from '@/lib/auth-middleware'
 import { albumSchema, albumQuerySchema } from '@/lib/validations'
 import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { logModification } from '@/lib/audit-log'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+import { notifyNewAlbum } from '@/lib/notifications'
 
 // GET /api/albums - Liste tous les albums (PUBLIC)
 export async function GET(request: NextRequest) {
@@ -53,6 +57,8 @@ export async function GET(request: NextRequest) {
 // POST /api/albums - Créer un nouvel album (ADMIN ONLY)
 export const POST = withAdmin(async (request: NextRequest) => {
   try {
+    const session = await getServerSession(authOptions)
+    
     // Validation avec Zod
     const validation = await validateRequestBody(request, albumSchema)
     if (validation.success === false) {
@@ -73,6 +79,30 @@ export const POST = withAdmin(async (request: NextRequest) => {
       include: {
         artiste: true
       }
+    })
+
+    // Journaliser la création
+    if (session?.user?.id) {
+      await logModification({
+        userId: parseInt(session.user.id),
+        action: 'CREATE',
+        entite: 'album',
+        idEntite: album.id_album,
+        nomEntite: album.titre,
+        details: {
+          artiste: album.artiste.nom,
+          annee_sortie: album.annee_sortie,
+          slug: album.slug
+        }
+      })
+    }
+
+    // Notifier les abonnés de l'artiste
+    await notifyNewAlbum({
+      artisteId: album.id_artiste,
+      artisteNom: album.artiste.nom,
+      albumTitre: album.titre,
+      albumSlug: album.slug
     })
 
     return apiSuccess(album, 'Album créé avec succès', 201)

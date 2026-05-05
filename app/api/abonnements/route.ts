@@ -1,52 +1,50 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { withAuth } from '@/lib/auth-middleware'
-import { abonnementSchema, abonnementQuerySchema, abonnementDeleteSchema } from '@/lib/validations'
-import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { z } from 'zod'
 
-// GET /api/abonnements - Liste tous les abonnements d'un utilisateur (PUBLIC)
+// Schema de validation
+const abonnementSchema = z.object({
+  id_artiste: z.number().int().positive()
+})
+
+/**
+ * GET /api/abonnements
+ * Liste les abonnements de l'utilisateur connecté
+ */
 export async function GET(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url)
+    const session = await getServerSession(authOptions)
     
-    // Validation des paramètres de recherche
-    const validation = validateSearchParams(searchParams, abonnementQuerySchema)
-    if (validation.success === false) {
-      return validation.response
-    }
-
-    const { utilisateur_id, artiste_id } = validation.data
-
-    const where: any = {}
-    
-    if (utilisateur_id) {
-      where.id_utilisateur = utilisateur_id
-    }
-    
-    if (artiste_id) {
-      where.id_artiste = artiste_id
+    if (!session?.user?.id) {
+      return apiError('Non authentifié', 401)
     }
 
     const abonnements = await prisma.abonnement.findMany({
-      where,
+      where: {
+        id_utilisateur: parseInt(session.user.id)
+      },
       include: {
         artiste: {
           select: {
             id_artiste: true,
             nom: true,
             slug: true,
-            photo: true
-          }
-        },
-        utilisateur: {
-          select: {
-            id_utilisateur: true,
-            nom: true
+            photo: true,
+            _count: {
+              select: {
+                albums: true,
+                chansons: true
+              }
+            }
           }
         }
       },
-      orderBy: { date_abonnement: 'desc' }
+      orderBy: {
+        date_abonnement: 'desc'
+      }
     })
 
     return apiSuccess(abonnements)
@@ -56,32 +54,52 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST /api/abonnements - S'abonner à un artiste (AUTH REQUIRED)
-export const POST = withAuth(async (request: NextRequest) => {
+/**
+ * POST /api/abonnements
+ * S'abonner à un artiste
+ */
+export async function POST(request: NextRequest) {
   try {
-    // Validation avec Zod
-    const validation = await validateRequestBody(request, abonnementSchema)
-    if (validation.success === false) {
-      return validation.response
+    const session = await getServerSession(authOptions)
+    
+    if (!session?.user?.id) {
+      return apiError('Non authentifié', 401)
     }
 
-    const { id_utilisateur, id_artiste } = validation.data
+    const body = await request.json()
+    const validation = abonnementSchema.safeParse(body)
 
-    // Vérifier si l'abonnement existe déjà
-    const existant = await prisma.abonnement.findFirst({
+    if (!validation.success) {
+      return apiError('Données invalides', 400, validation.error.issues)
+    }
+
+    const { id_artiste } = validation.data
+
+    // Vérifier que l'artiste existe
+    const artiste = await prisma.artiste.findUnique({
+      where: { id_artiste }
+    })
+
+    if (!artiste) {
+      return apiError('Artiste non trouvé', 404)
+    }
+
+    // Vérifier si déjà abonné
+    const existingAbonnement = await prisma.abonnement.findFirst({
       where: {
-        id_utilisateur,
+        id_utilisateur: parseInt(session.user.id),
         id_artiste
       }
     })
 
-    if (existant) {
+    if (existingAbonnement) {
       return apiError('Vous êtes déjà abonné à cet artiste', 409)
     }
 
+    // Créer l'abonnement
     const abonnement = await prisma.abonnement.create({
       data: {
-        id_utilisateur,
+        id_utilisateur: parseInt(session.user.id),
         id_artiste
       },
       include: {
@@ -101,30 +119,39 @@ export const POST = withAuth(async (request: NextRequest) => {
     console.error('Erreur POST /api/abonnements:', error)
     
     if (error.code === 'P2003') {
-      return apiError('L\'utilisateur ou l\'artiste spécifié n\'existe pas', 404)
+      return apiError('Artiste non trouvé', 404)
     }
 
     return apiError('Erreur lors de la création de l\'abonnement', 500)
   }
-})
+}
 
-// DELETE /api/abonnements - Se désabonner d'un artiste (AUTH REQUIRED)
-export const DELETE = withAuth(async (request: NextRequest) => {
+/**
+ * DELETE /api/abonnements
+ * Se désabonner d'un artiste
+ */
+export async function DELETE(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url)
+    const session = await getServerSession(authOptions)
     
-    // Validation des paramètres de recherche
-    const validation = validateSearchParams(searchParams, abonnementDeleteSchema)
-    if (validation.success === false) {
-      return validation.response
+    if (!session?.user?.id) {
+      return apiError('Non authentifié', 401)
     }
 
-    const { utilisateur_id, artiste_id } = validation.data
+    const body = await request.json()
+    const validation = abonnementSchema.safeParse(body)
 
+    if (!validation.success) {
+      return apiError('Données invalides', 400, validation.error.issues)
+    }
+
+    const { id_artiste } = validation.data
+
+    // Trouver l'abonnement
     const abonnement = await prisma.abonnement.findFirst({
       where: {
-        id_utilisateur: utilisateur_id,
-        id_artiste: artiste_id
+        id_utilisateur: parseInt(session.user.id),
+        id_artiste
       }
     })
 
@@ -132,13 +159,16 @@ export const DELETE = withAuth(async (request: NextRequest) => {
       return apiError('Abonnement non trouvé', 404)
     }
 
+    // Supprimer l'abonnement
     await prisma.abonnement.delete({
-      where: { id_abonnement: abonnement.id_abonnement }
+      where: {
+        id_abonnement: abonnement.id_abonnement
+      }
     })
 
-    return apiSuccess({ message: 'Désabonnement réussi' })
+    return apiSuccess(null, 'Désabonnement réussi')
   } catch (error) {
     console.error('Erreur DELETE /api/abonnements:', error)
-    return apiError('Erreur lors du désabonnement', 500)
+    return apiError('Erreur lors de la suppression de l\'abonnement', 500)
   }
-})
+}

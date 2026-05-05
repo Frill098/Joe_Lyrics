@@ -33,11 +33,12 @@
     "framer-motion": "^12.38.0",
     "lucide-react": "^1.8.0",
     "mammoth": "^1.12.0",
-    "next": "^16.1.6",
+    "next": "^15.3.0",
     "next-auth": "^4.24.13",
     "prisma": "^6.19.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-hot-toast": "^2.6.0",
     "react-player": "^2.16.0",
     "recharts": "^3.8.1",
     "zod": "^4.3.6"

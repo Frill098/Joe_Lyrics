@@ -5,6 +5,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useSession, signOut } from 'next-auth/react'
 import GlobalSearch from '@/components/search/GlobalSearch'
 import AuthModal from '@/components/auth/AuthModal'
+import NotificationBell from '@/components/notifications/NotificationBell'
 import { Music2, Users, Disc3, Newspaper, Library, Clock, LayoutDashboard, Settings, ShieldCheck, LogOut, Menu, X, ChevronDown, Home } from 'lucide-react'
 
 export default function PublicHeader() {
@@ -89,6 +90,11 @@ export default function PublicHeader() {
 
           {/* Actions */}
           <div className="flex items-center gap-4">
+            {/* Notifications Bell */}
+            {status === 'authenticated' && (
+              <NotificationBell />
+            )}
+
             {/* Icône Home pour utilisateurs connectés */}
             {status === 'authenticated' && (
               <Link

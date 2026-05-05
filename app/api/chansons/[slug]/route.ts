@@ -4,6 +4,9 @@ import { withAdmin } from '@/lib/auth-middleware'
 import { chansonUpdateSchema, slugParamSchema } from '@/lib/validations'
 import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { logModification, getChangedFields } from '@/lib/audit-log'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
 
 // GET /api/chansons/[slug] - Récupérer une chanson par slug (PUBLIC)
 export async function GET(
@@ -58,12 +61,23 @@ export const PUT = withAdmin(async (
   { params }: { params: Promise<{ slug: string }> }
 ) => {
   try {
+    const session = await getServerSession(authOptions)
     const { slug } = await params
     
     // Validation des paramètres de route
     const paramsValidation = validateRouteParams({ slug }, slugParamSchema)
     if (paramsValidation.success === false) {
       return paramsValidation.response
+    }
+
+    // Récupérer l'état avant modification
+    const chansonAvant = await prisma.chanson.findUnique({
+      where: { slug: paramsValidation.data.slug },
+      include: { artiste: true, album: true }
+    })
+
+    if (!chansonAvant) {
+      return apiError('Chanson non trouvée', 404)
     }
 
     // Validation du corps de la requête
@@ -80,6 +94,23 @@ export const PUT = withAdmin(async (
         album: true
       }
     })
+
+    // Journaliser la modification
+    if (session?.user?.id) {
+      const champsModifies = getChangedFields(chansonAvant, chanson)
+      await logModification({
+        userId: parseInt(session.user.id),
+        action: 'UPDATE',
+        entite: 'chanson',
+        idEntite: chanson.id_chanson,
+        nomEntite: chanson.titre,
+        details: {
+          avant: champsModifies.avant,
+          apres: champsModifies.apres,
+          champs: champsModifies.champs
+        }
+      })
+    }
 
     return apiSuccess(chanson, 'Chanson mise à jour avec succès')
   } catch (error: any) {
@@ -103,6 +134,7 @@ export const DELETE = withAdmin(async (
   { params }: { params: Promise<{ slug: string }> }
 ) => {
   try {
+    const session = await getServerSession(authOptions)
     const { slug } = await params
     
     // Validation des paramètres de route
@@ -111,9 +143,35 @@ export const DELETE = withAdmin(async (
       return validation.response
     }
 
+    // Récupérer la chanson avant suppression
+    const chanson = await prisma.chanson.findUnique({
+      where: { slug: validation.data.slug },
+      include: { artiste: true, album: true }
+    })
+
+    if (!chanson) {
+      return apiError('Chanson non trouvée', 404)
+    }
+
     await prisma.chanson.delete({
       where: { slug: validation.data.slug }
     })
+
+    // Journaliser la suppression
+    if (session?.user?.id) {
+      await logModification({
+        userId: parseInt(session.user.id),
+        action: 'DELETE',
+        entite: 'chanson',
+        idEntite: chanson.id_chanson,
+        nomEntite: chanson.titre,
+        details: {
+          artiste: chanson.artiste.nom,
+          album: chanson.album?.titre,
+          slug: chanson.slug
+        }
+      })
+    }
 
     return apiSuccess({ message: 'Chanson supprimée avec succès' })
   } catch (error: any) {

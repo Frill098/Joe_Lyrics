@@ -1,8 +1,9 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { X, FileText, Upload, Save, Trash2, Eye, Loader2 } from 'lucide-react'
+import { X, FileText, Upload, Save, Trash2, Eye, Loader2, Clock } from 'lucide-react'
 import { useToast } from '@/lib/toast'
 import { parseLyrics } from '@/lib/lyrics-parser'
+import LyricsSyncEditor from '@/components/admin/LyricsSyncEditor'
 
 interface LyricsEditorDrawerProps {
   chansonId: number
@@ -16,6 +17,7 @@ export default function LyricsEditorDrawer({ chansonId, onClose }: LyricsEditorD
   const [mode, setMode] = useState<'edit' | 'upload' | 'preview'>('edit')
   const [saving, setSaving] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [showSyncEditor, setShowSyncEditor] = useState(false)
 
   useEffect(() => {
     fetchLyrics()
@@ -133,25 +135,40 @@ export default function LyricsEditorDrawer({ chansonId, onClose }: LyricsEditorD
         </div>
 
         {/* Onglets mode */}
-        <div className="flex gap-1 px-4 pt-4">
-          {([
-            { id: 'edit',    label: 'Éditeur',    icon: FileText },
-            { id: 'upload',  label: 'Importer',   icon: Upload },
-            { id: 'preview', label: 'Aperçu',     icon: Eye },
-          ] as const).map(tab => (
+        <div className="flex items-center justify-between px-4 pt-4">
+          <div className="flex gap-1">
+            {([
+              { id: 'edit',    label: 'Éditeur',    icon: FileText },
+              { id: 'upload',  label: 'Importer',   icon: Upload },
+              { id: 'preview', label: 'Aperçu',     icon: Eye },
+            ] as const).map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => setMode(tab.id)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition
+                            ${mode === tab.id ? 'text-white' : 'theme-text-muted theme-hover'}`}
+                style={mode === tab.id
+                  ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }
+                  : {}}
+              >
+                <tab.icon size={14} />
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          
+          {/* Bouton Synchroniser */}
+          {chanson?.youtube_url && (
             <button
-              key={tab.id}
-              onClick={() => setMode(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition
-                          ${mode === tab.id ? 'text-white' : 'theme-text-muted theme-hover'}`}
-              style={mode === tab.id
-                ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }
-                : {}}
+              onClick={() => setShowSyncEditor(true)}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition text-white"
+              style={{ background: 'linear-gradient(135deg, #8B5CF6, #7C3AED)' }}
+              title="Ouvrir l'éditeur de synchronisation"
             >
-              <tab.icon size={14} />
-              {tab.label}
+              <Clock size={14} />
+              Synchroniser
             </button>
-          ))}
+          )}
         </div>
 
         {/* Corps */}
@@ -264,6 +281,32 @@ export default function LyricsEditorDrawer({ chansonId, onClose }: LyricsEditorD
           </div>
         </div>
       </div>
+
+      {/* Éditeur de synchronisation */}
+      {showSyncEditor && chanson && (
+        <LyricsSyncEditor
+          chansonId={chansonId}
+          chansonTitre={chanson.titre}
+          artisteNom={chanson.artiste.nom}
+          youtubeUrl={chanson.youtube_url}
+          initialLyrics={(() => {
+            try {
+              const parsed = parseLyrics(lyricsText)
+              return parsed.lines.map(line => ({
+                text: line.text,
+                timestamp: line.timestamp
+              }))
+            } catch {
+              return []
+            }
+          })()}
+          onClose={() => setShowSyncEditor(false)}
+          onSave={() => {
+            fetchLyrics()
+            setShowSyncEditor(false)
+          }}
+        />
+      )}
     </div>
   )
 }

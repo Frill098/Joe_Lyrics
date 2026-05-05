@@ -4,6 +4,9 @@ import { withAdmin } from '@/lib/auth-middleware'
 import { artisteUpdateSchema, slugParamSchema } from '@/lib/validations'
 import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { logModification, getChangedFields } from '@/lib/audit-log'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
 
 // GET /api/artistes/[slug] - Récupérer un artiste par slug (PUBLIC)
 export async function GET(
@@ -64,28 +67,69 @@ export const PUT = withAdmin(async (
   { params }: { params: Promise<{ slug: string }> }
 ) => {
   try {
+    const session = await getServerSession(authOptions)
     const { slug } = await params
     
-    // Validation des paramètres de route
-    const paramsValidation = validateRouteParams({ slug }, slugParamSchema)
-    if (paramsValidation.success === false) {
-      return paramsValidation.response
+    if (!slug) {
+      return apiError('Slug requis', 400)
     }
 
-    // Validation du corps de la requête
-    const bodyValidation = await validateRequestBody(request, artisteUpdateSchema)
-    if (bodyValidation.success === false) {
-      return bodyValidation.response
-    }
-
-    const { bio, ...rest } = bodyValidation.data
-    const artiste = await prisma.artiste.update({
-      where: { slug: paramsValidation.data.slug },
-      data: {
-        ...rest,
-        ...(bio !== undefined && { biographie: bio })
-      }
+    // Récupérer l'artiste avant modification
+    const artisteAvant = await prisma.artiste.findUnique({
+      where: { slug }
     })
+
+    if (!artisteAvant) {
+      return apiError('Artiste non trouvé', 404)
+    }
+
+    const body = await request.json()
+    const { nom, photo, bio, liens_sociaux, slug: newSlug } = body
+
+    const updateData: any = {}
+    if (nom !== undefined) updateData.nom = nom
+    if (photo !== undefined) updateData.photo = photo
+    if (bio !== undefined) updateData.biographie = bio
+    if (liens_sociaux !== undefined) updateData.liens_sociaux = liens_sociaux
+    if (newSlug !== undefined) updateData.slug = newSlug
+
+    const artiste = await prisma.artiste.update({
+      where: { slug },
+      data: updateData
+    })
+
+    // Journaliser la modification
+    const champsModifies = getChangedFields(
+      {
+        nom: artisteAvant.nom,
+        photo: artisteAvant.photo,
+        biographie: artisteAvant.biographie,
+        liens_sociaux: artisteAvant.liens_sociaux,
+        slug: artisteAvant.slug
+      },
+      {
+        nom: artiste.nom,
+        photo: artiste.photo,
+        biographie: artiste.biographie,
+        liens_sociaux: artiste.liens_sociaux,
+        slug: artiste.slug
+      }
+    )
+
+    if (champsModifies.champs.length > 0) {
+      await logModification({
+        userId: parseInt(session.user.id),
+        action: 'UPDATE',
+        entite: 'artiste',
+        idEntite: artiste.id_artiste,
+        nomEntite: artiste.nom,
+        details: {
+          avant: champsModifies.avant,
+          apres: champsModifies.apres,
+          champs: champsModifies.champs
+        }
+      })
+    }
 
     return apiSuccess(artiste, 'Artiste mis à jour avec succès')
   } catch (error: any) {
@@ -109,6 +153,7 @@ export const DELETE = withAdmin(async (
   { params }: { params: Promise<{ slug: string }> }
 ) => {
   try {
+    const session = await getServerSession(authOptions)
     const { slug } = await params
     
     // Validation des paramètres de route
@@ -117,8 +162,35 @@ export const DELETE = withAdmin(async (
       return validation.response
     }
 
+    // Récupérer l'artiste avant suppression
+    const artiste = await prisma.artiste.findUnique({
+      where: { slug: validation.data.slug }
+    })
+
+    if (!artiste) {
+      return apiError('Artiste non trouvé', 404)
+    }
+
     await prisma.artiste.delete({
       where: { slug: validation.data.slug }
+    })
+
+    // Journaliser la suppression
+    await logModification({
+      userId: parseInt(session.user.id),
+      action: 'DELETE',
+      entite: 'artiste',
+      idEntite: artiste.id_artiste,
+      nomEntite: artiste.nom,
+      details: {
+        avant: {
+          nom: artiste.nom,
+          slug: artiste.slug,
+          photo: artiste.photo,
+          biographie: artiste.biographie,
+          liens_sociaux: artiste.liens_sociaux
+        }
+      }
     })
 
     return apiSuccess({ message: 'Artiste supprimé avec succès' })

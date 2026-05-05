@@ -98,3 +98,83 @@ export const DELETE = withAdmin(async (
     return apiError('Erreur lors de la suppression des lyrics', 500)
   }
 })
+
+// PUT /api/lyrics/[chansonId] - Mettre à jour les lyrics synchronisées (ADMIN ONLY)
+export const PUT = withAdmin(async (
+  request: NextRequest,
+  { params }: { params: Promise<{ chansonId: string }> }
+) => {
+  try {
+    const { chansonId } = await params
+    
+    // Validation des paramètres de route
+    const validation = validateRouteParams({ id: chansonId }, idParamSchema)
+    if (validation.success === false) {
+      return validation.response
+    }
+
+    const body = await request.json()
+    const { lyrics } = body
+
+    if (!lyrics || !Array.isArray(lyrics)) {
+      return apiError('Le champ "lyrics" est requis et doit être un tableau', 400)
+    }
+
+    // Valider la structure des lyrics
+    for (const line of lyrics) {
+      if (typeof line.text !== 'string') {
+        return apiError('Chaque ligne doit avoir un champ "text" de type string', 400)
+      }
+      if (typeof line.timestamp !== 'number') {
+        return apiError('Chaque ligne doit avoir un champ "timestamp" de type number', 400)
+      }
+    }
+
+    // Convertir en JSON string pour stockage
+    const lyricsJSON = JSON.stringify(lyrics)
+
+    // Mettre à jour la chanson
+    const chanson = await prisma.chanson.update({
+      where: { id_chanson: validation.data.id },
+      data: {
+        lyrics_synchronises: lyricsJSON
+      },
+      select: {
+        id_chanson: true,
+        titre: true,
+        slug: true,
+        lyrics_synchronises: true,
+        artiste: {
+          select: {
+            nom: true
+          }
+        }
+      }
+    })
+
+    return apiSuccess(
+      {
+        chanson: {
+          id: chanson.id_chanson,
+          titre: chanson.titre,
+          slug: chanson.slug,
+          artiste: chanson.artiste
+        },
+        lyrics: {
+          lines: lyrics,
+          linesCount: lyrics.length,
+          hasTimestamps: lyrics.some((line: any) => line.timestamp !== -1)
+        }
+      },
+      'Lyrics synchronisées mises à jour avec succès'
+    )
+  } catch (error: any) {
+    console.error('Erreur PUT lyrics:', error)
+
+    if (error.code === 'P2025') {
+      return apiError('Chanson non trouvée', 404)
+    }
+
+    return apiError('Erreur lors de la mise à jour des lyrics', 500)
+  }
+})

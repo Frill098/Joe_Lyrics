@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-import { Users, Disc3, Music2, LayoutDashboard, Calendar, Newspaper, Users2, BarChart2, Volume2 } from 'lucide-react'
+import { Users, Disc3, Music2, LayoutDashboard, Calendar, Newspaper, Users2, BarChart2, Volume2, History, Settings } from 'lucide-react'
 import ArtistesTab from '@/components/admin/ArtistesTab'
 import AlbumsTab from '@/components/admin/AlbumsTab'
 import ChansonsTab from '@/components/admin/ChansonsTab'
@@ -11,8 +11,10 @@ import UtilisateursTabComponent from '@/components/admin/UtilisateursTab'
 import EvenementsTabComponent from '@/components/admin/EvenementsTab'
 import ArticlesTabComponent from '@/components/admin/ArticlesTab'
 import StatsTabComponent from '@/components/admin/StatsTab'
+import HistoriqueTab from '@/components/admin/HistoriqueTab'
+import ParametresTab from '@/components/admin/ParametresTab'
 
-type TabType = 'dashboard' | 'artistes' | 'albums' | 'chansons' | 'evenements' | 'articles' | 'utilisateurs' | 'stats'
+type TabType = 'dashboard' | 'artistes' | 'albums' | 'chansons' | 'evenements' | 'articles' | 'utilisateurs' | 'stats' | 'historique' | 'parametres'
 
 interface Stats {
   artistes: number
@@ -60,11 +62,14 @@ export default function AdminPage() {
         chansonsRes.json()
       ])
 
+      // Compter les chansons avec youtube_url (audios disponibles)
+      const chansonsAvecAudio = chansonsData.data?.filter((c: any) => c.youtube_url)?.length || 0
+
       setStats({
         artistes: artistesData.data?.length || 0,
         albums: albumsData.data?.length || 0,
         chansons: chansonsData.data?.length || 0,
-        audios: 560 // TODO: Récupérer depuis API
+        audios: chansonsAvecAudio
       })
     } catch (error) {
       console.error('Erreur lors du chargement des stats:', error)
@@ -90,6 +95,8 @@ export default function AdminPage() {
     { id: 'articles' as TabType, label: 'Articles', icon: Newspaper },
     { id: 'utilisateurs' as TabType, label: 'Utilisateurs', icon: Users2 },
     { id: 'stats' as TabType, label: 'Statistiques', icon: BarChart2 },
+    { id: 'historique' as TabType, label: 'Historique', icon: History },
+    { id: 'parametres' as TabType, label: 'Paramètres', icon: Settings },
   ]
 
   return (
@@ -157,6 +164,8 @@ export default function AdminPage() {
           {activeTab === 'articles' && <ArticlesTab />}
           {activeTab === 'utilisateurs' && <UtilisateursTab />}
           {activeTab === 'stats' && <StatsTabComponent />}
+          {activeTab === 'historique' && <HistoriqueTab />}
+          {activeTab === 'parametres' && <ParametresTab />}
         </main>
       </div>
     </div>

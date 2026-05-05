@@ -58,20 +58,22 @@ model Chanson {
 }
 
 model Utilisateur {
-  id_utilisateur   Int           @id @default(autoincrement())
-  nom              String
-  email            String        @unique
-  mot_de_passe     String
-  role             Role          @default(user)
-  photo_profil     String?
-  bio              String?
-  date_inscription DateTime      @default(now())
-  abonnements      Abonnement[]
-  articles         Article[]
-  commentaires     Commentaire[]
-  ecoutes          Ecoute[]
-  favoris          Favori[]
-  playlists        Playlist[]
+  id_utilisateur           Int                       @id @default(autoincrement())
+  nom                      String
+  email                    String                    @unique
+  mot_de_passe             String
+  role                     Role                      @default(user)
+  photo_profil             String?
+  bio                      String?
+  date_inscription         DateTime                  @default(now())
+  abonnements              Abonnement[]
+  articles                 Article[]
+  commentaires             Commentaire[]
+  ecoutes                  Ecoute[]
+  favoris                  Favori[]
+  playlists                Playlist[]
+  historique_modifications HistoriqueModification[]
+  notifications            Notification[]
 
   @@map("utilisateur")
 }
@@ -172,6 +174,23 @@ model PlaylistChanson {
   @@map("playlist_chanson")
 }
 
+model HistoriqueModification {
+  id_historique  Int         @id @default(autoincrement())
+  id_utilisateur Int
+  action         ActionType
+  entite         EntiteType
+  id_entite      Int
+  nom_entite     String
+  details        Json?
+  date_action    DateTime    @default(now())
+  utilisateur    Utilisateur @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
+
+  @@index([entite, id_entite])
+  @@index([id_utilisateur])
+  @@index([date_action])
+  @@map("historique_modification")
+}
+
 enum Role {
   admin
   user
@@ -181,4 +200,56 @@ enum TypeCible {
   chanson
   artiste
   album
+}
+
+enum ActionType {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+enum EntiteType {
+  artiste
+  chanson
+  album
+  article
+  utilisateur
+  evenement
+}
+
+model Parametre {
+  id_parametre Int      @id @default(autoincrement())
+  cle          String   @unique
+  valeur       String
+  label        String?
+  groupe       String   @default("general")
+  description  String?
+  date_maj     DateTime @default(now()) @updatedAt
+
+  @@map("parametre")
+}
+
+model Notification {
+  id_notification  Int              @id @default(autoincrement())
+  id_utilisateur   Int
+  type             TypeNotification
+  titre            String
+  message          String
+  lien             String?
+  lu               Boolean          @default(false)
+  date_creation    DateTime         @default(now())
+  utilisateur      Utilisateur      @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
+
+  @@index([id_utilisateur])
+  @@index([lu])
+  @@index([date_creation])
+  @@map("notification")
+}
+
+enum TypeNotification {
+  NOUVEL_ALBUM
+  NOUVELLE_CHANSON
+  NOUVEL_EVENEMENT
+  NOUVEAU_COMMENTAIRE
+  SYSTEME
 }

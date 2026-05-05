@@ -103,3 +103,26 @@ export const POST = withAuth(async (request: NextRequest) => {
     return apiError('Erreur lors de l\'enregistrement de l\'écoute', 500)
   }
 })
+
+// DELETE /api/ecoutes - Vider l'historique d'écoute (AUTH REQUIRED)
+export const DELETE = withAuth(async (request: NextRequest, session: any) => {
+  try {
+    const userId = session.user.id
+
+    // Supprimer toutes les écoutes de l'utilisateur
+    const result = await prisma.ecoute.deleteMany({
+      where: {
+        id_utilisateur: userId
+      }
+    })
+
+    return apiSuccess(
+      { count: result.count },
+      `${result.count} écoute${result.count > 1 ? 's' : ''} supprimée${result.count > 1 ? 's' : ''}`,
+      200
+    )
+  } catch (error: any) {
+    console.error('Erreur DELETE /api/ecoutes:', error)
+    return apiError('Erreur lors de la suppression de l\'historique', 500)
+  }
+})

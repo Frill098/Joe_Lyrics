@@ -4,6 +4,10 @@ import { withAdmin } from '@/lib/auth-middleware'
 import { chansonSchema, chansonQuerySchema } from '@/lib/validations'
 import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { logModification } from '@/lib/audit-log'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
+import { notifyNewSong } from '@/lib/notifications'
 
 // GET /api/chansons - Liste toutes les chansons (PUBLIC)
 export async function GET(request: NextRequest) {
@@ -65,6 +69,8 @@ export async function GET(request: NextRequest) {
 // POST /api/chansons - Créer une nouvelle chanson (ADMIN ONLY)
 export const POST = withAdmin(async (request: NextRequest) => {
   try {
+    const session = await getServerSession(authOptions)
+    
     // Validation avec Zod
     const validation = await validateRequestBody(request, chansonSchema)
     if (validation.success === false) {
@@ -87,6 +93,31 @@ export const POST = withAdmin(async (request: NextRequest) => {
         artiste: true,
         album: true
       }
+    })
+
+    // Journaliser la création
+    if (session?.user?.id) {
+      await logModification({
+        userId: parseInt(session.user.id),
+        action: 'CREATE',
+        entite: 'chanson',
+        idEntite: chanson.id_chanson,
+        nomEntite: chanson.titre,
+        details: {
+          artiste: chanson.artiste.nom,
+          album: chanson.album?.titre,
+          est_single: chanson.est_single,
+          youtube_url: chanson.youtube_url
+        }
+      })
+    }
+
+    // Notifier les abonnés de l'artiste
+    await notifyNewSong({
+      artisteId: chanson.id_artiste,
+      artisteNom: chanson.artiste.nom,
+      chansonTitre: chanson.titre,
+      chansonSlug: chanson.slug
     })
 
     return apiSuccess(chanson, 'Chanson créée avec succès', 201)

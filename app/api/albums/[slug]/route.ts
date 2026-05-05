@@ -4,6 +4,9 @@ import { withAdmin } from '@/lib/auth-middleware'
 import { albumUpdateSchema, slugParamSchema } from '@/lib/validations'
 import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { logModification, getChangedFields } from '@/lib/audit-log'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
 
 // GET /api/albums/[slug] - Récupérer un album par slug (PUBLIC)
 export async function GET(
@@ -49,12 +52,23 @@ export const PUT = withAdmin(async (
   { params }: { params: Promise<{ slug: string }> }
 ) => {
   try {
+    const session = await getServerSession(authOptions)
     const { slug } = await params
     
     // Validation des paramètres de route
     const paramsValidation = validateRouteParams({ slug }, slugParamSchema)
     if (paramsValidation.success === false) {
       return paramsValidation.response
+    }
+
+    // Récupérer l'état avant modification
+    const albumAvant = await prisma.album.findUnique({
+      where: { slug: paramsValidation.data.slug },
+      include: { artiste: true }
+    })
+
+    if (!albumAvant) {
+      return apiError('Album non trouvé', 404)
     }
 
     // Validation du corps de la requête
@@ -70,6 +84,23 @@ export const PUT = withAdmin(async (
         artiste: true
       }
     })
+
+    // Journaliser la modification
+    if (session?.user?.id) {
+      const champsModifies = getChangedFields(albumAvant, album)
+      await logModification({
+        userId: parseInt(session.user.id),
+        action: 'UPDATE',
+        entite: 'album',
+        idEntite: album.id_album,
+        nomEntite: album.titre,
+        details: {
+          avant: champsModifies.avant,
+          apres: champsModifies.apres,
+          champs: champsModifies.champs
+        }
+      })
+    }
 
     return apiSuccess(album, 'Album mis à jour avec succès')
   } catch (error: any) {
@@ -93,6 +124,7 @@ export const DELETE = withAdmin(async (
   { params }: { params: Promise<{ slug: string }> }
 ) => {
   try {
+    const session = await getServerSession(authOptions)
     const { slug } = await params
     
     // Validation des paramètres de route
@@ -101,9 +133,35 @@ export const DELETE = withAdmin(async (
       return validation.response
     }
 
+    // Récupérer l'album avant suppression
+    const album = await prisma.album.findUnique({
+      where: { slug: validation.data.slug },
+      include: { artiste: true }
+    })
+
+    if (!album) {
+      return apiError('Album non trouvé', 404)
+    }
+
     await prisma.album.delete({
       where: { slug: validation.data.slug }
     })
+
+    // Journaliser la suppression
+    if (session?.user?.id) {
+      await logModification({
+        userId: parseInt(session.user.id),
+        action: 'DELETE',
+        entite: 'album',
+        idEntite: album.id_album,
+        nomEntite: album.titre,
+        details: {
+          artiste: album.artiste.nom,
+          annee_sortie: album.annee_sortie,
+          slug: album.slug
+        }
+      })
+    }
 
     return apiSuccess({ message: 'Album supprimé avec succès' })
   } catch (error: any) {

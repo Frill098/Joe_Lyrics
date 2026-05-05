@@ -6,6 +6,9 @@ import { idParamSchema } from '@/lib/validations'
 import { z } from 'zod'
 import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { logModification, getChangedFields } from '@/lib/audit-log'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
 
 // GET /api/utilisateurs/[id] - Récupérer un utilisateur par ID (OWNER OR ADMIN)
 export async function GET(
@@ -93,6 +96,7 @@ export async function PUT(
   }
 
   try {
+    const session = await getServerSession(authOptions)
     const { id } = await params
     
     // Validation des paramètres de route
@@ -105,6 +109,24 @@ export async function PUT(
     const canModify = await canModifyResource(paramsValidation.data.id)
     if (!canModify) {
       return apiError('Accès refusé', 403)
+    }
+
+    // Récupérer l'état avant modification (sans le mot de passe)
+    const utilisateurAvant = await prisma.utilisateur.findUnique({
+      where: { id_utilisateur: paramsValidation.data.id },
+      select: {
+        id_utilisateur: true,
+        nom: true,
+        email: true,
+        role: true,
+        bio: true,
+        photo_profil: true,
+        date_inscription: true
+      }
+    })
+
+    if (!utilisateurAvant) {
+      return apiError('Utilisateur non trouvé', 404)
     }
 
     // Schema dédié pour la mise à jour du profil
@@ -169,9 +191,33 @@ export async function PUT(
         nom: true,
         email: true,
         role: true,
+        bio: true,
+        photo_profil: true,
         date_inscription: true
       }
     })
+
+    // Journaliser la modification (sans le mot de passe)
+    if (session?.user?.id) {
+      const champsModifies = getChangedFields(utilisateurAvant, utilisateur)
+      // Ajouter une note si le mot de passe a été changé
+      if (motDePasse) {
+        champsModifies.champs.push('mot_de_passe')
+      }
+      
+      await logModification({
+        userId: parseInt(session.user.id),
+        action: 'UPDATE',
+        entite: 'utilisateur',
+        idEntite: utilisateur.id_utilisateur,
+        nomEntite: utilisateur.nom,
+        details: {
+          avant: champsModifies.avant,
+          apres: champsModifies.apres,
+          champs: champsModifies.champs
+        }
+      })
+    }
 
     return apiSuccess(utilisateur, 'Utilisateur mis à jour avec succès')
   } catch (error: any) {
@@ -201,6 +247,7 @@ export async function DELETE(
   }
 
   try {
+    const session = await getServerSession(authOptions)
     const { id } = await params
     
     // Validation des paramètres de route
@@ -215,9 +262,41 @@ export async function DELETE(
       return apiError('Accès refusé', 403)
     }
 
+    // Récupérer l'utilisateur avant suppression
+    const utilisateur = await prisma.utilisateur.findUnique({
+      where: { id_utilisateur: validation.data.id },
+      select: {
+        id_utilisateur: true,
+        nom: true,
+        email: true,
+        role: true,
+        date_inscription: true
+      }
+    })
+
+    if (!utilisateur) {
+      return apiError('Utilisateur non trouvé', 404)
+    }
+
     await prisma.utilisateur.delete({
       where: { id_utilisateur: validation.data.id }
     })
+
+    // Journaliser la suppression
+    if (session?.user?.id) {
+      await logModification({
+        userId: parseInt(session.user.id),
+        action: 'DELETE',
+        entite: 'utilisateur',
+        idEntite: utilisateur.id_utilisateur,
+        nomEntite: utilisateur.nom,
+        details: {
+          email: utilisateur.email,
+          role: utilisateur.role,
+          date_inscription: utilisateur.date_inscription
+        }
+      })
+    }
 
     return apiSuccess({ message: 'Utilisateur supprimé avec succès' })
   } catch (error: any) {

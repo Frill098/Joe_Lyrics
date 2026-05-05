@@ -29,19 +29,52 @@ export default function ArtisteFormModal({
     nom: '',
     bio: '',
     slug: '',
-    photo: ''
+    photo: '',
+    liens_sociaux: {
+      youtube: '',
+      facebook: '',
+      instagram: '',
+      twitter: '',
+      spotify: '',
+      deezer: '',
+      website: ''
+    }
   })
 
   useEffect(() => {
     if (artiste) {
+      const artisteData = artiste as any
       setFormData({
         nom: artiste.nom,
         bio: artiste.biographie || '',
         slug: artiste.slug || '',
-        photo: artiste.photo || ''
+        photo: artiste.photo || '',
+        liens_sociaux: {
+          youtube: artisteData.liens_sociaux?.youtube || '',
+          facebook: artisteData.liens_sociaux?.facebook || '',
+          instagram: artisteData.liens_sociaux?.instagram || '',
+          twitter: artisteData.liens_sociaux?.twitter || '',
+          spotify: artisteData.liens_sociaux?.spotify || '',
+          deezer: artisteData.liens_sociaux?.deezer || '',
+          website: artisteData.liens_sociaux?.website || ''
+        }
       })
     } else {
-      setFormData({ nom: '', bio: '', slug: '', photo: '' })
+      setFormData({ 
+        nom: '', 
+        bio: '', 
+        slug: '', 
+        photo: '',
+        liens_sociaux: {
+          youtube: '',
+          facebook: '',
+          instagram: '',
+          twitter: '',
+          spotify: '',
+          deezer: '',
+          website: ''
+        }
+      })
     }
   }, [artiste, isOpen])
 
@@ -62,10 +95,21 @@ export default function ArtisteFormModal({
       
       const method = artiste ? 'PUT' : 'POST'
 
+      // Nettoyer les liens sociaux (ne garder que ceux qui sont remplis)
+      const liens_sociaux: any = {}
+      Object.entries(formData.liens_sociaux).forEach(([key, value]) => {
+        if (value && value.trim()) {
+          liens_sociaux[key] = value.trim()
+        }
+      })
+
       const response = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({
+          ...formData,
+          liens_sociaux: Object.keys(liens_sociaux).length > 0 ? liens_sociaux : null
+        })
       })
 
       if (!response.ok) {
@@ -201,6 +245,147 @@ export default function ArtisteFormModal({
             <p className="text-xs theme-text-faint mt-1">
               Mentionnez les genres musicaux, l'origine (Bénin, etc.) pour un meilleur référencement
             </p>
+          </div>
+
+          {/* Liens Sociaux */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold theme-text flex items-center gap-2">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+              </svg>
+              Liens sociaux
+            </h3>
+            <p className="text-sm theme-text-muted">
+              Ajoutez les liens vers les réseaux sociaux et plateformes de streaming de l'artiste (optionnel)
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* YouTube */}
+              <div>
+                <label htmlFor="youtube" className="block text-sm font-medium theme-text mb-2 flex items-center gap-2">
+                  <span className="text-red-600">▶</span> YouTube
+                </label>
+                <input
+                  id="youtube"
+                  type="url"
+                  value={formData.liens_sociaux.youtube}
+                  onChange={(e) => setFormData(prev => ({
+                    ...prev,
+                    liens_sociaux: { ...prev.liens_sociaux, youtube: e.target.value }
+                  }))}
+                  className="theme-input"
+                  placeholder="https://youtube.com/@artiste"
+                />
+              </div>
+
+              {/* Facebook */}
+              <div>
+                <label htmlFor="facebook" className="block text-sm font-medium theme-text mb-2 flex items-center gap-2">
+                  <span className="text-blue-600">f</span> Facebook
+                </label>
+                <input
+                  id="facebook"
+                  type="url"
+                  value={formData.liens_sociaux.facebook}
+                  onChange={(e) => setFormData(prev => ({
+                    ...prev,
+                    liens_sociaux: { ...prev.liens_sociaux, facebook: e.target.value }
+                  }))}
+                  className="theme-input"
+                  placeholder="https://facebook.com/artiste"
+                />
+              </div>
+
+              {/* Instagram */}
+              <div>
+                <label htmlFor="instagram" className="block text-sm font-medium theme-text mb-2 flex items-center gap-2">
+                  <span className="text-pink-600">📷</span> Instagram
+                </label>
+                <input
+                  id="instagram"
+                  type="text"
+                  value={formData.liens_sociaux.instagram}
+                  onChange={(e) => setFormData(prev => ({
+                    ...prev,
+                    liens_sociaux: { ...prev.liens_sociaux, instagram: e.target.value }
+                  }))}
+                  className="theme-input"
+                  placeholder="@artiste ou https://instagram.com/artiste"
+                />
+              </div>
+
+              {/* Twitter/X */}
+              <div>
+                <label htmlFor="twitter" className="block text-sm font-medium theme-text mb-2 flex items-center gap-2">
+                  <span>𝕏</span> Twitter/X
+                </label>
+                <input
+                  id="twitter"
+                  type="text"
+                  value={formData.liens_sociaux.twitter}
+                  onChange={(e) => setFormData(prev => ({
+                    ...prev,
+                    liens_sociaux: { ...prev.liens_sociaux, twitter: e.target.value }
+                  }))}
+                  className="theme-input"
+                  placeholder="@artiste ou https://twitter.com/artiste"
+                />
+              </div>
+
+              {/* Spotify */}
+              <div>
+                <label htmlFor="spotify" className="block text-sm font-medium theme-text mb-2 flex items-center gap-2">
+                  <span className="text-green-600">🎵</span> Spotify
+                </label>
+                <input
+                  id="spotify"
+                  type="url"
+                  value={formData.liens_sociaux.spotify}
+                  onChange={(e) => setFormData(prev => ({
+                    ...prev,
+                    liens_sociaux: { ...prev.liens_sociaux, spotify: e.target.value }
+                  }))}
+                  className="theme-input"
+                  placeholder="https://open.spotify.com/artist/..."
+                />
+              </div>
+
+              {/* Deezer */}
+              <div>
+                <label htmlFor="deezer" className="block text-sm font-medium theme-text mb-2 flex items-center gap-2">
+                  <span className="text-orange-600">🎧</span> Deezer
+                </label>
+                <input
+                  id="deezer"
+                  type="url"
+                  value={formData.liens_sociaux.deezer}
+                  onChange={(e) => setFormData(prev => ({
+                    ...prev,
+                    liens_sociaux: { ...prev.liens_sociaux, deezer: e.target.value }
+                  }))}
+                  className="theme-input"
+                  placeholder="https://www.deezer.com/artist/..."
+                />
+              </div>
+
+              {/* Site Web */}
+              <div className="md:col-span-2">
+                <label htmlFor="website" className="block text-sm font-medium theme-text mb-2 flex items-center gap-2">
+                  <span>🌐</span> Site web
+                </label>
+                <input
+                  id="website"
+                  type="url"
+                  value={formData.liens_sociaux.website}
+                  onChange={(e) => setFormData(prev => ({
+                    ...prev,
+                    liens_sociaux: { ...prev.liens_sociaux, website: e.target.value }
+                  }))}
+                  className="theme-input"
+                  placeholder="https://www.artiste.com"
+                />
+              </div>
+            </div>
           </div>
 
           {/* Info */}

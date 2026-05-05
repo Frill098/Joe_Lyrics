@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { lyricsFromJSON, generateLRCFile } from '@/lib/lyrics-parser'
+import { lyricsFromJSON, generateLRCFile, parseLyrics } from '@/lib/lyrics-parser'
 import { idParamSchema } from '@/lib/validations'
 import { validateRouteParams, validateSearchParams } from '@/lib/validation-utils'
 import { apiError } from '@/lib/api-response'
@@ -55,7 +55,27 @@ export async function GET(
       return apiError('Aucune parole disponible pour cette chanson', 404)
     }
 
-    const lines = lyricsFromJSON(chanson.lyrics_synchronises)
+    // Parser les paroles - peut être JSON ou LRC
+    let lines
+    try {
+      // Essayer d'abord comme JSON (nouveau format)
+      lines = lyricsFromJSON(chanson.lyrics_synchronises)
+      
+      // Si le tableau est vide, essayer de parser comme LRC (ancien format)
+      if (lines.length === 0) {
+        const parsed = parseLyrics(chanson.lyrics_synchronises)
+        lines = parsed.lines
+      }
+    } catch {
+      // Si JSON échoue, parser comme LRC
+      const parsed = parseLyrics(chanson.lyrics_synchronises)
+      lines = parsed.lines
+    }
+
+    if (lines.length === 0) {
+      return apiError('Les paroles sont vides ou mal formatées', 404)
+    }
+
     const fileName = `${chanson.slug}-lyrics`
 
     // Format LRC (standard karaoke)
@@ -90,25 +110,41 @@ export async function GET(
 
     // Format PDF
     if (format === 'pdf') {
-      // Générer le PDF avec @react-pdf/renderer
-      const React = await import('react')
-      const { renderToStream } = await import('@react-pdf/renderer')
-      const LyricsPDFDocument = (await import('@/components/pdf/LyricsPDFDocument')).default
+      try {
+        console.log('🔍 Début génération PDF pour:', chanson.titre)
+        console.log('📝 Nombre de lignes:', lines.length)
+        
+        // Utiliser le générateur PDF isolé
+        const { generateLyricsPDF } = await import('@/lib/pdf-generator')
+        
+        console.log('🎨 Génération du PDF...')
+        const pdfBuffer = await generateLyricsPDF(
+          chanson.titre,
+          chanson.artiste.nom,
+          lines
+        )
+        
+        console.log('✅ PDF généré avec succès, taille:', pdfBuffer.length, 'bytes')
 
-      const element = React.createElement(LyricsPDFDocument, {
-        titre: chanson.titre,
-        artiste: chanson.artiste.nom,
-        lines: lines,
-      })
-
-      const pdfStream = await renderToStream(element as any)
-
-      return new NextResponse(pdfStream as any, {
-        headers: {
-          'Content-Type': 'application/pdf',
-          'Content-Disposition': `attachment; filename="${fileName}.pdf"`,
-        },
-      })
+        return new NextResponse(new Uint8Array(pdfBuffer), {
+          headers: {
+            'Content-Type': 'application/pdf',
+            'Content-Disposition': `attachment; filename="${fileName}.pdf"`,
+            'Content-Length': String(pdfBuffer.length),
+          },
+        })
+      } catch (pdfError) {
+        console.error('❌ Erreur génération PDF:', pdfError)
+        console.error('Stack trace:', (pdfError as Error).stack)
+        console.error('Message:', (pdfError as Error).message)
+        
+        // Retourner une erreur détaillée
+        const errorMessage = pdfError instanceof Error 
+          ? `Erreur PDF: ${pdfError.message}` 
+          : 'Erreur lors de la génération du PDF'
+        
+        return apiError(errorMessage, 500)
+      }
     }
 
     return apiError('Format non supporté. Utilisez: lrc, txt ou pdf', 400)

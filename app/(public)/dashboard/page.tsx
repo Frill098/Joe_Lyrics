@@ -150,7 +150,7 @@ export default function DashboardPage() {
             <section className="theme-card p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold theme-text">Récemment écoutés</h2>
-                <Link href="/history" className="theme-text-accent hover:opacity-80 text-sm font-medium transition">
+                <Link href="/historique" className="theme-text-accent hover:opacity-80 text-sm font-medium transition">
                   Voir tout
                 </Link>
               </div>

@@ -26,11 +26,25 @@ export default function LyricsDownloader({
       )
 
       if (!response.ok) {
-        throw new Error('Erreur lors du téléchargement')
+        // Essayer de lire le message d'erreur de l'API
+        let errorMessage = 'Erreur lors du téléchargement'
+        try {
+          const errorData = await response.json()
+          errorMessage = errorData.error || errorMessage
+        } catch {
+          // Si la réponse n'est pas JSON, utiliser le message par défaut
+        }
+        throw new Error(errorMessage)
       }
 
       // Créer un blob et télécharger
       const blob = await response.blob()
+      
+      // Vérifier que le blob n'est pas vide
+      if (blob.size === 0) {
+        throw new Error('Le fichier téléchargé est vide')
+      }
+
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
@@ -41,7 +55,8 @@ export default function LyricsDownloader({
       document.body.removeChild(a)
     } catch (error) {
       console.error('Erreur téléchargement:', error)
-      alert('Erreur lors du téléchargement des paroles')
+      const message = error instanceof Error ? error.message : 'Erreur lors du téléchargement des paroles'
+      alert(message)
     } finally {
       setDownloading(false)
     }
@@ -102,14 +117,18 @@ export default function LyricsDownloader({
         <button
           onClick={() => handleDownload('pdf')}
           disabled={downloading}
-          className="download-btn p-5 border-2 rounded-2xl transition-all disabled:opacity-50 hover:scale-[1.02] active:scale-95 theme-card theme-hover"
+          className="download-btn p-5 border-2 rounded-2xl transition-all disabled:opacity-50 hover:scale-[1.02] active:scale-95 theme-card theme-hover relative"
+          title="Temporairement indisponible"
         >
           <div className="text-center">
-            <File size={32} className="mx-auto mb-3 text-red-500" />
-            <div className="font-semibold mb-1 theme-text">Document PDF</div>
+            <File size={32} className="mx-auto mb-3 text-red-500 opacity-50" />
+            <div className="font-semibold mb-1 theme-text opacity-50">Document PDF</div>
             <div className="text-xs theme-text-muted">
-              Format imprimable
+              Temporairement indisponible
             </div>
+          </div>
+          <div className="absolute top-2 right-2">
+            <Info size={16} className="text-yellow-500" />
           </div>
         </button>
       </div>

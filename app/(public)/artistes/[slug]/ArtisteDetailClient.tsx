@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useToast } from '@/lib/toast'
 import FavoriteButton from '@/components/shared/FavoriteButton'
+import SubscribeButton from '@/components/artistes/SubscribeButton'
 import { Mic2, Music2, Disc3, Play, Pause } from 'lucide-react'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 
@@ -14,6 +15,15 @@ interface Artiste {
   nom: string
   biographie?: string | null
   photo?: string | null
+  liens_sociaux?: {
+    youtube?: string
+    facebook?: string
+    instagram?: string
+    twitter?: string
+    spotify?: string
+    deezer?: string
+    website?: string
+  } | null
   albums: Array<{
     id_album: number
     slug: string
@@ -232,6 +242,11 @@ export default function ArtisteDetailClient({
               className="!p-3"
             />
 
+            <SubscribeButton
+              artisteId={artiste.id_artiste}
+              artisteNom={artiste.nom}
+            />
+
             <button
               onClick={handleShare}
               className="p-3 rounded-full theme-hover transition-colors"
@@ -341,6 +356,99 @@ export default function ArtisteDetailClient({
                   <p className="theme-text-muted leading-relaxed whitespace-pre-line">
                     {artiste.biographie}
                   </p>
+                </div>
+              </section>
+            )}
+
+            {/* Social Links */}
+            {artiste.liens_sociaux && Object.values(artiste.liens_sociaux).some(Boolean) && (
+              <section>
+                <h2 className="text-2xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>Retrouvez-nous sur</h2>
+                <div className="flex flex-wrap gap-3">
+                  {artiste.liens_sociaux.youtube && (
+                    <a
+                      href={artiste.liens_sociaux.youtube}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg theme-card theme-hover transition-all hover:scale-105"
+                      style={{ border: '1px solid rgba(255, 0, 0, 0.3)' }}
+                    >
+                      <span className="text-red-600 text-xl">▶</span>
+                      <span className="theme-text font-medium">YouTube</span>
+                    </a>
+                  )}
+                  {artiste.liens_sociaux.facebook && (
+                    <a
+                      href={artiste.liens_sociaux.facebook}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg theme-card theme-hover transition-all hover:scale-105"
+                      style={{ border: '1px solid rgba(59, 89, 152, 0.3)' }}
+                    >
+                      <span className="text-blue-600 text-xl font-bold">f</span>
+                      <span className="theme-text font-medium">Facebook</span>
+                    </a>
+                  )}
+                  {artiste.liens_sociaux.instagram && (
+                    <a
+                      href={artiste.liens_sociaux.instagram.startsWith('http') ? artiste.liens_sociaux.instagram : `https://instagram.com/${artiste.liens_sociaux.instagram.replace('@', '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg theme-card theme-hover transition-all hover:scale-105"
+                      style={{ border: '1px solid rgba(225, 48, 108, 0.3)' }}
+                    >
+                      <span className="text-pink-600 text-xl">📷</span>
+                      <span className="theme-text font-medium">Instagram</span>
+                    </a>
+                  )}
+                  {artiste.liens_sociaux.twitter && (
+                    <a
+                      href={artiste.liens_sociaux.twitter.startsWith('http') ? artiste.liens_sociaux.twitter : `https://twitter.com/${artiste.liens_sociaux.twitter.replace('@', '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg theme-card theme-hover transition-all hover:scale-105"
+                      style={{ border: '1px solid rgba(0, 0, 0, 0.3)' }}
+                    >
+                      <span className="theme-text text-xl font-bold">𝕏</span>
+                      <span className="theme-text font-medium">Twitter/X</span>
+                    </a>
+                  )}
+                  {artiste.liens_sociaux.spotify && (
+                    <a
+                      href={artiste.liens_sociaux.spotify}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg theme-card theme-hover transition-all hover:scale-105"
+                      style={{ border: '1px solid rgba(30, 215, 96, 0.3)' }}
+                    >
+                      <span className="text-green-600 text-xl">🎵</span>
+                      <span className="theme-text font-medium">Spotify</span>
+                    </a>
+                  )}
+                  {artiste.liens_sociaux.deezer && (
+                    <a
+                      href={artiste.liens_sociaux.deezer}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg theme-card theme-hover transition-all hover:scale-105"
+                      style={{ border: '1px solid rgba(255, 165, 0, 0.3)' }}
+                    >
+                      <span className="text-orange-600 text-xl">🎧</span>
+                      <span className="theme-text font-medium">Deezer</span>
+                    </a>
+                  )}
+                  {artiste.liens_sociaux.website && (
+                    <a
+                      href={artiste.liens_sociaux.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 px-4 py-2 rounded-lg theme-card theme-hover transition-all hover:scale-105"
+                      style={{ border: '1px solid rgba(64, 224, 208, 0.3)' }}
+                    >
+                      <span className="theme-text-accent text-xl">🌐</span>
+                      <span className="theme-text font-medium">Site web</span>
+                    </a>
+                  )}
                 </div>
               </section>
             )}

@@ -10,8 +10,9 @@ import CommentsList from '@/components/comments/CommentsList'
 import FavoriteButton from '@/components/shared/FavoriteButton'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
 import { parseLyrics, lyricsFromJSON } from '@/lib/lyrics-parser'
-import { Music2, Mic2, Play, Pause } from 'lucide-react'
+import { Music2, Mic2, Play, Pause, ListPlus } from 'lucide-react'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
+import AddToPlaylistModal from '@/components/modals/AddToPlaylistModal'
 
 interface Chanson {
   id_chanson: number
@@ -51,6 +52,7 @@ export default function ChansonDetailClient({
   const [chanson, setChanson] = useState<Chanson | null>(initialChanson)
   const [loading, setLoading] = useState(false)
   const [activeTab, setActiveTab] = useState<'lyrics' | 'about' | 'comments'>('lyrics')
+  const [isPlaylistModalOpen, setIsPlaylistModalOpen] = useState(false)
 
   useEffect(() => {
     if (!initialChanson) {
@@ -246,6 +248,15 @@ export default function ChansonDetailClient({
                     )}
                   </button>
                 )}
+
+                <button
+                  onClick={() => setIsPlaylistModalOpen(true)}
+                  className="px-6 py-3 rounded-full font-semibold flex items-center gap-2 transition-all theme-card theme-hover"
+                  title="Ajouter à une playlist"
+                >
+                  <ListPlus size={20} className="theme-text" />
+                  <span className="theme-text">Playlist</span>
+                </button>
 
                 <FavoriteButton
                   type="chanson"
@@ -494,6 +505,14 @@ export default function ChansonDetailClient({
           <CommentsList chansonId={chanson.id_chanson} />
         )}
       </div>
+
+      {/* Modal Ajouter à une playlist */}
+      <AddToPlaylistModal
+        isOpen={isPlaylistModalOpen}
+        onClose={() => setIsPlaylistModalOpen(false)}
+        chansonId={chanson.id_chanson}
+        chansonTitre={chanson.titre}
+      />
     </div>
   )
 }

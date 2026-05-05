@@ -1,3 +1,4 @@
+import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Newspaper, ArrowLeft } from 'lucide-react'
@@ -9,6 +10,56 @@ async function getArticle(slug: string) {
   if (!res.ok) return null
   const data = await res.json()
   return data.data
+}
+
+// Génération des métadonnées SEO
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}): Promise<Metadata> {
+  const { slug } = await params
+  const article = await getArticle(slug)
+
+  if (!article) {
+    return {
+      title: 'Article non trouvé | JoeLyrics',
+      description: 'Cet article n\'existe pas ou a été supprimé.'
+    }
+  }
+
+  const title = `${article.titre} | Actualités | JoeLyrics`
+  const description = article.contenu
+    ? article.contenu.substring(0, 155).replace(/<[^>]*>/g, '') + '...'
+    : `Découvrez l'article "${article.titre}" sur JoeLyrics.`
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: 'article',
+      publishedTime: article.date_publication,
+      authors: [article.utilisateur?.nom || 'Rédaction JoeLyrics'],
+      images: article.image_url ? [article.image_url] : [],
+      siteName: 'JoeLyrics'
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: article.image_url ? [article.image_url] : []
+    },
+    keywords: [
+      article.titre,
+      'actualités',
+      'gospel',
+      'bénin',
+      'musique',
+      'JoeLyrics'
+    ]
+  }
 }
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {

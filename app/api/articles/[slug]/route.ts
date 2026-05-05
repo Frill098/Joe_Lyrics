@@ -4,6 +4,9 @@ import { withAdmin } from '@/lib/auth-middleware'
 import { articleUpdateSchema, slugParamSchema } from '@/lib/validations'
 import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { logModification, getChangedFields } from '@/lib/audit-log'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
 
 // GET /api/articles/[slug] - Récupérer un article par slug (PUBLIC)
 export async function GET(
@@ -49,12 +52,30 @@ export const PUT = withAdmin(async (
   { params }: { params: Promise<{ slug: string }> }
 ) => {
   try {
+    const session = await getServerSession(authOptions)
     const { slug } = await params
     
     // Validation des paramètres de route
     const paramsValidation = validateRouteParams({ slug }, slugParamSchema)
     if (paramsValidation.success === false) {
       return paramsValidation.response
+    }
+
+    // Récupérer l'état avant modification
+    const articleAvant = await prisma.article.findUnique({
+      where: { slug: paramsValidation.data.slug },
+      include: {
+        utilisateur: {
+          select: {
+            id_utilisateur: true,
+            nom: true
+          }
+        }
+      }
+    })
+
+    if (!articleAvant) {
+      return apiError('Article non trouvé', 404)
     }
 
     // Validation du corps de la requête
@@ -75,6 +96,23 @@ export const PUT = withAdmin(async (
         }
       }
     })
+
+    // Journaliser la modification
+    if (session?.user?.id) {
+      const champsModifies = getChangedFields(articleAvant, article)
+      await logModification({
+        userId: parseInt(session.user.id),
+        action: 'UPDATE',
+        entite: 'article',
+        idEntite: article.id_article,
+        nomEntite: article.titre,
+        details: {
+          avant: champsModifies.avant,
+          apres: champsModifies.apres,
+          champs: champsModifies.champs
+        }
+      })
+    }
 
     return apiSuccess(article, 'Article mis à jour avec succès')
   } catch (error: any) {
@@ -98,6 +136,7 @@ export const DELETE = withAdmin(async (
   { params }: { params: Promise<{ slug: string }> }
 ) => {
   try {
+    const session = await getServerSession(authOptions)
     const { slug } = await params
     
     // Validation des paramètres de route
@@ -106,9 +145,42 @@ export const DELETE = withAdmin(async (
       return validation.response
     }
 
+    // Récupérer l'article avant suppression
+    const article = await prisma.article.findUnique({
+      where: { slug: validation.data.slug },
+      include: {
+        utilisateur: {
+          select: {
+            id_utilisateur: true,
+            nom: true
+          }
+        }
+      }
+    })
+
+    if (!article) {
+      return apiError('Article non trouvé', 404)
+    }
+
     await prisma.article.delete({
       where: { slug: validation.data.slug }
     })
+
+    // Journaliser la suppression
+    if (session?.user?.id) {
+      await logModification({
+        userId: parseInt(session.user.id),
+        action: 'DELETE',
+        entite: 'article',
+        idEntite: article.id_article,
+        nomEntite: article.titre,
+        details: {
+          auteur: article.utilisateur.nom,
+          slug: article.slug,
+          date_publication: article.date_publication
+        }
+      })
+    }
 
     return apiSuccess({ message: 'Article supprimé avec succès' })
   } catch (error: any) {

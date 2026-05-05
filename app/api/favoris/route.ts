@@ -1,25 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { withAuth } from '@/lib/auth-middleware'
-import { favoriSchema, favoriQuerySchema, favoriDeleteSchema } from '@/lib/validations'
-import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
+import { favoriSchema } from '@/lib/validations'
+import { validateRequestBody } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth.config'
 
-// GET /api/favoris - Liste tous les favoris d'un utilisateur (PUBLIC)
-export async function GET(request: NextRequest) {
+// GET /api/favoris - Liste tous les favoris de l'utilisateur connecté (AUTH REQUIRED)
+export const GET = withAuth(async (request: NextRequest) => {
   try {
-    const { searchParams } = new URL(request.url)
-    
-    // Validation des paramètres de recherche
-    const validation = validateSearchParams(searchParams, favoriQuerySchema)
-    if (validation.success === false) {
-      return validation.response
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) {
+      return apiError('Non authentifié', 401)
     }
 
-    const { utilisateur_id, type_cible } = validation.data
+    const { searchParams } = new URL(request.url)
+    const type_cible = searchParams.get('type') as 'chanson' | 'artiste' | 'album' | null
 
     const where: any = {
-      id_utilisateur: utilisateur_id
+      id_utilisateur: parseInt(session.user.id)
     }
 
     if (type_cible) {
@@ -69,18 +69,26 @@ export async function GET(request: NextRequest) {
     console.error('Erreur GET /api/favoris:', error)
     return apiError('Erreur lors de la récupération des favoris', 500)
   }
-}
+})
 
 // POST /api/favoris - Ajouter un favori (AUTH REQUIRED)
 export const POST = withAuth(async (request: NextRequest) => {
   try {
-    // Validation avec Zod
-    const validation = await validateRequestBody(request, favoriSchema)
-    if (validation.success === false) {
-      return validation.response
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) {
+      return apiError('Non authentifié', 401)
     }
 
-    const { id_utilisateur, id_cible, type_cible } = validation.data
+    const body = await request.json()
+    const { type_favori, id_element } = body
+
+    if (!type_favori || !id_element) {
+      return apiError('type_favori et id_element sont requis', 400)
+    }
+
+    const id_utilisateur = parseInt(session.user.id)
+    const id_cible = parseInt(id_element)
+    const type_cible = type_favori as 'chanson' | 'artiste' | 'album'
 
     // Vérifier si le favori existe déjà
     const existant = await prisma.favori.findFirst({
@@ -118,21 +126,27 @@ export const POST = withAuth(async (request: NextRequest) => {
 // DELETE /api/favoris - Supprimer un favori (AUTH REQUIRED)
 export const DELETE = withAuth(async (request: NextRequest) => {
   try {
-    const { searchParams } = new URL(request.url)
-    
-    // Validation des paramètres de recherche
-    const validation = validateSearchParams(searchParams, favoriDeleteSchema)
-    if (validation.success === false) {
-      return validation.response
+    const session = await getServerSession(authOptions)
+    if (!session?.user?.id) {
+      return apiError('Non authentifié', 401)
     }
 
-    const { utilisateur_id, id_cible, type_cible } = validation.data
+    const body = await request.json()
+    const { type_favori, id_element } = body
+
+    if (!type_favori || !id_element) {
+      return apiError('type_favori et id_element sont requis', 400)
+    }
+
+    const id_utilisateur = parseInt(session.user.id)
+    const id_cible = parseInt(id_element)
+    const type_cible = type_favori as 'chanson' | 'artiste' | 'album'
 
     const favori = await prisma.favori.findFirst({
       where: {
-        id_utilisateur: utilisateur_id,
-        id_cible: id_cible,
-        type_cible: type_cible
+        id_utilisateur,
+        id_cible,
+        type_cible
       }
     })
 

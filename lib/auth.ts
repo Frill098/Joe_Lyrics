@@ -1,67 +1,91 @@
-// Fichier de configuration pour l'authentification
-// À implémenter avec NextAuth.js ou JWT
+// Fichier de configuration pour l'authentification avec NextAuth.js
+import { NextAuthOptions } from 'next-auth'
+import CredentialsProvider from 'next-auth/providers/credentials'
+import { PrismaClient } from '@prisma/client'
+import bcrypt from 'bcryptjs'
 
-import { NextRequest } from 'next/server'
+const prisma = new PrismaClient()
 
-export interface AuthUser {
-  id: number
-  nom: string
-  email: string
-  role: 'admin' | 'user'
-}
+export const authOptions: NextAuthOptions = {
+  providers: [
+    CredentialsProvider({
+      name: 'Credentials',
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" }
+      },
+      async authorize(credentials) {
+        if (!credentials?.email || !credentials?.password) {
+          return null
+        }
 
-// TODO: Implémenter avec NextAuth.js
-export async function getAuthUser(request: NextRequest): Promise<AuthUser | null> {
-  // Récupérer le token depuis les headers
-  // Vérifier et décoder le token
-  // Retourner l'utilisateur authentifié
-  return null
-}
+        try {
+          const user = await prisma.utilisateur.findUnique({
+            where: { email: credentials.email }
+          })
 
-// TODO: Middleware pour vérifier l'authentification
-export function requireAuth(handler: Function) {
-  return async (request: NextRequest, context: any) => {
-    const user = await getAuthUser(request)
-    
-    if (!user) {
-      return new Response(
-        JSON.stringify({ error: 'Non authentifié' }),
-        { status: 401, headers: { 'Content-Type': 'application/json' } }
-      )
+          if (!user) {
+            return null
+          }
+
+          const isPasswordValid = await bcrypt.compare(
+            credentials.password,
+            user.mot_de_passe
+          )
+
+          if (!isPasswordValid) {
+            return null
+          }
+
+          return {
+            id: user.id_utilisateur.toString(),
+            email: user.email,
+            name: user.nom,
+            role: user.role
+          }
+        } catch (error) {
+          console.error('Auth error:', error)
+          return null
+        }
+      }
+    })
+  ],
+  callbacks: {
+    async jwt({ token, user }) {
+      if (user) {
+        token.id = user.id
+        token.role = user.role
+      }
+      return token
+    },
+    async session({ session, token }) {
+      if (session.user) {
+        session.user.id = token.id as string
+        session.user.role = token.role as string
+      }
+      return session
     }
-
-    // Ajouter l'utilisateur au contexte
-    return handler(request, { ...context, user })
-  }
+  },
+  pages: {
+    signIn: '/auth/login',
+    signOut: '/',
+    error: '/auth/login',
+  },
+  session: {
+    strategy: 'jwt',
+  },
+  secret: process.env.NEXTAUTH_SECRET,
 }
 
-// TODO: Middleware pour vérifier le rôle admin
-export function requireAdmin(handler: Function) {
-  return async (request: NextRequest, context: any) => {
-    const user = await getAuthUser(request)
-    
-    if (!user || user.role !== 'admin') {
-      return new Response(
-        JSON.stringify({ error: 'Accès interdit' }),
-        { status: 403, headers: { 'Content-Type': 'application/json' } }
-      )
-    }
-
-    return handler(request, { ...context, user })
-  }
-}
-
-// TODO: Fonction pour hasher les mots de passe
+// Fonction pour hasher les mots de passe
 export async function hashPassword(password: string): Promise<string> {
-  // Utiliser bcrypt
-  return password // Temporaire
+  return bcrypt.hash(password, 10)
 }
 
-// TODO: Fonction pour vérifier les mots de passe
+// Fonction pour vérifier les mots de passe
 export async function verifyPassword(
   password: string,
   hashedPassword: string
 ): Promise<boolean> {
-  // Utiliser bcrypt
-  return password === hashedPassword // Temporaire
+  return bcrypt.compare(password, hashedPassword)
 }
