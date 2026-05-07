@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import { useToast } from '@/lib/toast'
+import PlaylistFormModal from '@/components/modals/PlaylistFormModal'
 
 type LibTab = 'playlists' | 'chansons' | 'artistes'
 
@@ -23,6 +24,7 @@ export default function BibliothequePage() {
   const [favChansons, setFavChansons] = useState<any[]>([])
   const [favArtistes, setFavArtistes] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [showPlaylistModal, setShowPlaylistModal] = useState(false)
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/auth/login')
@@ -85,16 +87,28 @@ export default function BibliothequePage() {
           <h1 className="text-4xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>
             Bibliothèque
           </h1>
-          {activeTab === 'chansons' && favChansons.length > 0 && (
-            <button
-              onClick={playAllFavChansons}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-full text-white
-                         font-semibold hover:opacity-90 active:scale-95 transition-all"
-              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
-            >
-              <Play size={18} /> Tout lire
-            </button>
-          )}
+          <div className="flex items-center gap-3">
+            {activeTab === 'playlists' && (
+              <button
+                onClick={() => setShowPlaylistModal(true)}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-full text-white
+                           font-semibold hover:opacity-90 active:scale-95 transition-all"
+                style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+              >
+                <Plus size={18} /> Nouvelle playlist
+              </button>
+            )}
+            {activeTab === 'chansons' && favChansons.length > 0 && (
+              <button
+                onClick={playAllFavChansons}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-full text-white
+                           font-semibold hover:opacity-90 active:scale-95 transition-all"
+                style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+              >
+                <Play size={18} /> Tout lire
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Onglets */}
@@ -135,7 +149,10 @@ export default function BibliothequePage() {
                 icon={<ListMusic size={64} className="mx-auto mb-4 theme-text-muted" />}
                 title="Aucune playlist"
                 description="Créez votre première playlist pour organiser vos chansons préférées"
-                action={{ label: 'Créer une playlist', href: '/playlists' }}
+                action={{ 
+                  label: 'Créer une playlist', 
+                  onClick: () => setShowPlaylistModal(true)
+                }}
               />
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -241,6 +258,13 @@ export default function BibliothequePage() {
           </>
         )}
       </div>
+
+      {/* Modal de création/édition de playlist */}
+      <PlaylistFormModal
+        isOpen={showPlaylistModal}
+        onClose={() => setShowPlaylistModal(false)}
+        onSuccess={() => fetchAll()}
+      />
     </div>
   )
 }
@@ -319,12 +343,22 @@ function EmptyState({ icon, title, description, action }: any) {
       {icon}
       <h3 className="text-2xl font-bold theme-text mb-2">{title}</h3>
       <p className="theme-text-muted mb-6">{description}</p>
-      {action?.href && (
-        <Link href={action.href}
-              className="inline-block px-6 py-3 rounded-full text-white font-semibold"
-              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-          {action.label}
-        </Link>
+      {action && (
+        action.href ? (
+          <Link href={action.href}
+                className="inline-block px-6 py-3 rounded-full text-white font-semibold"
+                style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+            {action.label}
+          </Link>
+        ) : (
+          <button
+            onClick={action.onClick}
+            className="inline-block px-6 py-3 rounded-full text-white font-semibold"
+            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+          >
+            {action.label}
+          </button>
+        )
       )}
     </div>
   )
@@ -405,15 +439,6 @@ function PlaylistCard({ playlist }: { playlist: any }) {
               ))}
             </div>
           )}
-          
-          {/* Badge public/privé */}
-          <div className="absolute top-2 right-2 px-2 py-1 rounded-full bg-black/50 backdrop-blur-sm">
-            {playlist.est_publique ? (
-              <Globe size={12} className="text-white" />
-            ) : (
-              <Lock size={12} className="text-white" />
-            )}
-          </div>
         </div>
 
         {/* Infos */}
