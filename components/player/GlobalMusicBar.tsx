@@ -2,9 +2,9 @@
 import ReactPlayer from 'react-player/youtube'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX,
-         Shuffle, Repeat, Repeat1, ListMusic, X, Music2, Heart, ListPlus } from 'lucide-react'
+         Shuffle, Repeat, Repeat1, ListMusic, X, Loader2, Heart, ListPlus } from 'lucide-react'
 import Link from 'next/link'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/lib/toast'
@@ -17,22 +17,16 @@ export default function GlobalMusicBar() {
     isShuffled, repeatMode, queue, playerError,
     togglePlay, nextTrack, prevTrack, seekTo, setVolume,
     toggleMute, toggleShuffle, toggleRepeat,
-    onProgress, onDuration, onEnded, onError, playerRef
+    onProgress, onDuration, onEnded, onError, stopPlayer, playerRef
   } = useMusicPlayer()
 
   const { data: session } = useSession()
   const router = useRouter()
   const toast = useToast()
   const [showQueue, setShowQueue] = useState(false)
-  const [isVisible, setIsVisible] = useState(true)
   const [isFavorite, setIsFavorite] = useState(false)
   const [loadingFavorite, setLoadingFavorite] = useState(false)
   const [showPlaylistModal, setShowPlaylistModal] = useState(false)
-
-  // Quand une nouvelle piste démarre, ré-afficher automatiquement
-  useEffect(() => {
-    if (currentTrack) setIsVisible(true)
-  }, [currentTrack?.id])
 
   // Vérifier si la piste courante est en favori (1 seul appel ciblé)
   useEffect(() => {
@@ -49,6 +43,18 @@ export default function GlobalMusicBar() {
     }
     checkFavorite()
   }, [currentTrack?.id, session?.user?.id])
+
+  const refetchFavoriteStatus = useCallback(async (trackId: number) => {
+    if (!session?.user?.id) return
+    try {
+      const res = await fetch(
+        `/api/favoris?utilisateur_id=${session.user.id}&type_cible=chanson&id_cible=${trackId}`
+      )
+      if (!res.ok) return
+      const data = await res.json()
+      setIsFavorite((data.data || []).length > 0)
+    } catch {}
+  }, [session?.user?.id])
 
   const toggleFavorite = async () => {
     if (!session) {
@@ -72,12 +78,18 @@ export default function GlobalMusicBar() {
         })
       })
 
+      if (response.status === 409) {
+        // Déjà en favori — idempotent
+        setIsFavorite(true)
+        return
+      }
+
       if (!response.ok) {
         throw new Error('Erreur')
       }
 
-      setIsFavorite(!isFavorite)
       toast.success(isFavorite ? 'Retiré des favoris' : 'Ajouté aux favoris')
+      await refetchFavoriteStatus(currentTrack.id)
     } catch (error) {
       console.error('Erreur toggle favori:', error)
       toast.error('Erreur lors de la mise à jour')
@@ -115,14 +127,13 @@ export default function GlobalMusicBar() {
       </div>
 
       {/* Barre flottante */}
-      {isVisible && (
-        <div
-          className="fixed bottom-6 left-1/2 z-[9998] animate-fade-in"
-          style={{
-            transform: 'translateX(-50%)',
-            width: 'min(820px, calc(100vw - 48px))',
-          }}
-        >
+      <div
+        className="fixed bottom-6 left-1/2 z-[9998] animate-fade-in"
+        style={{
+          transform: 'translateX(-50%)',
+          width: 'min(820px, calc(100vw - 48px))',
+        }}
+      >
           <div
             className="glass-card px-4 py-3 shadow-2xl relative"
             style={{
@@ -134,7 +145,7 @@ export default function GlobalMusicBar() {
           >
             {/* Bouton fermer */}
             <button
-              onClick={() => setIsVisible(false)}
+              onClick={stopPlayer}
               className="absolute -top-2 -right-2 w-6 h-6 rounded-full
                          flex items-center justify-center shadow-lg
                          text-white hover:scale-110 active:scale-95 transition-all z-10"
@@ -202,11 +213,10 @@ export default function GlobalMusicBar() {
                 }`}
                 title={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
               >
-                <Heart 
-                  size={18} 
-                  fill={isFavorite ? 'currentColor' : 'none'}
-                  className="transition-all"
-                />
+                {loadingFavorite
+                  ? <Loader2 size={18} className="animate-spin" />
+                  : <Heart size={18} fill={isFavorite ? 'currentColor' : 'none'} className="transition-all" />
+                }
               </button>
 
               {/* Bouton Playlist */}
@@ -309,7 +319,7 @@ export default function GlobalMusicBar() {
             </div>
           )}
         </div>
-      )}
+      </div>
 
       {/* Modal Playlist */}
       {currentTrack && (
@@ -320,32 +330,6 @@ export default function GlobalMusicBar() {
           chansonTitre={currentTrack.titre}
         />
       )}
-
-      {/* Mini bouton rouvrir */}
-      {!isVisible && currentTrack && (
-        <button
-          onClick={() => setIsVisible(true)}
-          className="fixed bottom-6 left-1/2 z-[9998] flex items-center gap-2
-                     px-4 py-2 rounded-full text-white text-sm font-medium
-                     shadow-lg hover:scale-105 active:scale-95 transition-all
-                     animate-fade-in"
-          style={{
-            transform: 'translateX(-50%)',
-            background: 'linear-gradient(135deg, #40E0D0, #0D9488)',
-          }}
-          title="Rouvrir le lecteur"
-        >
-          <Music2 size={14} />
-          <span className="max-w-[160px] truncate">{currentTrack.titre}</span>
-          {isPlaying && (
-            <span className="flex gap-0.5 items-end h-4">
-              {[1,2,3].map(i => (
-                <span key={i} className="w-0.5 bg-white rounded-full animate-pulse"
-                      style={{ height: `${8 + i * 3}px`, animationDelay: `${i * 0.15}s` }} />
-              ))}
-            </span>
-          )}
-        </button>
       )}
     </>
   )

@@ -1,6 +1,7 @@
 'use client'
 
 import { ReactNode } from 'react'
+import { Trash2, AlertTriangle, Info } from 'lucide-react'
 
 interface ConfirmDialogProps {
   isOpen: boolean
@@ -33,10 +34,10 @@ export default function ConfirmDialog({
     info: 'bg-blue-600 hover:bg-blue-700'
   }
 
-  const icons = {
-    danger: '🗑️',
-    warning: '⚠️',
-    info: 'ℹ️'
+  const iconMap = {
+    danger: <Trash2 size={28} />,
+    warning: <AlertTriangle size={28} />,
+    info: <Info size={28} />
   }
 
   return (
@@ -45,7 +46,7 @@ export default function ConfirmDialog({
         {/* Header */}
         <div className="p-6 theme-divider border-b">
           <div className="flex items-center gap-3">
-            <div className="text-3xl">{icons[type]}</div>
+            <div className="text-teal-500">{iconMap[type]}</div>
             <h2 className="text-xl font-bold theme-text">{title}</h2>
           </div>
         </div>

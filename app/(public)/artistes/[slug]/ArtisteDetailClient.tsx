@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useToast } from '@/lib/toast'
 import FavoriteButton from '@/components/shared/FavoriteButton'
 import SubscribeButton from '@/components/artistes/SubscribeButton'
-import { Mic2, Music2, Disc3, Play, Pause } from 'lucide-react'
+import { Mic2, Music2, Disc3, Play, Pause, Camera, ArrowRight } from 'lucide-react'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 
 interface Artiste {
@@ -397,7 +397,7 @@ export default function ArtisteDetailClient({
                       className="flex items-center gap-2 px-4 py-2 rounded-lg theme-card theme-hover transition-all hover:scale-105"
                       style={{ border: '1px solid rgba(225, 48, 108, 0.3)' }}
                     >
-                      <span className="text-pink-600 text-xl">📷</span>
+                      <Camera size={18} className="text-pink-600" />
                       <span className="theme-text font-medium">Instagram</span>
                     </a>
                   )}
@@ -421,7 +421,7 @@ export default function ArtisteDetailClient({
                       className="flex items-center gap-2 px-4 py-2 rounded-lg theme-card theme-hover transition-all hover:scale-105"
                       style={{ border: '1px solid rgba(30, 215, 96, 0.3)' }}
                     >
-                      <span className="text-green-600 text-xl">🎵</span>
+                      <Music2 size={18} className="text-green-600" />
                       <span className="theme-text font-medium">Spotify</span>
                     </a>
                   )}
@@ -463,7 +463,7 @@ export default function ArtisteDetailClient({
                       onClick={() => setActiveTab('albums')}
                       className="theme-text-accent hover:underline text-sm font-medium"
                     >
-                      Voir tout →
+                      <span className="flex items-center gap-1">Voir tout <ArrowRight size={14} /></span>
                     </button>
                   )}
                 </div>

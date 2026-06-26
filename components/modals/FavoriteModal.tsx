@@ -43,36 +43,27 @@ export default function FavoriteModal({
 
     try {
       if (isFavorite) {
-        // Retirer des favoris
         const response = await fetch('/api/favoris', {
           method: 'DELETE',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            type_favori: type,
-            id_element: itemId
-          })
+          body: JSON.stringify({ type_favori: type, id_element: itemId })
         })
-
-        if (!response.ok) {
-          throw new Error('Erreur lors du retrait des favoris')
-        }
-
+        if (!response.ok) throw new Error('Erreur lors du retrait des favoris')
         toast.success(`${itemName} retiré des favoris`)
       } else {
-        // Ajouter aux favoris
         const response = await fetch('/api/favoris', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            type_favori: type,
-            id_element: itemId
-          })
+          body: JSON.stringify({ type_favori: type, id_element: itemId })
         })
-
-        if (!response.ok) {
-          throw new Error('Erreur lors de l\'ajout aux favoris')
+        if (response.status === 409) {
+          // Déjà en favori — idempotent
+          toast.info(`${itemName} est déjà dans vos favoris`)
+          onToggle()
+          onClose()
+          return
         }
-
+        if (!response.ok) throw new Error("Erreur lors de l'ajout aux favoris")
         toast.success(`${itemName} ajouté aux favoris`)
       }
 

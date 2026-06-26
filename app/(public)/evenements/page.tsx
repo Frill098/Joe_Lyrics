@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { Calendar, MapPin, Users, Search, Filter } from 'lucide-react'
+import { Calendar, MapPin, Users, Search, Filter, ArrowRight } from 'lucide-react'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
 
 type FilterType = 'all' | 'upcoming' | 'past'
@@ -261,7 +261,7 @@ export default function EvenementsPage() {
                       {/* Lien */}
                       <div className="mt-4 font-medium text-sm flex items-center gap-1 group-hover:gap-2 transition-all theme-text-accent">
                         Voir les détails
-                        <span>→</span>
+                        <ArrowRight size={14} />
                       </div>
                     </div>
                   </article>

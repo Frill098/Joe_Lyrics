@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Music2, Disc3, Mic2 } from 'lucide-react'
+import { Music2, Disc3, Mic2, ArrowRight } from 'lucide-react'
 
 interface MusicSectionProps {
   title: string
@@ -15,7 +15,7 @@ export default function MusicSection({ title, items, type, viewAllLink }: MusicS
         <h2 className="text-3xl font-bold">{title}</h2>
         {viewAllLink && (
           <Link href={viewAllLink} className="text-blue-500 hover:text-blue-600 text-sm font-medium">
-            Voir tout →
+            <span className="inline-flex items-center gap-1">Voir tout <ArrowRight size={14} /></span>
           </Link>
         )}
       </div>

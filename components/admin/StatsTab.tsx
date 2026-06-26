@@ -7,8 +7,8 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer 
 } from 'recharts'
 import { 
-  TrendingUp, Users, Music, Disc, MessageSquare, Eye, 
-  Calendar, Award, Heart, Download 
+  TrendingUp, Users, Music, Disc, MessageSquare, Eye,
+  Calendar, Award, Heart, Download, RefreshCw
 } from 'lucide-react'
 
 interface GlobalStats {
@@ -141,7 +141,7 @@ export default function StatsTab() {
           disabled={loading}
           className="px-4 py-2 rounded-lg theme-card theme-hover text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
-          <span className={loading ? 'animate-spin' : ''}>🔄</span>
+          <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
           {loading ? 'Actualisation...' : 'Actualiser'}
         </button>
       </div>

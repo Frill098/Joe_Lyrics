@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useToast } from '@/lib/toast'
-import { FileText } from 'lucide-react'
+import { FileText, Music2, Check } from 'lucide-react'
 import ChansonFormModal from '@/components/modals/ChansonFormModal'
 import DeleteConfirmModal from '@/components/modals/DeleteConfirmModal'
 import LyricsEditorDrawer from '@/components/admin/LyricsEditorDrawer'
@@ -141,7 +141,7 @@ export default function ChansonsTab() {
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded flex items-center justify-center text-white"
                              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-                          🎵
+                          <Music2 size={18} />
                         </div>
                         <span className="font-medium theme-text">{chanson.titre}</span>
                       </div>
@@ -164,7 +164,7 @@ export default function ChansonsTab() {
                     </td>
                     <td className="py-4">
                       {chanson.youtube_url ? (
-                        <span className="text-green-500">✓</span>
+                        <Check size={16} className="text-green-500" />
                       ) : (
                         <span className="theme-text-faint">-</span>
                       )}
@@ -212,7 +212,7 @@ export default function ChansonsTab() {
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded flex items-center justify-center text-white flex-shrink-0"
                          style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-                      🎵
+                      <Music2 size={18} />
                     </div>
                     <div className="min-w-0">
                       <p className="font-medium theme-text truncate">{chanson.titre}</p>
@@ -261,7 +261,7 @@ export default function ChansonsTab() {
                     </span>
                   )}
                   <span className="text-xs theme-text-muted">
-                    {chanson.youtube_url ? '✓ YouTube' : 'Pas de vidéo'}
+                    {chanson.youtube_url ? <span className="flex items-center gap-1"><Check size={12} className="text-green-500" />YouTube</span> : 'Pas de vidéo'}
                   </span>
                 </div>
               </div>

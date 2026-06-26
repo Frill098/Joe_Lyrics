@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { ArrowRight } from 'lucide-react'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
 
 interface Album {
@@ -41,7 +42,7 @@ export default function RecentAlbums({ albums }: RecentAlbumsProps) {
             className="font-medium flex items-center gap-2 theme-text-accent hover:underline transition"
           >
             Voir tous les albums
-            <span>→</span>
+            <ArrowRight size={16} />
           </Link>
         </div>
 

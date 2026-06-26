@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Artiste } from '@/types'
-import { Mic2 } from 'lucide-react'
+import { Mic2, ArrowRight } from 'lucide-react'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
 
 interface FeaturedArtistsProps {
@@ -45,7 +45,7 @@ export default function FeaturedArtists({ artistes }: FeaturedArtistsProps) {
                     </p>
                   )}
                   <span className="inline-block mt-4 font-semibold text-sm theme-text-accent group-hover:underline transition">
-                    Découvrir l'artiste →
+                    <span className="inline-flex items-center gap-1">Découvrir l'artiste <ArrowRight size={14} /></span>
                   </span>
                 </div>
               </div>

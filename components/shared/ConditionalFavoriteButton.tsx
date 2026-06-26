@@ -17,6 +17,18 @@ export default function ConditionalFavoriteButton({
   const [isFavorite, setIsFavorite] = useState(initialIsFavorite)
   const [isLoading, setIsLoading] = useState(false)
 
+  const refetchStatus = async () => {
+    if (!session?.user?.id) return
+    try {
+      const res = await fetch(
+        `/api/favoris?utilisateur_id=${session.user.id}&type_cible=chanson&id_cible=${chansonId}`
+      )
+      if (!res.ok) return
+      const data = await res.json()
+      setIsFavorite((data.data || []).length > 0)
+    } catch {}
+  }
+
   const handleToggleFavorite = async () => {
     if (!session) return
 
@@ -28,8 +40,13 @@ export default function ConditionalFavoriteButton({
         body: JSON.stringify({ chansonId })
       })
 
+      if (response.status === 409) {
+        setIsFavorite(true)
+        return
+      }
+
       if (response.ok) {
-        setIsFavorite(!isFavorite)
+        await refetchStatus()
       }
     } catch (error) {
       console.error('Erreur lors de la modification du favori:', error)

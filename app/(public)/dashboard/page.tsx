@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Music2, Mic2, Heart, MessageCircle, Clock, Play, Sparkles } from 'lucide-react'
+import { Music2, Mic2, Heart, MessageCircle, Clock, Play, Sparkles, Settings, ArrowRight } from 'lucide-react'
+import { formatRelativeTime } from '@/lib/utils'
 import HistoriqueModal from '@/components/modals/HistoriqueModal'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
@@ -126,15 +127,6 @@ export default function DashboardPage() {
     })))
   }
 
-  const formatTimeAgo = (dateString: string) => {
-    const date = new Date(dateString)
-    const now = new Date()
-    const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60))
-    
-    if (diffInMinutes < 60) return `Il y a ${diffInMinutes} min`
-    if (diffInMinutes < 1440) return `Il y a ${Math.floor(diffInMinutes / 60)} h`
-    return `Il y a ${Math.floor(diffInMinutes / 1440)} j`
-  }
 
   if (status === 'loading' || loading) {
     return (
@@ -315,7 +307,7 @@ export default function DashboardPage() {
                         </p>
                       </div>
                       <span className="text-xs theme-text-faint">
-                        {formatTimeAgo(ecoute.date_ecoute)}
+                        {formatRelativeTime(ecoute.date_ecoute)}
                       </span>
                     </Link>
                   ))}
@@ -419,9 +411,7 @@ export default function DashboardPage() {
                     <div key={ecoute.id_ecoute} className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full flex items-center justify-center"
                            style={{ backgroundColor: 'rgba(13, 148, 136, 0.2)' }}>
-                        <svg className="w-4 h-4 theme-text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
-                        </svg>
+                        <Music2 size={16} className="theme-text-accent" />
                       </div>
                       <div className="flex-1">
                         <Link href={`/chansons/${ecoute.chanson.slug}`}
@@ -431,7 +421,7 @@ export default function DashboardPage() {
                         <p className="text-xs theme-text-muted">{ecoute.chanson.artiste.nom}</p>
                       </div>
                       <span className="text-xs theme-text-faint">
-                        {formatTimeAgo(ecoute.date_ecoute)}
+                        {formatRelativeTime(ecoute.date_ecoute)}
                       </span>
                     </div>
                   ))}
@@ -450,7 +440,7 @@ export default function DashboardPage() {
                   </svg>
                   <p className="text-sm">Vous n'avez pas encore posté de commentaire</p>
                   <Link href="/chansons" className="theme-text-accent text-sm mt-2 inline-block hover:opacity-80">
-                    Découvrir des chansons →
+                    <span className="inline-flex items-center gap-1">Découvrir des chansons <ArrowRight size={14} /></span>
                   </Link>
                 </div>
               ) : (
@@ -514,10 +504,7 @@ export default function DashboardPage() {
                 className="inline-flex items-center gap-2 text-white px-4 py-2 rounded-lg font-semibold text-sm transition-all"
                 style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
+                <Settings size={16} />
                 Gérer le compte
               </Link>
             </section>

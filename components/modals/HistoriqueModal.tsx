@@ -6,6 +6,7 @@ import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import { Music2, Trash2, Clock, X } from 'lucide-react'
 import { useToast } from '@/lib/toast'
+import { formatRelativeTime } from '@/lib/utils'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
 import type { EcouteAvecChanson } from '@/types'
 
@@ -70,7 +71,11 @@ export default function HistoriqueModal({ isOpen, onClose }: HistoriqueModalProp
       const response = await fetch(`/api/ecoutes?utilisateur_id=${session?.user?.id}&limit=200`)
       if (response.ok) {
         const data = await response.json()
-        setEcoutes(data.data || [])
+        // Trier du plus récent au plus ancien
+        const sorted = (data.data || []).sort((a: EcouteAvecChanson, b: EcouteAvecChanson) =>
+          new Date(b.date_ecoute).getTime() - new Date(a.date_ecoute).getTime()
+        )
+        setEcoutes(sorted)
       }
     } catch (error) {
       console.error('Erreur lors du chargement de l\'historique:', error)
@@ -121,22 +126,6 @@ export default function HistoriqueModal({ isOpen, onClose }: HistoriqueModalProp
     } finally {
       setDeleting(false)
     }
-  }
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString)
-    const now = new Date()
-    const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60))
-    
-    if (diffInMinutes < 60) return `Il y a ${diffInMinutes} min`
-    if (diffInMinutes < 1440) return `Il y a ${Math.floor(diffInMinutes / 60)} h`
-    if (diffInMinutes < 10080) return `Il y a ${Math.floor(diffInMinutes / 1440)} j`
-    
-    return date.toLocaleDateString('fr-FR', { 
-      day: 'numeric', 
-      month: 'short', 
-      year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined 
-    })
   }
 
   const formatFullDate = (dateString: string) => {
@@ -318,7 +307,7 @@ export default function HistoriqueModal({ isOpen, onClose }: HistoriqueModalProp
                         <div className="flex items-center gap-1.5 mt-1.5 text-xs theme-text-faint">
                           <Clock size={11} />
                           <span title={formatFullDate(ecoute.date_ecoute)}>
-                            {formatDate(ecoute.date_ecoute)}
+                            {formatRelativeTime(ecoute.date_ecoute)}
                           </span>
                         </div>
                       </div>

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { Music2 } from 'lucide-react'
 import { Chanson } from '@/types'
 
 interface PopularSongsProps {
@@ -45,7 +46,7 @@ export default function PopularSongs({ chansons }: PopularSongsProps) {
                     )}
                     {chanson.youtube_url && (
                       <span className="theme-text-muted text-sm whitespace-nowrap">
-                        🎵 Audio disponible
+                        <span className="flex items-center gap-1"><Music2 size={12} /> Audio disponible</span>
                       </span>
                     )}
                   </div>

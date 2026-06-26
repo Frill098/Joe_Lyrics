@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { Lightbulb } from 'lucide-react'
 import { useToast } from '@/lib/toast'
 import ImageUploadButton from '@/components/admin/ImageUploadButton'
 
@@ -277,7 +278,7 @@ export default function AlbumFormModal({
           <div className="p-4 rounded-lg"
                style={{ backgroundColor: 'rgba(13, 148, 136, 0.1)', border: '1px solid rgba(13, 148, 136, 0.2)' }}>
             <p className="text-sm theme-text-accent">
-              💡 <span className="font-semibold">Astuce :</span> Après création, vous pourrez ajouter une couverture et des chansons à cet album.
+              <Lightbulb size={14} className="inline mr-1" /><span className="font-semibold">Astuce :</span> Après création, vous pourrez ajouter une couverture et des chansons à cet album.
             </p>
           </div>
 

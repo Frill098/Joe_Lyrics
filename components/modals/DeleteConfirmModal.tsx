@@ -1,6 +1,7 @@
 'use client'
 
 import ConfirmDialog from './ConfirmDialog'
+import { AlertTriangle } from 'lucide-react'
 
 interface DeleteConfirmModalProps {
   isOpen: boolean
@@ -40,7 +41,7 @@ export default function DeleteConfirmModal({
       {additionalWarning && (
         <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
           <p className="text-sm text-red-800">
-            <span className="font-semibold">⚠️ Attention :</span> {additionalWarning}
+            <span className="inline-flex items-center gap-1 font-semibold"><AlertTriangle size={14} /> Attention :</span> {additionalWarning}
           </p>
         </div>
       )}

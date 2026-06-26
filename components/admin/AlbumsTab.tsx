@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { Disc3 } from 'lucide-react'
 import { useToast } from '@/lib/toast'
 import AlbumFormModal from '@/components/modals/AlbumFormModal'
 import DeleteConfirmModal from '@/components/modals/DeleteConfirmModal'
@@ -136,7 +137,7 @@ export default function AlbumsTab() {
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded flex items-center justify-center text-white"
                              style={{ background: 'linear-gradient(135deg, #A855F7, #EC4899)' }}>
-                          💿
+                          <Disc3 size={18} />
                         </div>
                         <span className="font-medium theme-text">{album.titre}</span>
                       </div>
@@ -180,7 +181,7 @@ export default function AlbumsTab() {
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded flex items-center justify-center text-white flex-shrink-0"
                          style={{ background: 'linear-gradient(135deg, #A855F7, #EC4899)' }}>
-                      💿
+                      <Disc3 size={18} />
                     </div>
                     <div className="min-w-0">
                       <p className="font-medium theme-text truncate">{album.titre}</p>

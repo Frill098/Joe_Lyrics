@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { Newspaper, Filter, ExternalLink } from 'lucide-react'
+import { Newspaper, Filter, ExternalLink, ArrowRight } from 'lucide-react'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
 
 type SourceFilter = 'all' | 'interne' | 'externe'
@@ -165,7 +165,7 @@ export default function ActualitesPage() {
                       
                       <div className="mt-4 font-medium text-sm flex items-center gap-1 group-hover:gap-2 transition-all theme-text-accent">
                         {isExternal ? 'Lire sur le site' : 'Lire la suite'}
-                        <span>→</span>
+                        <ArrowRight size={14} />
                       </div>
                     </div>
                   </article>

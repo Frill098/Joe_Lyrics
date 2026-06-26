@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "PowerShell($paths = @\\(\"C:\\\\Program Files\\\\PostgreSQL\",\"C:\\\\Program Files \\(x86\\)\\\\PostgreSQL\"\\); foreach \\($p in $paths\\) { if \\(Test-Path $p\\) { Get-ChildItem $p -Directory | ForEach-Object { $bin = Join-Path $_.FullName \"bin\\\\pg_dump.exe\"; if \\(Test-Path $bin\\) { Write-Host \"FOUND: $bin\" } } } })",
-      "PowerShell(git add -A)"
+      "PowerShell(git add -A)",
+      "PowerShell(git push origin main)"
     ],
     "additionalDirectories": [
       "d:\\Projet\\joe_lyrics\\lib"

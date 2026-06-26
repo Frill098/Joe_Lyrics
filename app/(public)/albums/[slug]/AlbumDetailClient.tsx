@@ -7,7 +7,7 @@ import { useToast } from '@/lib/toast'
 import ChansonCard from '@/components/shared/ChansonCard'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
-import { Play, Pause, Disc3, Mic2 } from 'lucide-react'
+import { Play, Pause, Disc3, Mic2, ArrowRight } from 'lucide-react'
 
 interface Album {
   id_album: number
@@ -340,7 +340,7 @@ export default function AlbumDetailClient({
             href={`/artistes/${album.artiste.slug}`}
             className="theme-text-accent hover:opacity-80 text-sm font-medium"
           >
-            Voir tout →
+            <span className="inline-flex items-center gap-1">Voir tout <ArrowRight size={14} /></span>
           </Link>
         </div>
         

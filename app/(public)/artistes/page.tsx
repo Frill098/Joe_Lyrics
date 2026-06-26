@@ -85,7 +85,7 @@ export default function ArtistesPage() {
                 onChange={(e) => setSelectedGenre(e.target.value)}
                 className="theme-input"
               >
-                <option value="">🎵 Genre</option>
+                <option value="">Genre</option>
                 {allGenres.sort().map(genre => (
                   <option key={genre} value={genre}>{genre}</option>
                 ))}

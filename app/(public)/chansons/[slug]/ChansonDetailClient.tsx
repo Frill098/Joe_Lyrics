@@ -10,7 +10,7 @@ import CommentsList from '@/components/comments/CommentsList'
 import FavoriteButton from '@/components/shared/FavoriteButton'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
 import { parseLyrics, lyricsFromJSON } from '@/lib/lyrics-parser'
-import { Music2, Mic2, Play, Pause, ListPlus } from 'lucide-react'
+import { Music2, Mic2, Play, Pause, ListPlus, Sparkles, AlignLeft } from 'lucide-react'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import AddToPlaylistModal from '@/components/modals/AddToPlaylistModal'
 
@@ -146,6 +146,7 @@ export default function ChansonDetailClient({
   })()
 
   const hasLyrics = lyrics.length > 0
+  const hasTimestamps = lyrics.some((l: any) => l.timestamp !== -1)
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
@@ -340,34 +341,43 @@ export default function ChansonDetailClient({
                       Paroles
                     </h2>
                     {/* Badge synchronisé ou non */}
-                    {chanson.youtube_url ? (
-                      <span className="text-xs px-3 py-1 rounded-full font-medium"
-                            style={{ background: 'rgba(64,224,208,0.12)',
-                                     color: 'var(--primary-text)' }}>
-                        ✦ Synchronisées
+                    {hasTimestamps ? (
+                      <span className="flex items-center gap-1 text-xs px-3 py-1 rounded-full font-medium"
+                            style={{ background: 'rgba(64,224,208,0.12)', color: 'var(--primary-text)' }}>
+                        <Sparkles size={14} />
+                        Synchronisées
                       </span>
                     ) : (
-                      <span className="text-xs theme-text-muted">Sans synchronisation</span>
+                      <span className="flex items-center gap-1 text-xs theme-text-muted">
+                        <AlignLeft size={14} />
+                        Sans synchronisation
+                      </span>
                     )}
                   </div>
 
                   {/* Paroles */}
-                  {chanson.youtube_url ? (
+                  {chanson.youtube_url && hasTimestamps ? (
                     // Mode synchronisé — utilise le contexte global
-                    <LyricsDisplay
-                      lyrics={lyrics}
-                      chanson={chanson}
-                    />
+                    <LyricsDisplay lyrics={lyrics} chanson={chanson} />
                   ) : (
-                    // Mode texte brut — défilement simple
-                    <div className="p-6 space-y-3 max-h-[600px] overflow-y-auto lyrics-scroll">
-                      {lyrics.map((line: any, i: number) => (
-                        <p key={i}
-                           className={`text-lg leading-relaxed transition-colors
-                                       ${line.text === '' ? 'my-2' : 'theme-text'}`}>
-                          {line.text || '\u00A0'}
-                        </p>
-                      ))}
+                    // Mode texte brut (pas de timestamps ou pas d'URL YouTube)
+                    <div className="p-6">
+                      {!hasTimestamps && hasLyrics && (
+                        <div className="flex items-center gap-2 mb-4 px-4 py-3 rounded-xl theme-text-muted text-sm"
+                             style={{ background: 'var(--bg-surface)' }}>
+                          <AlignLeft size={16} />
+                          Synchronisation non disponible pour cette chanson
+                        </div>
+                      )}
+                      <div className="space-y-3 max-h-[600px] overflow-y-auto lyrics-scroll">
+                        {lyrics.map((line: any, i: number) => (
+                          <p key={i}
+                             className={`text-lg leading-relaxed transition-colors
+                                         ${line.text === '' ? 'my-2' : 'theme-text'}`}>
+                            {line.text || '\u00A0'}
+                          </p>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, MailCheck, Lightbulb, KeyRound } from 'lucide-react'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
@@ -37,7 +37,7 @@ export default function ForgotPasswordPage() {
         <div className="max-w-md w-full">
           <div className="bg-white rounded-2xl shadow-2xl p-8 text-center">
             <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <span className="text-3xl">✉️</span>
+              <MailCheck size={32} className="text-green-600" />
             </div>
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Email envoyé !</h2>
             <p className="text-gray-600 mb-6">
@@ -65,7 +65,7 @@ export default function ForgotPasswordPage() {
         <div className="text-center mb-8">
           <Link href="/" className="inline-block">
             <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
-              <span className="text-3xl">🔐</span>
+              <KeyRound size={32} className="text-indigo-600" />
             </div>
           </Link>
           <h1 className="text-4xl font-bold text-white mb-2">Mot de passe oublié ?</h1>
@@ -120,7 +120,7 @@ export default function ForgotPasswordPage() {
 
         {/* Info supplémentaire */}
         <div className="mt-8 bg-blue-900 bg-opacity-50 rounded-lg p-4 text-white text-sm">
-          <p className="font-semibold mb-2">💡 Conseil de sécurité</p>
+          <p className="flex items-center gap-1 font-semibold mb-2"><Lightbulb size={14} /> Conseil de sécurité</p>
           <p className="text-gray-200">
             Pour votre sécurité, le lien de réinitialisation expirera dans 1 heure. Si vous ne recevez pas d'email, vérifiez que l'adresse est correcte.
           </p>

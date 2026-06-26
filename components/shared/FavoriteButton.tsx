@@ -55,7 +55,8 @@ export default function FavoriteButton({
   }
 
   const handleToggle = () => {
-    setIsFavorite(!isFavorite)
+    // Re-fetch l'état réel depuis le serveur plutôt que d'inverser localement
+    checkFavoriteStatus()
   }
 
   if (loading) {

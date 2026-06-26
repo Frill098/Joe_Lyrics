@@ -53,6 +53,7 @@ interface MusicPlayerContextType {
   onDuration: (d: number) => void
   onEnded: () => void
   onError: () => void
+  stopPlayer: () => void
   playerRef: React.RefObject<any>
 }
 
@@ -188,6 +189,17 @@ export function MusicPlayerProvider({ children }: { children: React.ReactNode })
     nextTrack()
   }, [repeatMode, nextTrack, seekTo])
 
+  const stopPlayer = useCallback(() => {
+    setIsPlaying(false)
+    setCurrentTrack(null)
+    setQueue([])
+    setQueueIndex(0)
+    setCurrentTime(0)
+    setDuration(0)
+    setPlayerError(null)
+    localStorage.removeItem(STORAGE_KEY)
+  }, [])
+
   return (
     <MusicPlayerContext.Provider value={{
       currentTrack, queue, isPlaying, currentTime, duration,
@@ -195,7 +207,7 @@ export function MusicPlayerProvider({ children }: { children: React.ReactNode })
       playTrack, playAlbum, togglePlay, nextTrack, prevTrack,
       seekTo, setVolume, toggleMute, toggleShuffle, toggleRepeat,
       addToQueue, removeFromQueue, onProgress, onDuration, onEnded, onError,
-      playerRef
+      stopPlayer, playerRef
     }}>
       {children}
     </MusicPlayerContext.Provider>

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { uploadAlbumCover, uploadArtistePhoto, uploadEventAffiche, uploadChansonImage, uploadArticleImage, validateFile, formatFileSize } from '@/lib/supabase-storage'
-import { Upload, Link2, X } from 'lucide-react'
+import { Upload, Link2, X, Loader2, CheckCircle2 } from 'lucide-react'
 
 interface ImageUploaderProps {
   type: 'album' | 'artiste' | 'event' | 'chanson' | 'article'
@@ -212,7 +212,11 @@ export default function ImageUploader({
             `}
             style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
           >
-            {uploading ? 'Upload en cours...' : 'Upload'}
+            {uploading ? (
+              <span className="flex items-center justify-center gap-2">
+                <Loader2 size={16} className="animate-spin" /> Upload en cours...
+              </span>
+            ) : 'Upload'}
           </button>
         </>
       )}
@@ -266,8 +270,8 @@ export default function ImageUploader({
       )}
 
       {success && (
-        <div className="mt-4 p-3 bg-green-500/10 border border-green-500/30 rounded text-green-500 text-sm">
-          ✓ Image configurée avec succès !
+        <div className="mt-4 p-3 bg-green-500/10 border border-green-500/30 rounded text-green-500 text-sm flex items-center gap-2">
+          <CheckCircle2 size={16} /> Image configurée avec succès !
         </div>
       )}
     </div>

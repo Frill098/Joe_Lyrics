@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/lib/toast'
-import { User, Mail, Eye, EyeOff, Shield, Trash2, Camera } from 'lucide-react'
+import { User, Mail, Eye, EyeOff, Shield, Trash2, Camera, Loader2 } from 'lucide-react'
 import { uploadAvatar } from '@/lib/supabase-storage'
 
 export default function SettingsPage() {
@@ -12,6 +12,7 @@ export default function SettingsPage() {
   const router = useRouter()
   const toast = useToast()
   const [loading, setLoading] = useState(false)
+  const [dataLoading, setDataLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<'profile' | 'password' | 'preferences'>('profile')
 
   // Profile form
@@ -51,7 +52,7 @@ export default function SettingsPage() {
 
   const loadUserData = async () => {
     if (!session?.user?.id) return
-
+    setDataLoading(true)
     try {
       const response = await fetch(`/api/utilisateurs/${session.user.id}`)
       if (response.ok) {
@@ -64,6 +65,8 @@ export default function SettingsPage() {
       }
     } catch (error) {
       console.error('Erreur chargement données:', error)
+    } finally {
+      setDataLoading(false)
     }
   }
 
@@ -239,7 +242,12 @@ export default function SettingsPage() {
         </div>
 
         {/* Profile Tab */}
-        {activeTab === 'profile' && (
+        {activeTab === 'profile' && dataLoading ? (
+          <div className="space-y-6 animate-pulse">
+            <div className="theme-card p-6 h-32 rounded-2xl" style={{ background: 'var(--bg-surface)' }} />
+            <div className="theme-card p-6 h-64 rounded-2xl" style={{ background: 'var(--bg-surface)' }} />
+          </div>
+        ) : activeTab === 'profile' && (
           <div className="space-y-6">
             {/* Avatar Section */}
             <div className="theme-card p-6">
@@ -254,10 +262,16 @@ export default function SettingsPage() {
                   ) : (
                     <span>{session?.user?.name?.charAt(0).toUpperCase()}</span>
                   )}
-                  {/* Overlay upload au hover */}
-                  <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-                    <Camera size={24} className="text-white" />
-                  </div>
+                  {/* Overlay spinner pendant upload, sinon overlay hover */}
+                  {loading ? (
+                    <div className="absolute inset-0 rounded-full bg-black/60 flex items-center justify-center">
+                      <Loader2 size={24} className="text-white animate-spin" />
+                    </div>
+                  ) : (
+                    <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                      <Camera size={24} className="text-white" />
+                    </div>
+                  )}
                   <input 
                     ref={fileInputRef}
                     type="file" 

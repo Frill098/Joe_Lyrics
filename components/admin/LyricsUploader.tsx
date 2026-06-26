@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Loader2, CheckCircle2, FileText } from 'lucide-react'
 import { uploadLyricsFile } from '@/lib/supabase-storage'
 
 interface LyricsUploaderProps {
@@ -140,7 +141,11 @@ export default function LyricsUploader({
           }
         `}
       >
-        {uploading ? 'Upload en cours...' : 'Upload et Parser'}
+        {uploading ? (
+          <span className="flex items-center justify-center gap-2">
+            <Loader2 size={16} className="animate-spin" /> Traitement en cours...
+          </span>
+        ) : 'Upload et Parser'}
       </button>
 
       {/* Messages */}
@@ -152,7 +157,7 @@ export default function LyricsUploader({
 
       {success && preview && (
         <div className="mt-4 p-4 bg-green-50 border border-green-200 rounded">
-          <p className="text-green-700 font-medium mb-2">✓ Upload réussi !</p>
+          <p className="flex items-center gap-2 text-green-700 font-medium mb-2"><CheckCircle2 size={16} /> Upload réussi !</p>
           <div className="text-sm text-gray-700">
             <p>Format détecté: <span className="font-medium">{preview.format.toUpperCase()}</span></p>
             <p>Nombre de lignes: <span className="font-medium">{preview.linesCount}</span></p>
@@ -174,7 +179,7 @@ export default function LyricsUploader({
 
       {/* Instructions */}
       <div className="mt-6 p-4 bg-blue-50 rounded text-sm">
-        <p className="font-medium mb-2">📝 Formats acceptés:</p>
+        <p className="flex items-center gap-1 font-medium mb-2"><FileText size={14} /> Formats acceptés :</p>
         <ul className="list-disc list-inside space-y-1 text-gray-700">
           <li>LRC: [00:12] Texte de la ligne</li>
           <li>SRT: Format sous-titres standard</li>

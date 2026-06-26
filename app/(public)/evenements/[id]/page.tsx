@@ -164,7 +164,7 @@ export default async function EvenementDetailPage({
                   : 'bg-gray-600 text-white'
               }`}
             >
-              {isUpcoming ? '📅 Événement à venir' : '📅 Événement passé'}
+              <span className="inline-flex items-center gap-1"><Calendar size={14} />{isUpcoming ? 'Événement à venir' : 'Événement passé'}</span>
             </span>
           </div>
 

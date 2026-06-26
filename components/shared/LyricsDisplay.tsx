@@ -14,9 +14,10 @@ interface LyricsDisplayProps {
 }
 
 export default function LyricsDisplay({ lyrics, chanson }: LyricsDisplayProps) {
-  const { currentTrack, currentTime, playTrack, seekTo } = useMusicPlayer()
+  const { currentTrack, currentTime, duration, playTrack, seekTo } = useMusicPlayer()
   const containerRef = useRef<HTMLDivElement>(null)
   const [activeLine, setActiveLine] = useState(-1)
+  const pendingSeekRef = useRef<number | null>(null)
   const isThisSong = currentTrack?.id === chanson.id_chanson
 
   // Synchroniser avec le lecteur global SI c'est la bonne chanson
@@ -35,27 +36,33 @@ export default function LyricsDisplay({ lyrics, chanson }: LyricsDisplayProps) {
     setActiveLine(idx)
   }, [time, lyrics])
 
-  // Auto-scroll : ne se déclenche que quand la ligne active CHANGE,
-  // et défile le conteneur interne (pas la fenêtre).
+  // Appliquer le seek en attente quand la piste devient active et que la durée est connue
   useEffect(() => {
-    if (activeLine === -1) return
+    if (isThisSong && duration > 0 && pendingSeekRef.current !== null) {
+      seekTo(pendingSeekRef.current)
+      pendingSeekRef.current = null
+    }
+  }, [isThisSong, duration, seekTo])
+
+  // Auto-scroll : ne se déclenche que quand isThisSong et que la ligne active change
+  useEffect(() => {
+    if (!isThisSong || activeLine === -1) return
     const container = containerRef.current
     if (!container) return
     const el = container.querySelector<HTMLElement>(`[data-line="${activeLine}"]`)
     if (!el) return
-    // Centrer la ligne active dans le conteneur scrollable.
-    // getBoundingClientRect évite les soucis de contexte de positionnement (offsetParent).
     const containerRect = container.getBoundingClientRect()
     const elRect = el.getBoundingClientRect()
     const offsetInContainer = (elRect.top - containerRect.top) + container.scrollTop
     const target = offsetInContainer - container.clientHeight / 2 + el.clientHeight / 2
     container.scrollTo({ top: Math.max(0, target), behavior: 'smooth' })
-  }, [activeLine])
+  }, [activeLine, isThisSong])
 
   const handleLineClick = (timestamp: number) => {
-    if (!chanson.youtube_url) return
+    if (!chanson.youtube_url || timestamp === -1) return
     if (!isThisSong) {
-      // Lancer la chanson puis seek
+      // Stocker le seek en attente, puis lancer la piste
+      pendingSeekRef.current = timestamp
       playTrack({
         id: chanson.id_chanson,
         titre: chanson.titre,
@@ -66,9 +73,7 @@ export default function LyricsDisplay({ lyrics, chanson }: LyricsDisplayProps) {
         image_url: chanson.album?.couverture || chanson.image_url,
         duree: chanson.duree,
       })
-      // Seek après un court délai (attendre que le player démarre)
-      setTimeout(() => seekTo(timestamp), 800)
-    } else if (timestamp !== -1) {
+    } else {
       seekTo(timestamp)
     }
   }

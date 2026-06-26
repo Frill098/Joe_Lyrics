@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Bell, Check, CheckCheck, Trash2, Filter } from 'lucide-react'
+import { Bell, Check, CheckCheck, Trash2, Filter, Disc3, Music2, Calendar, MessageSquare } from 'lucide-react'
 import { useToast } from '@/lib/toast'
 
 interface Notification {
@@ -154,15 +154,15 @@ export default function NotificationsPage() {
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case 'NOUVEL_ALBUM':
-        return '💿'
+        return <Disc3 size={20} />
       case 'NOUVELLE_CHANSON':
-        return '🎵'
+        return <Music2 size={20} />
       case 'NOUVEL_EVENEMENT':
-        return '📅'
+        return <Calendar size={20} />
       case 'NOUVEAU_COMMENTAIRE':
-        return '💬'
+        return <MessageSquare size={20} />
       default:
-        return '🔔'
+        return <Bell size={20} />
     }
   }
 

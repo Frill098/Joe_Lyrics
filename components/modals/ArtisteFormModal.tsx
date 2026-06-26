@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { Camera, Music2, Lightbulb } from 'lucide-react'
 import { useToast } from '@/lib/toast'
 import ImageUploadButton from '@/components/admin/ImageUploadButton'
 
@@ -299,7 +300,7 @@ export default function ArtisteFormModal({
               {/* Instagram */}
               <div>
                 <label htmlFor="instagram" className="block text-sm font-medium theme-text mb-2 flex items-center gap-2">
-                  <span className="text-pink-600">📷</span> Instagram
+                  <Camera size={14} className="text-pink-600 inline mr-1" />Instagram
                 </label>
                 <input
                   id="instagram"
@@ -335,7 +336,7 @@ export default function ArtisteFormModal({
               {/* Spotify */}
               <div>
                 <label htmlFor="spotify" className="block text-sm font-medium theme-text mb-2 flex items-center gap-2">
-                  <span className="text-green-600">🎵</span> Spotify
+                  <Music2 size={14} className="text-green-600 inline mr-1" />Spotify
                 </label>
                 <input
                   id="spotify"
@@ -392,7 +393,7 @@ export default function ArtisteFormModal({
           <div className="p-4 rounded-lg"
                style={{ backgroundColor: 'rgba(13, 148, 136, 0.1)', border: '1px solid rgba(13, 148, 136, 0.2)' }}>
             <p className="text-sm theme-text-accent">
-              💡 <span className="font-semibold">Astuce :</span> Le slug est généré automatiquement depuis le nom, mais vous pouvez le personnaliser.
+              <Lightbulb size={14} className="inline mr-1" /><span className="font-semibold">Astuce :</span> Le slug est généré automatiquement depuis le nom, mais vous pouvez le personnaliser.
             </p>
           </div>
 

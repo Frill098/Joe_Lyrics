@@ -9,8 +9,7 @@ import SessionProvider from '@/components/providers/SessionProvider'
 import ToastProvider from '@/components/ui/ToastProvider'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import { MusicPlayerProvider } from '@/components/providers/MusicPlayerProvider'
-import ThemeToggle from '@/components/ui/ThemeToggle'
-import GlobalMusicBar from '@/components/player/GlobalMusicBar'
+import GlobalChrome from '@/components/layout/GlobalChrome'
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXTAUTH_URL || 'http://localhost:3000'),
@@ -111,8 +110,7 @@ export default function RootLayout({
             <ThemeProvider>
               <ToastProvider>
                 {children}
-                <ThemeToggle />
-                <GlobalMusicBar />
+                <GlobalChrome />
               </ToastProvider>
             </ThemeProvider>
           </MusicPlayerProvider>

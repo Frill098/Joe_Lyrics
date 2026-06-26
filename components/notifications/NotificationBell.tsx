@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
-import { Bell, Check, Trash2, X } from 'lucide-react'
+import { Bell, Check, Trash2, X, Disc3, Music2, Calendar, MessageSquare } from 'lucide-react'
 import Link from 'next/link'
 
 interface Notification {
@@ -117,15 +117,15 @@ export default function NotificationBell() {
   const getNotificationIcon = (type: string) => {
     switch (type) {
       case 'NOUVEL_ALBUM':
-        return '💿'
+        return <Disc3 size={16} />
       case 'NOUVELLE_CHANSON':
-        return '🎵'
+        return <Music2 size={16} />
       case 'NOUVEL_EVENEMENT':
-        return '📅'
+        return <Calendar size={16} />
       case 'NOUVEAU_COMMENTAIRE':
-        return '💬'
+        return <MessageSquare size={16} />
       default:
-        return '🔔'
+        return <Bell size={16} />
     }
   }
 
