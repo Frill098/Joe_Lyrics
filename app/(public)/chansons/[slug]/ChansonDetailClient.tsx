@@ -151,11 +151,31 @@ export default function ChansonDetailClient({
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
       {/* Hero Section */}
-      <div className="relative py-16" style={{ background: 'linear-gradient(to bottom, var(--bg-surface), var(--bg-page))' }}>
+      <div className="relative py-6 lg:py-16" style={{ background: 'linear-gradient(to bottom, var(--bg-surface), var(--bg-page))' }}>
         <div className="container mx-auto px-4">
-          <div className="flex flex-col md:flex-row gap-8 items-start">
+          {/* Mobile hero : cover petite + infos côte à côte */}
+          <div className="flex lg:hidden gap-4 items-center mb-4">
+            <div className="w-24 h-24 flex-shrink-0 rounded-xl shadow-xl overflow-hidden">
+              <ImageWithFallback
+                src={chanson.album?.couverture}
+                alt={chanson.titre}
+                type="chanson"
+                className="w-full h-full object-cover"
+                iconSize={40}
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="text-xs theme-text-muted uppercase tracking-wider">{chanson.est_single ? 'Single' : 'Chanson'}</span>
+              <h1 className="text-xl font-bold theme-text leading-tight" style={{ fontFamily: 'Montserrat' }}>{chanson.titre}</h1>
+              <Link href={`/artistes/${chanson.artiste.slug}`} className="text-sm theme-text-accent hover:opacity-80 transition">{chanson.artiste.nom}</Link>
+              {chanson.album && <p className="text-xs theme-text-muted truncate">{chanson.album.titre} ({chanson.album.annee_sortie})</p>}
+            </div>
+          </div>
+
+          {/* Desktop hero : layout original */}
+          <div className="hidden lg:flex flex-row gap-8 items-start">
             {/* Cover Art */}
-            <div className="w-full md:w-80 flex-shrink-0">
+            <div className="w-80 flex-shrink-0">
               <div className="aspect-square rounded-2xl shadow-2xl overflow-hidden">
                 <ImageWithFallback
                   src={chanson.album?.couverture}
@@ -174,47 +194,33 @@ export default function ChansonDetailClient({
                   {chanson.est_single ? 'Single' : 'Chanson'}
                 </span>
               </div>
-              
-              <h1 className="text-5xl md:text-6xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>
+              <h1 className="text-5xl lg:text-6xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>
                 {chanson.titre}
               </h1>
-
               <div className="flex items-center gap-4 mb-6">
                 <Link href={`/artistes/${chanson.artiste.slug}`}>
                   <div className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                     <div className="w-12 h-12 rounded-full overflow-hidden">
-                      <ImageWithFallback
-                        src={chanson.artiste.photo}
-                        alt={chanson.artiste.nom}
-                        type="artiste"
-                        className="w-full h-full object-cover"
-                        iconSize={24}
-                      />
+                      <ImageWithFallback src={chanson.artiste.photo} alt={chanson.artiste.nom} type="artiste" className="w-full h-full object-cover" iconSize={24} />
                     </div>
                     <span className="text-xl font-semibold theme-text">{chanson.artiste.nom}</span>
                   </div>
                 </Link>
               </div>
-
               {chanson.album && (
-                <Link
-                  href={`/albums/${chanson.album.slug}`}
-                  className="inline-flex items-center gap-2 theme-text-muted hover:theme-text transition-colors mb-6"
-                >
+                <Link href={`/albums/${chanson.album.slug}`} className="inline-flex items-center gap-2 theme-text-muted hover:theme-text transition-colors mb-6">
                   <span>De l'album</span>
                   <span className="font-semibold">{chanson.album.titre}</span>
                   <span className="theme-text-faint">({chanson.album.annee_sortie})</span>
                 </Link>
               )}
+              {chanson.duree && <div className="text-sm theme-text-muted mb-8">Durée : {chanson.duree}</div>}
+            </div>
+          </div>
 
-              {chanson.duree && (
-                <div className="text-sm theme-text-muted mb-8">
-                  Durée : {chanson.duree}
-                </div>
-              )}
-
-              {/* Action Buttons */}
-              <div className="flex flex-wrap gap-4">
+          {/* Action Buttons — partagés mobile + desktop */}
+          <div className="lg:ml-[352px]">
+          <div className="flex flex-wrap gap-2 lg:gap-4">
                 {chanson.youtube_url && (
                   <button
                     onClick={() => {
@@ -276,14 +282,13 @@ export default function ChansonDetailClient({
                   Partager
                 </button>
               </div>
-            </div>
-          </div>
+          </div>{/* end lg:ml wrapper */}
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex gap-6 border-b theme-divider mb-8">
+      <div className="container mx-auto px-4 py-4 lg:py-8">
+        <div className="flex gap-4 lg:gap-6 border-b theme-divider mb-4 lg:mb-8">
           <button
             onClick={() => setActiveTab('lyrics')}
             className={`pb-4 px-2 font-semibold transition-colors relative ${

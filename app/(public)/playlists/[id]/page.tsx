@@ -246,7 +246,7 @@ export default function PlaylistDetailPage() {
                   <Lock size={14} className="theme-text-muted" />
                 )}
               </div>
-              <h1 className="text-5xl md:text-6xl font-bold mb-4 theme-text" style={{ fontFamily: 'Montserrat' }}>
+              <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold mb-4 theme-text" style={{ fontFamily: 'Montserrat' }}>
                 {playlist.nom}
               </h1>
               {playlist.description && (

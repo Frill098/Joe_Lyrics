@@ -58,8 +58,8 @@ export default function PublicHeader() {
             </div>
           </Link>
           
-          {/* Navigation desktop */}
-          <div className="hidden lg:flex items-center gap-6 flex-1 justify-center max-w-3xl mx-8">
+          {/* Navigation desktop — recherche visible dès md: */}
+          <div className="hidden md:flex items-center gap-6 flex-1 justify-center max-w-3xl mx-8">
             <GlobalSearch />
           </div>
 
@@ -231,7 +231,7 @@ export default function PublicHeader() {
             {/* Mobile menu button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 theme-hover rounded-lg transition theme-text-muted"
+              className="md:hidden p-2 theme-hover rounded-lg transition theme-text-muted min-h-[44px] min-w-[44px] flex items-center justify-center"
             >
               {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
@@ -241,37 +241,39 @@ export default function PublicHeader() {
         {/* Mobile menu */}
         {mobileMenuOpen && (
           <div className="md:hidden mt-4 pb-4 border-t theme-divider pt-4">
-            <div className="flex flex-col gap-3">
-              <Link href="/artistes" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
-                Artistes
+            <div className="flex flex-col gap-2">
+              {/* Recherche en premier sur mobile */}
+              <div className="mb-2">
+                <GlobalSearch />
+              </div>
+
+              <Link href="/artistes" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-4 py-3 theme-text-muted theme-hover rounded-lg transition min-h-[44px]">
+                <Users size={16} /> Artistes
               </Link>
-              <Link href="/chansons" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
-                Chansons
+              <Link href="/chansons" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-4 py-3 theme-text-muted theme-hover rounded-lg transition min-h-[44px]">
+                <Music2 size={16} /> Chansons
               </Link>
-              <Link href="/albums" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
-                Albums
+              <Link href="/albums" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-4 py-3 theme-text-muted theme-hover rounded-lg transition min-h-[44px]">
+                <Disc3 size={16} /> Albums
               </Link>
-              <Link href="/actualites" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
-                Actualités
+              <Link href="/actualites" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-4 py-3 theme-text-muted theme-hover rounded-lg transition min-h-[44px]">
+                <Newspaper size={16} /> Actualités
               </Link>
               
               {status === 'authenticated' && !isAdmin && (
                 <>
                   <div className="border-t theme-divider pt-3 mt-2"></div>
-                  <Link href="/bibliotheque" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
-                    Ma Bibliothèque
+                  <Link href="/bibliotheque" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-4 py-3 theme-text-muted theme-hover rounded-lg transition min-h-[44px]">
+                    <Library size={16} /> Ma Bibliothèque
                   </Link>
-                  <button 
-                    onClick={() => {
-                      setMobileMenuOpen(false)
-                      setHistoriqueModalOpen(true)
-                    }}
-                    className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition text-left w-full"
+                  <button
+                    onClick={() => { setMobileMenuOpen(false); setHistoriqueModalOpen(true) }}
+                    className="flex items-center gap-2 px-4 py-3 theme-text-muted theme-hover rounded-lg transition text-left w-full min-h-[44px]"
                   >
-                    Historique
+                    <Clock size={16} /> Historique
                   </button>
-                  <Link href="/dashboard" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
-                    Mon Tableau de bord
+                  <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-4 py-3 theme-text-muted theme-hover rounded-lg transition min-h-[44px]">
+                    <LayoutDashboard size={16} /> Mon Tableau de bord
                   </Link>
                 </>
               )}

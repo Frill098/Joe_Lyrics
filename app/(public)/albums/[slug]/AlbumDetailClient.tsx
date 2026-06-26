@@ -207,7 +207,7 @@ export default function AlbumDetailClient({
                 <span className="text-sm theme-text-muted uppercase tracking-wider">Album</span>
               </div>
               
-              <h1 className="text-5xl md:text-6xl font-bold mb-6 theme-text">
+              <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold mb-6 theme-text">
                 {album.titre}
               </h1>
 

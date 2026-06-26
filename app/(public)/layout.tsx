@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import PublicHeader from '@/components/layout/public/PublicHeader'
 import PublicFooter from '@/components/layout/public/PublicFooter'
+import PublicMain from '@/components/layout/public/PublicMain'
 
 export const metadata: Metadata = {
   title: 'JoeLyrics - Paroles Gospel Béninois',
@@ -15,7 +16,7 @@ export default function PublicLayout({
   return (
     <>
       <PublicHeader />
-      <main className="flex-1">{children}</main>
+      <PublicMain>{children}</PublicMain>
       <PublicFooter />
     </>
   )

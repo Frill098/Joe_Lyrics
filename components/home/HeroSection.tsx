@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 export default function HeroSection() {
   return (
-    <section className="relative bg-gradient-to-br from-blue-900 via-blue-800 to-blue-900 text-white py-24 overflow-hidden">
+    <section className="relative bg-gradient-to-br from-blue-900 via-blue-800 to-blue-900 text-white py-10 sm:py-16 md:py-24 overflow-hidden">
       {/* Background overlay with pattern */}
       <div className="absolute inset-0 opacity-10">
         <div className="absolute inset-0" style={{
@@ -12,7 +12,7 @@ export default function HeroSection() {
 
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+          <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold mb-6 leading-tight">
             Les lyrics du gospel béninois,
             <br />
             <span className="text-yellow-400">au même rythme que la musique</span>

@@ -175,7 +175,7 @@ export default function HistoriqueModal({ isOpen, onClose }: HistoriqueModalProp
         onClick={onClose}
       >
         <div 
-          className="theme-card shadow-2xl w-full max-w-4xl flex flex-col animate-scale-in"
+          className="theme-card shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col animate-scale-in"
           style={{ 
             maxHeight: 'calc(100vh - 2rem)',
             position: 'relative'

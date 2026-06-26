@@ -69,7 +69,7 @@ export default function AlbumsPage() {
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-5xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>
             Albums Gospel
           </h1>
           

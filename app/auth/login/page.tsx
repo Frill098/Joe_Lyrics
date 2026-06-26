@@ -69,9 +69,12 @@ function LoginForm() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12"
+    <div className="min-h-screen lg:grid lg:grid-cols-2"
          style={{ background: 'linear-gradient(135deg, #0f0f1a 0%, #000080 50%, #0f0f1a 100%)' }}>
-      <div className="max-w-md w-full">
+
+      {/* Colonne gauche : formulaire */}
+      <div className="flex flex-col justify-center px-6 py-10 lg:px-12">
+        <div className="max-w-md mx-auto w-full">
         {/* Logo et titre */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-block">
@@ -80,7 +83,7 @@ function LoginForm() {
               <Music2 size={28} className="text-white" />
             </div>
           </Link>
-          <h1 className="text-4xl font-bold text-white mb-2" style={{ fontFamily: 'Montserrat' }}>
+          <h1 className="text-3xl font-bold text-white mb-2" style={{ fontFamily: 'Montserrat' }}>
             Bienvenue
           </h1>
           <p className="text-gray-300">Connectez-vous à votre compte JoeLyrics</p>
@@ -216,15 +219,24 @@ function LoginForm() {
         {/* Footer */}
         <p className="mt-8 text-center text-sm text-gray-300">
           En vous connectant, vous acceptez nos{' '}
-          <Link href="/terms" className="underline hover:text-white">
-            Conditions d'utilisation
-          </Link>
+          <Link href="/terms" className="underline hover:text-white">Conditions d'utilisation</Link>
           {' '}et notre{' '}
-          <Link href="/privacy" className="underline hover:text-white">
-            Politique de confidentialité
-          </Link>
+          <Link href="/privacy" className="underline hover:text-white">Politique de confidentialité</Link>
         </p>
+        </div>{/* end max-w-md */}
+      </div>{/* end col gauche */}
+
+      {/* Colonne droite : panneau de marque */}
+      <div className="hidden lg:flex flex-col items-center justify-center px-12 text-white"
+           style={{ background: 'linear-gradient(135deg, #40E0D0 0%, #0D9488 50%, #000080 100%)' }}>
+        <div className="w-24 h-24 rounded-full flex items-center justify-center mb-8 shadow-2xl bg-white/20">
+          <Music2 size={48} className="text-white" />
+        </div>
+        <h2 className="text-3xl font-bold mb-3 text-center" style={{ fontFamily: 'Montserrat' }}>JoeLyrics</h2>
+        <p className="text-lg text-center mb-4 text-white/80 italic">« Au commencement était la Parole »</p>
+        <p className="text-center text-white/70 max-w-sm">La plateforme dédiée aux paroles des chants gospel béninois. Retrouvez vos chansons préférées, suivez les paroles et bien plus encore.</p>
       </div>
+
     </div>
   )
 }

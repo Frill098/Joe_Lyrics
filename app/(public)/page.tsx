@@ -64,7 +64,7 @@ export default async function HomePage() {
                style={{ background: 'radial-gradient(circle, #F59E0B, transparent)', transform: 'translate(-30%, 30%)' }} />
         </div>
 
-        <div className="container mx-auto px-4 py-24 text-center relative z-10">
+        <div className="container mx-auto px-4 py-10 sm:py-16 md:py-24 text-center relative z-10">
           {/* Badge */}
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-8 text-sm font-medium"
                style={{ 
@@ -77,7 +77,7 @@ export default async function HomePage() {
           </div>
 
           {/* Titre principal */}
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight theme-text"
+          <h1 className="text-3xl sm:text-4xl md:text-7xl font-bold mb-6 leading-tight theme-text"
               style={{ fontFamily: 'Montserrat' }}>
             Joe
             <span className="theme-text-accent">Lyrics</span>
@@ -112,7 +112,7 @@ export default async function HomePage() {
       {/* Section Stats */}
       <section className="py-16 border-y theme-divider">
         <div className="container mx-auto px-4">
-          <div className="grid grid-cols-3 gap-8 text-center max-w-3xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center max-w-3xl mx-auto">
             {[
               { label: 'Chansons', value: stats.chansons || 0, icon: Music2, color: '#40E0D0' },
               { label: 'Artistes', value: stats.artistes || 0, icon: Users, color: '#F59E0B' },
@@ -122,7 +122,7 @@ export default async function HomePage() {
                 <Icon size={32} style={{ color }} />
                 <NumberTicker
                   value={value}
-                  className="text-5xl font-bold theme-text"
+                  className="text-3xl sm:text-4xl md:text-5xl font-bold theme-text"
                   style={{ fontFamily: 'Montserrat' }}
                 />
                 <p className="theme-text-muted text-sm font-medium">{label}</p>
@@ -148,7 +148,7 @@ export default async function HomePage() {
       )}
 
       {/* Section features */}
-      <section className="container mx-auto px-4 py-20">
+      <section className="container mx-auto px-4 py-10 md:py-20">
         <h2 className="text-3xl font-bold text-center mb-12 theme-text"
             style={{ fontFamily: 'Montserrat' }}>
           Explorez la Louange

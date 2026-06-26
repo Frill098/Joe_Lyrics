@@ -200,7 +200,7 @@ export default function ArtisteDetailClient({
               <div className="mb-2">
                 <span className="text-sm theme-text-muted uppercase tracking-wider">Artiste</span>
               </div>
-              <h1 className="text-6xl md:text-7xl font-bold mb-4 theme-text" style={{ fontFamily: 'Montserrat' }}>
+              <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-bold mb-4 theme-text" style={{ fontFamily: 'Montserrat' }}>
                 {artiste.nom}
               </h1>
               <div className="flex items-center gap-4 text-sm theme-text-muted">
