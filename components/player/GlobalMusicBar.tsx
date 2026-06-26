@@ -162,7 +162,7 @@ export default function GlobalMusicBar() {
       {/* ═══════════════════════════════════
           BARRE MOBILE (< md) — compacte fixe
       ═══════════════════════════════════ */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 z-[9998] animate-fade-in" style={{ background: 'var(--bg-card)', boxShadow: '0 -2px 20px rgba(0,0,0,0.25)' }}>
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-[9998] animate-fade-in" style={{ background: 'var(--bg-card)', boxShadow: '0 -2px 20px rgba(0,0,0,0.25)' }}>
         {/* Barre de progression fine */}
         {seekBar('w-full rounded-none')}
 
@@ -218,7 +218,7 @@ export default function GlobalMusicBar() {
       ═══════════════════════════════════ */}
       {showFullScreen && (
         <div
-          className="md:hidden fixed inset-0 z-[9999] flex flex-col"
+          className="lg:hidden fixed inset-0 z-[9999] flex flex-col"
           style={{ background: 'var(--bg-card)' }}
         >
           {/* Header panneau */}
@@ -364,7 +364,7 @@ export default function GlobalMusicBar() {
           BARRE DESKTOP (md+) — pilule flottante
       ═══════════════════════════════════ */}
       <div
-        className="hidden md:block fixed bottom-6 left-1/2 z-[9998] animate-fade-in"
+        className="hidden lg:block fixed bottom-6 left-1/2 z-[9998] animate-fade-in"
         style={{
           transform: 'translateX(-50%)',
           width: 'min(820px, calc(100vw - 48px))',

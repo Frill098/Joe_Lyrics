@@ -77,13 +77,13 @@ export default async function HomePage() {
           </div>
 
           {/* Titre principal */}
-          <h1 className="text-3xl sm:text-4xl md:text-7xl font-bold mb-6 leading-tight theme-text"
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-7xl font-bold mb-6 leading-tight theme-text"
               style={{ fontFamily: 'Montserrat' }}>
             Joe
             <span className="theme-text-accent">Lyrics</span>
           </h1>
 
-          <p className="text-xl md:text-2xl mb-4 font-light theme-text-muted">
+          <p className="text-lg md:text-xl lg:text-2xl mb-4 font-light theme-text-muted">
             Au commencement était la Parole
           </p>
           <p className="text-base mb-10 max-w-xl mx-auto theme-text-faint">

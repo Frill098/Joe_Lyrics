@@ -219,7 +219,6 @@ export default function ChansonDetailClient({
           </div>
 
           {/* Action Buttons — partagés mobile + desktop */}
-          <div className="lg:ml-[352px]">
           <div className="flex flex-wrap gap-2 lg:gap-4">
                 {chanson.youtube_url && (
                   <button
@@ -282,7 +281,6 @@ export default function ChansonDetailClient({
                   Partager
                 </button>
               </div>
-          </div>{/* end lg:ml wrapper */}
         </div>
       </div>
 

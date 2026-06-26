@@ -59,11 +59,11 @@ export default function PublicHeader() {
           </Link>
           
           {/* Navigation desktop — recherche visible dès md: */}
-          <div className="hidden md:flex items-center gap-6 flex-1 justify-center max-w-3xl mx-8">
+          <div className="hidden lg:flex items-center gap-6 flex-1 justify-center max-w-3xl mx-8">
             <GlobalSearch />
           </div>
 
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden lg:flex items-center gap-2">
             <Link href="/artistes" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 theme-hover transition whitespace-nowrap text-sm">
               <Users size={16} />
               Artistes
@@ -101,7 +101,7 @@ export default function PublicHeader() {
             {status === 'authenticated' && (
               <Link
                 href="/dashboard"
-                className="hidden md:flex items-center justify-center w-9 h-9 rounded-full theme-hover transition"
+                className="hidden lg:flex items-center justify-center w-9 h-9 rounded-full theme-hover transition"
                 title="Mon tableau de bord"
               >
                 <Home size={18} className="theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 transition" />
@@ -111,7 +111,7 @@ export default function PublicHeader() {
               <div className="relative" ref={userMenuRef}>
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="hidden md:flex items-center gap-2 theme-hover rounded-full p-1 pr-3 transition"
+                  className="hidden lg:flex items-center gap-2 theme-hover rounded-full p-1 pr-3 transition"
                 >
                   {session?.user?.image ? (
                     <img 
@@ -214,13 +214,13 @@ export default function PublicHeader() {
               <>
                 <button
                   onClick={() => setAuthModalOpen(true)}
-                  className="hidden md:block text-sm theme-text-muted hover:theme-text transition font-medium"
+                  className="hidden lg:block text-sm theme-text-muted hover:theme-text transition font-medium"
                 >
                   Se connecter
                 </button>
                 <Link 
                   href="/auth/register" 
-                  className="hidden md:block text-white px-4 py-2 rounded-full text-sm font-semibold transition"
+                  className="hidden lg:block text-white px-4 py-2 rounded-full text-sm font-semibold transition"
                   style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
                 >
                   S'inscrire
@@ -231,7 +231,7 @@ export default function PublicHeader() {
             {/* Mobile menu button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 theme-hover rounded-lg transition theme-text-muted min-h-[44px] min-w-[44px] flex items-center justify-center"
+              className="lg:hidden p-2 theme-hover rounded-lg transition theme-text-muted min-h-[44px] min-w-[44px] flex items-center justify-center"
             >
               {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
@@ -240,7 +240,7 @@ export default function PublicHeader() {
 
         {/* Mobile menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden mt-4 pb-4 border-t theme-divider pt-4">
+          <div className="lg:hidden mt-4 pb-4 border-t theme-divider pt-4">
             <div className="flex flex-col gap-2">
               {/* Recherche en premier sur mobile */}
               <div className="mb-2">
