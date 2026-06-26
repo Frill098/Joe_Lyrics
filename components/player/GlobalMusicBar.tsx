@@ -316,7 +316,6 @@ export default function GlobalMusicBar() {
             </div>
           ) : null}
         </div>
-      </div>
 
       {/* Modal Playlist */}
       {currentTrack && (

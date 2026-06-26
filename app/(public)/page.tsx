@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { Music2, Users, Disc3, ArrowRight, Sparkles, BookOpen } from 'lucide-react'
-import Button from '@/components/ui/Button'
+import { Button } from '@/components/ui/Button'
 import PopularSongs from '@/components/home/PopularSongs'
 import FeaturedArtists from '@/components/home/FeaturedArtists'
 import RecentAlbums from '@/components/home/RecentAlbums'
@@ -93,7 +93,7 @@ export default async function HomePage() {
           {/* CTAs */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Link href="/chansons">
-              <Button variant="primary" size="lg">
+              <Button variant="default" size="lg">
                 <Music2 size={18} />
                 Explorer les Chansons
                 <ArrowRight size={16} />
@@ -205,7 +205,7 @@ export default async function HomePage() {
             Parcourez notre catalogue d'albums gospel béninois
           </p>
           <Link href="/albums">
-            <Button variant="gold" size="lg">
+            <Button variant="default" size="lg">
               <Disc3 size={18} />
               Voir les Albums
             </Button>

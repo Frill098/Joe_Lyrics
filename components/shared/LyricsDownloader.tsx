@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Download, FileText, FileDown, File, Loader2, Music, Info } from 'lucide-react'
-import Button from '@/components/ui/Button'
+import { Button } from '@/components/ui/Button'
 
 interface LyricsDownloaderProps {
   chansonId: number

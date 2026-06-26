@@ -10,7 +10,7 @@ import {
   TrendingUp, Users, Music, Disc, MessageSquare, Eye,
   Calendar, Award, Heart, Download, RefreshCw
 } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/skeleton'
 
 interface GlobalStats {
