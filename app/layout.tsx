@@ -10,6 +10,10 @@ import ToastProvider from '@/components/ui/ToastProvider'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import { MusicPlayerProvider } from '@/components/providers/MusicPlayerProvider'
 import GlobalChrome from '@/components/layout/GlobalChrome'
+import { Geist } from "next/font/google";
+import { cn } from "@/lib/utils";
+
+const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXTAUTH_URL || 'http://localhost:3000'),
@@ -86,7 +90,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang="fr" suppressHydrationWarning className={cn("font-sans", geist.variable)}>
       {/* Script anti-flash : s'exécute avant tout rendu */}
       <head>
         <script

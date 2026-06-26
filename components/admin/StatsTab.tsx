@@ -2,14 +2,16 @@
 
 import { useState, useEffect } from 'react'
 import { useToast } from '@/lib/toast'
-import { 
+import {
   BarChart, Bar, LineChart, Line, PieChart, Pie, Cell,
-  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer 
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from 'recharts'
-import { 
+import {
   TrendingUp, Users, Music, Disc, MessageSquare, Eye,
   Calendar, Award, Heart, Download, RefreshCw
 } from 'lucide-react'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 
 interface GlobalStats {
   totaux: {
@@ -88,8 +90,20 @@ export default function StatsTab() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <p className="theme-text-muted">Chargement des statistiques...</p>
+      <div>
+        <div className="flex items-center justify-between mb-8">
+          <Skeleton className="h-9 w-64" />
+          <Skeleton className="h-9 w-32" />
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Card key={i}><CardContent className="p-4"><Skeleton className="h-16 w-full" /></CardContent></Card>
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <Card><CardContent className="p-6"><Skeleton className="h-64 w-full" /></CardContent></Card>
+          <Card><CardContent className="p-6"><Skeleton className="h-64 w-full" /></CardContent></Card>
+        </div>
       </div>
     )
   }
@@ -190,14 +204,12 @@ export default function StatsTab() {
       {stats.metriquesAvancees && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           {/* Utilisateurs actifs */}
-          <div className="theme-card p-6">
+          <Card>
+            <CardContent className="p-6">
             <div className="flex items-center gap-3 mb-4">
-              <div 
+              <div
                 className="w-12 h-12 rounded-lg flex items-center justify-center"
-                style={{ 
-                  backgroundColor: 'rgba(34, 197, 94, 0.15)',
-                  border: '1px solid #22C55E40'
-                }}
+                style={{ backgroundColor: 'rgba(34, 197, 94, 0.15)', border: '1px solid #22C55E40' }}
               >
                 <Users size={24} style={{ color: '#22C55E' }} />
               </div>
@@ -215,22 +227,21 @@ export default function StatsTab() {
               <span className="theme-text-muted">utilisateurs</span>
             </div>
             <div className="mt-3 text-xs theme-text-accent">
-              {stats.totaux.utilisateurs > 0 
+              {stats.totaux.utilisateurs > 0
                 ? `${Math.round((stats.metriquesAvancees.utilisateursActifs30j / stats.totaux.utilisateurs) * 100)}% d'engagement`
-                : '0% d\'engagement'
+                : "0% d'engagement"
               }
             </div>
-          </div>
+            </CardContent>
+          </Card>
 
           {/* Inscriptions récentes */}
-          <div className="theme-card p-6">
+          <Card>
+            <CardContent className="p-6">
             <div className="flex items-center gap-3 mb-4">
-              <div 
+              <div
                 className="w-12 h-12 rounded-lg flex items-center justify-center"
-                style={{ 
-                  backgroundColor: 'rgba(59, 130, 246, 0.15)',
-                  border: '1px solid #3B82F640'
-                }}
+                style={{ backgroundColor: 'rgba(59, 130, 246, 0.15)', border: '1px solid #3B82F640' }}
               >
                 <Calendar size={24} style={{ color: '#3B82F6' }} />
               </div>
@@ -246,15 +257,17 @@ export default function StatsTab() {
               <span className="theme-text-muted">nouveaux membres</span>
             </div>
             <div className="mt-3 text-xs theme-text-accent">
-              {stats.metriquesAvancees.inscriptionsRecentes30j > 0 
+              {stats.metriquesAvancees.inscriptionsRecentes30j > 0
                 ? `+${stats.metriquesAvancees.inscriptionsRecentes30j} ce mois`
                 : 'Aucune inscription ce mois'
               }
             </div>
-          </div>
+            </CardContent>
+          </Card>
 
           {/* Chansons avec lyrics */}
-          <div className="theme-card p-6">
+          <Card>
+            <CardContent className="p-6">
             <div className="flex items-center gap-3 mb-4">
               <div 
                 className="w-12 h-12 rounded-lg flex items-center justify-center"
@@ -291,17 +304,21 @@ export default function StatsTab() {
             <div className="text-xs theme-text-accent text-right">
               {stats.metriquesAvancees.ratioLyrics}% complété
             </div>
-          </div>
+            </CardContent>
+          </Card>
         </div>
       )}
 
       {/* Écoutes par jour (7 derniers jours) */}
       {stats.metriquesAvancees && ecoutesParJourData.length > 0 && (
-        <div className="theme-card p-6 mb-8">
-          <h3 className="text-lg font-bold theme-text mb-4 flex items-center gap-2">
-            <TrendingUp size={20} className="theme-text-accent" />
-            Écoutes par jour (7 derniers jours)
-          </h3>
+        <Card className="mb-8">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <TrendingUp size={20} className="theme-text-accent" />
+              Écoutes par jour (7 derniers jours)
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-6 pt-0">
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={ecoutesParJourData}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
@@ -339,17 +356,16 @@ export default function StatsTab() {
               </span> écoutes
             </p>
           </div>
-        </div>
+          </CardContent>
+        </Card>
       )}
 
       {/* Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         {/* Répartition du contenu */}
-        <div className="theme-card p-6">
-          <h3 className="text-lg font-bold theme-text mb-4 flex items-center gap-2">
-            <Disc size={20} className="theme-text-accent" />
-            Répartition du Contenu
-          </h3>
+        <Card>
+          <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Disc size={20} className="theme-text-accent" />Répartition du Contenu</CardTitle></CardHeader>
+          <CardContent className="p-6 pt-0">
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
               <Pie
@@ -369,14 +385,13 @@ export default function StatsTab() {
               <Tooltip />
             </PieChart>
           </ResponsiveContainer>
-        </div>
+          </CardContent>
+        </Card>
 
         {/* Engagement utilisateurs */}
-        <div className="theme-card p-6">
-          <h3 className="text-lg font-bold theme-text mb-4 flex items-center gap-2">
-            <TrendingUp size={20} className="theme-text-accent" />
-            Engagement Utilisateurs
-          </h3>
+        <Card>
+          <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><TrendingUp size={20} className="theme-text-accent" />Engagement Utilisateurs</CardTitle></CardHeader>
+          <CardContent className="p-6 pt-0">
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={engagementData}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
@@ -403,17 +418,16 @@ export default function StatsTab() {
               </Bar>
             </BarChart>
           </ResponsiveContainer>
-        </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Top Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Top Chansons */}
-        <div className="theme-card p-6">
-          <h3 className="text-lg font-bold theme-text mb-4 flex items-center gap-2">
-            <Award size={20} className="theme-text-accent" />
-            Top 10 Chansons les Plus Écoutées
-          </h3>
+        <Card>
+          <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Award size={20} className="theme-text-accent" />Top 10 Chansons les Plus Écoutées</CardTitle></CardHeader>
+          <CardContent className="p-6 pt-0">
           <ResponsiveContainer width="100%" height={400}>
             <BarChart data={topChansonsData} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
@@ -443,14 +457,13 @@ export default function StatsTab() {
               <Bar dataKey="ecoutes" fill="#40E0D0" radius={[0, 8, 8, 0]} />
             </BarChart>
           </ResponsiveContainer>
-        </div>
+          </CardContent>
+        </Card>
 
         {/* Top Artistes */}
-        <div className="theme-card p-6">
-          <h3 className="text-lg font-bold theme-text mb-4 flex items-center gap-2">
-            <Heart size={20} className="theme-text-accent" />
-            Top 5 Artistes les Plus Suivis
-          </h3>
+        <Card>
+          <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Heart size={20} className="theme-text-accent" />Top 5 Artistes les Plus Suivis</CardTitle></CardHeader>
+          <CardContent className="p-6 pt-0">
           <ResponsiveContainer width="100%" height={400}>
             <BarChart data={topArtistesData.slice(0, 5)} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
@@ -477,16 +490,15 @@ export default function StatsTab() {
               <Bar dataKey="abonnes" fill="#F59E0B" radius={[0, 8, 8, 0]} />
             </BarChart>
           </ResponsiveContainer>
-        </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Répartition du catalogue */}
       {stats.catalogue && (
-        <div className="theme-card p-6 mt-6">
-          <h3 className="text-lg font-bold theme-text mb-4 flex items-center gap-2">
-            <Music size={20} className="theme-text-accent" />
-            Répartition du Catalogue
-          </h3>
+        <Card className="mt-6">
+          <CardHeader><CardTitle className="flex items-center gap-2 text-lg"><Music size={20} className="theme-text-accent" />Répartition du Catalogue</CardTitle></CardHeader>
+          <CardContent className="p-6 pt-0">
           <div className="flex items-center justify-center">
             <ResponsiveContainer width="100%" height={250}>
               <PieChart>
@@ -515,14 +527,16 @@ export default function StatsTab() {
               </PieChart>
             </ResponsiveContainer>
           </div>
-        </div>
+          </CardContent>
+        </Card>
       )}
 
       {/* Detailed Lists */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
         {/* Liste détaillée Top Chansons */}
-        <div className="theme-card p-6">
-          <h3 className="text-lg font-bold theme-text mb-4">Détails Top Chansons</h3>
+        <Card>
+          <CardHeader><CardTitle className="text-lg">Détails Top Chansons</CardTitle></CardHeader>
+          <CardContent className="p-6 pt-0">
           <div className="space-y-3">
             {stats.topChansons.slice(0, 10).map((chanson, index) => (
               <div 
@@ -544,11 +558,13 @@ export default function StatsTab() {
               </div>
             ))}
           </div>
-        </div>
+          </CardContent>
+        </Card>
 
         {/* Liste détaillée Top Artistes */}
-        <div className="theme-card p-6">
-          <h3 className="text-lg font-bold theme-text mb-4">Détails Top Artistes</h3>
+        <Card>
+          <CardHeader><CardTitle className="text-lg">Détails Top Artistes</CardTitle></CardHeader>
+          <CardContent className="p-6 pt-0">
           <div className="space-y-3">
             {stats.topArtistes.slice(0, 10).map((artiste, index) => (
               <div 
@@ -570,7 +586,8 @@ export default function StatsTab() {
               </div>
             ))}
           </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   )
@@ -604,11 +621,12 @@ function StatCard({ icon: Icon, label, value, color }: StatCardProps) {
   }
 
   return (
-    <div className="theme-card p-4">
+    <Card>
+      <CardContent className="p-4">
       <div className="flex items-center gap-3 mb-2">
-        <div 
+        <div
           className="w-10 h-10 rounded-lg flex items-center justify-center"
-          style={{ 
+          style={{
             backgroundColor: colorClasses[color],
             border: `1px solid ${iconColors[color]}40`
           }}
@@ -618,6 +636,7 @@ function StatCard({ icon: Icon, label, value, color }: StatCardProps) {
       </div>
       <p className="text-sm theme-text-muted mb-1">{label}</p>
       <p className="text-2xl font-bold theme-text">{value.toLocaleString()}</p>
-    </div>
+      </CardContent>
+    </Card>
   )
 }

@@ -1,7 +1,8 @@
-import { clsx, type ClassValue } from 'clsx'
+import { clsx, type ClassValue } from "clsx"
+import { twMerge } from "tailwind-merge"
 
 export function cn(...inputs: ClassValue[]) {
-  return clsx(inputs)
+  return twMerge(clsx(inputs))
 }
 
 export function formatRelativeTime(date: string | Date): string {
@@ -10,7 +11,7 @@ export function formatRelativeTime(date: string | Date): string {
   const diffSec = Math.round(diffMs / 1000)
   const abs = Math.abs(diffSec)
 
-  if (abs < 60) return 'à l\'instant'
+  if (abs < 60) return "à l'instant"
   if (abs < 3600) return rtf.format(Math.round(diffSec / 60), 'minute')
   if (abs < 86400) return rtf.format(Math.round(diffSec / 3600), 'hour')
   if (abs < 7 * 86400) return rtf.format(Math.round(diffSec / 86400), 'day')
@@ -23,7 +24,7 @@ export function slugify(text: string): string {
   return text
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '')
 }

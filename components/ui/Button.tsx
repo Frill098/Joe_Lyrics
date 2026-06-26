@@ -1,56 +1,58 @@
-import { cn } from '@/lib/utils'
-import { Loader2 } from 'lucide-react'
+import { Button as ButtonPrimitive } from "@base-ui/react/button"
+import { cva, type VariantProps } from "class-variance-authority"
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'gold' | 'coral' | 'ghost'
-  size?: 'sm' | 'md' | 'lg'
-  loading?: boolean
-}
+import { cn } from "@/lib/utils"
 
-export default function Button({
-  children,
-  variant = 'primary',
-  size = 'md',
-  loading = false,
+const buttonVariants = cva(
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary text-primary-foreground hover:bg-primary/80",
+        outline:
+          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+        secondary:
+          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+        ghost:
+          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+        destructive:
+          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+        link: "text-primary underline-offset-4 hover:underline",
+      },
+      size: {
+        default:
+          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
+        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
+        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
+        icon: "size-8",
+        "icon-xs":
+          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
+        "icon-sm":
+          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
+        "icon-lg": "size-9",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+)
+
+function Button({
   className,
-  disabled,
+  variant = "default",
+  size = "default",
   ...props
-}: ButtonProps) {
-  const baseStyles = 'inline-flex items-center justify-center gap-2 font-semibold rounded-full transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:pointer-events-none'
-
-  const variants = {
-    primary: 'text-white shadow-md hover:shadow-lg hover:opacity-90',
-    secondary: 'text-white hover:opacity-90',
-    outline: 'border-2 bg-transparent hover:bg-teal-50 dark:hover:bg-teal-500/10',
-    gold: 'text-white shadow-md hover:shadow-lg hover:opacity-90',
-    coral: 'text-white shadow-md hover:shadow-lg hover:opacity-90',
-    ghost: 'bg-transparent hover:bg-teal-50 dark:hover:bg-teal-500/10',
-  }
-
-  const variantStyles: Record<string, React.CSSProperties> = {
-    primary: { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' },
-    secondary: { background: 'linear-gradient(135deg, #000080, #001299)' },
-    outline: { borderColor: '#40E0D0', color: 'var(--primary-text)' },
-    gold: { background: 'linear-gradient(135deg, #F59E0B, #D97706)' },
-    coral: { background: 'linear-gradient(135deg, #F97316, #EA580C)' },
-    ghost: { color: 'var(--primary-text)' },
-  }
-
-  const sizes = {
-    sm: 'px-4 py-1.5 text-sm',
-    md: 'px-6 py-2.5 text-sm',
-    lg: 'px-8 py-3 text-base',
-  }
-
+}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
   return (
-    <button
-      style={variantStyles[variant]}
-      className={cn(baseStyles, variants[variant], sizes[size], className)}
-      disabled={disabled || loading}
+    <ButtonPrimitive
+      data-slot="button"
+      className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    >
-      {loading && <Loader2 size={16} className="animate-spin" />}
-      {children}
-    </button>
+    />
   )
 }
+
+export { Button, buttonVariants }

@@ -1,4 +1,4 @@
-'use client'
+﻿'use client'
 import ReactPlayer from 'react-player/youtube'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX,
@@ -10,6 +10,12 @@ import { useRouter } from 'next/navigation'
 import { useToast } from '@/lib/toast'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
 import AddToPlaylistModal from '@/components/modals/AddToPlaylistModal'
+
+function formatTime(s: number): string {
+  const m = Math.floor(s / 60)
+  const sec = Math.floor(s % 60)
+  return m + ':' + sec.toString().padStart(2, '0')
+}
 
 export default function GlobalMusicBar() {
   const {
@@ -102,11 +108,7 @@ export default function GlobalMusicBar() {
 
   const progress = duration > 0 ? (currentTime / duration) * 100 : 0
 
-  const formatTime = (s: number) => {
-    const m = Math.floor(s / 60)
-    const sec = Math.floor(s % 60)
-    return `${m}:${sec.toString().padStart(2, '0')}`
-  }
+
 
   return (
     <>
@@ -146,9 +148,7 @@ export default function GlobalMusicBar() {
             {/* Bouton fermer */}
             <button
               onClick={stopPlayer}
-              className="absolute -top-2 -right-2 w-6 h-6 rounded-full
-                         flex items-center justify-center shadow-lg
-                         text-white hover:scale-110 active:scale-95 transition-all z-10"
+              className="absolute -top-2 -right-2 w-6 h-6 rounded-full flex items-center justify-center shadow-lg text-white hover:scale-110 active:scale-95 transition-all z-10"
               style={{ background: '#374151' }}
               title="Fermer le lecteur"
             >
@@ -178,7 +178,7 @@ export default function GlobalMusicBar() {
             {playerError && (
               <div className="absolute bottom-full left-0 right-0 mb-2 mx-4 px-4 py-2 rounded-xl text-xs text-center font-medium text-white"
                    style={{ background: 'rgba(239,68,68,0.9)', backdropFilter: 'blur(8px)' }}>
-                ⚠️ {playerError} — <button onClick={nextTrack} className="underline ml-1">Piste suivante</button>
+                {playerError} — <button onClick={nextTrack} className="underline ml-1">Piste suivante</button>
               </div>
             )}
 
@@ -206,11 +206,7 @@ export default function GlobalMusicBar() {
               <button
                 onClick={toggleFavorite}
                 disabled={loadingFavorite}
-                className={`p-2 rounded-full transition-all flex-shrink-0 disabled:opacity-50 ${
-                  isFavorite 
-                    ? 'text-red-500 hover:text-red-600' 
-                    : 'theme-text-muted hover:text-red-500'
-                }`}
+                className={'p-2 rounded-full transition-all flex-shrink-0 disabled:opacity-50 ' + (isFavorite ? 'text-red-500 hover:text-red-600' : 'theme-text-muted hover:text-red-500')}
                 title={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
               >
                 {loadingFavorite
@@ -290,7 +286,7 @@ export default function GlobalMusicBar() {
           </div>
 
           {/* File d'attente */}
-          {showQueue && queue.length > 0 && (
+          {showQueue ? (
             <div
               className="absolute bottom-full mb-3 left-1/2 theme-card shadow-2xl overflow-hidden animate-scale-in"
               style={{ transform: 'translateX(-50%)', width: '340px', borderRadius: '16px', maxHeight: '320px', overflowY: 'auto' }}
@@ -303,12 +299,13 @@ export default function GlobalMusicBar() {
                 </button>
               </div>
               {queue.map((track, i) => (
-                <div key={track.id}
-                     className={`flex items-center gap-3 px-4 py-2.5 transition theme-hover cursor-pointer
-                       ${track.id === currentTrack?.id ? 'border-l-2 border-teal-500' : ''}`}>
+                <div
+                  key={track.id}
+                  className={'flex items-center gap-3 px-4 py-2.5 transition theme-hover cursor-pointer ' + ((currentTrack && track.id === currentTrack.id) ? 'border-l-2 border-teal-500' : '')}
+                >
                   <span className="text-xs theme-text-faint w-4 text-center">{i + 1}</span>
                   <div className="flex-1 min-w-0">
-                    <p className={`text-sm font-medium truncate ${track.id === currentTrack?.id ? 'text-teal-500' : 'theme-text'}`}>
+                    <p className={`text-sm font-medium truncate ${(currentTrack && track.id === currentTrack.id) ? 'text-teal-500' : 'theme-text'}`}>
                       {track.titre}
                     </p>
                     <p className="text-xs theme-text-muted truncate">{track.artiste}</p>
@@ -317,7 +314,7 @@ export default function GlobalMusicBar() {
                 </div>
               ))}
             </div>
-          )}
+          ) : null}
         </div>
       </div>
 
@@ -329,7 +326,6 @@ export default function GlobalMusicBar() {
           chansonId={currentTrack.id}
           chansonTitre={currentTrack.titre}
         />
-      )}
       )}
     </>
   )
