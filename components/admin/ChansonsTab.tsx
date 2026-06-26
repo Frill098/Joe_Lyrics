@@ -26,10 +26,11 @@ export default function ChansonsTab() {
 
   const fetchChansons = async () => {
     try {
-      const response = await fetch('/api/chansons')
+      const response = await fetch('/api/chansons?limit=1000')
       if (response.ok) {
         const data = await response.json()
-        setChansons(data.data || [])
+        // L'API renvoie { chansons, pagination } ; rétrocompat si tableau plat
+        setChansons(data.data?.chansons ?? (Array.isArray(data.data) ? data.data : []))
       }
     } catch (error) {
       console.error('Erreur:', error)
@@ -120,7 +121,8 @@ export default function ChansonsTab() {
             <p className="theme-text-muted">Aucune chanson trouvée</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <div className="overflow-x-auto hidden md:block">
             <table className="w-full">
               <thead className="theme-divider border-b">
                 <tr className="text-left text-sm theme-text-muted">
@@ -201,6 +203,71 @@ export default function ChansonsTab() {
               </tbody>
             </table>
           </div>
+
+          {/* Cartes (mobile) */}
+          <div className="md:hidden space-y-3">
+            {filteredChansons.map((chanson) => (
+              <div key={chanson.id_chanson} className="theme-card p-4 border theme-divider">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded flex items-center justify-center text-white flex-shrink-0"
+                         style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+                      🎵
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-medium theme-text truncate">{chanson.titre}</p>
+                      <p className="theme-text-muted text-sm truncate">
+                        {chanson.artiste.nom}{chanson.album?.titre ? ` · ${chanson.album.titre}` : ''}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 flex-shrink-0">
+                    <button
+                      onClick={() => setEditingLyricsId(chanson.id_chanson)}
+                      className="p-2 rounded-lg theme-hover transition"
+                      title="Gérer les paroles"
+                    >
+                      <FileText size={16} className="theme-text-muted hover:text-teal-400" />
+                    </button>
+                    <button
+                      onClick={() => handleEdit(chanson)}
+                      className="p-2 hover:bg-[var(--primary)]/20 rounded theme-text-accent"
+                      title="Modifier"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                      </svg>
+                    </button>
+                    <button
+                      onClick={() => handleDeleteClick(chanson)}
+                      className="p-2 hover:bg-red-500/20 rounded text-red-400"
+                      title="Supprimer"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 mt-3">
+                  {chanson.est_single ? (
+                    <span className="px-2 py-1 bg-purple-500/20 text-purple-500 rounded text-xs font-medium border border-purple-500/30">
+                      Single
+                    </span>
+                  ) : (
+                    <span className="px-2 py-1 rounded text-xs font-medium"
+                          style={{ backgroundColor: 'rgba(13, 148, 136, 0.2)', color: 'var(--primary-text)', border: '1px solid rgba(13, 148, 136, 0.3)' }}>
+                      Album
+                    </span>
+                  )}
+                  <span className="text-xs theme-text-muted">
+                    {chanson.youtube_url ? '✓ YouTube' : 'Pas de vidéo'}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+          </>
         )}
       </div>
 

@@ -1,7 +1,7 @@
 // Middlewares d'authentification et d'autorisation
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
-import { authOptions } from './auth.config'
+import { authOptions } from './auth'
 
 /**
  * Vérifier si l'utilisateur est authentifié

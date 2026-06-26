@@ -46,13 +46,14 @@ export default function ChansonsPage() {
   const fetchData = async () => {
     try {
       const [chansonsRes, albumsRes] = await Promise.all([
-        fetch('/api/chansons'),
+        fetch('/api/chansons?limit=100'),
         fetch('/api/albums')
       ])
 
       if (chansonsRes.ok) {
         const chansonsData = await chansonsRes.json()
-        setChansons(chansonsData.data || [])
+        // L'API renvoie { chansons, pagination }
+        setChansons(chansonsData.data?.chansons ?? (Array.isArray(chansonsData.data) ? chansonsData.data : []))
       }
 
       if (albumsRes.ok) {

@@ -1,91 +1,108 @@
-// Fichier de configuration pour l'authentification avec NextAuth.js
 import { NextAuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
-import { PrismaClient } from '@prisma/client'
-import bcrypt from 'bcryptjs'
-
-const prisma = new PrismaClient()
+import { PrismaAdapter } from '@next-auth/prisma-adapter'
+import { compare } from 'bcryptjs'
+import prisma from './prisma'
 
 export const authOptions: NextAuthOptions = {
+  adapter: PrismaAdapter(prisma),
+
   providers: [
     CredentialsProvider({
       name: 'Credentials',
       credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" }
+        email: { label: 'Email', type: 'email' },
+        password: { label: 'Mot de passe', type: 'password' }
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          return null
+          throw new Error('Email et mot de passe requis')
         }
 
-        try {
-          const user = await prisma.utilisateur.findUnique({
-            where: { email: credentials.email }
-          })
+        const user = await prisma.utilisateur.findUnique({
+          where: { email: credentials.email }
+        })
 
-          if (!user) {
-            return null
-          }
+        if (!user || !user.mot_de_passe) {
+          throw new Error('Email ou mot de passe incorrect')
+        }
 
-          const isPasswordValid = await bcrypt.compare(
-            credentials.password,
-            user.mot_de_passe
-          )
+        const isPasswordValid = await compare(credentials.password, user.mot_de_passe)
 
-          if (!isPasswordValid) {
-            return null
-          }
+        if (!isPasswordValid) {
+          throw new Error('Email ou mot de passe incorrect')
+        }
 
-          return {
-            id: user.id_utilisateur.toString(),
-            email: user.email,
-            name: user.nom,
-            role: user.role
-          }
-        } catch (error) {
-          console.error('Auth error:', error)
-          return null
+        return {
+          id: user.id_utilisateur.toString(),
+          email: user.email,
+          name: user.nom,
+          role: user.role,
+          image: user.photo_profil
         }
       }
     })
   ],
+
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger }) {
       if (user) {
         token.id = user.id
-        token.role = user.role
+        token.role = (user as { role?: string }).role ?? ''
+        token.image = (user as { image?: string | null }).image ?? null
       }
+
+      // Rafraîchir les données depuis la DB quand update() est appelé
+      if (trigger === 'update' && token.id) {
+        try {
+          const updatedUser = await prisma.utilisateur.findUnique({
+            where: { id_utilisateur: parseInt(token.id as string) },
+            select: {
+              id_utilisateur: true,
+              nom: true,
+              email: true,
+              role: true,
+              photo_profil: true
+            }
+          })
+
+          if (updatedUser) {
+            token.name = updatedUser.nom
+            token.email = updatedUser.email
+            token.role = updatedUser.role
+            token.image = updatedUser.photo_profil
+          }
+        } catch (error) {
+          console.error('Error refreshing user data:', error)
+        }
+      }
+
       return token
     },
+
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.id as string
         session.user.role = token.role as string
+        session.user.name = token.name as string
+        session.user.email = token.email as string
+        session.user.image = token.image as string | null
       }
       return session
     }
   },
+
   pages: {
     signIn: '/auth/login',
     signOut: '/',
     error: '/auth/login',
   },
+
   session: {
     strategy: 'jwt',
+    maxAge: 30 * 24 * 60 * 60, // 30 jours
   },
+
   secret: process.env.NEXTAUTH_SECRET,
-}
-
-// Fonction pour hasher les mots de passe
-export async function hashPassword(password: string): Promise<string> {
-  return bcrypt.hash(password, 10)
-}
-
-// Fonction pour vérifier les mots de passe
-export async function verifyPassword(
-  password: string,
-  hashedPassword: string
-): Promise<boolean> {
-  return bcrypt.compare(password, hashedPassword)
+  debug: process.env.NODE_ENV === 'development',
 }

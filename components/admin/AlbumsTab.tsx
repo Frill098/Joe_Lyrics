@@ -117,7 +117,8 @@ export default function AlbumsTab() {
             <p className="theme-text-muted">Aucun album trouvé</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <div className="overflow-x-auto hidden md:block">
             <table className="w-full">
               <thead className="theme-divider border-b">
                 <tr className="text-left text-sm theme-text-muted">
@@ -170,6 +171,51 @@ export default function AlbumsTab() {
               </tbody>
             </table>
           </div>
+
+          {/* Cartes (mobile) */}
+          <div className="md:hidden space-y-3">
+            {filteredAlbums.map((album) => (
+              <div key={album.id_album} className="theme-card p-4 border theme-divider">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded flex items-center justify-center text-white flex-shrink-0"
+                         style={{ background: 'linear-gradient(135deg, #A855F7, #EC4899)' }}>
+                      💿
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-medium theme-text truncate">{album.titre}</p>
+                      <p className="theme-text-muted text-sm truncate">{album.artiste.nom}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 flex-shrink-0">
+                    <button
+                      onClick={() => handleEdit(album)}
+                      className="p-2 hover:bg-[var(--primary)]/20 rounded theme-text-accent"
+                      title="Modifier"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                      </svg>
+                    </button>
+                    <button
+                      onClick={() => handleDeleteClick(album)}
+                      className="p-2 hover:bg-red-500/20 rounded text-red-400"
+                      title="Supprimer"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                <div className="flex gap-3 text-xs theme-text-muted mt-2">
+                  <span>{album.annee_sortie}</span>
+                  <span>{album._count?.chansons || 0} chansons</span>
+                </div>
+              </div>
+            ))}
+          </div>
+          </>
         )}
       </div>
 

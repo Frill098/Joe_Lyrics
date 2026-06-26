@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Newspaper, Filter, ExternalLink } from 'lucide-react'
+import ImageWithFallback from '@/components/shared/ImageWithFallback'
 
 type SourceFilter = 'all' | 'interne' | 'externe'
 
@@ -113,8 +114,8 @@ export default function ActualitesPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
             {articles.map(article => {
               const isExternal = article.source === 'externe'
-              const articleLink = isExternal ? article.url : `/actualites/${article.slug}`
-              const linkProps = isExternal 
+              const articleLink: string = isExternal ? (article.url ?? '#') : `/actualites/${article.slug}`
+              const linkProps = isExternal
                 ? { href: articleLink, target: '_blank', rel: 'noopener noreferrer' }
                 : { href: articleLink }
 
@@ -138,18 +139,12 @@ export default function ActualitesPage() {
 
                     {/* Image */}
                     <div className="aspect-video relative overflow-hidden">
-                      {article.image_url ? (
-                        <img 
-                          src={article.image_url} 
-                          alt={article.titre}
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      ) : (
-                        <div style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}
-                             className="w-full h-full flex items-center justify-center">
-                          <Newspaper className="w-24 h-24 text-white" />
-                        </div>
-                      )}
+                      <ImageWithFallback
+                        src={article.image_url}
+                        alt={article.titre}
+                        type="article"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
                     </div>
                     
                     <div className="p-6 flex-1 flex flex-col">

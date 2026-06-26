@@ -191,7 +191,7 @@ export default function EvenementsTab() {
       {pastEvents.length > 0 && (
         <div>
           <h2 className="text-xl font-bold theme-text mb-4">Événements passés</h2>
-          <div className="theme-card overflow-hidden">
+          <div className="theme-card overflow-hidden hidden md:block">
             <table className="w-full">
               <thead className="theme-divider border-b">
                 <tr>
@@ -227,6 +227,35 @@ export default function EvenementsTab() {
                 ))}
               </tbody>
             </table>
+          </div>
+
+          {/* Cartes (mobile) */}
+          <div className="md:hidden space-y-3">
+            {pastEvents.map((event) => (
+              <div key={event.id_evenement} className="theme-card p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-medium theme-text truncate">{event.titre}</p>
+                    <p className="theme-text-muted text-sm mt-1">{formatDate(event.date_evenement)}</p>
+                    <p className="theme-text-muted text-sm truncate">{event.lieu}</p>
+                  </div>
+                  <div className="flex items-center gap-1 flex-shrink-0">
+                    <button
+                      onClick={() => handleEdit(event)}
+                      className="p-2 rounded-lg theme-hover"
+                    >
+                      <Edit2 size={18} className="theme-text-muted" />
+                    </button>
+                    <button
+                      onClick={() => handleDelete(event.id_evenement, event.titre)}
+                      className="p-2 rounded-lg theme-hover"
+                    >
+                      <Trash2 size={18} className="text-red-500" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}

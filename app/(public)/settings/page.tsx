@@ -132,6 +132,7 @@ export default function SettingsPage() {
       }
 
       toast.success('Profil mis à jour avec succès')
+      // Rafraîchir la session pour mettre à jour le nom et l'email partout
       await update()
     } catch (error: any) {
       toast.error(error.message || 'Erreur lors de la mise à jour')
@@ -165,7 +166,7 @@ export default function SettingsPage() {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          mot_de_passe: newPassword,
+          motDePasse: newPassword,
           currentPassword: currentPassword
         })
       })
@@ -474,7 +475,8 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            {/* Zone dangereuse */}
+            {/* Zone dangereuse — un administrateur ne peut pas supprimer son propre compte */}
+            {session?.user?.role !== 'admin' && (
             <div className="rounded-xl p-6 border border-red-500/30"
                  style={{ backgroundColor: 'rgba(239, 68, 68, 0.05)' }}>
               <div className="flex items-start gap-3 mb-4">
@@ -494,6 +496,7 @@ export default function SettingsPage() {
                 Supprimer mon compte
               </button>
             </div>
+            )}
           </div>
         )}
 

@@ -7,6 +7,7 @@ import { useSession, signOut } from 'next-auth/react'
 export default function AdminHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const [imageError, setImageError] = useState(false)
   const { data: session } = useSession()
   const userMenuRef = useRef<HTMLDivElement>(null)
 
@@ -19,6 +20,11 @@ export default function AdminHeader() {
     document.addEventListener('mousedown', handleClickOutside)
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
+
+  // Réinitialiser l'erreur d'image quand l'URL change
+  useEffect(() => {
+    setImageError(false)
+  }, [session?.user?.image])
 
   const getInitials = (name: string) => {
     return name
@@ -75,9 +81,18 @@ export default function AdminHeader() {
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
                 className="hidden md:flex items-center gap-2 hover:bg-gray-800 rounded-full p-1 pr-3 transition"
               >
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold text-sm">
-                  {getInitials(session?.user?.name || 'A')}
-                </div>
+                {session?.user?.image && !imageError ? (
+                  <img 
+                    src={session.user.image} 
+                    alt={session?.user?.name || 'Admin'} 
+                    className="w-10 h-10 rounded-full object-cover"
+                    onError={() => setImageError(true)}
+                  />
+                ) : (
+                  <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center text-white font-semibold text-sm">
+                    {getInitials(session?.user?.name || 'A')}
+                  </div>
+                )}
                 <span className="text-sm font-medium">{session?.user?.name}</span>
                 <svg 
                   className={`w-4 h-4 transition-transform ${userMenuOpen ? 'rotate-180' : ''}`}
@@ -100,7 +115,7 @@ export default function AdminHeader() {
                   </div>
 
                   <Link
-                    href="/admin/settings"
+                    href="/settings"
                     className="flex items-center gap-3 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition"
                     onClick={() => setUserMenuOpen(false)}
                   >
@@ -153,7 +168,7 @@ export default function AdminHeader() {
               <Link href="/admin/stats" className="px-4 py-2 hover:bg-gray-800 rounded-lg transition">
                 Statistiques
               </Link>
-              <Link href="/admin/settings" className="px-4 py-2 hover:bg-gray-800 rounded-lg transition">
+              <Link href="/settings" className="px-4 py-2 hover:bg-gray-800 rounded-lg transition">
                 Paramètres
               </Link>
               <Link href="/" className="px-4 py-2 hover:bg-gray-800 rounded-lg transition">

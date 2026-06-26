@@ -13,29 +13,18 @@ import { notifyNewSong } from '@/lib/notifications'
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
-    
-    // Validation des paramètres de recherche
-    const validation = validateSearchParams(searchParams, chansonQuerySchema)
-    if (validation.success === false) {
-      return validation.response
-    }
 
-    const { limit, artiste_id, album_id, search, singles } = validation.data
+    const validation = validateSearchParams(searchParams, chansonQuerySchema)
+    if (validation.success === false) return validation.response
+
+    const { limit = 20, artiste_id, album_id, search, singles } = validation.data
+    const page = Math.max(1, parseInt(searchParams.get('page') ?? '1'))
+    const offset = (page - 1) * limit
 
     const where: any = {}
-    
-    if (artiste_id) {
-      where.id_artiste = artiste_id
-    }
-    
-    if (album_id) {
-      where.id_album = album_id
-    }
-
-    if (singles === 'true') {
-      where.est_single = true
-    }
-    
+    if (artiste_id) where.id_artiste = artiste_id
+    if (album_id) where.id_album = album_id
+    if (singles === 'true') where.est_single = true
     if (search) {
       where.OR = [
         { titre: { contains: search, mode: 'insensitive' as const } },
@@ -43,23 +32,25 @@ export async function GET(request: NextRequest) {
       ]
     }
 
-    const chansons = await prisma.chanson.findMany({
-      where,
-      include: {
-        artiste: true,
-        album: true,
-        _count: {
-          select: {
-            commentaires: true,
-            ecoutes: true
-          }
-        }
-      },
-      take: limit,
-      orderBy: { titre: 'asc' }
-    })
+    const [chansons, total] = await Promise.all([
+      prisma.chanson.findMany({
+        where,
+        include: {
+          artiste: true,
+          album: true,
+          _count: { select: { commentaires: true, ecoutes: true } }
+        },
+        take: limit,
+        skip: offset,
+        orderBy: { titre: 'asc' }
+      }),
+      prisma.chanson.count({ where })
+    ])
 
-    return apiSuccess(chansons)
+    return apiSuccess({
+      chansons,
+      pagination: { total, page, limit, totalPages: Math.ceil(total / limit) }
+    })
   } catch (error) {
     console.error('Erreur GET /api/chansons:', error)
     return apiError('Erreur lors de la récupération des chansons', 500)

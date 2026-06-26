@@ -25,7 +25,8 @@ function SearchResults() {
       const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`)
       if (response.ok) {
         const data = await response.json()
-        setResults(data.data || [])
+        // L'API renvoie { chansons, albums, artistes, all, pagination } ; `all` = liste plate
+        setResults(data.data?.all ?? (Array.isArray(data.data) ? data.data : []))
       }
     } catch (error) {
       console.error('Erreur recherche:', error)

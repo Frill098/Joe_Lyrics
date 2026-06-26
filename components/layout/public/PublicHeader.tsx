@@ -6,12 +6,14 @@ import { useSession, signOut } from 'next-auth/react'
 import GlobalSearch from '@/components/search/GlobalSearch'
 import AuthModal from '@/components/auth/AuthModal'
 import NotificationBell from '@/components/notifications/NotificationBell'
+import HistoriqueModal from '@/components/modals/HistoriqueModal'
 import { Music2, Users, Disc3, Newspaper, Library, Clock, LayoutDashboard, Settings, ShieldCheck, LogOut, Menu, X, ChevronDown, Home } from 'lucide-react'
 
 export default function PublicHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [authModalOpen, setAuthModalOpen] = useState(false)
+  const [historiqueModalOpen, setHistoriqueModalOpen] = useState(false)
   const { data: session, status } = useSession()
   const userMenuRef = useRef<HTMLDivElement>(null)
 
@@ -111,9 +113,17 @@ export default function PublicHeader() {
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
                   className="hidden md:flex items-center gap-2 theme-hover rounded-full p-1 pr-3 transition"
                 >
-                  <div className="w-10 h-10 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-full flex items-center justify-center text-white font-semibold text-sm">
-                    {getInitials(session?.user?.name || 'U')}
-                  </div>
+                  {session?.user?.image ? (
+                    <img 
+                      src={session.user.image} 
+                      alt={session?.user?.name || 'User'} 
+                      className="w-10 h-10 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-full flex items-center justify-center text-white font-semibold text-sm">
+                      {getInitials(session?.user?.name || 'U')}
+                    </div>
+                  )}
                   <span className="text-sm font-medium theme-text-muted">{session?.user?.name}</span>
                   <ChevronDown 
                     size={16}
@@ -163,14 +173,16 @@ export default function PublicHeader() {
                           Ma Bibliothèque
                         </Link>
 
-                        <Link
-                          href="/history"
-                          className="flex items-center gap-3 px-4 py-2 text-sm theme-text-muted theme-hover transition"
-                          onClick={() => setUserMenuOpen(false)}
+                        <button
+                          onClick={() => {
+                            setUserMenuOpen(false)
+                            setHistoriqueModalOpen(true)
+                          }}
+                          className="flex items-center gap-3 px-4 py-2 text-sm theme-text-muted theme-hover transition w-full text-left"
                         >
                           <Clock size={16} />
                           Historique d'écoute
-                        </Link>
+                        </button>
                       </>
                     )}
 
@@ -249,9 +261,15 @@ export default function PublicHeader() {
                   <Link href="/bibliotheque" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
                     Ma Bibliothèque
                   </Link>
-                  <Link href="/history" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
+                  <button 
+                    onClick={() => {
+                      setMobileMenuOpen(false)
+                      setHistoriqueModalOpen(true)
+                    }}
+                    className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition text-left w-full"
+                  >
                     Historique
-                  </Link>
+                  </button>
                   <Link href="/dashboard" className="px-4 py-2 theme-text-muted theme-hover rounded-lg transition">
                     Mon Tableau de bord
                   </Link>
@@ -302,6 +320,9 @@ export default function PublicHeader() {
 
       {/* Auth Modal */}
       <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
+
+      {/* Historique Modal */}
+      <HistoriqueModal isOpen={historiqueModalOpen} onClose={() => setHistoriqueModalOpen(false)} />
     </header>
   )
 }

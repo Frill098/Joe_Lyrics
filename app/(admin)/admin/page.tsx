@@ -53,7 +53,7 @@ export default function AdminPage() {
       const [artistesRes, albumsRes, chansonsRes] = await Promise.all([
         fetch('/api/artistes'),
         fetch('/api/albums'),
-        fetch('/api/chansons')
+        fetch('/api/chansons?limit=1000')
       ])
 
       const [artistesData, albumsData, chansonsData] = await Promise.all([
@@ -62,13 +62,15 @@ export default function AdminPage() {
         chansonsRes.json()
       ])
 
+      // L'API renvoie { chansons, pagination }
+      const chansonsList = chansonsData.data?.chansons ?? (Array.isArray(chansonsData.data) ? chansonsData.data : [])
       // Compter les chansons avec youtube_url (audios disponibles)
-      const chansonsAvecAudio = chansonsData.data?.filter((c: any) => c.youtube_url)?.length || 0
+      const chansonsAvecAudio = chansonsList.filter((c: any) => c.youtube_url)?.length || 0
 
       setStats({
         artistes: artistesData.data?.length || 0,
         albums: albumsData.data?.length || 0,
-        chansons: chansonsData.data?.length || 0,
+        chansons: chansonsData.data?.pagination?.total ?? chansonsList.length,
         audios: chansonsAvecAudio
       })
     } catch (error) {

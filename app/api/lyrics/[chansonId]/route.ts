@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { lyricsFromJSON } from '@/lib/lyrics-parser'
+import { parseLyrics } from '@/lib/lyrics-parser'
 import { withAdmin } from '@/lib/auth-middleware'
 import { idParamSchema } from '@/lib/validations'
 import { validateRouteParams } from '@/lib/validation-utils'
@@ -41,9 +41,23 @@ export async function GET(
       return apiError('Chanson non trouvée', 404)
     }
 
-    // Parser les lyrics depuis JSON
+    // Parser les lyrics : supporte le format JSON (nouveau) ET le format LRC/texte brut (legacy)
+    const parseStoredLyrics = (raw: string) => {
+      // 1. Tenter le format JSON ({ timestamp, time, text })
+      try {
+        const parsed = JSON.parse(raw)
+        if (Array.isArray(parsed) && (parsed.length === 0 || 'text' in parsed[0])) {
+          return parsed
+        }
+      } catch {
+        // pas du JSON → on continue
+      }
+      // 2. Fallback : parser comme LRC / SRT / texte brut
+      return parseLyrics(raw).lines
+    }
+
     const lines = chanson.lyrics_synchronises
-      ? lyricsFromJSON(chanson.lyrics_synchronises)
+      ? parseStoredLyrics(chanson.lyrics_synchronises)
       : []
 
     return apiSuccess({

@@ -48,7 +48,7 @@ export async function logModification(params: LogModificationParams) {
         entite: params.entite,
         id_entite: params.idEntite,
         nom_entite: params.nomEntite,
-        details: params.details ? JSON.stringify(params.details) : null
+        details: params.details ? JSON.stringify(params.details) : undefined
       },
       include: {
         utilisateur: {
@@ -200,4 +200,114 @@ export function getChangedFields(avant: any, apres: any): {
     apres: apresValues,
     champs: changed
   }
+}
+
+/**
+ * Formate les détails d'une modification pour l'affichage
+ * Masque les données sensibles (mots de passe, photos de profil)
+ * 
+ * @param details - Détails bruts de la modification
+ * @param entite - Type d'entité modifiée
+ * @param action - Type d'action effectuée
+ * @returns Détails formatés pour l'affichage
+ */
+export function formatDetailsForDisplay(details: any, entite: EntiteType, action: ActionType) {
+  if (!details) return null
+
+  const sensitiveFields = ['mot_de_passe', 'password', 'photo_profil', 'image', 'token', 'secret']
+  
+  const maskSensitiveData = (obj: any, fieldName: string): any => {
+    if (!obj) return obj
+    
+    const result: any = {}
+    
+    for (const key in obj) {
+      // Vérifier si c'est un champ sensible
+      if (sensitiveFields.some(field => key.toLowerCase().includes(field))) {
+        // Masquer les données sensibles
+        if (key.toLowerCase().includes('mot_de_passe') || key.toLowerCase().includes('password')) {
+          result[key] = '[Mot de passe modifié]'
+        } else if (key.toLowerCase().includes('photo') || key.toLowerCase().includes('image')) {
+          result[key] = '[Photo modifiée]'
+        } else {
+          result[key] = '[Donnée sensible]'
+        }
+      } else {
+        result[key] = obj[key]
+      }
+    }
+    
+    return result
+  }
+
+  const formatted: any = { ...details }
+
+  // Pour les modifications d'utilisateur, masquer les données sensibles
+  if (entite === 'utilisateur') {
+    if (formatted.avant) {
+      formatted.avant = maskSensitiveData(formatted.avant, 'avant')
+    }
+    if (formatted.apres) {
+      formatted.apres = maskSensitiveData(formatted.apres, 'apres')
+    }
+  }
+
+  // Pour les suppressions de compte, simplifier le message
+  if (action === 'DELETE' && entite === 'utilisateur') {
+    return {
+      message: 'Compte utilisateur supprimé',
+      email: formatted.email || formatted.avant?.email,
+      role: formatted.role || formatted.avant?.role,
+      date_inscription: formatted.date_inscription || formatted.avant?.date_inscription
+    }
+  }
+
+  return formatted
+}
+
+/**
+ * Génère un message lisible pour une modification
+ * 
+ * @param details - Détails de la modification
+ * @param entite - Type d'entité
+ * @param action - Type d'action
+ * @returns Message descriptif
+ */
+export function getModificationMessage(details: any, entite: EntiteType, action: ActionType): string {
+  if (!details) return ''
+
+  const formatted = formatDetailsForDisplay(details, entite, action)
+  
+  if (action === 'DELETE' && entite === 'utilisateur') {
+    return 'Suppression du compte utilisateur'
+  }
+
+  if (action === 'UPDATE' && formatted.champs) {
+    const champsReadable = formatted.champs.map((champ: string) => {
+      // Traduire les noms de champs techniques en français
+      const translations: Record<string, string> = {
+        nom: 'Nom',
+        email: 'Email',
+        bio: 'Biographie',
+        biographie: 'Biographie',
+        titre: 'Titre',
+        description: 'Description',
+        date_sortie: 'Date de sortie',
+        date_evenement: 'Date de l\'événement',
+        lieu: 'Lieu',
+        contenu: 'Contenu',
+        slug: 'URL',
+        photo: 'Photo',
+        image_url: 'Image',
+        mot_de_passe: 'Mot de passe',
+        photo_profil: 'Photo de profil',
+        role: 'Rôle'
+      }
+      return translations[champ] || champ
+    })
+
+    return `Modification de : ${champsReadable.join(', ')}`
+  }
+
+  return ''
 }

@@ -1,9 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { requireAuth, canModifyResource } from '@/lib/auth-middleware'
-import { hashPassword } from '@/lib/password'
-import { idParamSchema } from '@/lib/validations'
-import { z } from 'zod'
+import { hashPassword, verifyPassword } from '@/lib/password'
+import { idParamSchema, utilisateurUpdateSchema } from '@/lib/validations'
 import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
 import { logModification, getChangedFields } from '@/lib/audit-log'
@@ -43,6 +42,8 @@ export async function GET(
         nom: true,
         email: true,
         role: true,
+        bio: true,
+        photo_profil: true,
         date_inscription: true,
         commentaires: {
           include: {
@@ -129,19 +130,8 @@ export async function PUT(
       return apiError('Utilisateur non trouvé', 404)
     }
 
-    // Schema dédié pour la mise à jour du profil
-    const profileUpdateSchema = z.object({
-      nom:          z.string().min(1).max(100).optional(),
-      email:        z.string().email().optional(),
-      bio:          z.string().max(500).optional().nullable(),
-      photo_profil: z.string().url().optional().nullable(),
-      // Mot de passe — séparé, avec vérification
-      motDePasse:      z.string().min(8).optional(),
-      currentPassword: z.string().optional(),
-    })
-
     // Validation du corps de la requête
-    const bodyValidation = await validateRequestBody(request, profileUpdateSchema)
+    const bodyValidation = await validateRequestBody(request, utilisateurUpdateSchema)
     if (bodyValidation.success === false) {
       return bodyValidation.response
     }
@@ -154,6 +144,22 @@ export async function PUT(
     if (profileFields.email        !== undefined) data.email        = profileFields.email
     if (profileFields.bio          !== undefined) data.bio          = profileFields.bio
     if (profileFields.photo_profil !== undefined) data.photo_profil = profileFields.photo_profil
+
+    // Changement de rôle : réservé aux admins
+    if (profileFields.role !== undefined) {
+      if (session?.user?.role !== 'admin') {
+        return apiError('Seul un administrateur peut modifier les rôles', 403)
+      }
+      // Un admin ne peut pas se rétrograder lui-même
+      if (
+        session?.user?.id &&
+        parseInt(session.user.id) === paramsValidation.data.id &&
+        profileFields.role !== 'admin'
+      ) {
+        return apiError('Un administrateur ne peut pas se rétrograder lui-même', 403)
+      }
+      data.role = profileFields.role
+    }
 
     // Mot de passe — vérifier l'ancien avant de hasher
     if (motDePasse) {
@@ -169,7 +175,6 @@ export async function PUT(
         return apiError('Utilisateur non trouvé', 404)
       }
       
-      const { verifyPassword } = await import('@/lib/password')
       const isValid = await verifyPassword(currentPassword, user.mot_de_passe)
       
       if (!isValid) {
@@ -254,6 +259,15 @@ export async function DELETE(
     const validation = validateRouteParams({ id }, idParamSchema)
     if (validation.success === false) {
       return validation.response
+    }
+
+    // Un admin ne peut pas supprimer son propre compte (un user normal le peut)
+    if (
+      session?.user?.id &&
+      parseInt(session.user.id) === validation.data.id &&
+      session.user.role === 'admin'
+    ) {
+      return apiError('Un administrateur ne peut pas supprimer son propre compte', 403)
     }
 
     // Vérifier les permissions

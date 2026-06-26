@@ -2,6 +2,7 @@ import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Newspaper, ArrowLeft } from 'lucide-react'
+import ImageWithFallback from '@/components/shared/ImageWithFallback'
 
 async function getArticle(slug: string) {
   const res = await fetch(`${process.env.NEXTAUTH_URL}/api/articles/${slug}`, {
@@ -100,9 +101,15 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
 
-        {/* Image placeholder */}
-        <div className="aspect-video rounded-xl mb-8 flex items-center justify-center theme-card">
-          <Newspaper size={64} className="theme-text-faint" />
+        {/* Image de l'article */}
+        <div className="aspect-video rounded-xl mb-8 overflow-hidden">
+          <ImageWithFallback
+            src={article.image_url}
+            alt={article.titre}
+            type="article"
+            className="w-full h-full object-cover"
+            iconSize={64}
+          />
         </div>
 
         {/* Contenu */}

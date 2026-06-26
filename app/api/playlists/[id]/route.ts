@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { withAuth } from '@/lib/auth-middleware'
 import { apiSuccess, apiError } from '@/lib/api-response'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth.config'
+import { authOptions } from '@/lib/auth'
 
 // GET /api/playlists/[id] - Récupérer une playlist par ID (AUTH REQUIRED)
 export const GET = withAuth(async (

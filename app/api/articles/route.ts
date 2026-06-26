@@ -62,14 +62,15 @@ export const POST = withAdmin(async (request: NextRequest) => {
       return validation.response
     }
 
-    const { id_utilisateur, titre, slug, contenu } = validation.data
+    const { id_utilisateur, titre, slug, contenu, image_url } = validation.data
 
     const article = await prisma.article.create({
       data: {
         id_utilisateur,
         titre,
         slug,
-        contenu
+        contenu,
+        image_url: image_url || null
       },
       include: {
         utilisateur: {

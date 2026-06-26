@@ -5,7 +5,7 @@ import { favoriSchema } from '@/lib/validations'
 import { validateRequestBody } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
 import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth.config'
+import { authOptions } from '@/lib/auth'
 
 // GET /api/favoris - Liste tous les favoris de l'utilisateur connecté (AUTH REQUIRED)
 export const GET = withAuth(async (request: NextRequest) => {
@@ -16,15 +16,16 @@ export const GET = withAuth(async (request: NextRequest) => {
     }
 
     const { searchParams } = new URL(request.url)
-    const type_cible = searchParams.get('type') as 'chanson' | 'artiste' | 'album' | null
+    // Accepter 'type' ou 'type_cible' pour la rétrocompatibilité
+    const type_cible = (searchParams.get('type_cible') || searchParams.get('type')) as 'chanson' | 'artiste' | 'album' | null
+    const id_cible = searchParams.get('id_cible')
 
     const where: any = {
       id_utilisateur: parseInt(session.user.id)
     }
 
-    if (type_cible) {
-      where.type_cible = type_cible
-    }
+    if (type_cible) where.type_cible = type_cible
+    if (id_cible) where.id_cible = parseInt(id_cible)
 
     const favoris = await prisma.favori.findMany({
       where,

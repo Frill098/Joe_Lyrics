@@ -226,7 +226,7 @@ export default function ChansonDetailClient({
                           artiste: chanson.artiste.nom,
                           artisteSlug: chanson.artiste.slug,
                           slug: chanson.slug,
-                          youtube_url: chanson.youtube_url,
+                          youtube_url: chanson.youtube_url ?? '',
                           image_url: chanson.album?.couverture || null,
                           duree: chanson.duree,
                         })

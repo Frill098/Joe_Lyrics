@@ -4,7 +4,10 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Music2, Mic2, Heart, MessageCircle } from 'lucide-react'
+import { Music2, Mic2, Heart, MessageCircle, Clock, Play, Sparkles } from 'lucide-react'
+import HistoriqueModal from '@/components/modals/HistoriqueModal'
+import ImageWithFallback from '@/components/shared/ImageWithFallback'
+import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 
 interface Favori {
   id_favori: number
@@ -43,13 +46,28 @@ interface Commentaire {
   }
 }
 
+interface Recommendation {
+  id_chanson: number
+  titre: string
+  slug: string
+  youtube_url?: string | null
+  duree?: string | null
+  artiste: { nom: string; slug: string }
+  album?: { titre: string; couverture?: string | null } | null
+  _count?: { ecoutes: number }
+}
+
 export default function DashboardPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
+  const { playTrack, currentTrack, isPlaying, togglePlay } = useMusicPlayer()
   const [favoris, setFavoris] = useState<Favori[]>([])
   const [ecoutes, setEcoutes] = useState<Ecoute[]>([])
   const [commentaires, setCommentaires] = useState<Commentaire[]>([])
+  const [recommendations, setRecommendations] = useState<Recommendation[]>([])
+  const [recoType, setRecoType] = useState<'personalized' | 'popular'>('popular')
   const [loading, setLoading] = useState(true)
+  const [historiqueModalOpen, setHistoriqueModalOpen] = useState(false)
 
   useEffect(() => {
     if (status === 'unauthenticated') {
@@ -61,28 +79,51 @@ export default function DashboardPage() {
 
   const fetchUserData = async () => {
     try {
-      // Récupérer les données utilisateur
-      const response = await fetch(`/api/utilisateurs/${session?.user?.id}`)
-      if (response.ok) {
-        const data = await response.json()
-        const user = data.data
-        
-        setFavoris(user.favoris || [])
-        setCommentaires(user.commentaires || [])
+      const [userRes, ecoutesRes, recoRes] = await Promise.all([
+        fetch(`/api/utilisateurs/${session?.user?.id}`),
+        fetch(`/api/ecoutes?utilisateur_id=${session?.user?.id}&limit=10`),
+        fetch('/api/recommendations?limit=12')
+      ])
+
+      if (userRes.ok) {
+        const data = await userRes.json()
+        setFavoris(data.data?.favoris || [])
+        setCommentaires(data.data?.commentaires || [])
+      }
+      if (ecoutesRes.ok) {
+        const d = await ecoutesRes.json()
+        setEcoutes(d.data || [])
+      }
+      if (recoRes.ok) {
+        const d = await recoRes.json()
+        setRecommendations(d.data?.chansons || [])
+        setRecoType(d.data?.type || 'popular')
       }
 
-      // Récupérer l'historique d'écoutes
-      const ecoutesRes = await fetch(`/api/ecoutes?utilisateur_id=${session?.user?.id}&limit=10`)
-      if (ecoutesRes.ok) {
-        const ecoutesData = await ecoutesRes.json()
-        setEcoutes(ecoutesData.data || [])
-      }
-      
       setLoading(false)
     } catch (error) {
       console.error('Erreur lors du chargement des données:', error)
       setLoading(false)
     }
+  }
+
+  const handlePlayReco = (chanson: Recommendation) => {
+    if (!chanson.youtube_url) return
+    if (currentTrack?.id === chanson.id_chanson) { togglePlay(); return }
+    playTrack({
+      id: chanson.id_chanson,
+      titre: chanson.titre,
+      artiste: chanson.artiste.nom,
+      artisteSlug: chanson.artiste.slug,
+      slug: chanson.slug,
+      youtube_url: chanson.youtube_url,
+      image_url: chanson.album?.couverture || null,
+      duree: chanson.duree || null,
+    }, recommendations.filter(c => c.youtube_url).map(c => ({
+      id: c.id_chanson, titre: c.titre, artiste: c.artiste.nom,
+      artisteSlug: c.artiste.slug, slug: c.slug,
+      youtube_url: c.youtube_url!, image_url: c.album?.couverture || null, duree: c.duree || null
+    })))
   }
 
   const formatTimeAgo = (dateString: string) => {
@@ -111,10 +152,18 @@ export default function DashboardPage() {
              style={{ background: 'linear-gradient(135deg, var(--bg-card), var(--bg-surface))' }}>
           <div className="flex items-center gap-4 mb-4">
             {/* Avatar */}
-            <div className="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-xl"
-                 style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-              {session?.user?.name?.charAt(0).toUpperCase() || 'U'}
-            </div>
+            {session?.user?.image ? (
+              <img 
+                src={session.user.image} 
+                alt={session?.user?.name || 'User'} 
+                className="w-16 h-16 rounded-full object-cover"
+              />
+            ) : (
+              <div className="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-xl"
+                   style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+                {session?.user?.name?.charAt(0).toUpperCase() || 'U'}
+              </div>
+            )}
             <div>
               <h1 className="text-3xl font-bold theme-text">
                 Bienvenue, {session?.user?.name || 'Utilisateur'} !
@@ -124,7 +173,7 @@ export default function DashboardPage() {
               </p>
             </div>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <Link
               href="/chansons"
               className="inline-flex items-center gap-2 text-white px-6 py-3 rounded-lg font-semibold transition-all hover:opacity-90"
@@ -140,8 +189,90 @@ export default function DashboardPage() {
               <Heart size={20} />
               Ma Bibliothèque
             </Link>
+            <button
+              onClick={() => setHistoriqueModalOpen(true)}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all theme-card theme-hover"
+            >
+              <Clock size={20} />
+              Historique
+            </button>
           </div>
         </div>
+
+        {/* Recommandations "Pour vous" */}
+        {recommendations.length > 0 && (
+          <section className="mb-8">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Sparkles size={20} className="text-teal-500" />
+                <h2 className="text-2xl font-bold theme-text">
+                  {recoType === 'personalized' ? 'Pour vous' : 'Tendances'}
+                </h2>
+                {recoType === 'personalized' && (
+                  <span className="text-xs px-2 py-0.5 rounded-full font-medium text-white"
+                        style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+                    Personnalisé
+                  </span>
+                )}
+              </div>
+              <Link href="/chansons" className="theme-text-accent hover:opacity-80 text-sm font-medium transition">
+                Voir tout
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+              {recommendations.slice(0, 12).map(chanson => {
+                const isActive = currentTrack?.id === chanson.id_chanson
+                return (
+                  <div key={chanson.id_chanson} className="group relative">
+                    <div className="relative aspect-square rounded-xl overflow-hidden mb-2 shadow-md">
+                      <ImageWithFallback
+                        src={chanson.album?.couverture || null}
+                        alt={chanson.titre}
+                        type="chanson"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-center justify-center">
+                        <button
+                          onClick={() => handlePlayReco(chanson)}
+                          disabled={!chanson.youtube_url}
+                          className="w-10 h-10 rounded-full flex items-center justify-center text-white shadow-lg
+                                     opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100 transition-all
+                                     disabled:cursor-not-allowed"
+                          style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                        >
+                          {isActive && isPlaying ? (
+                            <span className="flex gap-0.5 items-end h-4">
+                              {[1,2,3].map(i => (
+                                <span key={i} className="w-0.5 bg-white rounded-full animate-pulse"
+                                      style={{ height: `${6+i*3}px`, animationDelay: `${i*0.15}s` }} />
+                              ))}
+                            </span>
+                          ) : (
+                            <Play size={16} className="ml-0.5" />
+                          )}
+                        </button>
+                      </div>
+                      {isActive && (
+                        <div className="absolute bottom-1 right-1 flex gap-0.5 items-end h-4 bg-black bg-opacity-50 px-1 rounded">
+                          {[1,2,3].map(i => (
+                            <span key={i} className="w-0.5 bg-teal-400 rounded-full animate-pulse"
+                                  style={{ height: `${4+i*3}px`, animationDelay: `${i*0.15}s` }} />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <Link href={`/chansons/${chanson.slug}`}>
+                      <h3 className="font-semibold text-xs theme-text truncate group-hover:text-teal-500 transition-colors">
+                        {chanson.titre}
+                      </h3>
+                      <p className="text-xs theme-text-muted truncate">{chanson.artiste.nom}</p>
+                    </Link>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Colonne gauche */}
@@ -393,6 +524,9 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Historique Modal */}
+      <HistoriqueModal isOpen={historiqueModalOpen} onClose={() => setHistoriqueModalOpen(false)} />
     </div>
   )
 }

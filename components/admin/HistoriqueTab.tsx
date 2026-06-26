@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useToast } from '@/lib/toast'
 import { History, ChevronLeft, ChevronRight, Filter, X, Eye, Trash2 } from 'lucide-react'
+import { formatDetailsForDisplay, getModificationMessage } from '@/lib/audit-log'
 
 type ActionType = 'CREATE' | 'UPDATE' | 'DELETE'
 type EntiteType = 'artiste' | 'chanson' | 'album' | 'article' | 'utilisateur' | 'evenement'
@@ -229,7 +230,7 @@ export default function HistoriqueTab() {
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto hidden md:block">
               <table className="w-full">
                 <thead className="theme-divider border-b">
                   <tr className="text-left text-sm theme-text-muted">
@@ -277,6 +278,36 @@ export default function HistoriqueTab() {
                   ))}
                 </tbody>
               </table>
+            </div>
+
+            {/* Cartes (mobile) */}
+            <div className="md:hidden space-y-3">
+              {historique.map((item) => (
+                <div key={item.id} className="theme-card p-4 border theme-divider">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {getActionBadge(item.action)}
+                        <span className="theme-text text-sm">{getEntiteLabel(item.entite)}</span>
+                      </div>
+                      <p className="theme-text font-medium text-sm mt-1 truncate">{item.nomEntite}</p>
+                      <p className="text-xs theme-text-muted mt-1">{formatDate(item.dateAction)}</p>
+                      <p className="text-xs theme-text-muted truncate">
+                        {item.utilisateur.nom} · {item.utilisateur.email}
+                      </p>
+                    </div>
+                    {item.details && (
+                      <button
+                        onClick={() => openDetails(item)}
+                        className="flex items-center gap-1 text-sm theme-text-accent hover:opacity-80 transition flex-shrink-0"
+                      >
+                        <Eye size={14} />
+                        Voir
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
 
             {/* Pagination */}
@@ -353,49 +384,177 @@ export default function HistoriqueTab() {
                   <div>
                     <label className="text-sm font-semibold theme-text-muted mb-2 block">Détails</label>
                     
-                    {selectedItem.action === 'UPDATE' && selectedItem.details.avant && selectedItem.details.apres && (
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <h4 className="text-sm font-semibold theme-text mb-2">Avant</h4>
-                          <pre className="theme-card p-3 rounded text-xs overflow-auto max-h-64">
-                            {JSON.stringify(selectedItem.details.avant, null, 2)}
-                          </pre>
-                        </div>
-                        <div>
-                          <h4 className="text-sm font-semibold theme-text mb-2">Après</h4>
-                          <pre className="theme-card p-3 rounded text-xs overflow-auto max-h-64">
-                            {JSON.stringify(selectedItem.details.apres, null, 2)}
-                          </pre>
-                        </div>
-                      </div>
-                    )}
+                    {/* Message descriptif */}
+                    {(() => {
+                      const message = getModificationMessage(
+                        selectedItem.details, 
+                        selectedItem.entite, 
+                        selectedItem.action
+                      )
+                      if (message) {
+                        return (
+                          <div className="mb-4 p-3 theme-card rounded">
+                            <p className="theme-text text-sm">{message}</p>
+                          </div>
+                        )
+                      }
+                      return null
+                    })()}
 
-                    {selectedItem.details.champs && selectedItem.details.champs.length > 0 && (
-                      <div className="mt-3">
-                        <p className="text-sm theme-text-muted mb-2">Champs modifiés :</p>
-                        <div className="flex flex-wrap gap-2">
-                          {selectedItem.details.champs.map((champ: string) => (
-                            <span
-                              key={champ}
-                              className="px-2 py-1 rounded text-xs font-medium theme-card"
-                            >
-                              {champ}
-                            </span>
-                          ))}
+                    {selectedItem.action === 'UPDATE' && selectedItem.details.avant && selectedItem.details.apres && (
+                      <div className="space-y-4">
+                        {/* Afficher les champs modifiés */}
+                        {selectedItem.details.champs && selectedItem.details.champs.length > 0 && (
+                          <div>
+                            <p className="text-sm theme-text-muted mb-2">Champs modifiés :</p>
+                            <div className="flex flex-wrap gap-2 mb-4">
+                              {selectedItem.details.champs.map((champ: string) => {
+                                // Traduire les noms de champs
+                                const translations: Record<string, string> = {
+                                  nom: 'Nom',
+                                  email: 'Email',
+                                  bio: 'Biographie',
+                                  biographie: 'Biographie',
+                                  titre: 'Titre',
+                                  description: 'Description',
+                                  date_sortie: 'Date de sortie',
+                                  date_evenement: 'Date de l\'événement',
+                                  lieu: 'Lieu',
+                                  contenu: 'Contenu',
+                                  slug: 'URL',
+                                  photo: 'Photo',
+                                  image_url: 'Image',
+                                  mot_de_passe: 'Mot de passe',
+                                  photo_profil: 'Photo de profil',
+                                  role: 'Rôle'
+                                }
+                                return (
+                                  <span
+                                    key={champ}
+                                    className="px-3 py-1 rounded-full text-xs font-medium theme-card border theme-divider"
+                                  >
+                                    {translations[champ] || champ}
+                                  </span>
+                                )
+                              })}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Comparaison avant/après */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <h4 className="text-sm font-semibold theme-text mb-2 flex items-center gap-2">
+                              <span className="w-2 h-2 rounded-full bg-red-500"></span>
+                              Avant
+                            </h4>
+                            <div className="theme-card p-3 rounded space-y-2">
+                              {(() => {
+                                const formatted = formatDetailsForDisplay(
+                                  selectedItem.details,
+                                  selectedItem.entite,
+                                  selectedItem.action
+                                )
+                                const avant = formatted?.avant || {}
+                                
+                                return Object.entries(avant).map(([key, value]) => (
+                                  <div key={key} className="text-sm">
+                                    <span className="theme-text-muted font-medium">{key}: </span>
+                                    <span className="theme-text">
+                                      {typeof value === 'string' && value.startsWith('[') 
+                                        ? <em className="text-orange-500">{value}</em>
+                                        : String(value || '-')
+                                      }
+                                    </span>
+                                  </div>
+                                ))
+                              })()}
+                            </div>
+                          </div>
+                          <div>
+                            <h4 className="text-sm font-semibold theme-text mb-2 flex items-center gap-2">
+                              <span className="w-2 h-2 rounded-full bg-green-500"></span>
+                              Après
+                            </h4>
+                            <div className="theme-card p-3 rounded space-y-2">
+                              {(() => {
+                                const formatted = formatDetailsForDisplay(
+                                  selectedItem.details,
+                                  selectedItem.entite,
+                                  selectedItem.action
+                                )
+                                const apres = formatted?.apres || {}
+                                
+                                return Object.entries(apres).map(([key, value]) => (
+                                  <div key={key} className="text-sm">
+                                    <span className="theme-text-muted font-medium">{key}: </span>
+                                    <span className="theme-text">
+                                      {typeof value === 'string' && value.startsWith('[') 
+                                        ? <em className="text-orange-500">{value}</em>
+                                        : String(value || '-')
+                                      }
+                                    </span>
+                                  </div>
+                                ))
+                              })()}
+                            </div>
+                          </div>
                         </div>
                       </div>
                     )}
 
                     {selectedItem.action === 'CREATE' && selectedItem.details.apres && (
-                      <pre className="theme-card p-3 rounded text-xs overflow-auto max-h-64">
-                        {JSON.stringify(selectedItem.details.apres, null, 2)}
-                      </pre>
+                      <div className="theme-card p-4 rounded space-y-2">
+                        {(() => {
+                          const formatted = formatDetailsForDisplay(
+                            selectedItem.details,
+                            selectedItem.entite,
+                            selectedItem.action
+                          )
+                          const apres = formatted?.apres || {}
+                          
+                          return Object.entries(apres).map(([key, value]) => (
+                            <div key={key} className="text-sm">
+                              <span className="theme-text-muted font-medium">{key}: </span>
+                              <span className="theme-text">{String(value || '-')}</span>
+                            </div>
+                          ))
+                        })()}
+                      </div>
                     )}
 
-                    {selectedItem.action === 'DELETE' && selectedItem.details.avant && (
-                      <pre className="theme-card p-3 rounded text-xs overflow-auto max-h-64">
-                        {JSON.stringify(selectedItem.details.avant, null, 2)}
-                      </pre>
+                    {selectedItem.action === 'DELETE' && (
+                      <div className="theme-card p-4 rounded">
+                        {(() => {
+                          const formatted = formatDetailsForDisplay(
+                            selectedItem.details,
+                            selectedItem.entite,
+                            selectedItem.action
+                          )
+                          
+                          if (selectedItem.entite === 'utilisateur') {
+                            return (
+                              <div className="space-y-2">
+                                <p className="theme-text text-sm font-medium">{formatted.message}</p>
+                                {formatted.email && (
+                                  <p className="text-sm theme-text-muted">Email: {formatted.email}</p>
+                                )}
+                                {formatted.role && (
+                                  <p className="text-sm theme-text-muted">Rôle: {formatted.role}</p>
+                                )}
+                              </div>
+                            )
+                          }
+                          
+                          const avant = formatted?.avant || selectedItem.details.avant || {}
+                          return Object.entries(avant).map(([key, value]) => (
+                            <div key={key} className="text-sm">
+                              <span className="theme-text-muted font-medium">{key}: </span>
+                              <span className="theme-text">{String(value || '-')}</span>
+                            </div>
+                          ))
+                        })()}
+                      </div>
                     )}
                   </div>
                 )}

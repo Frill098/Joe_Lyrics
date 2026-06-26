@@ -68,11 +68,13 @@ export default function StatsTab() {
   }, [])
 
   const fetchStats = async () => {
+    setLoading(true)
     try {
       const response = await fetch('/api/stats?type=global')
       if (response.ok) {
         const data = await response.json()
         setStats(data.data)
+        toast.success('Statistiques actualisées')
       } else {
         toast.error('Erreur lors du chargement des statistiques')
       }
@@ -136,9 +138,11 @@ export default function StatsTab() {
         <h1 className="text-3xl font-bold theme-text">Statistiques Avancées</h1>
         <button
           onClick={fetchStats}
-          className="px-4 py-2 rounded-lg theme-card theme-hover text-sm"
+          disabled={loading}
+          className="px-4 py-2 rounded-lg theme-card theme-hover text-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
         >
-          🔄 Actualiser
+          <span className={loading ? 'animate-spin' : ''}>🔄</span>
+          {loading ? 'Actualisation...' : 'Actualiser'}
         </button>
       </div>
 
@@ -353,7 +357,7 @@ export default function StatsTab() {
                 cx="50%"
                 cy="50%"
                 labelLine={false}
-                label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                label={({ name, percent }: { name?: string; percent?: number }) => `${name ?? ''}: ${((percent ?? 0) * 100).toFixed(0)}%`}
                 outerRadius={100}
                 fill="#8884d8"
                 dataKey="value"
@@ -495,7 +499,7 @@ export default function StatsTab() {
                   cy="50%" 
                   outerRadius={90} 
                   dataKey="value"
-                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                  label={({ name, percent }: { name?: string; percent?: number }) => `${name ?? ''}: ${((percent ?? 0) * 100).toFixed(0)}%`}
                 >
                   <Cell fill="#40E0D0" />
                   <Cell fill="#F59E0B" />

@@ -285,7 +285,7 @@ export default function ArtisteFormModal({
                 </label>
                 <input
                   id="facebook"
-                  type="url"
+                  type="text"
                   value={formData.liens_sociaux.facebook}
                   onChange={(e) => setFormData(prev => ({
                     ...prev,
@@ -339,7 +339,7 @@ export default function ArtisteFormModal({
                 </label>
                 <input
                   id="spotify"
-                  type="url"
+                  type="text"
                   value={formData.liens_sociaux.spotify}
                   onChange={(e) => setFormData(prev => ({
                     ...prev,
@@ -357,7 +357,7 @@ export default function ArtisteFormModal({
                 </label>
                 <input
                   id="deezer"
-                  type="url"
+                  type="text"
                   value={formData.liens_sociaux.deezer}
                   onChange={(e) => setFormData(prev => ({
                     ...prev,

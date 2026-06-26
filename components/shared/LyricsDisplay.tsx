@@ -22,6 +22,7 @@ export default function LyricsDisplay({ lyrics, chanson }: LyricsDisplayProps) {
   // Synchroniser avec le lecteur global SI c'est la bonne chanson
   const time = isThisSong ? currentTime : 0
 
+  // Calculer la ligne active à chaque tick du lecteur
   useEffect(() => {
     if (!lyrics.length) return
     let idx = -1
@@ -32,12 +33,24 @@ export default function LyricsDisplay({ lyrics, chanson }: LyricsDisplayProps) {
       }
     }
     setActiveLine(idx)
-    // Auto-scroll
-    if (idx !== -1 && containerRef.current) {
-      const el = containerRef.current.querySelector(`[data-line="${idx}"]`)
-      el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    }
   }, [time, lyrics])
+
+  // Auto-scroll : ne se déclenche que quand la ligne active CHANGE,
+  // et défile le conteneur interne (pas la fenêtre).
+  useEffect(() => {
+    if (activeLine === -1) return
+    const container = containerRef.current
+    if (!container) return
+    const el = container.querySelector<HTMLElement>(`[data-line="${activeLine}"]`)
+    if (!el) return
+    // Centrer la ligne active dans le conteneur scrollable.
+    // getBoundingClientRect évite les soucis de contexte de positionnement (offsetParent).
+    const containerRect = container.getBoundingClientRect()
+    const elRect = el.getBoundingClientRect()
+    const offsetInContainer = (elRect.top - containerRect.top) + container.scrollTop
+    const target = offsetInContainer - container.clientHeight / 2 + el.clientHeight / 2
+    container.scrollTo({ top: Math.max(0, target), behavior: 'smooth' })
+  }, [activeLine])
 
   const handleLineClick = (timestamp: number) => {
     if (!chanson.youtube_url) return

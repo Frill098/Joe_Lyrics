@@ -90,6 +90,21 @@ export type Ecoute = {
   date_ecoute: Date
 }
 
+export type EcouteAvecChanson = {
+  id_ecoute: number
+  date_ecoute: string
+  chanson: {
+    id_chanson: number
+    titre: string
+    slug: string
+    image_url: string | null
+    artiste: {
+      nom: string
+      slug: string
+    }
+  }
+}
+
 export type Evenement = {
   id_evenement: number
   titre: string
@@ -99,29 +114,3 @@ export type Evenement = {
   affiche?: string | null
 }
 
-// Extension des types NextAuth
-import 'next-auth'
-import 'next-auth/jwt'
-
-declare module 'next-auth' {
-  interface User {
-    id: string
-    role: string
-  }
-
-  interface Session {
-    user: {
-      id: string
-      email: string
-      name: string
-      role: string
-    }
-  }
-}
-
-declare module 'next-auth/jwt' {
-  interface JWT {
-    id: string
-    role: string
-  }
-}

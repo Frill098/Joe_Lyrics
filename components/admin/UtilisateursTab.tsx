@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useSession } from 'next-auth/react'
 import { useToast } from '@/lib/toast'
 import { Search, UserCog, Shield, ShieldOff, Trash2 } from 'lucide-react'
 
@@ -19,6 +20,8 @@ interface Utilisateur {
 
 export default function UtilisateursTab() {
   const toast = useToast()
+  const { data: session } = useSession()
+  const currentUserId = session?.user?.id ? parseInt(session.user.id) : null
   const [utilisateurs, setUtilisateurs] = useState<Utilisateur[]>([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
@@ -145,8 +148,8 @@ export default function UtilisateursTab() {
         </div>
       </div>
 
-      {/* Users Table */}
-      <div className="theme-card overflow-hidden">
+      {/* Users Table (desktop) */}
+      <div className="theme-card overflow-hidden hidden md:block">
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead className="theme-divider border-b">
@@ -204,24 +207,28 @@ export default function UtilisateursTab() {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center justify-end gap-2">
-                        <button
-                          onClick={() => handleToggleRole(user.id_utilisateur, user.role)}
-                          className="p-2 rounded-lg theme-hover transition-colors"
-                          title={user.role === 'admin' ? 'Rétrograder' : 'Promouvoir admin'}
-                        >
-                          {user.role === 'admin' ? (
-                            <ShieldOff size={18} className="text-orange-500" />
-                          ) : (
-                            <Shield size={18} className="text-purple-500" />
-                          )}
-                        </button>
-                        <button
-                          onClick={() => handleDeleteUser(user.id_utilisateur, user.nom)}
-                          className="p-2 rounded-lg theme-hover transition-colors"
-                          title="Supprimer"
-                        >
-                          <Trash2 size={18} className="text-red-500" />
-                        </button>
+                        {user.id_utilisateur !== currentUserId && (
+                          <button
+                            onClick={() => handleToggleRole(user.id_utilisateur, user.role)}
+                            className="p-2 rounded-lg theme-hover transition-colors"
+                            title={user.role === 'admin' ? 'Rétrograder' : 'Promouvoir admin'}
+                          >
+                            {user.role === 'admin' ? (
+                              <ShieldOff size={18} className="text-orange-500" />
+                            ) : (
+                              <Shield size={18} className="text-purple-500" />
+                            )}
+                          </button>
+                        )}
+                        {user.id_utilisateur !== currentUserId && (
+                          <button
+                            onClick={() => handleDeleteUser(user.id_utilisateur, user.nom)}
+                            className="p-2 rounded-lg theme-hover transition-colors"
+                            title="Supprimer"
+                          >
+                            <Trash2 size={18} className="text-red-500" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -230,6 +237,76 @@ export default function UtilisateursTab() {
             </tbody>
           </table>
         </div>
+      </div>
+
+      {/* Users Cards (mobile) */}
+      <div className="md:hidden space-y-3">
+        {filteredUtilisateurs.length === 0 ? (
+          <div className="theme-card p-6 text-center theme-text-muted">
+            Aucun utilisateur trouvé
+          </div>
+        ) : (
+          filteredUtilisateurs.map((user) => (
+            <div key={user.id_utilisateur} className="theme-card p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold flex-shrink-0"
+                       style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+                    {user.nom.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-medium theme-text truncate">{user.nom}</p>
+                    <p className="theme-text-muted text-sm truncate">{user.email}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 flex-shrink-0">
+                  {user.id_utilisateur !== currentUserId && (
+                    <button
+                      onClick={() => handleToggleRole(user.id_utilisateur, user.role)}
+                      className="p-2 rounded-lg theme-hover transition-colors"
+                      title={user.role === 'admin' ? 'Rétrograder' : 'Promouvoir admin'}
+                    >
+                      {user.role === 'admin' ? (
+                        <ShieldOff size={18} className="text-orange-500" />
+                      ) : (
+                        <Shield size={18} className="text-purple-500" />
+                      )}
+                    </button>
+                  )}
+                  {user.id_utilisateur !== currentUserId && (
+                    <button
+                      onClick={() => handleDeleteUser(user.id_utilisateur, user.nom)}
+                      className="p-2 rounded-lg theme-hover transition-colors"
+                      title="Supprimer"
+                    >
+                      <Trash2 size={18} className="text-red-500" />
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="flex items-center flex-wrap gap-2 mt-3">
+                <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${
+                  user.role === 'admin'
+                    ? 'bg-purple-500/20 text-purple-400'
+                    : 'bg-blue-500/20 text-blue-400'
+                }`}>
+                  {user.role === 'admin' ? <Shield size={12} /> : <UserCog size={12} />}
+                  {user.role === 'admin' ? 'Admin' : 'Utilisateur'}
+                </span>
+                <span className="text-xs theme-text-muted">
+                  Inscrit le {formatDate(user.date_inscription)}
+                </span>
+              </div>
+              {user._count && (
+                <div className="flex gap-3 text-xs theme-text-muted mt-2">
+                  <span>{user._count.ecoutes} écoutes</span>
+                  <span>{user._count.commentaires} comm.</span>
+                  <span>{user._count.favoris} favoris</span>
+                </div>
+              )}
+            </div>
+          ))
+        )}
       </div>
     </div>
   )

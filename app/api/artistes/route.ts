@@ -60,10 +60,18 @@ export const POST = withAdmin(async (request: NextRequest, session: any) => {
       return apiError('Le nom et le slug sont requis', 400)
     }
 
+    // Rendre le slug unique : si déjà pris, ajouter un suffixe -2, -3, ...
+    let slugUnique = slug
+    let suffixe = 2
+    while (await prisma.artiste.findUnique({ where: { slug: slugUnique } })) {
+      slugUnique = `${slug}-${suffixe}`
+      suffixe++
+    }
+
     const artiste = await prisma.artiste.create({
       data: {
         nom,
-        slug,
+        slug: slugUnique,
         photo: photo || null,
         biographie: bio || null,
         liens_sociaux: liens_sociaux || null,

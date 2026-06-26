@@ -14,10 +14,10 @@ import AddToPlaylistModal from '@/components/modals/AddToPlaylistModal'
 export default function GlobalMusicBar() {
   const {
     currentTrack, isPlaying, currentTime, duration, volume, isMuted,
-    isShuffled, repeatMode, queue,
+    isShuffled, repeatMode, queue, playerError,
     togglePlay, nextTrack, prevTrack, seekTo, setVolume,
     toggleMute, toggleShuffle, toggleRepeat,
-    onProgress, onDuration, onEnded, playerRef
+    onProgress, onDuration, onEnded, onError, playerRef
   } = useMusicPlayer()
 
   const { data: session } = useSession()
@@ -34,31 +34,21 @@ export default function GlobalMusicBar() {
     if (currentTrack) setIsVisible(true)
   }, [currentTrack?.id])
 
-  // Vérifier si la piste courante est en favori
+  // Vérifier si la piste courante est en favori (1 seul appel ciblé)
   useEffect(() => {
-    if (!currentTrack || !session) {
-      setIsFavorite(false)
-      return
-    }
-
+    if (!currentTrack || !session?.user?.id) { setIsFavorite(false); return }
     const checkFavorite = async () => {
       try {
-        const response = await fetch('/api/favoris')
-        if (!response.ok) return
-        
-        const data = await response.json()
-        const favoris = data.data || []
-        const isFav = favoris.some((f: any) => 
-          f.type_cible === 'chanson' && f.id_cible === currentTrack.id
+        const res = await fetch(
+          `/api/favoris?utilisateur_id=${session.user.id}&type_cible=chanson&id_cible=${currentTrack.id}`
         )
-        setIsFavorite(isFav)
-      } catch (error) {
-        console.error('Erreur vérification favori:', error)
-      }
+        if (!res.ok) return
+        const data = await res.json()
+        setIsFavorite((data.data || []).length > 0)
+      } catch {}
     }
-
     checkFavorite()
-  }, [currentTrack?.id, session])
+  }, [currentTrack?.id, session?.user?.id])
 
   const toggleFavorite = async () => {
     if (!session) {
@@ -118,14 +108,9 @@ export default function GlobalMusicBar() {
           onProgress={onProgress}
           onDuration={onDuration}
           onEnded={onEnded}
+          onError={onError}
           progressInterval={500}
-          config={
-            {
-              playerVars: {
-                controls: 0,
-              },
-            } as any
-          }
+          config={{ playerVars: { controls: 0 } } as any}
         />
       </div>
 
@@ -177,6 +162,14 @@ export default function GlobalMusicBar() {
                 }}
               />
             </div>
+
+            {/* Bandeau erreur YouTube */}
+            {playerError && (
+              <div className="absolute bottom-full left-0 right-0 mb-2 mx-4 px-4 py-2 rounded-xl text-xs text-center font-medium text-white"
+                   style={{ background: 'rgba(239,68,68,0.9)', backdropFilter: 'blur(8px)' }}>
+                ⚠️ {playerError} — <button onClick={nextTrack} className="underline ml-1">Piste suivante</button>
+              </div>
+            )}
 
             <div className="flex items-center gap-3">
               {/* Cover + infos */}

@@ -24,9 +24,13 @@ export const utilisateurUpdateSchema = z.object({
   bio: z.string().max(500).optional().nullable(),
   photo_profil: z.string().url().optional().nullable(),
   role: z.enum(['admin', 'user']).optional(),
-});
-
-export const utilisateurUpdateWithPasswordSchema = utilisateurSchema.partial();
+  // Changement de mot de passe — les deux champs doivent être fournis ensemble
+  motDePasse: z.string().min(8).optional(),
+  currentPassword: z.string().optional(),
+}).refine(
+  (data) => !data.motDePasse || !!data.currentPassword,
+  { message: 'Mot de passe actuel requis pour changer le mot de passe', path: ['currentPassword'] }
+);
 
 export const utilisateurLoginSchema = z.object({
   email: z.string().email("Email invalide"),
@@ -102,6 +106,7 @@ export const articleSchema = z.object({
   slug: z.string().min(1, "Le slug est requis").max(200).regex(/^[a-z0-9-]+$/, "Le slug doit contenir uniquement des lettres minuscules, chiffres et tirets"),
   contenu: z.string().min(1, "Le contenu est requis"),
   id_utilisateur: z.number().int().positive("L'ID de l'utilisateur doit être un entier positif"),
+  image_url: z.string().url("L'URL de l'image doit être valide").nullable().optional(),
 });
 
 export const articleUpdateSchema = articleSchema.partial();

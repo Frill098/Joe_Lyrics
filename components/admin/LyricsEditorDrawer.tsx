@@ -31,8 +31,15 @@ export default function LyricsEditorDrawer({ chansonId, onClose }: LyricsEditorD
       setChanson(data.data.chanson)
       // Convertir les lignes en texte LRC
       const lines = data.data.lyrics.lines || []
+      // Reconstruire le LRC. `time` est déjà au format "[MM:SS]" ; si absent,
+      // on le dérive du timestamp pour éviter d'afficher "[undefined]".
+      const fmt = (l: any) => {
+        if (l.time) return l.time.startsWith('[') ? l.time : `[${l.time}]`
+        const t = Math.max(0, Math.floor(l.timestamp))
+        return `[${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}]`
+      }
       const lrc = lines.map((l: any) =>
-        l.timestamp !== -1 ? `[${l.time}] ${l.text}` : l.text
+        l.timestamp !== -1 ? `${fmt(l)} ${l.text}` : l.text
       ).join('\n')
       setLyricsText(lrc)
     }

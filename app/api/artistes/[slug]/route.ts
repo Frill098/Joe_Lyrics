@@ -116,7 +116,7 @@ export const PUT = withAdmin(async (
       }
     )
 
-    if (champsModifies.champs.length > 0) {
+    if (champsModifies.champs.length > 0 && session?.user?.id) {
       await logModification({
         userId: parseInt(session.user.id),
         action: 'UPDATE',
@@ -176,7 +176,7 @@ export const DELETE = withAdmin(async (
     })
 
     // Journaliser la suppression
-    await logModification({
+    if (session?.user?.id) await logModification({
       userId: parseInt(session.user.id),
       action: 'DELETE',
       entite: 'artiste',
