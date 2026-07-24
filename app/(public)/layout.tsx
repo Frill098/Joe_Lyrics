@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import PublicHeader from '@/components/layout/public/PublicHeader'
 import PublicFooter from '@/components/layout/public/PublicFooter'
 import PublicMain from '@/components/layout/public/PublicMain'
+import MobileBottomNav from '@/components/layout/MobileBottomNav'
 
 export const metadata: Metadata = {
   title: 'JoeLyrics - Paroles Gospel Béninois',
@@ -18,6 +19,8 @@ export default function PublicLayout({
       <PublicHeader />
       <PublicMain>{children}</PublicMain>
       <PublicFooter />
+      {/* Mobile bottom navigation — lg:hidden inside component */}
+      <MobileBottomNav />
     </>
   )
 }

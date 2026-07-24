@@ -69,12 +69,13 @@ export default function AlbumsPage() {
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>
+          <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold mb-6 theme-text flex items-center gap-3" style={{ fontFamily: 'Montserrat' }}>
+            <Disc3 size={32} className="theme-text-accent" />
             Albums Gospel
           </h1>
           
           {/* Barre de recherche et filtres */}
-          <div className="flex flex-col md:flex-row gap-4 mb-6">
+          <div className="flex flex-col sm:flex-row gap-3 mb-6">
             <div className="flex-1">
               <input
                 type="text"
@@ -88,7 +89,7 @@ export default function AlbumsPage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="theme-input"
+              className="theme-input sm:w-auto"
             >
               <option value="recent">Plus récents</option>
               <option value="oldest">Plus anciens</option>
@@ -115,18 +116,18 @@ export default function AlbumsPage() {
           <div className="space-y-12">
             {years.map(year => (
               <section key={year}>
-                <h2 className="text-3xl font-bold mb-6 flex items-center gap-3" style={{ fontFamily: 'Montserrat' }}>
+                <h2 className="text-2xl sm:text-3xl font-bold mb-6 flex items-center gap-3" style={{ fontFamily: 'Montserrat' }}>
                   <span className="theme-text-accent">{year}</span>
-                  <span className="text-sm theme-text-faint font-normal">
+                  <span className="text-xs sm:text-sm theme-text-faint font-normal">
                     ({albumsByYear[year].length} {albumsByYear[year].length > 1 ? 'albums' : 'album'})
                   </span>
                 </h2>
                 
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 md:gap-6">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4">
                   {albumsByYear[year].map(album => (
                     <div key={album.id_album} className="group cursor-pointer">
                       <Link href={`/albums/${album.slug}`}>
-                        <div className="aspect-square rounded-lg mb-4 overflow-hidden relative shadow-lg"
+                        <div className="aspect-square rounded-lg mb-3 overflow-hidden relative shadow-lg"
                              style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
                           {album.couverture ? (
                             <img 
@@ -136,7 +137,7 @@ export default function AlbumsPage() {
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center">
-                              <Disc3 className="w-24 h-24 text-white" />
+                              <Disc3 className="w-16 sm:w-20 h-16 sm:h-20 text-white" />
                             </div>
                           )}
                         </div>
@@ -144,7 +145,7 @@ export default function AlbumsPage() {
                       
                       <div>
                         <Link href={`/albums/${album.slug}`}>
-                          <h3 className="font-bold text-base mb-1 truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+                          <h3 className="font-bold text-sm mb-1 truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
                             {album.titre}
                           </h3>
                         </Link>

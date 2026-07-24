@@ -57,15 +57,18 @@ export default function ActualitesPage() {
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2 theme-text" style={{ fontFamily: 'Montserrat' }}>Actualités Gospel</h1>
-          <p className="theme-text-muted">Restez informé des dernières nouvelles de la scène gospel béninoise</p>
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-2 theme-text flex items-center gap-3" style={{ fontFamily: 'Montserrat' }}>
+            <Newspaper size={32} className="theme-text-accent" />
+            Actualités Gospel
+          </h1>
+          <p className="theme-text-muted text-sm sm:text-base">Restez informé des dernières nouvelles de la scène gospel béninoise</p>
         </div>
 
         {/* Filtres */}
-        <div className="mb-6 flex flex-wrap gap-3">
+        <div className="mb-6 flex flex-wrap gap-2 sm:gap-3">
           <button
             onClick={() => setSourceFilter('all')}
-            className={`px-4 py-2 rounded-lg font-medium transition-all flex items-center gap-2 ${
+            className={`px-3 sm:px-4 py-2 rounded-lg text-sm sm:text-base font-medium transition-all flex items-center gap-2 ${
               sourceFilter === 'all'
                 ? 'bg-teal-600 text-white shadow-md'
                 : 'theme-card theme-text hover:shadow-md'
@@ -76,18 +79,19 @@ export default function ActualitesPage() {
           </button>
           <button
             onClick={() => setSourceFilter('interne')}
-            className={`px-4 py-2 rounded-lg font-medium transition-all flex items-center gap-2 ${
+            className={`px-3 sm:px-4 py-2 rounded-lg text-sm sm:text-base font-medium transition-all flex items-center gap-2 ${
               sourceFilter === 'interne'
                 ? 'bg-teal-600 text-white shadow-md'
                 : 'theme-card theme-text hover:shadow-md'
             }`}
           >
             <Newspaper className="w-4 h-4" />
-            Rédaction JoeLyrics
+            <span className="hidden sm:inline">Rédaction JoeLyrics</span>
+            <span className="sm:hidden">Rédaction</span>
           </button>
           <button
             onClick={() => setSourceFilter('externe')}
-            className={`px-4 py-2 rounded-lg font-medium transition-all flex items-center gap-2 ${
+            className={`px-3 sm:px-4 py-2 rounded-lg text-sm sm:text-base font-medium transition-all flex items-center gap-2 ${
               sourceFilter === 'externe'
                 ? 'bg-teal-600 text-white shadow-md'
                 : 'theme-card theme-text hover:shadow-md'
@@ -111,7 +115,7 @@ export default function ActualitesPage() {
             <p className="theme-text-muted">Les actualités seront bientôt disponibles ici.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
             {articles.map(article => {
               const isExternal = article.source === 'externe'
               const articleLink: string = isExternal ? (article.url ?? '#') : `/actualites/${article.slug}`
@@ -121,9 +125,9 @@ export default function ActualitesPage() {
 
               return (
                 <Link key={article.id} {...linkProps}>
-                  <article className="theme-card hover:shadow-xl transition-shadow overflow-hidden group cursor-pointer h-full flex flex-col">
+                  <article className="theme-card hover:shadow-xl transition-shadow overflow-hidden group cursor-pointer h-full flex flex-col relative">
                     {/* Badge source */}
-                    <div className="absolute top-3 right-3 z-10">
+                    <div className="absolute top-2 right-2 z-10">
                       {isExternal ? (
                         <span className="px-3 py-1 bg-blue-600 text-white text-xs font-medium rounded-full flex items-center gap-1">
                           <ExternalLink className="w-3 h-3" />
@@ -147,23 +151,23 @@ export default function ActualitesPage() {
                       />
                     </div>
                     
-                    <div className="p-6 flex-1 flex flex-col">
-                      <div className="flex items-center gap-2 text-sm theme-text-muted mb-3">
-                        <span>{formatDate(article.date_publication)}</span>
+                    <div className="p-4 sm:p-6 flex-1 flex flex-col">
+                      <div className="flex items-center gap-2 text-xs sm:text-sm theme-text-muted mb-3">
+                        <span className="truncate">{formatDate(article.date_publication)}</span>
                         <span>•</span>
                         <span className="truncate">Par {article.auteur}</span>
                       </div>
                       
-                      <h2 className="text-xl font-bold mb-3 theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors line-clamp-2"
+                      <h2 className="text-base sm:text-xl font-bold mb-3 theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors line-clamp-2"
                           style={{ fontFamily: 'Montserrat' }}>
                         {article.titre}
                       </h2>
                       
-                      <p className="theme-text-muted text-sm line-clamp-3 flex-1">
+                      <p className="theme-text-muted text-xs sm:text-sm line-clamp-3 flex-1">
                         {article.contenu.replace(/<[^>]*>/g, '')}
                       </p>
                       
-                      <div className="mt-4 font-medium text-sm flex items-center gap-1 group-hover:gap-2 transition-all theme-text-accent">
+                      <div className="mt-3 sm:mt-4 font-medium text-xs sm:text-sm flex items-center gap-1 group-hover:gap-2 transition-all theme-text-accent">
                         {isExternal ? 'Lire sur le site' : 'Lire la suite'}
                         <ArrowRight size={14} />
                       </div>

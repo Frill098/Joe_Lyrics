@@ -140,9 +140,9 @@ export default function DashboardPage() {
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
       <div className="container mx-auto px-4 py-8">
         {/* Message de bienvenue */}
-        <div className="rounded-2xl p-8 mb-8 theme-card"
+        <div className="rounded-2xl p-4 sm:p-6 lg:p-8 mb-8 theme-card"
              style={{ background: 'linear-gradient(135deg, var(--bg-card), var(--bg-surface))' }}>
-          <div className="flex items-center gap-4 mb-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-4">
             {/* Avatar */}
             {session?.user?.image ? (
               <img 
@@ -157,35 +157,37 @@ export default function DashboardPage() {
               </div>
             )}
             <div>
-              <h1 className="text-3xl font-bold theme-text">
+              <h1 className="text-2xl sm:text-3xl font-bold theme-text">
                 Bienvenue, {session?.user?.name || 'Utilisateur'} !
               </h1>
-              <p className="theme-text-muted">
+              <p className="theme-text-muted text-sm sm:text-base">
                 Plongez dans votre univers musical gospel personnalisé.
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-3">
             <Link
               href="/chansons"
-              className="inline-flex items-center gap-2 text-white px-6 py-3 rounded-lg font-semibold transition-all hover:opacity-90"
+              className="inline-flex items-center justify-center gap-2 text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg text-sm sm:text-base font-semibold transition-all hover:opacity-90"
               style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
             >
-              <Music2 size={20} />
-              Découvrir de nouvelles paroles
+              <Music2 size={18} />
+              <span className="hidden sm:inline">Découvrir de nouvelles paroles</span>
+              <span className="sm:hidden">Découvrir</span>
             </Link>
             <Link
               href="/bibliotheque"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all theme-card theme-hover"
+              className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg text-sm sm:text-base font-semibold transition-all theme-card theme-hover"
             >
-              <Heart size={20} />
-              Ma Bibliothèque
+              <Heart size={18} />
+              <span className="hidden sm:inline">Ma Bibliothèque</span>
+              <span className="sm:hidden">Bibliothèque</span>
             </Link>
             <button
               onClick={() => setHistoriqueModalOpen(true)}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all theme-card theme-hover"
+              className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg text-sm sm:text-base font-semibold transition-all theme-card theme-hover"
             >
-              <Clock size={20} />
+              <Clock size={18} />
               Historique
             </button>
           </div>

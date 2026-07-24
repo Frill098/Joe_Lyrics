@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/lib/toast'
 import { Plus, Check, Music2 } from 'lucide-react'
+import BottomSheet from '@/components/ui/BottomSheet'
 
 interface Playlist {
   id_playlist: number
@@ -234,21 +235,21 @@ export default function AddToPlaylistModal({
   if (!session) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
-        <div className="theme-card shadow-2xl max-w-md w-full p-6 text-center animate-scale-in">
-          <h2 className="text-2xl font-bold mb-4 theme-text">Connexion requise</h2>
-          <p className="theme-text-muted mb-6">
+        <div className="theme-card shadow-2xl max-w-md w-full p-4 sm:p-6 text-center animate-scale-in rounded-2xl">
+          <h2 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4 theme-text">Connexion requise</h2>
+          <p className="theme-text-muted text-sm sm:text-base mb-4 sm:mb-6">
             Vous devez être connecté pour ajouter des chansons à vos playlists
           </p>
-          <div className="flex gap-3 justify-center">
+          <div className="flex gap-2 sm:gap-3 justify-center">
             <button
               onClick={onClose}
-              className="px-6 py-2 theme-card theme-hover rounded-lg transition-colors"
+              className="px-4 sm:px-6 py-2 theme-card theme-hover rounded-lg text-sm sm:text-base transition-colors"
             >
               Annuler
             </button>
             <button
               onClick={() => router.push('/auth/login')}
-              className="px-6 py-2 text-white rounded-lg transition-all font-semibold"
+              className="px-4 sm:px-6 py-2 text-white rounded-lg text-sm sm:text-base transition-all font-semibold"
               style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
             >
               Se connecter
@@ -259,150 +260,177 @@ export default function AddToPlaylistModal({
     )
   }
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
-      <div className="theme-card shadow-2xl max-w-lg w-full max-h-[80vh] overflow-hidden animate-scale-in flex flex-col">
-        {/* Header */}
-        <div className="p-6 theme-divider border-b">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl font-bold theme-text">Ajouter à une playlist</h2>
-              <p className="text-sm theme-text-muted mt-1">{chansonTitre}</p>
-            </div>
-            <button
-              onClick={onClose}
-              className="theme-text-muted hover:text-[var(--text-primary)] transition-colors"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-        </div>
+  const modalContent = (
+    <div className="flex flex-col max-h-[70vh]">
+      {/* Subtitle on mobile only (title is in BottomSheet) */}
+      <p className="text-xs sm:text-sm theme-text-muted mb-4 md:hidden truncate">{chansonTitre}</p>
 
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto p-6">
-          {loadingPlaylists ? (
-            <div className="text-center py-8">
-              <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 mx-auto mb-4"
-                   style={{ borderColor: 'var(--primary)' }}></div>
-              <p className="theme-text-muted">Chargement...</p>
-            </div>
-          ) : playlists.length === 0 ? (
-            <div className="text-center py-8">
-              <Music2 size={48} className="mx-auto mb-4 theme-text-muted" />
-              <p className="theme-text mb-2">Aucune playlist</p>
-              <p className="text-sm theme-text-muted mb-4">
-                Créez votre première playlist pour commencer
-              </p>
+      {/* Body */}
+      <div className="flex-1 overflow-y-auto">
+        {loadingPlaylists ? (
+          <div className="text-center py-8">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 mx-auto mb-4"
+                 style={{ borderColor: 'var(--primary)' }}></div>
+            <p className="theme-text-muted">Chargement...</p>
+          </div>
+        ) : playlists.length === 0 ? (
+          <div className="text-center py-8">
+            <Music2 size={48} className="mx-auto mb-4 theme-text-muted" />
+            <p className="theme-text mb-2">Aucune playlist</p>
+            <p className="text-sm theme-text-muted mb-4">
+              Créez votre première playlist pour commencer
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {playlists.map((playlist) => {
+              const isSelected = selectedPlaylists.has(playlist.id_playlist)
+              return (
+                <button
+                  key={playlist.id_playlist}
+                  onClick={() => togglePlaylist(playlist.id_playlist)}
+                  className={`
+                    w-full flex items-center gap-3 p-3 rounded-lg transition-all
+                    ${isSelected
+                      ? 'border-2 border-teal-500 bg-teal-500 bg-opacity-10'
+                      : 'theme-card theme-hover border-2 border-transparent'
+                    }
+                  `}
+                >
+                  <div className={`
+                    w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0
+                    ${isSelected ? 'bg-teal-500 border-teal-500' : 'theme-divider'}
+                  `}>
+                    {isSelected && <Check size={14} className="text-white" />}
+                  </div>
+                  <div className="flex-1 text-left min-w-0">
+                    <div className={`font-semibold truncate ${isSelected ? 'theme-text-accent' : 'theme-text'}`}>
+                      {playlist.nom}
+                    </div>
+                    <div className="text-sm theme-text-muted">
+                      {playlist._count.chansons} {playlist._count.chansons > 1 ? 'chansons' : 'chanson'}
+                    </div>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        )}
+
+        {/* Create new playlist */}
+        <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 theme-divider border-t">
+          {showCreateForm ? (
+            <div className="space-y-3">
+              <input
+                type="text"
+                value={newPlaylistName}
+                onChange={(e) => setNewPlaylistName(e.target.value)}
+                placeholder="Nom de la nouvelle playlist"
+                className="theme-input"
+                maxLength={100}
+                autoFocus
+                onKeyPress={(e) => {
+                  if (e.key === 'Enter') {
+                    handleCreatePlaylist()
+                  }
+                }}
+              />
+              <div className="flex gap-2">
+                <button
+                  onClick={() => {
+                    setShowCreateForm(false)
+                    setNewPlaylistName('')
+                  }}
+                  className="flex-1 px-4 py-2 theme-card theme-hover rounded-lg transition-colors"
+                >
+                  Annuler
+                </button>
+                <button
+                  onClick={handleCreatePlaylist}
+                  disabled={!newPlaylistName.trim()}
+                  className="flex-1 px-4 py-2 text-white rounded-lg transition-all disabled:opacity-50 font-semibold"
+                  style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                >
+                  Créer
+                </button>
+              </div>
             </div>
           ) : (
-            <div className="space-y-2">
-              {playlists.map((playlist) => {
-                const isSelected = selectedPlaylists.has(playlist.id_playlist)
-                return (
-                  <button
-                    key={playlist.id_playlist}
-                    onClick={() => togglePlaylist(playlist.id_playlist)}
-                    className={`
-                      w-full flex items-center gap-3 p-3 rounded-lg transition-all
-                      ${isSelected
-                        ? 'border-2 border-teal-500 bg-teal-500 bg-opacity-10'
-                        : 'theme-card theme-hover border-2 border-transparent'
-                      }
-                    `}
-                  >
-                    <div className={`
-                      w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0
-                      ${isSelected ? 'bg-teal-500 border-teal-500' : 'theme-divider'}
-                    `}>
-                      {isSelected && <Check size={14} className="text-white" />}
-                    </div>
-                    <div className="flex-1 text-left min-w-0">
-                      <div className={`font-semibold truncate ${isSelected ? 'theme-text-accent' : 'theme-text'}`}>
-                        {playlist.nom}
-                      </div>
-                      <div className="text-sm theme-text-muted">
-                        {playlist._count.chansons} {playlist._count.chansons > 1 ? 'chansons' : 'chanson'}
-                      </div>
-                    </div>
-                  </button>
-                )
-              })}
-            </div>
+            <button
+              onClick={() => setShowCreateForm(true)}
+              className="w-full flex items-center justify-center gap-2 p-3 rounded-lg theme-hover transition-colors"
+            >
+              <Plus size={20} className="theme-text-accent" />
+              <span className="font-semibold theme-text">Créer une nouvelle playlist</span>
+            </button>
           )}
-
-          {/* Create new playlist */}
-          <div className="mt-6 pt-6 theme-divider border-t">
-            {showCreateForm ? (
-              <div className="space-y-3">
-                <input
-                  type="text"
-                  value={newPlaylistName}
-                  onChange={(e) => setNewPlaylistName(e.target.value)}
-                  placeholder="Nom de la nouvelle playlist"
-                  className="theme-input"
-                  maxLength={100}
-                  autoFocus
-                  onKeyPress={(e) => {
-                    if (e.key === 'Enter') {
-                      handleCreatePlaylist()
-                    }
-                  }}
-                />
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => {
-                      setShowCreateForm(false)
-                      setNewPlaylistName('')
-                    }}
-                    className="flex-1 px-4 py-2 theme-card theme-hover rounded-lg transition-colors"
-                  >
-                    Annuler
-                  </button>
-                  <button
-                    onClick={handleCreatePlaylist}
-                    disabled={!newPlaylistName.trim()}
-                    className="flex-1 px-4 py-2 text-white rounded-lg transition-all disabled:opacity-50 font-semibold"
-                    style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
-                  >
-                    Créer
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <button
-                onClick={() => setShowCreateForm(true)}
-                className="w-full flex items-center justify-center gap-2 p-3 rounded-lg theme-hover transition-colors"
-              >
-                <Plus size={20} className="theme-text-accent" />
-                <span className="font-semibold theme-text">Créer une nouvelle playlist</span>
-              </button>
-            )}
-          </div>
         </div>
+      </div>
 
-        {/* Footer */}
-        <div className="p-6 theme-divider border-t">
-          <div className="flex gap-3 justify-end">
-            <button
-              onClick={onClose}
-              disabled={loading}
-              className="px-6 py-2 theme-card theme-hover rounded-lg transition-colors disabled:opacity-50"
-            >
-              Annuler
-            </button>
-            <button
-              onClick={handleSave}
-              disabled={loading || loadingPlaylists}
-              className="px-6 py-2 text-white rounded-lg transition-all disabled:opacity-50 font-semibold"
-              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
-            >
-              {loading ? 'Enregistrement...' : 'Enregistrer'}
-            </button>
-          </div>
+      {/* Footer — save/cancel */}
+      <div className="pt-4 border-t theme-divider mt-4">
+        <div className="flex gap-2 sm:gap-3 justify-end">
+          <button
+            onClick={onClose}
+            disabled={loading}
+            className="px-4 sm:px-6 py-2 theme-card theme-hover rounded-lg text-sm sm:text-base transition-colors disabled:opacity-50"
+          >
+            Annuler
+          </button>
+          <button
+            onClick={handleSave}
+            disabled={loading || loadingPlaylists}
+            className="px-4 sm:px-6 py-2 text-white rounded-lg text-sm sm:text-base transition-all disabled:opacity-50 font-semibold"
+            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+          >
+            {loading ? 'Enregistrement...' : 'Enregistrer'}
+          </button>
         </div>
       </div>
     </div>
+  )
+
+  return (
+    <>
+      {/* Mobile: BottomSheet */}
+      <div className="md:hidden">
+        <BottomSheet
+          isOpen={isOpen}
+          onClose={onClose}
+          title="Ajouter à une playlist"
+        >
+          {modalContent}
+        </BottomSheet>
+      </div>
+
+      {/* Desktop: centered modal */}
+      {isOpen && (
+        <div className="hidden md:flex fixed inset-0 z-50 items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
+          <div className="theme-card shadow-2xl max-w-lg w-full max-h-[80vh] overflow-hidden animate-scale-in flex flex-col">
+            {/* Header */}
+            <div className="p-4 sm:p-6 theme-divider border-b">
+              <div className="flex items-center justify-between">
+                <div className="flex-1 min-w-0 pr-4">
+                  <h2 className="text-xl sm:text-2xl font-bold theme-text truncate">Ajouter à une playlist</h2>
+                  <p className="text-xs sm:text-sm theme-text-muted mt-1 truncate">{chansonTitre}</p>
+                </div>
+                <button
+                  onClick={onClose}
+                  className="theme-text-muted hover:text-[var(--text-primary)] transition-colors"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div className="p-4 sm:p-6 flex-1 overflow-hidden">
+              {modalContent}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  )
   )
 }

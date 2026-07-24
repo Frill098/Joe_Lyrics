@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import ArtisteCard from '@/components/shared/ArtisteCard'
+import { Mic2 } from 'lucide-react'
 
 interface Artiste {
   id_artiste: number
@@ -64,11 +65,11 @@ export default function ArtistesPage() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-4xl font-bold mb-8 theme-text" style={{ fontFamily: 'Montserrat' }}>Explorer les artistes</h1>
+        <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>Explorer les artistes</h1>
         
         {/* Barre de recherche et filtres */}
         <div className="mb-8 space-y-4">
-          <div className="flex flex-col md:flex-row gap-4">
+          <div className="flex flex-col sm:flex-row gap-3">
             <div className="flex-1">
               <input
                 type="text"
@@ -78,12 +79,12 @@ export default function ArtistesPage() {
                 className="theme-input"
               />
             </div>
-            
+
             <div className="flex flex-wrap gap-2">
               <select
                 value={selectedGenre}
                 onChange={(e) => setSelectedGenre(e.target.value)}
-                className="theme-input"
+                className="theme-input flex-1 sm:flex-none"
               >
                 <option value="">Genre</option>
                 {allGenres.sort().map(genre => (
@@ -93,14 +94,15 @@ export default function ArtistesPage() {
 
               <button
                 onClick={() => setBeninoisOnly(!beninoisOnly)}
-                className={`px-4 py-2 rounded-lg border transition-colors ${
-                  beninoisOnly 
-                    ? 'text-white border-teal-500' 
+                className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${
+                  beninoisOnly
+                    ? 'text-white border-teal-500'
                     : 'theme-text-muted border-gray-300 dark:border-gray-700 theme-hover'
                 }`}
                 style={beninoisOnly ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
               >
-                🎤 Artistes Béninois
+                <Mic2 size={15} />
+                Artistes Béninois
               </button>
             </div>
           </div>

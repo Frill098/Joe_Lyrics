@@ -160,9 +160,9 @@ export default function GlobalMusicBar() {
       </div>
 
       {/* ═══════════════════════════════════
-          BARRE MOBILE (< md) — compacte fixe
+          BARRE MOBILE (< md) — compacte fixe au-dessus de la bottom-nav
       ═══════════════════════════════════ */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-[9998] animate-fade-in" style={{ background: 'var(--bg-card)', boxShadow: '0 -2px 20px rgba(0,0,0,0.25)' }}>
+      <div className="lg:hidden fixed bottom-14 left-0 right-0 z-[55] animate-fade-in rounded-t-xl" style={{ background: 'var(--bg-card)', boxShadow: '0 -2px 20px rgba(0,0,0,0.25)' }}>
         {/* Barre de progression fine */}
         {seekBar('w-full rounded-none')}
 

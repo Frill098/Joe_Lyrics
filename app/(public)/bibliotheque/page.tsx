@@ -80,39 +80,39 @@ export default function BibliothequePage() {
 
   return (
     <div className="min-h-screen pb-32" style={{ backgroundColor: 'var(--bg-page)' }}>
-      <div className="max-w-6xl mx-auto px-4 py-10">
+      <div className="max-w-6xl mx-auto px-4 py-6 md:py-10">
 
         {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="text-4xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>
             Bibliothèque
           </h1>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             {activeTab === 'playlists' && (
               <button
                 onClick={() => setShowPlaylistModal(true)}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-full text-white
-                           font-semibold hover:opacity-90 active:scale-95 transition-all"
+                className="flex items-center gap-2 px-4 py-2 rounded-full text-white text-sm
+                           font-semibold hover:opacity-90 active:scale-95 transition-all flex-1 sm:flex-none justify-center"
                 style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
               >
-                <Plus size={18} /> Nouvelle playlist
+                <Plus size={16} /> Nouvelle playlist
               </button>
             )}
             {activeTab === 'chansons' && favChansons.length > 0 && (
               <button
                 onClick={playAllFavChansons}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-full text-white
-                           font-semibold hover:opacity-90 active:scale-95 transition-all"
+                className="flex items-center gap-2 px-4 py-2 rounded-full text-white text-sm
+                           font-semibold hover:opacity-90 active:scale-95 transition-all flex-1 sm:flex-none justify-center"
                 style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
               >
-                <Play size={18} /> Tout lire
+                <Play size={16} /> Tout lire
               </button>
             )}
           </div>
         </div>
 
         {/* Onglets */}
-        <div className="flex gap-2 mb-8">
+        <div className="flex gap-1 sm:gap-1.5 mb-6 overflow-x-auto pb-2 scrollbar-hide">
           {([
             { id: 'playlists', label: 'Playlists', icon: ListMusic, count: playlists.length },
             { id: 'chansons',  label: 'Titres aimés', icon: Heart,    count: favChansons.length },
@@ -121,16 +121,17 @@ export default function BibliothequePage() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold
-                          transition-all ${activeTab === tab.id
+              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold
+                          transition-all whitespace-nowrap flex-shrink-0 ${activeTab === tab.id
                             ? 'text-white'
                             : 'theme-text-muted theme-hover'}`}
               style={activeTab === tab.id
                 ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }
                 : {}}
             >
-              <tab.icon size={16} />
-              {tab.label}
+              <tab.icon size={14} className="flex-shrink-0" />
+              <span className="hidden xs:inline sm:hidden md:inline">{tab.label}</span>
+              <span className="xs:hidden sm:inline md:hidden">{tab.label.split(' ')[0]}</span>
               <span className={`text-xs px-1.5 py-0.5 rounded-full
                                 ${activeTab === tab.id ? 'bg-white/20' : 'bg-[var(--bg-surface-2)]'}`}>
                 {tab.count}
@@ -168,7 +169,7 @@ export default function BibliothequePage() {
         {activeTab === 'chansons' && (
           <>
             {favChansons.length > 0 && (
-              <div className="grid theme-text-faint text-xs uppercase tracking-wider
+              <div className="hidden sm:grid theme-text-faint text-xs uppercase tracking-wider
                               px-4 pb-3 border-b theme-divider mb-2"
                    style={{ gridTemplateColumns: '2rem 1fr auto 2rem' }}>
                 <span>#</span>
@@ -275,14 +276,14 @@ function FavTrackRow({ fav, index, isCurrent, isPlaying, onPlay, onTogglePlay, o
   const [showMenu, setShowMenu] = useState(false)
   return (
     <div
-      className={`group grid items-center gap-4 px-4 py-2 rounded-lg theme-hover
+      className={`group grid items-center gap-2 sm:gap-4 px-3 sm:px-4 py-2 rounded-lg theme-hover
                   transition-colors cursor-pointer select-none
                   ${isCurrent ? 'bg-teal-500/10' : ''}`}
-      style={{ gridTemplateColumns: '2rem 1fr auto 2rem' }}
+      style={{ gridTemplateColumns: 'auto 1fr auto auto' }}
       onClick={isCurrent ? onTogglePlay : onPlay}
     >
-      {/* Numéro / Play */}
-      <div className="text-center">
+      {/* Numéro / Play — desktop only */}
+      <div className="text-center hidden sm:block">
         <span className={`text-sm ${isCurrent ? 'text-teal-400' : 'theme-text-faint'}
                           group-hover:hidden`}>
           {isCurrent && isPlaying ? '▶' : index + 1}
@@ -290,8 +291,8 @@ function FavTrackRow({ fav, index, isCurrent, isPlaying, onPlay, onTogglePlay, o
         <Play size={14} className="hidden group-hover:block mx-auto theme-text-accent" />
       </div>
       {/* Infos */}
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0"
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg overflow-hidden flex-shrink-0"
              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
           {fav.chanson?.image_url
             ? <img src={fav.chanson.image_url} className="w-full h-full object-cover" alt="" />
@@ -309,14 +310,14 @@ function FavTrackRow({ fav, index, isCurrent, isPlaying, onPlay, onTogglePlay, o
         </div>
       </div>
       {/* Durée */}
-      <span className="text-xs theme-text-faint tabular-nums">
+      <span className="text-xs theme-text-faint tabular-nums hidden sm:inline">
         {fav.chanson?.duree || '--:--'}
       </span>
       {/* Actions */}
       <div className="relative" onClick={e => e.stopPropagation()}>
         <button
           onClick={() => setShowMenu(!showMenu)}
-          className="p-1.5 rounded-full theme-hover opacity-0 group-hover:opacity-100 transition"
+          className="p-1 sm:p-1.5 rounded-full theme-hover opacity-100 sm:opacity-0 group-hover:opacity-100 transition"
         >
           <MoreHorizontal size={16} className="theme-text-muted" />
         </button>

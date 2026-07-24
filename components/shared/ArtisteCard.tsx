@@ -42,27 +42,22 @@ export default function ArtisteCard({ artiste, variant = 'default' }: ArtisteCar
   if (variant === 'large') {
     return (
       <Link href={`/artistes/${artiste.slug}`}>
-        <Card className="hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group theme-card">
-          <div className="aspect-square relative overflow-hidden">
+        <Card className="hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group theme-card w-32 sm:w-36">
+          <div className="aspect-square relative overflow-hidden rounded-full mx-3 mt-3">
             <ImageWithFallback
               src={artiste.photo}
               alt={artiste.nom}
               type="artiste"
-              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-              iconSize={64}
+              className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300 rounded-full"
+              iconSize={48}
             />
           </div>
-          <CardContent className="p-4">
-            <h3 className="font-bold text-lg mb-1 truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
+          <CardContent className="p-3 text-center">
+            <h3 className="font-bold text-sm truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
                 style={{ fontFamily: 'Montserrat' }}>
               {artiste.nom}
             </h3>
-            <p className="text-sm theme-text-muted">Artiste Gospel</p>
-            {artiste.bio && (
-              <p className="text-xs theme-text-faint mt-2 line-clamp-2">
-                {artiste.bio}
-              </p>
-            )}
+            <p className="text-xs theme-text-muted">Artiste</p>
           </CardContent>
         </Card>
       </Link>

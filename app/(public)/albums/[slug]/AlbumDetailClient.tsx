@@ -185,10 +185,10 @@ export default function AlbumDetailClient({
         {/* Background blur effect - mode sombre uniquement */}
         <div className="absolute inset-0 dark:bg-gradient-to-b dark:from-purple-900/20 dark:to-transparent h-96"></div>
         
-        <div className="container mx-auto px-4 py-12 relative">
-          <div className="flex flex-col md:flex-row gap-8 items-start">
+        <div className="container mx-auto px-4 py-6 md:py-12 relative">
+          <div className="flex flex-col md:flex-row gap-6 items-start">
             {/* Album Cover */}
-            <div className="w-full md:w-80 flex-shrink-0">
+            <div className="w-32 md:w-72 lg:w-80 flex-shrink-0 mx-auto md:mx-0">
               <div className="aspect-square rounded-2xl overflow-hidden group"
                    style={{ boxShadow: 'var(--shadow-card)' }}>
                 <ImageWithFallback
@@ -207,7 +207,7 @@ export default function AlbumDetailClient({
                 <span className="text-sm theme-text-muted uppercase tracking-wider">Album</span>
               </div>
               
-              <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold mb-6 theme-text">
+              <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold mb-4 md:mb-6 theme-text">
                 {album.titre}
               </h1>
 

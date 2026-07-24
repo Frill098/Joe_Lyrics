@@ -48,25 +48,25 @@ export default function AlbumCard({ album, variant = 'default' }: AlbumCardProps
   if (variant === 'large') {
     return (
       <Link href={`/albums/${album.slug}`}>
-        <Card className="hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group theme-card">
+        <Card className="hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group theme-card w-36 sm:w-40">
           <div className="aspect-square relative overflow-hidden">
             <ImageWithFallback
               src={album.couverture}
               alt={album.titre}
               type="album"
               className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-              iconSize={64}
+              iconSize={48}
             />
           </div>
-          <CardContent className="p-4">
-            <h3 className="font-bold text-lg mb-1 truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
+          <CardContent className="p-3">
+            <h3 className="font-bold text-sm mb-1 truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
                 style={{ fontFamily: 'Montserrat' }}>
               {album.titre}
             </h3>
-            <p className="text-sm theme-text-muted truncate">
+            <p className="text-xs theme-text-muted truncate">
               {album.artiste.nom}
             </p>
-            <p className="text-xs theme-text-faint mt-1">
+            <p className="text-xs theme-text-faint mt-0.5">
               {album.annee_sortie}
             </p>
           </CardContent>

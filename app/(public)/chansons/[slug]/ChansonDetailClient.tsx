@@ -194,7 +194,7 @@ export default function ChansonDetailClient({
                   {chanson.est_single ? 'Single' : 'Chanson'}
                 </span>
               </div>
-              <h1 className="text-5xl lg:text-6xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>
+              <h1 className="text-5xl lg:text-6xl font-bold mb-4 theme-text" style={{ fontFamily: 'Montserrat' }}>
                 {chanson.titre}
               </h1>
               <div className="flex items-center gap-4 mb-6">
@@ -218,8 +218,8 @@ export default function ChansonDetailClient({
             </div>
           </div>
 
-          {/* Action Buttons — partagés mobile + desktop */}
-          <div className="flex flex-wrap gap-2 lg:gap-4">
+          {/* Action Buttons — mobile compact */}
+          <div className="flex flex-wrap gap-2">
                 {chanson.youtube_url && (
                   <button
                     onClick={() => {
@@ -238,18 +238,18 @@ export default function ChansonDetailClient({
                         })
                       }
                     }}
-                    className="px-8 py-3 rounded-full font-semibold flex items-center gap-2 transition-all text-white hover:scale-105 active:scale-95"
+                    className="px-6 sm:px-8 py-2.5 sm:py-3 rounded-full text-sm sm:text-base font-semibold flex items-center gap-2 transition-all text-white hover:scale-105 active:scale-95"
                     style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
                   >
                     {currentTrack?.id === chanson.id_chanson && isPlaying ? (
                       <>
-                        <Pause size={20} />
-                        Pause
+                        <Pause size={18} />
+                        <span>Pause</span>
                       </>
                     ) : (
                       <>
-                        <Play size={20} />
-                        Écouter
+                        <Play size={18} />
+                        <span>Écouter</span>
                       </>
                     )}
                   </button>
@@ -257,28 +257,28 @@ export default function ChansonDetailClient({
 
                 <button
                   onClick={() => setIsPlaylistModalOpen(true)}
-                  className="px-6 py-3 rounded-full font-semibold flex items-center gap-2 transition-all theme-card theme-hover"
+                  className="px-4 sm:px-6 py-2.5 sm:py-3 rounded-full text-sm sm:text-base font-semibold flex items-center gap-2 transition-all theme-card theme-hover"
                   title="Ajouter à une playlist"
                 >
-                  <ListPlus size={20} className="theme-text" />
-                  <span className="theme-text">Playlist</span>
+                  <ListPlus size={18} className="theme-text" />
+                  <span className="theme-text hidden sm:inline">Playlist</span>
                 </button>
 
                 <FavoriteButton
                   type="chanson"
                   itemId={chanson.id_chanson}
                   itemName={chanson.titre}
-                  className="!p-3"
+                  className="!p-2.5 sm:!p-3"
                 />
 
                 <button
                   onClick={handleShare}
-                  className="px-6 py-3 rounded-full font-semibold flex items-center gap-2 transition-colors theme-card theme-hover"
+                  className="px-4 sm:px-6 py-2.5 sm:py-3 rounded-full text-sm sm:text-base font-semibold flex items-center gap-2 transition-colors theme-card theme-hover"
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                   </svg>
-                  Partager
+                  <span className="hidden sm:inline">Partager</span>
                 </button>
               </div>
         </div>
@@ -286,10 +286,10 @@ export default function ChansonDetailClient({
 
       {/* Tabs */}
       <div className="container mx-auto px-4 py-4 lg:py-8">
-        <div className="flex gap-4 lg:gap-6 border-b theme-divider mb-4 lg:mb-8">
+        <div className="flex gap-3 sm:gap-4 lg:gap-6 border-b theme-divider mb-4 lg:mb-8 overflow-x-auto">
           <button
             onClick={() => setActiveTab('lyrics')}
-            className={`pb-4 px-2 font-semibold transition-colors relative ${
+            className={`pb-3 sm:pb-4 px-2 text-sm sm:text-base font-semibold transition-colors relative whitespace-nowrap ${
               activeTab === 'lyrics'
                 ? 'theme-text'
                 : 'theme-text-muted hover:theme-text'
@@ -303,7 +303,7 @@ export default function ChansonDetailClient({
           </button>
           <button
             onClick={() => setActiveTab('about')}
-            className={`pb-4 px-2 font-semibold transition-colors relative ${
+            className={`pb-3 sm:pb-4 px-2 text-sm sm:text-base font-semibold transition-colors relative whitespace-nowrap ${
               activeTab === 'about'
                 ? 'theme-text'
                 : 'theme-text-muted hover:theme-text'
@@ -317,7 +317,7 @@ export default function ChansonDetailClient({
           </button>
           <button
             onClick={() => setActiveTab('comments')}
-            className={`pb-4 px-2 font-semibold transition-colors relative ${
+            className={`pb-3 sm:pb-4 px-2 text-sm sm:text-base font-semibold transition-colors relative whitespace-nowrap ${
               activeTab === 'comments'
                 ? 'theme-text'
                 : 'theme-text-muted hover:theme-text'
@@ -339,8 +339,8 @@ export default function ChansonDetailClient({
               {hasLyrics ? (
                 <div className="theme-card rounded-2xl overflow-hidden">
                   {/* En-tête de la section paroles */}
-                  <div className="flex items-center justify-between px-6 py-4 border-b theme-divider">
-                    <h2 className="font-bold text-lg theme-text" style={{ fontFamily: 'Montserrat' }}>
+                  <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b theme-divider">
+                    <h2 className="font-bold text-base sm:text-lg theme-text" style={{ fontFamily: 'Montserrat' }}>
                       Paroles
                     </h2>
                     {/* Badge synchronisé ou non */}
@@ -364,18 +364,18 @@ export default function ChansonDetailClient({
                     <LyricsDisplay lyrics={lyrics} chanson={chanson} />
                   ) : (
                     // Mode texte brut (pas de timestamps ou pas d'URL YouTube)
-                    <div className="p-6">
+                    <div className="p-4 sm:p-6">
                       {!hasTimestamps && hasLyrics && (
-                        <div className="flex items-center gap-2 mb-4 px-4 py-3 rounded-xl theme-text-muted text-sm"
+                        <div className="flex items-center gap-2 mb-4 px-3 sm:px-4 py-2 sm:py-3 rounded-xl theme-text-muted text-xs sm:text-sm"
                              style={{ background: 'var(--bg-surface)' }}>
-                          <AlignLeft size={16} />
-                          Synchronisation non disponible pour cette chanson
+                          <AlignLeft size={14} className="flex-shrink-0" />
+                          <span>Synchronisation non disponible pour cette chanson</span>
                         </div>
                       )}
-                      <div className="space-y-3 max-h-[600px] overflow-y-auto lyrics-scroll">
+                      <div className="space-y-2 sm:space-y-3 max-h-[50vh] md:max-h-[600px] overflow-y-auto lyrics-scroll">
                         {lyrics.map((line: any, i: number) => (
                           <p key={i}
-                             className={`text-lg leading-relaxed transition-colors
+                             className={`text-base sm:text-lg leading-relaxed transition-colors
                                          ${line.text === '' ? 'my-2' : 'theme-text'}`}>
                             {line.text || '\u00A0'}
                           </p>
@@ -386,9 +386,9 @@ export default function ChansonDetailClient({
                 </div>
               ) : (
                 // Aucune parole
-                <div className="theme-card rounded-2xl p-16 text-center">
-                  <Music2 size={64} className="mx-auto mb-4 theme-text-muted" />
-                  <h3 className="text-xl font-bold theme-text mb-2">
+                <div className="theme-card rounded-2xl p-8 sm:p-16 text-center">
+                  <Music2 size={48} className="mx-auto mb-4 theme-text-muted sm:w-16 sm:h-16" />
+                  <h3 className="text-lg sm:text-xl font-bold theme-text mb-2">
                     Paroles non disponibles
                   </h3>
                   <p className="theme-text-muted text-sm">
@@ -409,8 +409,8 @@ export default function ChansonDetailClient({
               )}
 
               {/* Détails de la chanson */}
-              <div className="theme-card rounded-2xl p-6">
-                <h3 className="font-bold text-lg theme-text mb-4">Détails</h3>
+              <div className="theme-card rounded-2xl p-4 sm:p-6">
+                <h3 className="font-bold text-base sm:text-lg theme-text mb-4">Détails</h3>
                 <div className="space-y-4">
                   <div>
                     <p className="text-xs theme-text-muted mb-1">Artiste</p>
@@ -454,16 +454,16 @@ export default function ChansonDetailClient({
         )}
 
         {activeTab === 'about' && (
-          <div className="space-y-8">
+          <div className="space-y-4 sm:space-y-6">
             {/* Song Details */}
-            <div className="bg-gray-800/30 rounded-lg p-6">
-              <h2 className="text-2xl font-bold mb-6">Détails de la chanson</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="theme-surface rounded-xl p-4">
+              <h2 className="text-lg sm:text-xl font-bold mb-4 theme-text">Détails de la chanson</h2>
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 <div>
-                  <p className="text-gray-400 text-sm mb-1">Artiste</p>
+                  <p className="theme-text-faint text-xs mb-1">Artiste</p>
                   <Link
                     href={`/artistes/${chanson.artiste.slug}`}
-                    className="text-lg font-semibold hover:text-blue-400 transition-colors"
+                    className="text-base font-semibold theme-text hover:text-[var(--primary-text)] transition-colors"
                   >
                     {chanson.artiste.nom}
                   </Link>
@@ -471,10 +471,10 @@ export default function ChansonDetailClient({
 
                 {chanson.album && (
                   <div>
-                    <p className="text-gray-400 text-sm mb-1">Album</p>
+                    <p className="theme-text-faint text-xs mb-1">Album</p>
                     <Link
                       href={`/albums/${chanson.album.slug}`}
-                      className="text-lg font-semibold hover:text-blue-400 transition-colors"
+                      className="text-base font-semibold theme-text hover:text-[var(--primary-text)] transition-colors"
                     >
                       {chanson.album.titre}
                     </Link>
@@ -483,32 +483,32 @@ export default function ChansonDetailClient({
 
                 {chanson.album && (
                   <div>
-                    <p className="text-gray-400 text-sm mb-1">Année de sortie</p>
-                    <p className="text-lg font-semibold">{chanson.album.annee_sortie}</p>
+                    <p className="theme-text-faint text-xs mb-1">Année</p>
+                    <p className="text-base font-semibold theme-text">{chanson.album.annee_sortie}</p>
                   </div>
                 )}
 
                 {chanson.duree && (
                   <div>
-                    <p className="text-gray-400 text-sm mb-1">Durée</p>
-                    <p className="text-lg font-semibold">{chanson.duree}</p>
+                    <p className="theme-text-faint text-xs mb-1">Durée</p>
+                    <p className="text-base font-semibold theme-text">{chanson.duree}</p>
                   </div>
                 )}
 
                 <div>
-                  <p className="text-gray-400 text-sm mb-1">Type</p>
-                  <p className="text-lg font-semibold">
-                    {chanson.est_single ? 'Single' : 'Titre d\'album'}
+                  <p className="theme-text-faint text-xs mb-1">Type</p>
+                  <p className="text-base font-semibold theme-text">
+                    {chanson.est_single ? 'Single' : "Titre d'album"}
                   </p>
                 </div>
               </div>
             </div>
 
             {/* Credits */}
-            <div className="bg-gray-800/30 rounded-lg p-6">
-              <h2 className="text-2xl font-bold mb-4">Crédits</h2>
-              <p className="text-gray-400">
-                Informations de crédits à venir...
+            <div className="theme-surface rounded-xl p-4">
+              <h2 className="text-lg sm:text-xl font-bold mb-3 theme-text">Crédits</h2>
+              <p className="theme-text-muted text-xs sm:text-sm">
+                Informations de crédits à venir…
               </p>
             </div>
           </div>

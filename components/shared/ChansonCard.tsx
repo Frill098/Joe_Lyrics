@@ -93,7 +93,7 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
   if (variant === 'large') {
     return (
       <Link href={`/chansons/${chanson.slug}`}>
-        <Card className="hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group theme-card">
+        <Card className="hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group theme-card w-36 sm:w-40">
           <div className="aspect-square relative overflow-hidden">
             <ImageWithFallback
               src={chanson.image_url}
@@ -107,36 +107,36 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
               <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
                 <button
                   onClick={handlePlayClick}
-                  className="w-16 h-16 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all transform scale-75 group-hover:scale-100 hover:scale-110"
+                  className="w-12 h-12 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all transform scale-75 group-hover:scale-100 hover:scale-110"
                   style={{ background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' }}
                 >
                   {isCurrentlyPlaying ? (
-                    <Pause size={24} className="text-white" />
+                    <Pause size={20} className="text-white" />
                   ) : (
-                    <Play size={24} className="text-white ml-1" />
+                    <Play size={20} className="text-white ml-1" />
                   )}
                 </button>
               </div>
             )}
           </div>
-          <CardContent className="p-4">
-            <h3 className="font-bold text-lg mb-1 truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
+          <CardContent className="p-3">
+            <h3 className="font-bold text-sm mb-1 truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
                 style={{ fontFamily: 'Montserrat' }}>
               {chanson.titre}
             </h3>
-            <span 
-              className="text-sm theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 transition-colors flex items-center gap-1 cursor-pointer"
+            <span
+              className="text-xs theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 transition-colors flex items-center gap-1 cursor-pointer"
               onClick={(e) => {
                 e.preventDefault()
                 e.stopPropagation()
                 window.location.href = `/artistes/${chanson.artiste.slug}`
               }}
             >
-              <Mic2 size={12} />
+              <Mic2 size={11} />
               {chanson.artiste.nom}
             </span>
             {chanson.album && (
-              <p className="text-xs mt-1 truncate theme-text-faint">
+              <p className="text-xs mt-0.5 truncate theme-text-faint">
                 {chanson.album.titre}
               </p>
             )}

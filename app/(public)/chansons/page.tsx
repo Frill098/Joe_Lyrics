@@ -194,31 +194,32 @@ export default function ChansonsPage() {
 
             {/* Albums récents - Grille responsive */}
             <section>
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-3xl font-bold">Albums récents</h2>
-                <Link href="/albums" className="text-sm text-gray-400 hover:text-white">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-xl sm:text-2xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>Albums récents</h2>
+                <Link href="/albums" className="text-sm theme-text-muted hover:theme-text">
                   Voir tout
                 </Link>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4">
                 {recentAlbums.map(album => (
                   <div key={album.id_album} className="group cursor-pointer">
                     <Link href={`/albums/${album.slug}`}>
-                      <div className="aspect-square bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg mb-3 overflow-hidden relative">
+                      <div className="aspect-square rounded-lg mb-2 overflow-hidden relative"
+                           style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
                         {album.couverture ? (
                           <img src={album.couverture} alt={album.titre} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center">
-                            <Disc3 className="w-16 h-16 text-white" />
+                            <Disc3 className="w-12 h-12 text-white" />
                           </div>
                         )}
                       </div>
                     </Link>
                     <Link href={`/albums/${album.slug}`}>
-                      <h3 className="font-semibold text-sm truncate group-hover:underline">{album.titre}</h3>
+                      <h3 className="font-semibold text-sm truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">{album.titre}</h3>
                     </Link>
-                    <p className="text-xs text-gray-400 truncate">{album.artiste.nom}</p>
-                    <p className="text-xs text-gray-500">{album.annee_sortie}</p>
+                    <p className="text-xs theme-text-muted truncate">{album.artiste.nom}</p>
+                    <p className="text-xs theme-text-faint">{album.annee_sortie}</p>
                   </div>
                 ))}
               </div>
@@ -227,13 +228,13 @@ export default function ChansonsPage() {
             {/* Singles populaires - Grille responsive */}
             {singles.length > 0 && (
               <section>
-                <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-3xl font-bold">Singles populaires</h2>
-                  <button onClick={() => setActiveTab('singles')} className="text-sm text-gray-400 hover:text-white">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-xl sm:text-2xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>Singles populaires</h2>
+                  <button onClick={() => setActiveTab('singles')} className="text-sm theme-text-muted hover:theme-text">
                     Voir tout
                   </button>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
                   {singles.slice(0, 8).map(chanson => (
                     <ChansonCard key={chanson.id_chanson} chanson={chanson} variant="large" />
                   ))}
@@ -254,25 +255,26 @@ export default function ChansonsPage() {
 
         {/* Onglet Albums - Grille responsive */}
         {activeTab === 'albums' && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4">
             {albums.map(album => (
               <div key={album.id_album} className="group cursor-pointer">
                 <Link href={`/albums/${album.slug}`}>
-                  <div className="aspect-square bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg mb-3 overflow-hidden relative">
+                  <div className="aspect-square rounded-lg mb-2 overflow-hidden relative"
+                       style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
                     {album.couverture ? (
                       <img src={album.couverture} alt={album.titre} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        <Disc3 className="w-16 h-16 text-white" />
+                        <Disc3 className="w-12 h-12 text-white" />
                       </div>
                     )}
                   </div>
                 </Link>
                 <Link href={`/albums/${album.slug}`}>
-                  <h3 className="font-semibold text-sm truncate group-hover:underline">{album.titre}</h3>
+                  <h3 className="font-semibold text-sm truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">{album.titre}</h3>
                 </Link>
-                <p className="text-xs text-gray-400 truncate">{album.artiste.nom}</p>
-                <p className="text-xs text-gray-500">{album.annee_sortie}</p>
+                <p className="text-xs theme-text-muted truncate">{album.artiste.nom}</p>
+                <p className="text-xs theme-text-faint">{album.annee_sortie}</p>
               </div>
             ))}
           </div>

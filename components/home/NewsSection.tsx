@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import Image from 'next/image'
+import { Newspaper } from 'lucide-react'
 import { Article } from '@/types'
 
 interface NewsSectionProps {
@@ -8,51 +8,50 @@ interface NewsSectionProps {
 
 export default function NewsSection({ articles }: NewsSectionProps) {
   return (
-    <section className="py-16 bg-gray-50">
+    <section className="py-12" style={{ backgroundColor: 'var(--bg-surface)' }}>
       <div className="container mx-auto px-4">
-        <h2 className="text-4xl font-bold text-center mb-12 text-gray-900">
+        <h2 className="text-2xl sm:text-3xl font-bold text-center mb-8 theme-text" style={{ fontFamily: 'Montserrat' }}>
           Actualités Gospel
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
-          {articles.map((article) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+          {articles.map(article => (
             <Link
               key={article.id_article}
               href={`/actualites/${article.slug}`}
-              className="group bg-white rounded-lg overflow-hidden shadow-md hover:shadow-xl transition-all"
+              className="group theme-card overflow-hidden hover:scale-[1.01] transition-transform"
             >
-              <div className="aspect-video relative bg-gradient-to-br from-red-900 to-red-700">
-                {/* Placeholder image - remplacer par une vraie image si disponible */}
+              <div className="aspect-video relative"
+                   style={{ background: 'linear-gradient(135deg, var(--bg-surface-2), var(--bg-card))' }}>
                 <div className="w-full h-full flex items-center justify-center">
-                  <svg className="w-20 h-20 text-white opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
-                  </svg>
+                  <Newspaper className="w-16 h-16 theme-text-faint opacity-40" />
                 </div>
               </div>
-              
-              <div className="p-6">
-                <h3 className="text-xl font-bold text-gray-900 mb-2 group-hover:text-blue-600 transition">
+
+              <div className="p-4">
+                <h3 className="text-base font-bold theme-text mb-2 group-hover:text-[var(--primary-text)] transition line-clamp-2">
                   {article.titre}
                 </h3>
-                <p className="text-gray-500 text-sm mb-3">
+                <p className="text-xs theme-text-faint mb-2">
                   {new Date(article.date_publication).toLocaleDateString('fr-FR', {
                     day: 'numeric',
                     month: 'long',
-                    year: 'numeric'
+                    year: 'numeric',
                   })}
                 </p>
-                <p className="text-gray-600 line-clamp-3">
-                  {article.contenu.substring(0, 150)}...
+                <p className="text-sm theme-text-muted line-clamp-3">
+                  {article.contenu.substring(0, 150)}…
                 </p>
               </div>
             </Link>
           ))}
         </div>
 
-        <div className="text-center mt-10">
-          <Link 
+        <div className="text-center mt-8">
+          <Link
             href="/actualites"
-            className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-lg font-semibold transition-colors"
+            className="inline-block text-white px-6 py-3 rounded-full font-semibold transition hover:opacity-90"
+            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
           >
             Voir toutes les actualités
           </Link>

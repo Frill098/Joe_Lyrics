@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { Eye, EyeOff, MailCheck, Lightbulb, KeyRound } from 'lucide-react'
+import { Eye, EyeOff, MailCheck, Lightbulb, KeyRound, ArrowLeft } from 'lucide-react'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
@@ -111,7 +111,7 @@ export default function ForgotPasswordPage() {
             </form>
             <div className="mt-6 text-center">
               <Link href="/auth/login" className="text-sm text-gray-600 hover:text-gray-900 flex items-center justify-center gap-2">
-                <span>←</span> Retour à la connexion
+                <ArrowLeft size={16} /> Retour à la connexion
               </Link>
             </div>
           </div>
