@@ -52,3 +52,23 @@ export function buildSecurityHeaders({ isDev }) {
   ]
 }
 
+
+/**
+ * Domaines d'images autorisés pour next/image (SEC-21) : uniquement le projet Supabase
+ * (déduit de NEXT_PUBLIC_SUPABASE_URL, pas « **.supabase.co ») et les miniatures YouTube.
+ * @param {{ supabaseUrl: string | undefined, isDev: boolean }} options
+ * @returns {{ protocol: 'http' | 'https', hostname: string, pathname?: string }[]}
+ */
+export function buildImageRemotePatterns({ supabaseUrl, isDev }) {
+  /** @type {{ protocol: 'http' | 'https', hostname: string, pathname?: string }[]} */
+  const patterns = [{ protocol: 'https', hostname: 'i.ytimg.com' }]
+  if (supabaseUrl) {
+    try {
+      patterns.push({ protocol: 'https', hostname: new URL(supabaseUrl).hostname, pathname: '/storage/v1/object/public/**' })
+    } catch {
+      throw new Error('NEXT_PUBLIC_SUPABASE_URL est invalide : impossible de configurer les images')
+    }
+  }
+  if (isDev) patterns.push({ protocol: 'http', hostname: 'localhost' })
+  return patterns
+}

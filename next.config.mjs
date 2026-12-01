@@ -1,4 +1,4 @@
-import { buildSecurityHeaders } from './security-headers.mjs'
+import { buildSecurityHeaders, buildImageRemotePatterns } from './security-headers.mjs'
 
 const isDev = process.env.NODE_ENV !== 'production'
 
@@ -7,11 +7,7 @@ const securityHeaders = buildSecurityHeaders({ isDev })
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    remotePatterns: [
-      ...(isDev ? [{ protocol: 'http', hostname: 'localhost' }] : []),
-      { protocol: 'https', hostname: '**.supabase.co' },
-      { protocol: 'https', hostname: 'i.ytimg.com' },
-    ],
+    remotePatterns: buildImageRemotePatterns({ supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL, isDev }),
   },
   // Polices embarquées dans les PDF de paroles : à inclure dans la fonction serverless
   outputFileTracingIncludes: {

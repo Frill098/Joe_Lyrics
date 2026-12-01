@@ -57,3 +57,23 @@ describe('Content-Security-Policy', () => {
     expect(directives(false)['connect-src']).toEqual(["'self'"])
   })
 })
+
+describe('images autorisées (SEC-21)', () => {
+  it('uniquement le sous-domaine Supabase du projet, sur le stockage public', async () => {
+    const { buildImageRemotePatterns } = await import('../../security-headers.mjs')
+    const patterns = buildImageRemotePatterns({ supabaseUrl: 'https://abcd1234.supabase.co', isDev: false })
+    expect(patterns).toContainEqual({ protocol: 'https', hostname: 'abcd1234.supabase.co', pathname: '/storage/v1/object/public/**' })
+    expect(patterns.some(p => p.hostname.includes('*'))).toBe(false)
+    expect(patterns.some(p => p.hostname === 'localhost')).toBe(false)
+  })
+
+  it('localhost seulement en développement', async () => {
+    const { buildImageRemotePatterns } = await import('../../security-headers.mjs')
+    expect(buildImageRemotePatterns({ supabaseUrl: undefined, isDev: true })).toContainEqual({ protocol: 'http', hostname: 'localhost' })
+  })
+
+  it('URL Supabase invalide : erreur explicite au démarrage', async () => {
+    const { buildImageRemotePatterns } = await import('../../security-headers.mjs')
+    expect(() => buildImageRemotePatterns({ supabaseUrl: 'pas une url', isDev: false })).toThrow(/NEXT_PUBLIC_SUPABASE_URL/)
+  })
+})
