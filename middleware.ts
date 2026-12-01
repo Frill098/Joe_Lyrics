@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { getToken } from 'next-auth/jwt'
+import { isCrossOriginMutation } from '@/lib/origin-check'
 
 // Pages réservées aux utilisateurs connectés
 const PROTECTED_USER_PATHS = [
@@ -21,8 +22,25 @@ const AUTH_PATHS = ['/auth/login', '/auth/register']
 const matches = (pathname: string, paths: string[]) =>
   paths.some(path => pathname === path || pathname.startsWith(`${path}/`))
 
+/** API : refuse les mutations venant d'un autre site (CSRF, SEC-19) */
+function guardApi(request: NextRequest) {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL
+  const blocked = isCrossOriginMutation({
+    method: request.method,
+    origin: request.headers.get('origin'),
+    host: request.nextUrl.host,
+    allowedOrigins: siteUrl ? [siteUrl] : [],
+  })
+  if (blocked) {
+    return NextResponse.json({ error: 'Origine de la requête non autorisée' }, { status: 403 })
+  }
+  return NextResponse.next()
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl
+  if (pathname.startsWith('/api/')) return guardApi(request)
+
   const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET })
 
   const isAdminPath = matches(pathname, PROTECTED_ADMIN_PATHS)
@@ -50,6 +68,7 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    '/api/:path*',
     '/admin/:path*',
     '/dashboard/:path*',
     '/settings/:path*',
