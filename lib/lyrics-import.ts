@@ -5,7 +5,8 @@ import 'server-only'
  * Formats acceptés : Word (.docx), PDF (.pdf), texte (.txt), karaoké (.lrc), sous-titres (.srt).
  */
 
-export const MAX_LYRICS_FILE_SIZE = 5 * 1024 * 1024 // 5 Mo
+export const MAX_LYRICS_FILE_SIZE = 2 * 1024 * 1024 // 2 Mo (un fichier de paroles pèse rarement plus de 200 Ko)
+export const MAX_LYRICS_FILE_SIZE_LABEL = '2 Mo'
 export const MAX_LYRICS_TEXT_LENGTH = 100_000 // caractères extraits
 
 export type LyricsFileKind = 'docx' | 'pdf' | 'text'
@@ -105,7 +106,7 @@ export function normalizeExtractedText(text: string): string {
  */
 export async function extractLyricsText(fileName: string, bytes: Uint8Array): Promise<{ kind: LyricsFileKind; text: string }> {
   if (bytes.byteLength === 0) throw new LyricsImportError('Le fichier est vide.')
-  if (bytes.byteLength > MAX_LYRICS_FILE_SIZE) throw new LyricsImportError('Le fichier ne doit pas dépasser 5 Mo.')
+  if (bytes.byteLength > MAX_LYRICS_FILE_SIZE) throw new LyricsImportError(`Le fichier ne doit pas dépasser ${MAX_LYRICS_FILE_SIZE_LABEL}.`)
 
   const kind = detectLyricsFileKind(fileName, bytes)
 

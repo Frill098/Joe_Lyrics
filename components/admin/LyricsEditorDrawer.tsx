@@ -19,7 +19,7 @@ interface ChansonInfo {
 type Mode = 'edit' | 'upload' | 'preview'
 
 const ACCEPTED_EXTENSIONS = '.docx,.pdf,.txt,.lrc,.srt'
-const MAX_FILE_SIZE = 5 * 1024 * 1024
+const MAX_FILE_SIZE = 2 * 1024 * 1024 // aligné sur lib/lyrics-import.ts (SEC-16)
 
 const TABS: { id: Mode; label: string; icon: typeof FileText }[] = [
   { id: 'edit', label: 'Éditeur', icon: FileText },
@@ -95,7 +95,7 @@ export default function LyricsEditorDrawer({ chansonId, onClose }: LyricsEditorD
   /** Extrait le texte d'un fichier côté serveur, puis l'ouvre dans l'éditeur pour relecture */
   const importFile = async (file: File) => {
     if (file.size > MAX_FILE_SIZE) {
-      toast.error('Le fichier ne doit pas dépasser 5 Mo')
+      toast.error('Le fichier ne doit pas dépasser 2 Mo')
       return
     }
     setImporting(true)
@@ -266,7 +266,7 @@ export default function LyricsEditorDrawer({ chansonId, onClose }: LyricsEditorD
                 <p className="font-semibold theme-text mb-1">
                   {importing ? 'Extraction du texte…' : 'Glissez un fichier ici ou touchez pour choisir'}
                 </p>
-                <p className="text-sm theme-text-muted">Word (.docx), PDF, TXT ou LRC — 5 Mo max.</p>
+                <p className="text-sm theme-text-muted">Word (.docx), PDF, TXT ou LRC — 2 Mo max.</p>
                 <input
                   ref={fileInputRef}
                   type="file"

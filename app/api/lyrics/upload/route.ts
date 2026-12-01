@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { parseLyrics, lyricsToJSON } from '@/lib/lyrics-parser'
 import { withAdmin } from '@/lib/auth-middleware'
 import { apiSuccess, apiError, handleApiError } from '@/lib/api-response'
-import { extractLyricsText, LyricsImportError, MAX_LYRICS_TEXT_LENGTH } from '@/lib/lyrics-import'
+import { extractLyricsText, LyricsImportError, MAX_LYRICS_TEXT_LENGTH, MAX_LYRICS_FILE_SIZE, MAX_LYRICS_FILE_SIZE_LABEL } from '@/lib/lyrics-import'
 
 // Extraction Word / PDF : runtime Node.js
 export const runtime = 'nodejs'
@@ -65,6 +65,10 @@ export const POST = withAdmin(async (request: NextRequest) => {
 
     if (!(file instanceof File)) {
       return apiError('Aucun fichier reçu', 400)
+    }
+    // Contrôle avant lecture : un fichier énorme n'est jamais chargé en mémoire
+    if (file.size > MAX_LYRICS_FILE_SIZE) {
+      return apiError(`Le fichier ne doit pas dépasser ${MAX_LYRICS_FILE_SIZE_LABEL}.`, 413)
     }
     const chansonId = typeof chansonIdRaw === 'string' && /^\d+$/.test(chansonIdRaw) ? Number(chansonIdRaw) : null
     if (!chansonId) {
