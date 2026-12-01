@@ -5,15 +5,7 @@ import { Calendar, MapPin, Users, ArrowLeft, Download } from 'lucide-react'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
 import ShareButton from '@/components/shared/ShareButton'
 import { prisma } from '@/lib/prisma'
-
-/** Échappement des textes iCalendar (RFC 5545 §3.3.11) */
-function escapeICalText(value: string): string {
-  return value
-    .replace(/\\/g, '\\\\')
-    .replace(/;/g, '\\;')
-    .replace(/,/g, '\\,')
-    .replace(/\r?\n/g, '\\n')
-}
+import { buildEventIcs } from '@/lib/ical'
 
 // Lecture directe en base (plus d'appel HTTP vers sa propre API)
 async function getEvenement(id: string) {
@@ -108,35 +100,14 @@ export default async function EvenementDetailPage({
 
   // Générer le fichier iCal pour "Ajouter au calendrier"
   const generateICalUrl = () => {
-    const event = {
+    const ics = buildEventIcs({
+      id: evenement.id_evenement,
       title: evenement.titre,
-      description: evenement.description || '',
+      description: evenement.description,
       location: evenement.lieu,
-      startDate: new Date(evenement.date_evenement),
-      endDate: new Date(new Date(evenement.date_evenement).getTime() + 2 * 60 * 60 * 1000) // +2h par défaut
-    }
-
-    const formatICalDate = (date: Date) => {
-      return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z'
-    }
-
-    const icalContent = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//JoeLyrics//Events//FR',
-      'BEGIN:VEVENT',
-      `UID:${evenement.id_evenement}@joelyrics.com`,
-      `DTSTAMP:${formatICalDate(new Date())}`,
-      `DTSTART:${formatICalDate(event.startDate)}`,
-      `DTEND:${formatICalDate(event.endDate)}`,
-      `SUMMARY:${escapeICalText(event.title)}`,
-      `DESCRIPTION:${escapeICalText(event.description)}`,
-      `LOCATION:${escapeICalText(event.location)}`,
-      'END:VEVENT',
-      'END:VCALENDAR'
-    ].join('\r\n')
-
-    return `data:text/calendar;charset=utf-8,${encodeURIComponent(icalContent)}`
+      start: new Date(evenement.date_evenement),
+    })
+    return `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}`
   }
 
   return (

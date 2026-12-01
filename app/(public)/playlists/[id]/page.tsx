@@ -61,7 +61,7 @@ export default function PlaylistDetailPage() {
 
   useEffect(() => {
     if (status === 'unauthenticated') {
-      router.push('/auth/login?redirect=/playlists')
+      router.push('/auth/login?callbackUrl=/playlists')
     } else if (status === 'authenticated' && params.id) {
       fetchPlaylist()
     }

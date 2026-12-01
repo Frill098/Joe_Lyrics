@@ -134,32 +134,32 @@ Branche : `audit/lot-2-socle-api` · À faire **avant** le Lot 3, car les correc
 
 Branche : `audit/lot-3-parcours` · Pour chaque bug : un test (route API) qui échoue avant, passe après.
 
-- [ ] **BUG-01** (P0) — Inscription impossible (400). Aligner `app/auth/register/page.tsx` sur le schéma : `motDePasse`, plus de `role`. Afficher l'erreur réelle (helper du Lot 2). Message générique si l'email existe déjà (préparation SEC-07).
-- [ ] **BUG-02** (P0) — Aucune écoute enregistrée. `components/providers/MusicPlayerProvider.tsx` :
+- [x] **BUG-01** (P0) — Inscription impossible (400). Aligner `app/auth/register/page.tsx` sur le schéma : `motDePasse`, plus de `role`. Afficher l'erreur réelle (helper du Lot 2). Message générique si l'email existe déjà (préparation SEC-07).
+- [x] **BUG-02** (P0) — Aucune écoute enregistrée. `components/providers/MusicPlayerProvider.tsx` :
   - fonction unique `recordListen(chansonId)` appelée par **toutes** les entrées de lecture (`playSong`, `playAlbum`, `nextTrack`, `previousTrack`, fin de piste, file d'attente) ;
   - plus d'`id_utilisateur` envoyé (session côté serveur) ; utilisateur non connecté → ne pas appeler ;
   - plus de `.catch(() => {})` muet : log + Sentry plus tard ;
   - éviter le double enregistrement (une écoute par démarrage de piste).
   - ✅ Une écoute apparaît dans l'historique, le dashboard (« Récemment écoutés ») et les stats admin.
-- [ ] **BUG-03** (P0) — Commentaires.
+- [x] **BUG-03** (P0) — Commentaires.
   - `CommentsList.tsx` : paramètre aligné sur l'API (`chanson_id` **ou** renommer côté API — choisir un nom et l'utiliser partout) ; filtre **obligatoire** côté API (400 sans `chanson_id`).
   - `sort` : l'implémenter côté API (`recent` / `ancien`) ou le retirer de l'interface.
   - `CommentForm.tsx` : plus d'`id_utilisateur` (session).
   - Réponses (`id_parent`) : **retirer de l'UI** pour la V1 (pas de colonne en base). Noter dans le Journal.
   - ✅ Un commentaire publié apparaît uniquement sur sa chanson.
-- [ ] **BUG-04** (P0) — Abonnement à un artiste (400). Retirer `id_utilisateur` du schéma (session). `SubscribeButton.tsx`.
-- [ ] **BUG-05** (P0) — Retrait d'un favori depuis la Bibliothèque (500). Aligner client et API (`DELETE` avec corps JSON **ou** paramètres d'URL — préférer les query params pour un `DELETE`, et adapter la route). `bibliotheque/page.tsx:~50-62`, `api/favoris/route.ts:~135`.
-- [ ] **BUG-07** (P0) — « Chansons populaires » : lire `data.chansons` (`app/(public)/page.tsx:~35`). Trier par **nombre d'écoutes** (et non par titre) côté API (`orderBy: { ecoutes: { _count: 'desc' } }`).
-- [ ] **BUG-08** (P0) — `/evenements/[id]` plante : extraire le bouton « Partager » dans un composant client `ShareButton`. Profiter pour échapper l'export iCal (`,` `;` `\` retours à la ligne — RFC 5545).
-- [ ] **BUG-09** (P0) — Dashboard : favoris sans titre, liens `/chansons/undefined`. Faire renvoyer par l'API des favoris **hydratés** (`{ type, id, titre, slug, image }`) — à combiner avec DB-09 (pas de N+1).
-- [ ] **BUG-09b** (P0) — Supprimer `components/shared/ConditionalFavoriteButton.tsx` et le remplacer par `FavoriteButton` (gérer le cas non connecté dans `FavoriteButton`).
-- [ ] **Liens 7.2** (P0)
+- [x] **BUG-04** (P0) — Abonnement à un artiste (400). Retirer `id_utilisateur` du schéma (session). `SubscribeButton.tsx`.
+- [x] **BUG-05** (P0) — Retrait d'un favori depuis la Bibliothèque (500). Aligner client et API (`DELETE` avec corps JSON **ou** paramètres d'URL — préférer les query params pour un `DELETE`, et adapter la route). `bibliotheque/page.tsx:~50-62`, `api/favoris/route.ts:~135`.
+- [x] **BUG-07** (P0) — « Chansons populaires » : lire `data.chansons` (`app/(public)/page.tsx:~35`). Trier par **nombre d'écoutes** (et non par titre) côté API (`orderBy: { ecoutes: { _count: 'desc' } }`).
+- [x] **BUG-08** (P0) — `/evenements/[id]` plante : extraire le bouton « Partager » dans un composant client `ShareButton`. Profiter pour échapper l'export iCal (`,` `;` `\` retours à la ligne — RFC 5545).
+- [x] **BUG-09** (P0) — Dashboard : favoris sans titre, liens `/chansons/undefined`. Faire renvoyer par l'API des favoris **hydratés** (`{ type, id, titre, slug, image }`) — à combiner avec DB-09 (pas de N+1).
+- [x] **BUG-09b** (P0) — Supprimer `components/shared/ConditionalFavoriteButton.tsx` et le remplacer par `FavoriteButton` (gérer le cas non connecté dans `FavoriteButton`).
+- [x] **Liens 7.2** (P0)
   - `/auth/login` : accepter `callbackUrl` (corriger les liens qui envoient `redirect=`) ; valider que l'URL est **interne** (pas d'open redirect).
   - `/bibliotheque?tab=` : lire le paramètre avec `useSearchParams`.
   - Lien dashboard → `/historique` : pointer vers l'onglet historique réel ou supprimer la redirection.
   - `actualites/[slug]` : plus de `${NEXTAUTH_URL}` sans repli (voir SEO-03 / Lot 4).
-- [ ] **Bibliothèque** (P1) — Plus de chargement infini si l'API échoue : état d'erreur + bouton « Réessayer ».
-- [ ] **Favori album** (P1) — Le bouton favori de la page album est factice : brancher sur l'API (`type_cible: 'ALBUM'`).
+- [x] **Bibliothèque** (P1) — Plus de chargement infini si l'API échoue : état d'erreur + bouton « Réessayer ».
+- [x] **Favori album** (P1) — Le bouton favori de la page album est factice : brancher sur l'API (`type_cible: 'ALBUM'`).
 
 ✅ **Fin de lot :** les 5 parcours de la checklist « Fonctionnel » (section 17 de l'audit) passent manuellement (sauf l'email, Lot 4).
 
@@ -363,6 +363,21 @@ Toutes les tâches **P2** ci-dessus, plus : modération des commentaires dans l'
 ## Journal de bord
 
 > Claude Code ajoute une entrée à la fin de chaque session (la plus récente en haut).
+
+### 2026-12-01 — Lot 3 (branche audit/lot-3-parcours)
+- **Constat déjà corrigé dans le code avant intervention** (vérifié, puis couvert par des tests de contrat) : BUG-01 (la page envoie `motDePasse`), BUG-02 (`MusicPlayerProvider` : un seul effet d'enregistrement par démarrage de piste, sans `id_utilisateur`, ignoré si non connecté, `console.warn` et non plus `.catch(()=>{})` muet ; l'API dédoublonne sur une fenêtre), BUG-03 (`chanson_id` obligatoire, tri `recent|oldest`, plus de réponses `id_parent` dans l'UI), BUG-04, BUG-05 (DELETE par paramètres d'URL), BUG-07 (tri par nombre d'écoutes), BUG-08 (`ShareButton` client), BUG-09 (favoris hydratés, 1 requête par type, cibles supprimées ignorées), BUG-09b (`ConditionalFavoriteButton` supprimé), liens 7.2 (`callbackUrl` validé par `safeInternalPath`, `?tab=`, `/historique?historique=1`), Bibliothèque (état d'erreur + « Réessayer »).
+- **Corrigé dans cette session** : favori d'album (P1) — le bouton ne faisait que `setIsFavorite` : branché sur `/api/favoris` (état initial lu, mise à jour optimiste avec retour arrière, redirection vers la connexion si anonyme). BUG-08 : export iCal extrait dans `lib/ical.ts` (échappement RFC 5545 testé). Liens `login?redirect=` des playlists → `callbackUrl`.
+- Tests ajoutés (+20, 131 au total) : `parcours-contracts` (inscription, commentaires, abonnement, favoris, populaires, hydratation), `ecoutes-post`, `ical`.
+- Écarts / à noter : (1) « répéter un titre » (`seekTo(0)`) ne recrée pas d'écoute : à traiter avec BUG-11 (Lot 6). (2) L'enregistrement d'écoute côté lecteur (provider React) n'a pas de test automatisé, seul le contrat API est testé ; couvert par l'E2E du Lot 9. (3) `Prisma.PrismaClientKnownRequestError` P2002 pour favoris/abonnements : unicité en base au Lot 5 (DB-04).
+- Procédure de test manuel (10 min) : voir ci-dessous.
+  1. Navigation privée → `/auth/register` : créer un compte (mot de passe ≥ 8 car., maj., chiffre) ; refaire avec le même email → message « existe déjà ».
+  2. Se connecter, lancer 2 chansons différentes, ouvrir `/dashboard` → « Récemment écoutés » les liste ; `/bibliotheque?tab=…` ouvre le bon onglet.
+  3. Sur une chanson : ♥ favori ; sur un album : bouton « Ajouter » → recharger : l'état est conservé ; `/bibliotheque` → retirer le favori → disparaît.
+  4. Page artiste : S'abonner / se désabonner ; sur une chanson, publier un commentaire → il n'apparaît que sur cette chanson ; changer le tri.
+  5. Accueil : « Chansons populaires » ordonnées par écoutes ; `/evenements/<id>` s'ouvre, « Partager » fonctionne, « Ajouter au calendrier » télécharge un .ics.
+  6. Déconnecté : `/dashboard` → redirigé vers `/auth/login?callbackUrl=/dashboard`, puis retour sur `/dashboard` après connexion.
+- État : typecheck ✅ lint ✅ (0 erreur, 320 avertissements) tests ✅ (131) build ✅
+- Prochaine étape : Lot 4 (env, site-url, rate limit, CSP, npm audit, vérification d'email…). Actions 👤 : compte Resend + domaine vérifié, base Upstash Redis.
 
 ### 2026-12-01 — Lot 2 (branche audit/lot-2-socle-api)
 - **Décision (format API)** : on garde le format existant — succès `{ data, message? }`, erreur `{ error: string, errors?: { champ: [messages] } }` — plutôt que `{ error: { message, code } }` : 84 routes l'utilisent déjà via `apiSuccess`/`apiError` et le client lit `error`. Le champ parasite `success: true` est retiré (aucun client ne le lisait).
