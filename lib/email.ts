@@ -62,3 +62,19 @@ export function passwordResetEmail(nom: string, resetUrl: string): Omit<EmailMes
 </div>`,
   }
 }
+
+/** Avertissement envoyé à l'ANCIENNE adresse après un changement d'email (SEC-13) */
+export function emailChangedEmail(nom: string, newEmail: string): Omit<EmailMessage, 'to'> {
+  const safeNom = escapeHtml(nom)
+  const safeEmail = escapeHtml(newEmail)
+  return {
+    subject: 'Votre adresse email JoeLyrics a été modifiée',
+    text: `Bonjour ${nom},\n\nL'adresse email de votre compte JoeLyrics vient d'être remplacée par : ${newEmail}\n\nSi vous n'êtes pas à l'origine de ce changement, répondez à cet email ou contactez-nous immédiatement : votre compte est peut-être compromis.\n\nL'équipe JoeLyrics`,
+    html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1E293B">
+  <h2 style="color:#0F766E">JoeLyrics</h2>
+  <p>Bonjour ${safeNom},</p>
+  <p>L'adresse email de votre compte vient d'être remplacée par : <strong>${safeEmail}</strong></p>
+  <p style="font-size:13px;color:#64748B">Si vous n'êtes pas à l'origine de ce changement, répondez à cet email ou contactez-nous immédiatement : votre compte est peut-être compromis.</p>
+</div>`,
+  }
+}

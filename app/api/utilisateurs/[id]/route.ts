@@ -9,6 +9,7 @@ import { apiSuccess, apiError } from '@/lib/api-response'
 import { logModification, getChangedFields } from '@/lib/audit-log'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { sendEmail, emailChangedEmail } from '@/lib/email'
 
 // GET /api/utilisateurs/[id] - Récupérer un utilisateur par ID (OWNER OR ADMIN)
 export async function GET(
@@ -194,6 +195,16 @@ export async function PUT(
         date_inscription: true
       }
     })
+
+    // Prévenir l'ancienne adresse : si le compte est piraté, le vrai titulaire est alerté (SEC-13)
+    if (emailChanged) {
+      try {
+        await sendEmail({ to: utilisateurAvant.email, ...emailChangedEmail(utilisateurAvant.nom, utilisateur.email) })
+      } catch (error) {
+        // L'email est déjà modifié : on ne fait pas échouer la requête, mais l'incident est tracé
+        console.error("Avertissement de changement d'email non envoyé:", error)
+      }
+    }
 
     // Journaliser la modification (sans le mot de passe)
     if (session?.user?.id) {
