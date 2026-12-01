@@ -6,6 +6,7 @@ import { hashPassword } from '@/lib/password'
 import { utilisateurSchema } from '@/lib/validations'
 import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { checkRateLimit, getClientIp, tooManyRequests, RATE_LIMITS } from '@/lib/rate-limit'
 import { z } from 'zod'
 import { MAX_PAGE_SIZE } from '@/lib/validations'
 
@@ -56,6 +57,9 @@ export const GET = withAdmin(async (request: NextRequest) => {
 
 // POST /api/utilisateurs - Créer un nouvel utilisateur (PUBLIC - inscription)
 export async function POST(request: NextRequest) {
+  const limit = await checkRateLimit(RATE_LIMITS.register, getClientIp(request.headers))
+  if (!limit.allowed) return tooManyRequests(limit.retryAfterSeconds)
+
   try {
     // Validation avec Zod
     const validation = await validateRequestBody(request, utilisateurSchema)

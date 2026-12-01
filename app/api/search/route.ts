@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { checkRateLimit, getClientIp, tooManyRequests, RATE_LIMITS } from '@/lib/rate-limit'
 
 export async function GET(request: NextRequest) {
+  const limit = await checkRateLimit(RATE_LIMITS.search, getClientIp(request.headers))
+  if (!limit.allowed) return tooManyRequests(limit.retryAfterSeconds)
+
   try {
     const searchParams = request.nextUrl.searchParams
     const query = searchParams.get('q')

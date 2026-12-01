@@ -5,6 +5,7 @@ import { withAuth } from '@/lib/auth-middleware'
 import { ecouteSchema, MAX_PAGE_SIZE } from '@/lib/validations'
 import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { checkRateLimit, tooManyRequests, RATE_LIMITS } from '@/lib/rate-limit'
 import { z } from 'zod'
 
 // Une même chanson n'est comptée qu'une fois par fenêtre (anti double-comptage)
@@ -63,6 +64,9 @@ export const GET = withAuth(async (request: NextRequest, _context, session) => {
 
 // POST /api/ecoutes - Enregistrer une écoute pour l'utilisateur connecté (AUTH REQUIRED)
 export const POST = withAuth(async (request: NextRequest, _context, session) => {
+  const limit = await checkRateLimit(RATE_LIMITS.listen, String(session.userId))
+  if (!limit.allowed) return tooManyRequests(limit.retryAfterSeconds)
+
   try {
     const validation = await validateRequestBody(request, ecouteSchema)
     if (validation.success === false) {

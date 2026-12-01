@@ -5,6 +5,7 @@ import { withAuth } from '@/lib/auth-middleware'
 import { commentaireSchema, commentaireQuerySchema } from '@/lib/validations'
 import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { checkRateLimit, tooManyRequests, RATE_LIMITS } from '@/lib/rate-limit'
 
 const commentaireSelect = {
   id_commentaire: true,
@@ -52,6 +53,9 @@ export async function GET(request: NextRequest) {
 
 // POST /api/commentaires - Publier un commentaire au nom de l'utilisateur connecté (AUTH REQUIRED)
 export const POST = withAuth(async (request: NextRequest, _context, session) => {
+  const limit = await checkRateLimit(RATE_LIMITS.comment, String(session.userId))
+  if (!limit.allowed) return tooManyRequests(limit.retryAfterSeconds)
+
   try {
     const validation = await validateRequestBody(request, commentaireSchema)
     if (validation.success === false) {

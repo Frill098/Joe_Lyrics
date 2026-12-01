@@ -36,7 +36,8 @@ function LoginForm() {
       const result = await signIn('credentials', { email: email.trim(), password, redirect: false })
 
       if (!result || result.error) {
-        setError('Email ou mot de passe incorrect')
+        // Seul le message de limitation est affiché tel quel ; le reste reste générique
+        setError(result?.error?.startsWith('Trop de tentatives') ? result.error : 'Email ou mot de passe incorrect')
         return
       }
 

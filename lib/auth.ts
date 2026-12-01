@@ -2,6 +2,48 @@ import { NextAuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
 import { compare } from 'bcryptjs'
 import prisma from './prisma'
+import { checkRateLimit, getClientIp, retryMessage, RATE_LIMITS } from './rate-limit'
+
+type CredentialsInput = Record<'email' | 'password', string> | undefined
+type RequestHeaders = Parameters<typeof getClientIp>[0]
+
+const INVALID_CREDENTIALS = 'Email ou mot de passe incorrect'
+
+/**
+ * Vérifie email + mot de passe pour NextAuth.
+ * Limitation de débit par IP puis par email (SEC-07) avant toute lecture en base.
+ */
+export async function authorizeCredentials(credentials: CredentialsInput, headers: RequestHeaders) {
+  if (!credentials?.email || !credentials?.password) {
+    throw new Error('Email et mot de passe requis')
+  }
+  const email = credentials.email.trim().toLowerCase()
+
+  for (const [rule, identifier] of [
+    [RATE_LIMITS.loginIp, getClientIp(headers)],
+    [RATE_LIMITS.loginEmail, email],
+  ] as const) {
+    const limit = await checkRateLimit(rule, identifier)
+    if (!limit.allowed) throw new Error(retryMessage(limit.retryAfterSeconds))
+  }
+
+  // Recherche insensible à la casse : « Jean@X.com » == « jean@x.com »
+  const user = await prisma.utilisateur.findFirst({
+    where: { email: { equals: email, mode: 'insensitive' } }
+  })
+
+  if (!user || !user.mot_de_passe || !(await compare(credentials.password, user.mot_de_passe))) {
+    throw new Error(INVALID_CREDENTIALS)
+  }
+
+  return {
+    id: user.id_utilisateur.toString(),
+    email: user.email,
+    name: user.nom,
+    role: user.role,
+    image: user.photo_profil
+  }
+}
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -11,33 +53,8 @@ export const authOptions: NextAuthOptions = {
         email: { label: 'Email', type: 'email' },
         password: { label: 'Mot de passe', type: 'password' }
       },
-      async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          throw new Error('Email et mot de passe requis')
-        }
-
-        // Recherche insensible à la casse : « Jean@X.com » == « jean@x.com »
-        const user = await prisma.utilisateur.findFirst({
-          where: { email: { equals: credentials.email.trim(), mode: 'insensitive' } }
-        })
-
-        if (!user || !user.mot_de_passe) {
-          throw new Error('Email ou mot de passe incorrect')
-        }
-
-        const isPasswordValid = await compare(credentials.password, user.mot_de_passe)
-
-        if (!isPasswordValid) {
-          throw new Error('Email ou mot de passe incorrect')
-        }
-
-        return {
-          id: user.id_utilisateur.toString(),
-          email: user.email,
-          name: user.nom,
-          role: user.role,
-          image: user.photo_profil
-        }
+      async authorize(credentials, req) {
+        return authorizeCredentials(credentials, req?.headers ?? {})
       }
     })
   ],
