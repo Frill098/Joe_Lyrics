@@ -1,0 +1,375 @@
+# Plan de correction JoeLyrics — suite à l'audit du 19/10/2026
+
+> **Fichier de suivi pour Claude Code.** À placer dans le dépôt : `docs/PLAN_CORRECTION.md`
+> (avec l'audit dans `docs/audit/AUDIT_PROD_2026-10-19.md`).
+> Claude Code coche les cases au fur et à mesure et remplit le **Journal** en bas de page.
+
+---
+
+## 0. Cadre
+
+| | |
+|---|---|
+| Référence | `docs/audit/AUDIT_PROD_2026-10-19.md` (commit audité `7979b87`) |
+| Mise en production visée | **mi-décembre 2026** |
+| Temps restant au 12/11/2026 | **≈ 4,5 semaines** (l'audit prévoyait 8 semaines à partir du 19/10) |
+| Conséquence | Tout ne tient pas. Chaque tâche a une **priorité** : |
+
+| Priorité | Sens | Règle |
+|---|---|---|
+| **P0** | Bloque la mise en production | Obligatoire avant le lancement |
+| **P1** | Important | Avant le lancement si le calendrier le permet |
+| **P2** | Amélioration | Après le lancement (V1.1) |
+
+**Hors périmètre V1 (gelé) :** transposition d'accords, séparation audio, outils chorales, playlists publiques, notifications par email.
+
+### Légende des tâches
+
+- `[ ]` à faire · `[x]` fait · `[~]` fait partiellement (expliquer dans le Journal) · `[-]` abandonné / sans objet (expliquer)
+- 👤 = **action humaine** (compte externe, console Supabase/Vercel, décision client). Claude Code prépare (script, doc, code), mais ne l'exécute pas.
+- ✅ = critère de validation : la tâche n'est cochée que si ce critère est vérifié.
+
+### Règles valables pour chaque tâche
+
+1. **Vérifier d'abord que le constat existe encore** (le code a pu bouger depuis `7979b87` ; les numéros de ligne sont indicatifs).
+2. Corriger **la cause**, pas le symptôme ; ne pas élargir le périmètre.
+3. Ajouter un **test** dès que la tâche touche `lib/` ou une route API (à partir du Lot 0).
+4. `npm run typecheck && npm run lint && npm run build` (et `npm test`) **verts** avant chaque commit.
+5. **Un commit par référence** (ou petit groupe cohérent) : `fix(SEC-01): retire role de l'inscription publique`.
+
+---
+
+## 1. Calendrier compressé
+
+| Période | Lots | Objectif de fin de période |
+|---|---|---|
+| **S1** — 13 → 19 nov | Lot 0, Lot 1, Lot 2 | Build vert en CI, 0 faille critique, socle API fiable |
+| **S2** — 20 → 26 nov | Lot 3, Lot 4 (P0) | Tous les parcours utilisateur fonctionnent, mot de passe oublié réel |
+| **S3** — 27 nov → 3 déc | Lot 5 (P0), Lot 7 (P0), Lot 8 | DB prête pour la prod, UI mobile propre, pages légales/SEO |
+| **S4** — 4 → 10 déc | Lot 6 (P0/P1), Lot 9 (P0), préproduction | Lecteur fiable, Sentry, E2E, préprod en ligne |
+| **11 → 15 déc** | Lot 10 | Recette, checklist, mise en production |
+
+---
+
+## Lot 0 — Remettre le projet en état de compiler (P0, ~1 jour)
+
+Branche : `audit/lot-0-build`
+
+- [ ] **Préalable** — `git log --oneline 7979b87..HEAD` : lister ce qui a changé depuis l'audit et noter dans le Journal les constats déjà corrigés.
+- [ ] **BLD-01** (P0) — Parenthèse en trop. · `components/modals/AddToPlaylistModal.tsx:~435` · Supprimer la `)` orpheline. · ✅ `tsc --noEmit` ne signale plus ce fichier.
+- [ ] **BLD-02** (P0) — `HorizontalScroller` réécrit sans adapter ses utilisateurs → l'accueil plante.
+  - Fichiers : `components/shared/HorizontalScroller.tsx`, `components/home/FeaturedArtists.tsx`, `PopularSongs.tsx`, `RecentAlbums.tsx`
+  - Correctif : réexporter un composant `ScrollItem` depuis `HorizontalScroller` **et** réintroduire la prop optionnelle `viewAllHref` (lien « Voir tout »). Déplacer le `<style jsx global>` dans `app/globals.css` (cf. 8.6 de l'audit).
+  - ✅ La page d'accueil se rend sans « Element type is invalid » (`npm run build` puis `npm start`, ou test de rendu).
+- [ ] **BLD-03** (P0) — `Chanson.artiste` optionnel dans `types/index.ts` mais requis par `ChansonCard`. Aligner les types (préférer un type « liste » où `artiste` est garanti par la requête) — pas de `!` ni de `as any`.
+- [ ] **BLD-04** (P0) — `@types/react` et `@types/react-dom` en `^18.3` (React est en 18.3). Réinstaller, relancer `tsc`.
+- [ ] **BLD-05 / OPS-01** (P0) — Créer `eslint.config.mjs` (`next/core-web-vitals` + `plugin:jsx-a11y/recommended`). Ajouter les scripts `"lint": "next lint"` (ou `eslint .`) et `"typecheck": "tsc --noEmit"`.
+  - Les erreurs **`react-hooks/rules-of-hooks`** se corrigent maintenant ; les autres avertissements (exhaustive-deps, a11y) sont listés dans le Journal et traités dans les lots concernés. Ne pas désactiver de règle globalement.
+- [ ] **OPS-03 (socle)** (P0) — Installer **Vitest** (+ `@testing-library/react`, `jsdom`), `vitest.config.ts` avec l'alias `@/`, script `"test": "vitest run"`. Un premier test sur `lib/lyrics-parser.ts` pour valider la config.
+- [ ] **OPS-02** (P0) — `.github/workflows/ci.yml` : sur push et PR → `npm ci`, `prisma generate`, `typecheck`, `lint`, `test`, `build` (variables d'env factices pour le build).
+- [ ] **DB-03 (partie build)** (P0) — Ajouter `"postinstall": "prisma generate"` dans `package.json`.
+
+✅ **Fin de lot :** CI verte sur la branche, accueil fonctionnel en local.
+
+---
+
+## Lot 1 — Failles de sécurité critiques (P0, ~2 jours)
+
+Branche : `audit/lot-1-securite`
+
+- [ ] **SEC-01** (P0) — Création de compte admin via l'inscription publique.
+  - `lib/validations.ts:~16`, `app/api/utilisateurs/route.ts:~72`
+  - Retirer `role` du schéma d'inscription ; le serveur force `role: 'USER'` (vérifier la casse exacte de l'enum Prisma). Créer un schéma séparé `adminCreateUserSchema`, utilisé seulement sous `withAdmin`.
+  - ✅ Test : `POST /api/utilisateurs` avec `"role":"ADMIN"` → compte créé en `USER` (ou 400 si le schéma est `.strict()`).
+- [ ] **SEC-02** (P0) — `PATCH /api/parametres/[cle]` sans protection.
+  - `withAdmin` sur `PATCH` ; `GET` public limité à une **liste blanche** de clés publiques (`lib/parametres.ts`) ; schéma Zod borné pour `valeur`.
+  - ✅ Test : `PATCH` anonyme → 401 ; `PATCH` utilisateur → 403 ; `GET` d'une clé non publique → 404.
+- [ ] **SEC-03** (P0) — Stockage Supabase ouvert en écriture/suppression à `anon`.
+  - Nouvelle route `app/api/uploads/route.ts` (`POST` + `DELETE`) protégée par `withAdmin` (et `withAuth` limité au dossier `avatars/<userId>/` pour la photo de profil).
+  - Client Supabase **serveur** dans `lib/supabase-admin.ts` avec `SUPABASE_SERVICE_ROLE_KEY` (`import 'server-only'`).
+  - Validation côté serveur : type MIME **et** magic bytes (JPEG, PNG, WebP ; DOCX = `PK\x03\x04`), taille max par type.
+  - Remplacer tous les uploads/suppressions côté navigateur par des appels à cette route ; `lib/supabase-storage.ts` ne garde que la lecture d'URL publique côté client.
+  - Nouveau script `scripts/supabase-storage-policies-prod.sql` : supprimer les règles `INSERT/UPDATE/DELETE` pour `anon`/`authenticated`, ne garder que `SELECT` public ; `allowed_mime_types` et `file_size_limit` sur chaque bucket. Marquer l'ancien script comme obsolète.
+  - 👤 Appliquer le SQL dans la console Supabase (dev puis prod).
+  - ✅ Test d'intégration : upload anonyme direct avec la clé `anon` refusé (documenter la commande de vérification dans le Journal).
+- [ ] **SEC-04** (P0) — Middleware jamais exécuté.
+  - Renommer `proxy.ts` → `middleware.ts`, fonction `proxy` → `middleware`.
+  - Chemins protégés : `/admin/:path*` (rôle ADMIN), `/dashboard`, `/settings`, `/playlists/:path*`, `/historique`, `/bibliotheque`, `/notifications`, `/favorites`. Supprimer `/history`.
+  - Redirection vers `/auth/login?callbackUrl=<chemin>`.
+  - Vérification serveur supplémentaire dans `app/(admin)/layout.tsx` (`getServerSession` + `redirect`).
+  - ✅ Test : accès anonyme à `/admin` → redirection côté serveur (statut 307), sans flash de contenu.
+- [ ] **SEC-10 / OPS-09** (P0) — Mots de passe en dur et scripts dangereux.
+  - Supprimer `scripts/reset-passwords.ts`.
+  - `create-admin.ts`, `seed-test-users.ts` : mot de passe lu dans une variable d'env, refus d'exécution si `NODE_ENV=production` ou si l'URL de base ressemble à celle de prod.
+  - Retirer les identifiants de test du `CHANGELOG.md` (et de tout autre fichier : `grep -ri "Admin@2024\|admin123\|Password123"`).
+  - 👤 Changer les mots de passe des comptes existants en prod ; désactiver `admin@joelyrics.bj` s'il s'agit d'un compte de test.
+
+✅ **Fin de lot :** aucune faille CRITIQUE de la section 4.1 de l'audit reproductible.
+
+---
+
+## Lot 2 — Socle API fiable (P0, ~1,5 jour)
+
+Branche : `audit/lot-2-socle-api` · À faire **avant** le Lot 3, car les corrections de parcours en dépendent.
+
+- [ ] **BUG-06** (P0) — `withAuth` / `withAdmin` passent le contexte de route en 2ᵉ argument ; certaines routes le lisent comme la session.
+  - `lib/auth-middleware.ts:~75, 98` : signature unique et typée `handler(req, { params, session })` (ou `(req, ctx, session)`) — choisir **une** forme et migrer **toutes** les routes qui utilisent ces wrappers (`grep -rn "withAuth\|withAdmin" app/api`).
+  - ✅ Tests : création d'artiste → 201 ; vider l'historique → 200.
+- [ ] **ERR-08 + BUG-09c** (P0) — Deux formats de réponse API ; le front lit `data.message` alors que l'API renvoie `{error}`.
+  - Un seul format dans `lib/api-response.ts` : succès `{ data }`, erreur `{ error: { message, code, details? } }` (ou le format le plus utilisé aujourd'hui — décider et noter dans le Journal).
+  - Helper client `lib/api-client.ts` : `apiFetch<T>()` qui lève une `ApiError` avec le vrai message, et `getApiError(err)` pour l'affichage.
+  - Remplacer les ≈ 20 lectures de `data.message` (`*FormModal`, onglets admin, `SubscribeButton`, `CommentForm`, `register`, `settings`).
+  - ✅ « Slug déjà utilisé » s'affiche réellement dans la modale admin.
+- [ ] **SEC-05** (P0) — Identité lue dans le corps de requête. `app/api/commentaires/route.ts`, `app/api/ecoutes/route.ts` : ignorer tout `id_utilisateur` reçu, utiliser `session.user.id`. Retirer `id_utilisateur` des schémas Zod côté client.
+- [ ] **SEC-06** (P0) — `GET /api/ecoutes` public. Auth obligatoire ; filtre forcé sur l'utilisateur courant (sauf admin) ; `limit ≤ 100`.
+- [ ] **SEC-11** (P0) — `GET /api/stats` réservé à l'admin.
+- [ ] **SEC-14 / DB-10** (P0) — Schéma commun de pagination dans `lib/validations.ts` : `limit: z.coerce.number().int().min(1).max(100).default(20)`, `page`/`cursor`. L'appliquer à tous les schémas de liste (lignes ~71, 93, 115, 135, 157, 214) ; ajouter un `take` aux listes favoris, abonnements, playlists.
+- [ ] **SEC-17** (P1) — Messages d'erreur génériques côté client, détail dans les logs serveur (`lyrics/upload`, `lyrics/download`). Centraliser dans un `handleApiError()`.
+
+✅ **Fin de lot :** tests unitaires des wrappers d'auth et du format de réponse verts.
+
+---
+
+## Lot 3 — Réparer les parcours utilisateur (P0, ~2,5 jours)
+
+Branche : `audit/lot-3-parcours` · Pour chaque bug : un test (route API) qui échoue avant, passe après.
+
+- [ ] **BUG-01** (P0) — Inscription impossible (400). Aligner `app/auth/register/page.tsx` sur le schéma : `motDePasse`, plus de `role`. Afficher l'erreur réelle (helper du Lot 2). Message générique si l'email existe déjà (préparation SEC-07).
+- [ ] **BUG-02** (P0) — Aucune écoute enregistrée. `components/providers/MusicPlayerProvider.tsx` :
+  - fonction unique `recordListen(chansonId)` appelée par **toutes** les entrées de lecture (`playSong`, `playAlbum`, `nextTrack`, `previousTrack`, fin de piste, file d'attente) ;
+  - plus d'`id_utilisateur` envoyé (session côté serveur) ; utilisateur non connecté → ne pas appeler ;
+  - plus de `.catch(() => {})` muet : log + Sentry plus tard ;
+  - éviter le double enregistrement (une écoute par démarrage de piste).
+  - ✅ Une écoute apparaît dans l'historique, le dashboard (« Récemment écoutés ») et les stats admin.
+- [ ] **BUG-03** (P0) — Commentaires.
+  - `CommentsList.tsx` : paramètre aligné sur l'API (`chanson_id` **ou** renommer côté API — choisir un nom et l'utiliser partout) ; filtre **obligatoire** côté API (400 sans `chanson_id`).
+  - `sort` : l'implémenter côté API (`recent` / `ancien`) ou le retirer de l'interface.
+  - `CommentForm.tsx` : plus d'`id_utilisateur` (session).
+  - Réponses (`id_parent`) : **retirer de l'UI** pour la V1 (pas de colonne en base). Noter dans le Journal.
+  - ✅ Un commentaire publié apparaît uniquement sur sa chanson.
+- [ ] **BUG-04** (P0) — Abonnement à un artiste (400). Retirer `id_utilisateur` du schéma (session). `SubscribeButton.tsx`.
+- [ ] **BUG-05** (P0) — Retrait d'un favori depuis la Bibliothèque (500). Aligner client et API (`DELETE` avec corps JSON **ou** paramètres d'URL — préférer les query params pour un `DELETE`, et adapter la route). `bibliotheque/page.tsx:~50-62`, `api/favoris/route.ts:~135`.
+- [ ] **BUG-07** (P0) — « Chansons populaires » : lire `data.chansons` (`app/(public)/page.tsx:~35`). Trier par **nombre d'écoutes** (et non par titre) côté API (`orderBy: { ecoutes: { _count: 'desc' } }`).
+- [ ] **BUG-08** (P0) — `/evenements/[id]` plante : extraire le bouton « Partager » dans un composant client `ShareButton`. Profiter pour échapper l'export iCal (`,` `;` `\` retours à la ligne — RFC 5545).
+- [ ] **BUG-09** (P0) — Dashboard : favoris sans titre, liens `/chansons/undefined`. Faire renvoyer par l'API des favoris **hydratés** (`{ type, id, titre, slug, image }`) — à combiner avec DB-09 (pas de N+1).
+- [ ] **BUG-09b** (P0) — Supprimer `components/shared/ConditionalFavoriteButton.tsx` et le remplacer par `FavoriteButton` (gérer le cas non connecté dans `FavoriteButton`).
+- [ ] **Liens 7.2** (P0)
+  - `/auth/login` : accepter `callbackUrl` (corriger les liens qui envoient `redirect=`) ; valider que l'URL est **interne** (pas d'open redirect).
+  - `/bibliotheque?tab=` : lire le paramètre avec `useSearchParams`.
+  - Lien dashboard → `/historique` : pointer vers l'onglet historique réel ou supprimer la redirection.
+  - `actualites/[slug]` : plus de `${NEXTAUTH_URL}` sans repli (voir SEO-03 / Lot 4).
+- [ ] **Bibliothèque** (P1) — Plus de chargement infini si l'API échoue : état d'erreur + bouton « Réessayer ».
+- [ ] **Favori album** (P1) — Le bouton favori de la page album est factice : brancher sur l'API (`type_cible: 'ALBUM'`).
+
+✅ **Fin de lot :** les 5 parcours de la checklist « Fonctionnel » (section 17 de l'audit) passent manuellement (sauf l'email, Lot 4).
+
+---
+
+## Lot 4 — Compte, emails, sécurité avancée, environnement (P0/P1, ~3 jours)
+
+Branche : `audit/lot-4-compte-securite`
+
+- [ ] **OPS-06 / ERR-01** (P0) — `lib/env.ts` avec Zod : `DATABASE_URL`, `DIRECT_URL`, `NEXTAUTH_SECRET` (≥ 32 caractères), `NEXTAUTH_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`, (optionnels) `NEWS_API_KEY`, `SENTRY_DSN`, `UPSTASH_*`. Chargé dans `instrumentation.ts`. Plus de `createClient('', '')`. Mettre à jour `.env.example`.
+- [ ] **SEO-03** (P0) — `lib/site-url.ts` unique (`NEXT_PUBLIC_SITE_URL`, erreur en prod si absente). Remplacer `NEXTAUTH_URL` / `NEXT_PUBLIC_BASE_URL` / `localhost` dans `app/layout.tsx`, `sitemap.ts`, `robots.ts`, `actualites/[slug]`, `lib/structured-data.ts`.
+- [ ] **OPS-05 + FCT-01** (P0) — Mot de passe oublié réel.
+  - `lib/email.ts` (Resend) + gabarits simples en français.
+  - Modèle Prisma `PasswordResetToken` (`tokenHash`, `userId`, `expiresAt`, `usedAt`) — jeton aléatoire 32 octets, **stocké haché** (SHA-256), usage unique, expiration 1 h.
+  - Routes `POST /api/auth/forgot-password` (réponse identique que l'email existe ou non) et `POST /api/auth/reset-password`.
+  - Page `/auth/reset-password?token=…` ; la page `/auth/forgot-password` passe aux couleurs turquoise (UI-17) et appelle la vraie route.
+  - Après réinitialisation : invalider les autres jetons de l'utilisateur.
+  - 👤 Créer le compte Resend, vérifier le domaine d'envoi, fournir la clé.
+- [ ] **Vérification d'email** (P1) — Champ `emailVerifiedAt`, jeton (même mécanique), email à l'inscription, page de confirmation. Décision à noter : connexion autorisée avant vérification (recommandé pour la V1, avec bandeau de rappel) ou bloquée.
+- [ ] **SEC-07** (P0) — Limitation de débit : `lib/rate-limit.ts` (Upstash Ratelimit ; repli en mémoire en dev). Appliquer à : connexion (par IP **et** par email), inscription, mot de passe oublié, commentaires, écoutes, recherche. Réponse 429 avec message en français.
+  - 👤 Créer la base Upstash Redis (gratuite) et fournir les variables.
+- [ ] **SEC-08** (P0) — `headers()` dans `next.config.js` : HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` / `frame-ancestors 'none'`, `Permissions-Policy`. CSP : commencer en `Content-Security-Policy-Report-Only` (YouTube, Supabase, GNews à autoriser), passer en bloquant après la recette.
+- [ ] **SEC-09** (P0) — `npm audit fix` ; mettre Next 15 à la dernière version patchée 15.x ; traiter au cas par cas le reste. ✅ `npm audit --omit=dev` sans critique ni élevée (ou exceptions justifiées dans le Journal).
+- [ ] **SEC-12** (P1) — Relire le rôle en base dans `requireAdmin` (ou dans le callback `jwt` toutes les N minutes) ; `maxAge` de session à 7 jours.
+- [ ] **SEC-13** (P1) — Changement d'email : exiger `currentPassword` ; email de confirmation sur la nouvelle adresse (si le temps manque : mot de passe obligatoire + notification à l'ancienne adresse).
+- [ ] **SEC-15** (P1) — Schémas Zod bornés : `PATCH playlists/[id]`, `ids` des notifications (tableau ≤ 100), branche JSON de l'upload de paroles (taille max), `valeur` des paramètres.
+- [ ] **SEC-16** (P1) — Upload DOCX : vérifier `PK\x03\x04`, taille du fichier ≤ 2 Mo, texte extrait borné (ex. 100 000 caractères).
+- [ ] **SEC-18** (P1) — Une seule règle de mot de passe (`passwordSchema`) pour inscription, changement et réinitialisation ; bcrypt **12** tours (les anciens hachages restent valides).
+- [ ] **SEC-19** (P1) — Vérification de l'en-tête `Origin` sur les mutations (`POST/PATCH/PUT/DELETE`) dans le middleware ou les wrappers.
+- [ ] **SEC-20** (P0, car SEO-01 va brancher le composant) — `StructuredData.tsx` : `JSON.stringify(data).replace(/</g, '\\u003c')`.
+- [ ] **SEC-21** (P1) — `remotePatterns` : uniquement le sous-domaine Supabase du projet (+ `i.ytimg.com` si nécessaire) ; retirer `http://localhost` en prod.
+- [ ] **SEC-22** (P1) — Normaliser l'email (`trim().toLowerCase()`) à l'inscription, à la connexion et à la réinitialisation. 👤 Vérifier qu'aucun doublon de casse n'existe en base avant.
+- [ ] **Préférences factices** (P2) — Préférences utilisateur stockées dans le navigateur et lues par aucun code : soit les brancher (lecture auto, affichage des paroles), soit retirer les options sans effet. **Pour la V1 : retirer celles qui n'ont aucun effet.**
+
+---
+
+## Lot 5 — Base de données et performance (P0/P1, ~3 jours)
+
+Branche : `audit/lot-5-db-perf`
+⚠️ **Aucune commande Prisma sur la base de production** (`migrate deploy`, `migrate resolve`, `db push`, `migrate reset`) sans validation humaine explicite.
+
+- [ ] **DB-01** (P0) — `schema.prisma` : `url = env("DATABASE_URL")` (pooler port **6543** `?pgbouncer=true&connection_limit=1`), `directUrl = env("DIRECT_URL")` (port 5432). Supprimer la surcharge d'URL dans `lib/prisma.ts` (garder le singleton global en dev). Mettre à jour `.env.example`.
+- [ ] **DB-02** (P0) 👤 — Réconciliation des migrations.
+  - Claude Code : rédiger `docs/MIGRATIONS_PROD.md` (procédure : `prisma migrate status` → `migrate diff` → `migrate resolve --applied <nom>` pour les migrations appliquées à la main → correction de la dérive `genres NOT NULL`), puis supprimer `apply-migrations.ps1`.
+  - Humain : exécuter la procédure sur la base de prod (après sauvegarde).
+  - ✅ `prisma migrate status` propre sur dev, préprod et prod.
+- [ ] **DB-04** (P0) — Unicité `Favori(id_utilisateur, type_cible, id_cible)` et `Abonnement(id_utilisateur, id_artiste)`.
+  - Migration en deux temps : SQL de dédoublonnage (garder la ligne la plus ancienne) **puis** `@@unique`.
+  - Routes : remplacer `findFirst` + `create` par `create` + capture de `P2002` → 409 (ou `upsert`).
+- [ ] **DB-05** (P0) — Index listés dans la section 10.2 de l'audit (Chanson, Album, Commentaire, Ecoute, Article, Abonnement, Playlist/PlaylistChanson, Evenement). Une seule migration.
+- [ ] **DB-08** (P0) — Listes : `select` explicite sans `lyrics_synchronises` ni texte des paroles (`api/chansons`, `ecoutes`, `playlists`, `stats`). Créer des `select` réutilisables dans `lib/prisma-selects.ts`.
+- [ ] **DB-09** (P0) — Favoris N+1 : regrouper par type, 3 `findMany({ where: { id: { in } } })` (sert aussi BUG-09).
+- [ ] **Pagination catalogue** (P0, exigence du cahier des charges) — Artistes, albums, chansons : pagination serveur (page ou curseur) + UI « Charger plus » ou pagination numérotée ; supprimer `limit=100` en dur. Tri et filtre (genre, A→Z, récents, populaires) dans l'UI des chansons, l'API les supporte déjà.
+- [ ] **DB-11** (P1) — Recherche : extension `pg_trgm` + index GIN sur titres de chansons/albums et noms d'artistes. **Retirer la recherche dans le texte des paroles** pour la V1 (ou `tsvector` en P2).
+- [ ] **DB-12** (P1) — `prisma.$transaction` pour création + journal d'audit ; notifications aux abonnés via `after()` de Next 15 (ne bloque plus la réponse admin — corrige aussi ERR-06 en partie).
+- [ ] **DB-13** (P1) — Écoutes : une seule écoute par (utilisateur, chanson) par fenêtre de 30 s + rate limit (Lot 4).
+- [ ] **DB-06** (P1) — Favoris orphelins : nettoyer les favoris dans les routes `DELETE` de chanson / artiste / album (dans la transaction).
+- [ ] **PERF-01** (P1) — Pages détail (chanson, album, artiste, événement) : plus de `fetch` vers leur propre API. Fonctions de données dans `lib/data/*.ts` appelant Prisma, enveloppées dans `cache()` de React (partagées entre `generateMetadata` et la page), `export const revalidate = 300`, `revalidateTag`/`revalidatePath` dans les routes admin d'écriture.
+- [ ] **PERF-03** (P1) — `sitemap.ts` : `revalidate = 3600`, `select` minimal.
+- [ ] **UI-18** (P0) — Accueil : si l'API échoue, ne pas mettre en cache un état vide pendant 1 h ; afficher un message. (Résolu naturellement si l'accueil appelle Prisma directement comme PERF-01.)
+- [ ] **PERF-02** (P2) — Première page des listes rendue côté serveur.
+- [ ] **PERF-04** (P1) — `next/image` avec `sizes` au moins pour les pochettes et avatars des listes.
+- [ ] **PERF-05 / PERF-06 / PERF-07** (P2) — Import dynamique de `recharts` et `framer-motion` ; une seule source de polices (`next/font`) ; `AbortSignal.timeout()` sur les `fetch` serveur (GNews), `Cache-Control` sur les GET publics.
+- [ ] **DB-07** (P2) — `duree` en secondes, `Timestamptz`, `onDelete: SetNull` explicite.
+- [ ] 👤 **OPS-08** (P0) — Activer les sauvegardes Supabase (PITR si possible) et **tester une restauration** sur la préprod.
+
+---
+
+## Lot 6 — Lecteur audio, état et erreurs côté client (P0/P1, ~2,5 jours)
+
+Branche : `audit/lot-6-lecteur`
+Conseil : extraire la logique de file d'attente de `MusicPlayerProvider.tsx` dans un module pur `lib/player/queue.ts` (fonctions sans React) **testé unitairement**, puis brancher le provider dessus.
+
+- [ ] **BUG-10** (P0) — Lancer une chanson seule doit remplacer la file (ou l'insérer comme courante) ; « Suivant » cohérent ; état restauré cohérent au rechargement.
+- [ ] **BUG-11** (P0) — Titre seul en « répéter tout » / shuffle sur le même titre : relancer la lecture (seek 0 + play) au lieu de rester bloqué.
+- [ ] **BUG-12** (P0) — Shuffle : ordre mélangé une fois (Fisher-Yates) au moment de l'activation, fin de file respectée, pas de répétition.
+- [ ] **BUG-13** (P1) — Retrait d'un titre avant le courant : ajuster l'index. Doublons : identifiant d'entrée de file unique (`queueItemId`) pour les clés React.
+- [ ] **BUG-14** (P0) — Séparer le contexte : `PlayerStateContext` (piste, file, mode) mémoïsé et `PlayerProgressContext` (temps courant) consommé seulement par la barre de progression. ✅ Plus de re-rendu global toutes les 500 ms (vérifier avec React DevTools Profiler).
+- [ ] **BUG-14b / BUG-25** (P1) — Lecture du stockage navigateur via un helper `safeJsonParse` + validation Zod ; repli sur l'état par défaut.
+- [ ] **BUG-17** (P0) — Remplacer tous les `window.location.href` internes par `<Link>` ou `router.push` (`albums/page.tsx`, `chansons/page.tsx`, `ChansonCard.tsx`, `settings/page.tsx`…). ✅ La musique continue en naviguant vers un artiste.
+- [ ] **BUG-18** (P1) — Favoris : un seul état partagé (contexte `FavoritesProvider` chargé une fois, mise à jour optimiste) utilisé par `GlobalMusicBar` et `FavoriteButton`. Supprime aussi la requête « tous les favoris » par carte.
+- [ ] **BUG-15** (P1) — `LyricsSyncEditor` : copie locale des lignes (immutabilité), « Annuler » restaure l'original, clés stables (id de ligne).
+- [ ] **BUG-16** (P1) — Bouton lecture de l'éditeur dérivé de l'état réel du player ; mettre en pause le lecteur global quand l'éditeur joue. Supprimer `LyricsPlayer.tsx` (code mort).
+- [ ] **BUG-19 / ERR-02** (P1) — « Ajouter à une playlist » : une route qui renvoie les playlists avec un booléen `contientChanson` (1 requête) ; réinitialiser l'état à l'ouverture ; un seul rendu ; si tout échoue → message d'erreur, la modale reste ouverte.
+- [ ] **BUG-20** (P1) — Notifications : intervalle stable (dépendance sur `session?.user?.id`), suspendu quand l'onglet est caché (`visibilitychange`), 60 s.
+- [ ] **BUG-21** (P1) — Dépendances d'effets sur `session?.user?.id` et non sur l'objet `session` ; abonnements chargés en lot sur les pages listes.
+- [ ] **BUG-22** (P1) — `AbortController` dans les effets de chargement (commentaires, notifications, historique) pour ignorer les réponses obsolètes.
+- [ ] **BUG-23** (P1) — Formulaires admin : bouton désactivé pendant l'envoi (bloque aussi Entrée), validation titre/slug non vides, changer d'artiste réinitialise l'album.
+- [ ] **BUG-24** (P1) — Un seul système de toasts (garder celui le plus utilisé ; supprimer les autres et la dépendance `react-hot-toast` si inutilisée) ; durée indépendante par toast ; `role="status"` / `aria-live` (A11Y-07).
+- [ ] **BUG-26** (P2) — Partage : `try/catch` sur `navigator.share` (annulation = pas d'erreur) et sur le presse-papiers.
+- [ ] **ERR-03 / ERR-04 / ERR-05** (P1) — Plus d'erreurs transformées en `null` muet ni de `catch {}` vide : retour d'erreur typé, rollback des mises à jour optimistes, toast d'erreur.
+- [ ] **ERR-06 / ERR-07 / ERR-09** (P2) — Logs des échecs d'audit/notifications ; actualités : distinguer panne et absence ; paroles JSON corrompues → log + message.
+
+---
+
+## Lot 7 — Interface, responsive, accessibilité (P0/P1, ~3 jours)
+
+Branche : `audit/lot-7-ui-a11y`
+
+- [ ] **Échelle de z-index** (P0, UI-01 / UI-02) — Variables dans `tailwind.config` : `player: 55`, `nav: 60`, `modal: 80`, `toast: 90`. Supprimer `z-[9998]` et les valeurs arbitraires.
+- [ ] **Composant `Modal` commun** (P0, A11Y-01 / UI-06 / UI-07) — Basé sur Radix Dialog (shadcn déjà présent) : `role="dialog"`, `aria-modal`, `aria-labelledby`, piège de focus, Échap, retour du focus, scroll bloqué, `max-h-[90dvh]`, z-index `modal`, variante bottom sheet sous `lg`. Migrer **toutes** les modales : `*FormModal`, `ConfirmDialog`, `DeleteConfirmModal`, `FavoriteModal`, `AddToPlaylistModal`, `HistoriqueModal`, `BottomSheet`, lecteur plein écran mobile.
+- [ ] **UI-03 / UI-04** (P0) — Padding bas sur un conteneur englobant `<main>` + footer ; `lg:pb-24` quand un titre est en cours.
+- [ ] **UI-05** (P0) — `export const viewport = { viewportFit: 'cover', themeColor: … }` dans `app/layout.tsx` ; utilitaires `pb-safe` / `pt-safe` (`env(safe-area-inset-*)`) appliqués à la nav, au mini-lecteur et aux bottom sheets.
+- [ ] **UI-06 (reste)** (P1) — `vh` → `dvh` (`min-h-screen` → `min-h-dvh`).
+- [ ] **UI-08** (P1) — Menu mobile : `max-h-[calc(100dvh-4rem)] overflow-y-auto`.
+- [ ] **UI-09 / 09c / 09d / 09e** (P1) — Finir l'alignement des breakpoints sur `lg:` (≈ 92 `md:` dans `app/(public)` + `BottomSheet`, `AddToPlaylistModal`, `NotificationBell`, `HorizontalScroller`, `AdminHeader`) ; supprimer `xs:` (ou définir `xs` dans Tailwind) ; supprimer le `pb-32` en double de la Bibliothèque.
+- [ ] **UI-09b** (P0) — Tableau admin des événements : `overflow-x-auto` (+ cartes en mobile comme les autres onglets admin).
+- [ ] **Débordements 8.4** (P1) — Toast, panneau de notifications, résultats de recherche, zone de paroles (valeurs données dans l'audit).
+- [ ] **UI-11 / UI-12** (P0) — Mode sombre : `DeleteConfirmModal` et `GlobalSearch` lisibles (tokens `theme-*`).
+- [ ] **UI-13 / UI-14 / UI-15 / UI-16 / UI-17** (P1) — Admin header/footer/menu, `LyricsUploader`, boutons favori/abonnement, pages auth : remplacer les couleurs en dur par les tokens ; page « mot de passe oublié » en turquoise.
+- [ ] **`.btn-primary` unique** (P1, 8.6) — Une classe (ou une variante de `components/ui/Button.tsx`) ; remplacer les dégradés copiés en `style={{…}}` et les variantes bleues. Supprimer les fonds de page répétés en `style` (le `body` est déjà thémé).
+- [ ] **A11Y-02** (P0) — `aria-label` en français sur tous les boutons-icônes (lecteur, hamburger, menu utilisateur, cloche, effacer la recherche, fermer, icônes sociales).
+- [ ] **A11Y-03** (P0) — Contrastes dans `app/globals.css` : `--text-muted` ≥ 4,5:1 (clair et sombre), placeholders, anneau de focus `#0D9488` (≥ 3:1), texte foncé sur turquoise clair pour les boutons. Vérifier avec un calcul de ratio (petit test ou script).
+- [ ] **A11Y-04** (P1) — Menus : `aria-expanded`, `aria-haspopup`, Échap, flèches (Radix DropdownMenu recommandé).
+- [ ] **A11Y-05** (P0) — `settings/page.tsx` : `htmlFor` / `id` sur chaque champ.
+- [ ] **A11Y-06 / 07 / 08** (P1) — `aria-current="page"` + `<nav aria-label>` ; régions `aria-live` (toasts, erreurs de formulaires) ; barre de progression en `<input type="range">` (ou `role="slider"` + clavier), volume libellé.
+- [ ] **A11Y-09 / 10 / 11** (P2) — Cibles tactiles 44 px ; `alt` en français ; `prefers-reduced-motion`, lien « Aller au contenu », flèches du carrousel accessibles au clavier, libellés de nav ≥ 11 px.
+- [ ] **UI-19 / UI-20** (P1) — Distinguer 404 et 500 sur les pages détail ; dashboard admin : vérifier `res.ok` et afficher une erreur au lieu de 0.
+
+---
+
+## Lot 8 — Pages manquantes, SEO, légal, admin factice (P0/P1, ~2,5 jours)
+
+Branche : `audit/lot-8-pages-seo-legal`
+
+- [ ] **UI-10** (P0) — `app/not-found.tsx`, `app/error.tsx`, `app/global-error.tsx`, `app/(public)/loading.tsx` en français, au thème du site, avec lien vers l'accueil.
+- [ ] **Pages légales et institutionnelles** (P0, LEG-02 / 03 / 05) — `/mentions-legales`, `/confidentialite`, `/cgu`, `/a-propos`, `/contact`, `/faq`.
+  - Contenu : **gabarits** avec des champs `[À COMPLÉTER : …]` clairement repérables (éditeur, hébergeur, directeur de publication, contact, durée de conservation). Ne pas inventer d'informations juridiques.
+  - Mettre à jour les liens du footer, de `login` et de `register` (`/terms` → `/cgu`, `/privacy` → `/confidentialite`, etc.) — ou créer des redirections depuis les anciennes URL.
+  - 👤 Faire relire et compléter par le client. ⚠️ Le domaine de contact est en `.bj` : l'audit cite le droit français (LCEN, RGPD) ; vérifier avec le client **le droit applicable** (ex. Code du numérique béninois et APDP au Bénin, RGPD si le site vise des utilisateurs européens).
+  - Contact : formulaire simple (Resend) **ou** adresse email ; rate limit.
+- [ ] **LEG-03 (export)** (P1) — Bouton « Télécharger mes données » dans les paramètres (JSON : profil, favoris, playlists, historique, commentaires).
+- [ ] **LEG-04** (P0) — Lecteur YouTube en `youtube-nocookie.com` ; bandeau de consentement **minimal** si un outil d'analytics ou des cookies non essentiels sont ajoutés (sinon, documenter pourquoi il n'est pas requis).
+- [ ] **Footer** (P0, 7.1) — Icônes sociales : vraies URL (👤 fournies par le client, ou lues depuis les paramètres du site) + `aria-label` ; masquer celles sans URL. `actualites` : pas de lien `#` pour un article sans URL.
+- [ ] **SEO-02** (P0) — Créer `public/` : `og-image.png` (1200×630), `logo.png` ; `app/icon.png`, `app/apple-icon.png`, `app/manifest.ts`. 👤 Fournir les visuels définitifs (Claude Code peut générer des visuels provisoires à partir du nom et de la couleur turquoise).
+- [ ] **SEO-01** (P0) — Brancher le JSON-LD (après SEC-20) : `MusicRecording` (chanson), `MusicAlbum`, `MusicGroup`/`Person` (artiste), `Event` (générateur à créer), `WebSite` + `Organization` dans `app/layout.tsx`.
+- [ ] **SEO-04** (P0) — `alternates.canonical` et `openGraph.url` dans chaque `generateMetadata`.
+- [ ] **SEO-05 / SEO-08** (P0) — `robots: { index: false }` sur les layouts privés (dashboard, favoris, paramètres, historique, notifications, bibliothèque, playlists, admin, auth) et sur `/search` (`noindex, follow`) ; `robots.ts` mis à jour.
+- [ ] **Sitemap 7.4** (P0) — Retirer `/playlists` et `/search` ; ajouter `/evenements` et `/evenements/[id]` ; `lastModified` = vraie date de mise à jour.
+- [ ] **SEO-06 / 07 / 09 / 10** (P1) — Titres sans « | JoeLyrics » en double ; metadata propres aux pages liste (via `layout.tsx` serveur) ; un seul `<main>` sur l'accueil ; descriptions nettoyées (≤ 160 caractères), image OG de repli, type `website` pour les événements.
+- [ ] **SEO-11** (P2) — Search Console (👤 code de vérification), fil d'Ariane balisé, slugs pour les événements.
+- [ ] **Dashboard admin** (P0) — Supprimer les « +12 / +15 / +45 / +10 » en dur (calculer la vraie variation sur 7 jours ou retirer) ; « Paroles synchronisées » = nombre réel de chansons avec paroles synchronisées ; compteurs = totaux (`count`), pas la taille d'une page.
+- [ ] **Paramètres du site** (P1) — Brancher **seulement** ce qui est utile en V1 : mode maintenance (lu par le middleware, admins exemptés), nom du site, liens sociaux. Retirer de l'interface les paramètres sans effet (ex. couleur).
+- [ ] 👤 **LEG-01** (P0, décision) — Licences des paroles : Claude Code ajoute seulement le **mécanisme** (champs `auteurs`, `editeur`, `source_licence` sur `Chanson`, affichage des crédits, lien « Signaler un contenu » → email/route de signalement). La décision (licences LyricFind/Musixmatch, accord des artistes, désactivation du téléchargement PDF/LRC…) revient au client **avant** la mise en ligne.
+
+---
+
+## Lot 9 — Qualité, observabilité, documentation (P0/P1, ~2 jours)
+
+Branche : `audit/lot-9-qualite`
+
+- [ ] **OPS-03 (E2E)** (P0) — Playwright sur la préprod ou une base de test : inscription → connexion → mot de passe oublié (email intercepté) ; lecture d'une chanson → visible dans l'historique ; commentaire sur la bonne chanson ; favori/playlist/abonnement ajout + retrait ; CRUD admin d'un artiste. Ajouter au CI (job séparé, peut être manuel).
+- [ ] **OPS-04** (P0) — Sentry (`@sentry/nextjs`) client + serveur + `instrumentation.ts` ; filtrer les données personnelles. 👤 Créer le projet Sentry, fournir le DSN.
+- [ ] **Logger** (P1) — `lib/logger.ts` (niveaux, pas de log en prod pour `debug`, envoi des erreurs à Sentry). Remplacer les 181 `console.*` (priorité : `app/api`, puis `lib`, puis composants). Règle ESLint `no-console` (warn) ensuite.
+- [ ] **Code mort 6.4** (P1) — Supprimer : `lib/pdf-generator.ts` **ou** `.tsx` (garder celui réellement importé, vérifier le rendu PDF), `LyricsPlayer.tsx` (si pas déjà fait), `ConditionalFavoriteButton.tsx`, `KeyFeatures`, `HeroSection`, `MusicSection`, `NewsSection`, `LoginPrompt`, dépendances inutilisées. Vérifier avec `npx knip` ou une recherche d'imports.
+- [ ] **PDF en serverless** (P1) — Tester la génération PDF sur un déploiement Vercel de préprod.
+- [ ] **Documentation 7.5 / 15** (P1) — `README.md` réécrit en **UTF-8** (installation, variables d'env, scripts, déploiement, migrations) sans liens morts ; `API_DOCUMENTATION.md` complété (playlists, notifications, recommandations, historique, paramètres, paroles, recherche, actualités) ; `CHANGELOG.md` corrigé (retirer les affirmations fausses : « 100 % », « 0 erreur TS », etc.).
+- [ ] 👤 **OPS-07** (P0) — Préproduction : projet Vercel « preview » + projet Supabase séparé, variables d'env distinctes.
+- [ ] **OPS-10** (P2) — `npx update-browserslist-db@latest` ; script `dev` sans `0.0.0.0` par défaut.
+- [ ] **OPS-11** (P2) — Analytics respectueux (Plausible ou Vercel Analytics).
+- [ ] **Lighthouse** (P1) — Audit performance / accessibilité / SEO sur la préprod, résultats dans le Journal.
+
+---
+
+## Lot 10 — Recette et mise en production (👤 + Claude Code en support)
+
+- [ ] Recette complète sur la préprod : iPhone (Safari), Android (Chrome), tablette (768–1023 px), desktop ; modes clair et sombre.
+- [ ] Crawl des liens (ex. `npx linkinator https://preprod…`) : 0 lien 404.
+- [ ] Checklist de la **section 17** de l'audit cochée intégralement.
+- [ ] Passage de la CSP de `Report-Only` à bloquante.
+- [ ] Mise en production + surveillance Sentry renforcée pendant 72 h.
+
+---
+
+## Reporté en V1.1 (après lancement)
+
+Toutes les tâches **P2** ci-dessus, plus : modération des commentaires dans l'admin, suspension/bannissement d'utilisateurs, réponses aux commentaires (`id_parent`), notifications sur commentaires et nettoyage automatique, playlists publiques, découpage des gros fichiers (annexe B de l'audit : `StatsTab`, `HistoriqueTab`, `settings/page`, `GlobalMusicBar`…).
+
+---
+
+## Actions humaines — récapitulatif 👤
+
+| Action | Lot | Bloquant pour |
+|---|---|---|
+| Appliquer les nouvelles règles Supabase Storage (dev puis prod) | 1 | SEC-03 |
+| Changer les mots de passe existants, désactiver les comptes de test | 1 | SEC-10 |
+| Compte Resend + domaine d'envoi vérifié | 4 | Mot de passe oublié |
+| Base Upstash Redis | 4 | Rate limiting |
+| `NEXTAUTH_SECRET` fort, unique à la prod | 4 | Mise en prod |
+| Exécuter la réconciliation des migrations sur la prod (après sauvegarde) | 5 | DB-02 |
+| Sauvegardes Supabase + test de restauration | 5 | Mise en prod |
+| Contenu des pages légales, droit applicable | 8 | Mise en prod |
+| URL des réseaux sociaux, visuels (logo, favicon, image OG) | 8 | SEO |
+| **Décision sur les licences des paroles** | 8 | **Mise en prod** |
+| Projet Sentry (DSN) | 9 | Monitoring |
+| Environnement de préproduction (Vercel + Supabase) | 9 | Recette |
+| Google Search Console | 8 / 10 | SEO |
+
+---
+
+## Journal de bord
+
+> Claude Code ajoute une entrée à la fin de chaque session (la plus récente en haut).
+
+```
+### AAAA-MM-JJ — Lot X
+- Fait : SEC-01, SEC-02 (commits abc123, def456)
+- Constat déjà corrigé avant intervention : …
+- Écarts par rapport au plan / décisions prises : …
+- Bloqué / en attente d'une action humaine : …
+- État : typecheck ✅ lint ✅ tests ✅ (N tests) build ✅
+- Prochaine étape : …
+```
