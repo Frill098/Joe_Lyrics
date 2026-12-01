@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { formatZodErrors } from '@/lib/validations'
 import { z } from 'zod'
 
 // Schema de validation
@@ -14,6 +15,9 @@ const abonnementSchema = z.object({
  * GET /api/abonnements
  * Liste les abonnements de l'utilisateur connecté
  */
+// Plafond de sécurité : un utilisateur n'a jamais autant d'abonnements en pratique
+const MAX_SUBSCRIPTIONS = 200
+
 export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions)
@@ -44,7 +48,8 @@ export async function GET(request: NextRequest) {
       },
       orderBy: {
         date_abonnement: 'desc'
-      }
+      },
+      take: MAX_SUBSCRIPTIONS
     })
 
     return apiSuccess(abonnements)
@@ -70,7 +75,7 @@ export async function POST(request: NextRequest) {
     const validation = abonnementSchema.safeParse(body)
 
     if (!validation.success) {
-      return apiError('Données invalides', 400, validation.error.issues)
+      return apiError('Données invalides', 400, formatZodErrors(validation.error))
     }
 
     const { id_artiste } = validation.data
@@ -142,7 +147,7 @@ export async function DELETE(request: NextRequest) {
     const validation = abonnementSchema.safeParse(body)
 
     if (!validation.success) {
-      return apiError('Données invalides', 400, validation.error.issues)
+      return apiError('Données invalides', 400, formatZodErrors(validation.error))
     }
 
     const { id_artiste } = validation.data

@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import { parseLyrics, lyricsToJSON } from '@/lib/lyrics-parser'
 import { withAdmin } from '@/lib/auth-middleware'
-import { apiSuccess, apiError } from '@/lib/api-response'
+import { apiSuccess, apiError, handleApiError } from '@/lib/api-response'
 import { extractLyricsText, LyricsImportError, MAX_LYRICS_TEXT_LENGTH } from '@/lib/lyrics-import'
 
 // Extraction Word / PDF : runtime Node.js
@@ -103,8 +103,6 @@ export const POST = withAdmin(async (request: NextRequest) => {
     if (error instanceof LyricsImportError) {
       return apiError(error.message, 400)
     }
-    // Détail dans les logs serveur uniquement
-    console.error('Erreur upload lyrics:', error)
-    return apiError('Erreur lors de l\'import des paroles', 500)
+    return handleApiError(error, 'upload lyrics', "Erreur lors de l'import des paroles")
   }
 })

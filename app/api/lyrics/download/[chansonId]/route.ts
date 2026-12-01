@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { readStoredLyrics } from '@/lib/lyrics-parser'
 import { idParamSchema } from '@/lib/validations'
 import { validateRouteParams, validateSearchParams } from '@/lib/validation-utils'
-import { apiError } from '@/lib/api-response'
+import { apiError, handleApiError } from '@/lib/api-response'
 import {
   LYRICS_EXPORT_FORMATS,
   EXPORT_CONTENT_TYPES,
@@ -74,8 +74,6 @@ export async function GET(
       },
     })
   } catch (error) {
-    // Détail dans les logs serveur uniquement
-    console.error(`Erreur téléchargement paroles (${format}):`, error)
-    return apiError('Erreur lors de la génération du fichier', 500)
+    return handleApiError(error, `téléchargement paroles (${format})`, 'Erreur lors de la génération du fichier')
   }
 }

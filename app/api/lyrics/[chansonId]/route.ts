@@ -6,7 +6,7 @@ import { readStoredLyrics } from '@/lib/lyrics-parser'
 import { withAdmin } from '@/lib/auth-middleware'
 import { idParamSchema } from '@/lib/validations'
 import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
-import { apiSuccess, apiError } from '@/lib/api-response'
+import { apiSuccess, apiError, handleApiError } from '@/lib/api-response'
 
 const MAX_LYRIC_LINES = 2000
 
@@ -66,8 +66,7 @@ export async function GET(
       },
     })
   } catch (error) {
-    console.error('Erreur GET lyrics:', error)
-    return apiError('Erreur lors de la récupération des lyrics', 500)
+    return handleApiError(error, 'GET lyrics', 'Erreur lors de la récupération des lyrics')
   }
 }
 
@@ -90,8 +89,7 @@ export const DELETE = withAdmin<{ chansonId: string }>(async (_request, { params
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
       return apiError('Chanson non trouvée', 404)
     }
-    console.error('Erreur DELETE lyrics:', error)
-    return apiError('Erreur lors de la suppression des lyrics', 500)
+    return handleApiError(error, 'DELETE lyrics', 'Erreur lors de la suppression des lyrics')
   }
 })
 
@@ -141,7 +139,6 @@ export const PUT = withAdmin<{ chansonId: string }>(async (request, { params }) 
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
       return apiError('Chanson non trouvée', 404)
     }
-    console.error('Erreur PUT lyrics:', error)
-    return apiError('Erreur lors de la mise à jour des lyrics', 500)
+    return handleApiError(error, 'PUT lyrics', 'Erreur lors de la mise à jour des lyrics')
   }
 })

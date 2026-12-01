@@ -1,51 +1,36 @@
 import { NextResponse } from 'next/server'
 
-export class ApiResponse {
-  static success(data: any, status: number = 200) {
-    return NextResponse.json(data, { status })
-  }
-
-  static created(data: any) {
-    return NextResponse.json(data, { status: 201 })
- }
-
-  static error(message: string, status: number = 500) {
-    return NextResponse.json({ error: message }, { status })
-  }
-
-  static badRequest(message: string = 'Requête invalide') {
-    return this.error(message, 400)
-  }
-
-  static notFound(message: string = 'Ressource non trouvée') {
-    return this.error(message, 404)
-  }
-
-  static conflict(message: string = 'Conflit de données') {
-    return this.error(message, 409)
-  }
-
-  static unauthorized(message: string = 'Non autorisé') {
-    return this.error(message, 401)
-  }
-
-  static forbidden(message: string = 'Accès interdit') {
-    return this.error(message, 403)
-  }
+/**
+ * Format unique des réponses de l'API :
+ *   succès : { data, message? }
+ *   erreur : { error: string, errors?: { champ: [messages] } }
+ * Côté navigateur, lire via lib/api-client.ts (apiFetch / apiErrorMessage).
+ */
+export interface ApiSuccessBody<T> {
+  data: T
+  message?: string
 }
 
-// Helper functions pour une utilisation plus simple
-export function apiSuccess(data: any, message?: string, status: number = 200) {
-  if (message) {
-    return NextResponse.json({ success: true, message, data }, { status })
-  }
-  return NextResponse.json({ data }, { status })
+export interface ApiErrorBody {
+  error: string
+  errors?: Record<string, string[]>
 }
 
-export function apiError(message: string, status: number = 500, errors?: any) {
-  const response: any = { error: message }
-  if (errors) {
-    response.errors = errors
-  }
-  return NextResponse.json(response, { status })
+export function apiSuccess<T>(data: T, message?: string, status: number = 200) {
+  const body: ApiSuccessBody<T> = message ? { data, message } : { data }
+  return NextResponse.json(body, { status })
+}
+
+export function apiError(message: string, status: number = 500, errors?: Record<string, string[]>) {
+  const body: ApiErrorBody = errors ? { error: message, errors } : { error: message }
+  return NextResponse.json(body, { status })
+}
+
+/**
+ * Erreur inattendue : le détail va dans les logs serveur, le client reçoit un message générique.
+ * Les erreurs « métier » (message sûr à afficher) se traitent avant, dans la route.
+ */
+export function handleApiError(error: unknown, context: string, publicMessage: string, status: number = 500) {
+  console.error(`Erreur ${context}:`, error)
+  return apiError(publicMessage, status)
 }

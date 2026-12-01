@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { apiErrorMessage, readJson } from '@/lib/api-client'
 import { useToast } from '@/lib/toast'
 import { Settings, Save, Plus, Trash2, RefreshCw } from 'lucide-react'
 
@@ -123,8 +124,8 @@ export default function ParametresTab() {
         toast.success('Paramètre enregistré')
         fetchParametres()
       } else {
-        const error = await response.json()
-        toast.error(error.error || 'Erreur lors de l\'enregistrement')
+        const error = await readJson(response)
+        toast.error(apiErrorMessage(error) || 'Erreur lors de l\'enregistrement')
       }
     } catch (error) {
       console.error('Erreur:', error)
@@ -185,8 +186,8 @@ export default function ParametresTab() {
         })
         fetchParametres()
       } else {
-        const error = await response.json()
-        toast.error(error.error || 'Erreur lors de la création')
+        const error = await readJson(response)
+        toast.error(apiErrorMessage(error) || 'Erreur lors de la création')
       }
     } catch (error) {
       console.error('Erreur:', error)
