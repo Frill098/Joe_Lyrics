@@ -16,9 +16,14 @@ export default function PublicLayout({
 }) {
   return (
     <>
-      <PublicHeader />
-      <PublicMain>{children}</PublicMain>
-      <PublicFooter />
+      <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-toast btn-primary">
+        Aller au contenu
+      </a>
+      <PublicMain>
+        <PublicHeader />
+        <main id="contenu" className="flex-1">{children}</main>
+        <PublicFooter />
+      </PublicMain>
       {/* Mobile bottom navigation — lg:hidden inside component */}
       <MobileBottomNav />
     </>

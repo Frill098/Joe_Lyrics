@@ -37,14 +37,14 @@ export default function BottomSheet({
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 z-[70] md:hidden"
+        className="fixed inset-0 bg-black/50 z-modal lg:hidden"
         onClick={onClose}
       />
       
       {/* Bottom Sheet */}
       <div
         ref={sheetRef}
-        className={`fixed inset-x-0 bottom-0 z-[71] theme-card rounded-t-2xl max-h-[85vh] overflow-y-auto md:hidden animate-slide-in ${className}`}
+        className={`fixed inset-x-0 bottom-0 z-modal theme-card rounded-t-2xl max-h-[85dvh] overflow-y-auto pb-safe lg:hidden animate-slide-in ${className}`}
       >
         {/* Handle bar */}
         <div className="flex justify-center py-2">

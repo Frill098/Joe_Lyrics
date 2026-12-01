@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useToast } from '@/lib/toast'
 import ImageUploadButton from '@/components/admin/ImageUploadButton'
+import { apiErrorMessage } from '@/lib/api-client'
 
 interface ArticleFormModalProps {
   isOpen: boolean
@@ -80,7 +81,7 @@ export default function ArticleFormModal({
 
       if (!response.ok) {
         const data = await response.json()
-        throw new Error(data.message || 'Erreur lors de la sauvegarde')
+        throw new Error(apiErrorMessage(data) || 'Erreur lors de la sauvegarde')
       }
 
       toast.success(
@@ -100,7 +101,7 @@ export default function ArticleFormModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
       <div className="theme-card shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto animate-scale-in">
         {/* Header */}
         <div className="p-6 theme-divider border-b sticky top-0"

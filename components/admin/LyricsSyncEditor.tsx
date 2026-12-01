@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useToast } from '@/lib/toast'
 import { Play, Pause, Plus, Trash2, Save, RotateCcw, Clock, AlertCircle } from 'lucide-react'
 import ReactPlayer from 'react-player/youtube'
+import { apiErrorMessage } from '@/lib/api-client'
 
 interface LyricLine {
   text: string
@@ -146,7 +147,7 @@ export default function LyricsSyncEditor({
 
       if (!response.ok) {
         const data = await response.json()
-        throw new Error(data.message || 'Erreur lors de la sauvegarde')
+        throw new Error(apiErrorMessage(data) || 'Erreur lors de la sauvegarde')
       }
 
       toast.success('Lyrics synchronisées sauvegardées avec succès')
@@ -171,7 +172,7 @@ export default function LyricsSyncEditor({
   const allTimestamped = lyrics.every(line => line.timestamp !== -1)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-75 animate-fade-in overflow-y-auto">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-75 animate-fade-in overflow-y-auto">
       <div className="theme-card shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden animate-scale-in flex flex-col">
         {/* Header */}
         <div className="p-6 theme-divider border-b">

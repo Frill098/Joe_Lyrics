@@ -340,7 +340,7 @@ export default function HistoriqueTab() {
 
       {/* Modal Détails */}
       {showDetailsModal && selectedItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
+        <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
           <div className="theme-card shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-hidden animate-scale-in flex flex-col">
             {/* Header */}
             <div className="p-6 theme-divider border-b">

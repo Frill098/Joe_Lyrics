@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useToast } from '@/lib/toast'
 import { User, Mail, Eye, EyeOff, Shield, Trash2, Camera, Loader2 } from 'lucide-react'
 import { uploadAvatar } from '@/lib/supabase-storage'
+import { apiErrorMessage } from '@/lib/api-client'
 
 export default function SettingsPage() {
   const { data: session, update } = useSession()
@@ -131,7 +132,7 @@ export default function SettingsPage() {
 
       if (!response.ok) {
         const data = await response.json()
-        throw new Error(data.message || 'Erreur lors de la mise à jour')
+        throw new Error(apiErrorMessage(data) || 'Erreur lors de la mise à jour')
       }
 
       toast.success('Profil mis à jour avec succès')
@@ -176,7 +177,7 @@ export default function SettingsPage() {
 
       if (!response.ok) {
         const data = await response.json()
-        throw new Error(data.message || 'Erreur lors du changement de mot de passe')
+        throw new Error(apiErrorMessage(data) || 'Erreur lors du changement de mot de passe')
       }
 
       toast.success('Mot de passe modifié avec succès')
@@ -516,7 +517,7 @@ export default function SettingsPage() {
 
         {/* Delete Account Modal */}
         {showDeleteModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-50">
             <div className="theme-card shadow-2xl max-w-md w-full border border-red-500/30 p-6">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">

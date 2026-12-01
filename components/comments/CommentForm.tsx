@@ -2,69 +2,46 @@
 
 import { useState } from 'react'
 import { useSession } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { Loader2, Send } from 'lucide-react'
 import { useToast } from '@/lib/toast'
+import { apiErrorMessage, readJson } from '@/lib/api-client'
+
+const MAX_LENGTH = 1000
 
 interface CommentFormProps {
   chansonId: number
   onCommentAdded: () => void
-  replyTo?: {
-    id: number
-    userName: string
-  }
-  onCancelReply?: () => void
 }
 
-export default function CommentForm({
-  chansonId,
-  onCommentAdded,
-  replyTo,
-  onCancelReply
-}: CommentFormProps) {
+export default function CommentForm({ chansonId, onCommentAdded }: CommentFormProps) {
   const { data: session } = useSession()
-  const router = useRouter()
+  const pathname = usePathname()
   const toast = useToast()
   const [contenu, setContenu] = useState('')
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-
-    if (!session) {
-      toast.warning('Vous devez être connecté pour commenter')
-      router.push('/auth/login')
-      return
-    }
-
-    if (!contenu.trim()) {
-      toast.error('Le commentaire ne peut pas être vide')
-      return
-    }
+    if (loading || !contenu.trim()) return
 
     setLoading(true)
-
     try {
+      // L'auteur est déterminé par la session côté serveur
       const response = await fetch('/api/commentaires', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contenu: contenu.trim(),
-          id_chanson: chansonId,
-          id_parent: replyTo?.id || null
-        })
+        body: JSON.stringify({ contenu: contenu.trim(), id_chanson: chansonId }),
       })
-
       if (!response.ok) {
-        const data = await response.json()
-        throw new Error(data.message || 'Erreur lors de l\'ajout du commentaire')
+        throw new Error(apiErrorMessage(await readJson(response)) || 'Erreur lors de l\'ajout du commentaire')
       }
-
-      toast.success('Commentaire ajouté avec succès')
+      toast.success('Commentaire publié')
       setContenu('')
       onCommentAdded()
-      if (onCancelReply) onCancelReply()
-    } catch (error: any) {
-      toast.error(error.message || 'Erreur lors de l\'ajout du commentaire')
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Erreur lors de l\'ajout du commentaire')
     } finally {
       setLoading(false)
     }
@@ -73,68 +50,44 @@ export default function CommentForm({
   if (!session) {
     return (
       <div className="theme-card p-6 text-center">
-        <p className="theme-text-muted mb-4">
-          Vous devez être connecté pour laisser un commentaire
-        </p>
-        <button
-          onClick={() => router.push('/auth/login')}
-          className="px-6 py-2 rounded-lg transition-colors text-white font-semibold"
-          style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
-        >
+        <p className="theme-text-muted mb-4">Connectez-vous pour laisser un commentaire.</p>
+        <Link href={`/auth/login?callbackUrl=${encodeURIComponent(pathname)}`} className="btn-primary">
           Se connecter
-        </button>
+        </Link>
       </div>
     )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="theme-card p-6">
-      {replyTo && (
-        <div className="mb-4 flex items-center justify-between">
-          <p className="text-sm theme-text-muted">
-            En réponse à <span className="theme-text-accent font-semibold">{replyTo.userName}</span>
-          </p>
-          {onCancelReply && (
-            <button
-              type="button"
-              onClick={onCancelReply}
-              className="text-sm theme-text-muted hover:theme-text transition-colors"
-            >
-              Annuler
-            </button>
-          )}
-        </div>
-      )}
-
-      <div className="flex gap-4">
-        <div className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0"
-             style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-          <span className="text-white font-semibold">
-            {session.user?.name?.charAt(0).toUpperCase() || 'U'}
-          </span>
+    <form onSubmit={handleSubmit} className="theme-card p-4 sm:p-6">
+      <div className="flex gap-3 sm:gap-4">
+        <div
+          className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-gradient-to-br from-teal-600 to-teal-400"
+          aria-hidden="true"
+        >
+          <span className="text-white font-semibold">{session.user?.name?.charAt(0).toUpperCase() || 'U'}</span>
         </div>
 
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
+          <label htmlFor={`comment-${chansonId}`} className="sr-only">Votre commentaire</label>
           <textarea
+            id={`comment-${chansonId}`}
             value={contenu}
-            onChange={(e) => setContenu(e.target.value)}
-            placeholder={replyTo ? 'Écrivez votre réponse...' : 'Partagez votre avis sur cette chanson...'}
+            onChange={e => setContenu(e.target.value)}
+            placeholder="Partagez votre avis sur cette chanson…"
             rows={3}
+            maxLength={MAX_LENGTH}
             className="theme-input resize-none"
             disabled={loading}
           />
 
-          <div className="flex items-center justify-between mt-3">
-            <p className="text-xs theme-text-faint">
-              {contenu.length}/500 caractères
+          <div className="flex items-center justify-between gap-3 mt-3">
+            <p className="text-xs theme-text-faint" aria-live="polite">
+              {contenu.length}/{MAX_LENGTH}
             </p>
-            <button
-              type="submit"
-              disabled={loading || !contenu.trim() || contenu.length > 500}
-              className="px-6 py-2 rounded-lg font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-white"
-              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
-            >
-              {loading ? 'Envoi...' : (replyTo ? 'Répondre' : 'Commenter')}
+            <button type="submit" disabled={loading || !contenu.trim()} className="btn-primary !min-h-[40px] !py-2">
+              {loading ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Send size={16} aria-hidden="true" />}
+              {loading ? 'Envoi…' : 'Publier'}
             </button>
           </div>
         </div>

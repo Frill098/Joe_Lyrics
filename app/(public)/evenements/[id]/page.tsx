@@ -1,26 +1,27 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import { Calendar, MapPin, Users, ArrowLeft, Share2, Download } from 'lucide-react'
+import { Calendar, MapPin, Users, ArrowLeft, Download } from 'lucide-react'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
+import ShareButton from '@/components/shared/ShareButton'
+import { prisma } from '@/lib/prisma'
 
+/** Échappement des textes iCalendar (RFC 5545 §3.3.11) */
+function escapeICalText(value: string): string {
+  return value
+    .replace(/\\/g, '\\\\')
+    .replace(/;/g, '\\;')
+    .replace(/,/g, '\\,')
+    .replace(/\r?\n/g, '\\n')
+}
+
+// Lecture directe en base (plus d'appel HTTP vers sa propre API)
 async function getEvenement(id: string) {
-  try {
-    const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000'
-    const response = await fetch(`${baseUrl}/api/evenements/${id}`, {
-      cache: 'no-store'
-    })
-    
-    if (!response.ok) {
-      return null
-    }
-    
-    const data = await response.json()
-    return data.data
-  } catch (error) {
-    console.error('Erreur lors de la récupération de l\'événement:', error)
-    return null
-  }
+  if (!/^\d+$/.test(id)) return null
+  return prisma.evenement.findUnique({
+    where: { id_evenement: Number(id) },
+    include: { artistes: { select: { id_artiste: true, nom: true, slug: true, photo: true } } },
+  })
 }
 
 // Génération des métadonnées SEO
@@ -85,7 +86,7 @@ export default async function EvenementDetailPage({
     notFound()
   }
 
-  const formatDate = (dateString: string) => {
+  const formatDate = (dateString: string | Date) => {
     const date = new Date(dateString)
     return date.toLocaleDateString('fr-FR', {
       weekday: 'long',
@@ -95,7 +96,7 @@ export default async function EvenementDetailPage({
     })
   }
 
-  const formatTime = (dateString: string) => {
+  const formatTime = (dateString: string | Date) => {
     const date = new Date(dateString)
     return date.toLocaleTimeString('fr-FR', {
       hour: '2-digit',
@@ -128,9 +129,9 @@ export default async function EvenementDetailPage({
       `DTSTAMP:${formatICalDate(new Date())}`,
       `DTSTART:${formatICalDate(event.startDate)}`,
       `DTEND:${formatICalDate(event.endDate)}`,
-      `SUMMARY:${event.title}`,
-      `DESCRIPTION:${event.description}`,
-      `LOCATION:${event.location}`,
+      `SUMMARY:${escapeICalText(event.title)}`,
+      `DESCRIPTION:${escapeICalText(event.description)}`,
+      `LOCATION:${escapeICalText(event.location)}`,
       'END:VEVENT',
       'END:VCALENDAR'
     ].join('\r\n')
@@ -205,21 +206,10 @@ export default async function EvenementDetailPage({
                 Ajouter au calendrier
               </a>
             )}
-            <button
-              onClick={() => {
-                if (navigator.share) {
-                  navigator.share({
-                    title: evenement.titre,
-                    text: `${evenement.titre} - ${formatDate(evenement.date_evenement)}`,
-                    url: window.location.href
-                  })
-                }
-              }}
-              className="flex items-center gap-2 px-4 py-2 theme-card theme-text rounded-lg hover:shadow-md transition font-medium"
-            >
-              <Share2 className="w-4 h-4" />
-              Partager
-            </button>
+            <ShareButton
+              title={evenement.titre}
+              text={`${evenement.titre} - ${formatDate(evenement.date_evenement)}`}
+            />
           </div>
 
           {/* Affiche */}

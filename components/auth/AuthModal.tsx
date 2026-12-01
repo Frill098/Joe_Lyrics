@@ -74,7 +74,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   }
 
   const modalContent = (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 overflow-y-auto">
       {/* Backdrop */}
       <div 
         className="fixed inset-0 bg-black/5 backdrop-blur-sm"
@@ -82,7 +82,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
       />
 
       {/* Modal */}
-      <div className="relative w-full max-w-md glass-card p-8 animate-scale-in my-8 z-[10000]">
+      <div className="relative w-full max-w-md glass-card p-8 animate-scale-in my-8">
         {/* Close button */}
         <button
           onClick={onClose}

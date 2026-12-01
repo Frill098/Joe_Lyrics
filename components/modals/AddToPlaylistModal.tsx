@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { useToast } from '@/lib/toast'
 import { Plus, Check, Music2 } from 'lucide-react'
 import BottomSheet from '@/components/ui/BottomSheet'
+import { apiErrorMessage } from '@/lib/api-client'
 
 interface Playlist {
   id_playlist: number
@@ -147,7 +148,7 @@ export default function AddToPlaylistModal({
           // Chanson déjà dans la playlist
           return false
         }
-        throw new Error(data.message || 'Erreur')
+        throw new Error(apiErrorMessage(data) || 'Erreur')
       }
 
       return true
@@ -234,7 +235,7 @@ export default function AddToPlaylistModal({
 
   if (!session) {
     return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
+      <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
         <div className="theme-card shadow-2xl max-w-md w-full p-4 sm:p-6 text-center animate-scale-in rounded-2xl">
           <h2 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4 theme-text">Connexion requise</h2>
           <p className="theme-text-muted text-sm sm:text-base mb-4 sm:mb-6">
@@ -405,7 +406,7 @@ export default function AddToPlaylistModal({
 
       {/* Desktop: centered modal */}
       {isOpen && (
-        <div className="hidden md:flex fixed inset-0 z-50 items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
+        <div className="hidden md:flex fixed inset-0 z-modal items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
           <div className="theme-card shadow-2xl max-w-lg w-full max-h-[80vh] overflow-hidden animate-scale-in flex flex-col">
             {/* Header */}
             <div className="p-4 sm:p-6 theme-divider border-b">
@@ -431,6 +432,5 @@ export default function AddToPlaylistModal({
         </div>
       )}
     </>
-  )
   )
 }

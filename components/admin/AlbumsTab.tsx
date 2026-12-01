@@ -5,6 +5,7 @@ import { Disc3 } from 'lucide-react'
 import { useToast } from '@/lib/toast'
 import AlbumFormModal from '@/components/modals/AlbumFormModal'
 import DeleteConfirmModal from '@/components/modals/DeleteConfirmModal'
+import { apiErrorMessage } from '@/lib/api-client'
 
 export default function AlbumsTab() {
   const toast = useToast()
@@ -63,7 +64,7 @@ export default function AlbumsTab() {
 
       if (!response.ok) {
         const data = await response.json()
-        throw new Error(data.message || 'Erreur lors de la suppression')
+        throw new Error(apiErrorMessage(data) || 'Erreur lors de la suppression')
       }
 
       toast.success('Album supprimé avec succès')

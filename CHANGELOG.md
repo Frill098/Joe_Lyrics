@@ -960,10 +960,7 @@ None
 - **Status**: ✅ Connected and operational
 
 #### Test Accounts
-- Admin: `admin@joelyrics.bj` / `Admin@2024`
-- User 1: `kofi@test.com` / `User@2024`
-- User 2: `amina@test.com` / `User@2024`
-- User 3: `ezekiel@test.com` / `User@2024`
+- (identifiants retirés du dépôt — voir scripts/create-admin.ts)
 
 #### Gospel Artists
 1. Nathaniel Bassey - Worship, Afro-Gospel, Gospel Contemporain

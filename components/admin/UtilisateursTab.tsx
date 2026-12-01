@@ -1,9 +1,11 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useSession } from 'next-auth/react'
+import { useState, useEffect, useCallback } from 'react'
+import { signOut } from 'next-auth/react'
+import { Search, Shield, UserCog, Trash2, Crown, Loader2, X } from 'lucide-react'
 import { useToast } from '@/lib/toast'
-import { Search, UserCog, Shield, ShieldOff, Trash2 } from 'lucide-react'
+import { apiErrorMessage, readJson } from '@/lib/api-client'
+import PasswordInput from '@/components/auth/PasswordInput'
 
 interface Utilisateur {
   id_utilisateur: number
@@ -11,303 +13,235 @@ interface Utilisateur {
   email: string
   role: 'admin' | 'user'
   date_inscription: string
-  _count?: {
-    ecoutes: number
-    commentaires: number
-    favoris: number
-  }
+  _count?: { commentaires: number; favoris: number; abonnements: number }
 }
+
+const formatDate = (dateString: string) =>
+  new Date(dateString).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })
 
 export default function UtilisateursTab() {
   const toast = useToast()
-  const { data: session } = useSession()
-  const currentUserId = session?.user?.id ? parseInt(session.user.id) : null
   const [utilisateurs, setUtilisateurs] = useState<Utilisateur[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
+  const [transferTarget, setTransferTarget] = useState<Utilisateur | null>(null)
 
-  useEffect(() => {
-    fetchUtilisateurs()
-  }, [])
-
-  const fetchUtilisateurs = async () => {
+  const fetchUtilisateurs = useCallback(async () => {
+    setLoadError(false)
     try {
       const response = await fetch('/api/utilisateurs')
-      if (response.ok) {
-        const data = await response.json()
-        setUtilisateurs(data.data || [])
-      }
-    } catch (error) {
-      console.error('Erreur:', error)
-      toast.error('Erreur lors du chargement des utilisateurs')
+      if (!response.ok) throw new Error()
+      const data = await response.json()
+      setUtilisateurs(data.data || [])
+    } catch {
+      setLoadError(true)
     } finally {
       setLoading(false)
     }
-  }
+  }, [])
 
-  const handleToggleRole = async (userId: number, currentRole: string) => {
-    const newRole = currentRole === 'admin' ? 'user' : 'admin'
-    
-    try {
-      const response = await fetch(`/api/utilisateurs/${userId}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role: newRole })
-      })
+  useEffect(() => {
+    fetchUtilisateurs()
+  }, [fetchUtilisateurs])
 
-      if (response.ok) {
-        toast.success(`Rôle modifié en ${newRole}`)
-        fetchUtilisateurs()
-      } else {
-        toast.error('Erreur lors de la modification du rôle')
-      }
-    } catch (error) {
-      toast.error('Erreur lors de la modification du rôle')
-    }
-  }
-
-  const handleDeleteUser = async (userId: number, userName: string) => {
-    if (!confirm(`Êtes-vous sûr de vouloir supprimer l'utilisateur "${userName}" ?`)) {
+  const handleDeleteUser = async (user: Utilisateur) => {
+    if (!window.confirm(`Supprimer définitivement le compte de « ${user.nom} » ? Ses favoris, playlists et commentaires seront supprimés.`)) {
       return
     }
-
-    try {
-      const response = await fetch(`/api/utilisateurs/${userId}`, {
-        method: 'DELETE'
-      })
-
-      if (response.ok) {
-        toast.success('Utilisateur supprimé')
-        fetchUtilisateurs()
-      } else {
-        toast.error('Erreur lors de la suppression')
-      }
-    } catch (error) {
-      toast.error('Erreur lors de la suppression')
+    const response = await fetch(`/api/utilisateurs/${user.id_utilisateur}`, { method: 'DELETE' })
+    if (response.ok) {
+      toast.success('Utilisateur supprimé')
+      setUtilisateurs(prev => prev.filter(u => u.id_utilisateur !== user.id_utilisateur))
+    } else {
+      toast.error(apiErrorMessage(await readJson(response)) || 'Erreur lors de la suppression')
     }
   }
 
-  const filteredUtilisateurs = utilisateurs.filter(u =>
-    u.nom.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    u.email.toLowerCase().includes(searchTerm.toLowerCase())
-  )
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('fr-FR', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric'
-    })
-  }
+  const term = searchTerm.trim().toLowerCase()
+  const filtered = term
+    ? utilisateurs.filter(u => u.nom.toLowerCase().includes(term) || u.email.toLowerCase().includes(term))
+    : utilisateurs
+  const admin = utilisateurs.find(u => u.role === 'admin')
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <p className="theme-text-muted">Chargement...</p>
+      <div className="flex justify-center py-12" role="status">
+        <Loader2 className="animate-spin theme-text-accent" size={28} aria-hidden="true" />
+        <span className="sr-only">Chargement…</span>
+      </div>
+    )
+  }
+
+  if (loadError) {
+    return (
+      <div role="alert" className="theme-card p-8 text-center">
+        <p className="theme-text mb-4">Impossible de charger les utilisateurs.</p>
+        <button type="button" onClick={fetchUtilisateurs} className="btn-secondary">Réessayer</button>
       </div>
     )
   }
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold theme-text">Gestion des Utilisateurs</h1>
-      </div>
+      <h1 className="text-2xl lg:text-3xl font-bold theme-text mb-2">Utilisateurs</h1>
+      <p className="theme-text-muted mb-6 text-sm">
+        La plateforme n&apos;a qu&apos;<strong>un seul administrateur</strong>
+        {admin ? <> : {admin.nom}</> : null}. Pour le changer, transférez votre rôle à un autre utilisateur.
+      </p>
 
-      {/* Search Bar */}
-      <div className="mb-6">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 theme-text-muted" size={20} />
-          <input
-            type="text"
-            placeholder="Rechercher par nom ou email..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-3 rounded-xl theme-input"
-          />
-        </div>
-      </div>
-
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div className="grid grid-cols-2 gap-3 mb-6 max-w-md">
         <div className="theme-card p-4">
-          <p className="text-sm theme-text-muted mb-1">Total utilisateurs</p>
+          <p className="text-sm theme-text-muted">Comptes</p>
           <p className="text-2xl font-bold theme-text">{utilisateurs.length}</p>
         </div>
         <div className="theme-card p-4">
-          <p className="text-sm theme-text-muted mb-1">Administrateurs</p>
+          <p className="text-sm theme-text-muted">Inscrits ce mois-ci</p>
           <p className="text-2xl font-bold theme-text">
-            {utilisateurs.filter(u => u.role === 'admin').length}
-          </p>
-        </div>
-        <div className="theme-card p-4">
-          <p className="text-sm theme-text-muted mb-1">Utilisateurs</p>
-          <p className="text-2xl font-bold theme-text">
-            {utilisateurs.filter(u => u.role === 'user').length}
+            {utilisateurs.filter(u => Date.now() - new Date(u.date_inscription).getTime() < 30 * 86_400_000).length}
           </p>
         </div>
       </div>
 
-      {/* Users Table (desktop) */}
-      <div className="theme-card overflow-hidden hidden md:block">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="theme-divider border-b">
-              <tr>
-                <th className="px-6 py-4 text-left text-sm font-semibold theme-text">Utilisateur</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold theme-text">Email</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold theme-text">Rôle</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold theme-text">Inscription</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold theme-text">Activité</th>
-                <th className="px-6 py-4 text-right text-sm font-semibold theme-text">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y theme-divider">
-              {filteredUtilisateurs.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center theme-text-muted">
-                    Aucun utilisateur trouvé
-                  </td>
-                </tr>
-              ) : (
-                filteredUtilisateurs.map((user) => (
-                  <tr key={user.id_utilisateur} className="theme-hover">
-                    <td className="px-6 py-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold"
-                             style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-                          {user.nom.charAt(0).toUpperCase()}
-                        </div>
-                        <span className="font-medium theme-text">{user.nom}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 theme-text-muted text-sm">{user.email}</td>
-                    <td className="px-6 py-4">
-                      <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${
-                        user.role === 'admin'
-                          ? 'bg-purple-500/20 text-purple-400'
-                          : 'bg-blue-500/20 text-blue-400'
-                      }`}>
-                        {user.role === 'admin' ? <Shield size={12} /> : <UserCog size={12} />}
-                        {user.role === 'admin' ? 'Admin' : 'Utilisateur'}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 theme-text-muted text-sm">
-                      {formatDate(user.date_inscription)}
-                    </td>
-                    <td className="px-6 py-4 theme-text-muted text-sm">
-                      {user._count ? (
-                        <div className="flex gap-3 text-xs">
-                          <span>{user._count.ecoutes} écoutes</span>
-                          <span>{user._count.commentaires} comm.</span>
-                        </div>
-                      ) : (
-                        '-'
-                      )}
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center justify-end gap-2">
-                        {user.id_utilisateur !== currentUserId && (
-                          <button
-                            onClick={() => handleToggleRole(user.id_utilisateur, user.role)}
-                            className="p-2 rounded-lg theme-hover transition-colors"
-                            title={user.role === 'admin' ? 'Rétrograder' : 'Promouvoir admin'}
-                          >
-                            {user.role === 'admin' ? (
-                              <ShieldOff size={18} className="text-orange-500" />
-                            ) : (
-                              <Shield size={18} className="text-purple-500" />
-                            )}
-                          </button>
-                        )}
-                        {user.id_utilisateur !== currentUserId && (
-                          <button
-                            onClick={() => handleDeleteUser(user.id_utilisateur, user.nom)}
-                            className="p-2 rounded-lg theme-hover transition-colors"
-                            title="Supprimer"
-                          >
-                            <Trash2 size={18} className="text-red-500" />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+      <div className="relative mb-4">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 theme-text-muted" size={18} aria-hidden="true" />
+        <label htmlFor="user-search" className="sr-only">Rechercher un utilisateur</label>
+        <input
+          id="user-search"
+          type="search"
+          placeholder="Rechercher par nom ou email…"
+          value={searchTerm}
+          onChange={e => setSearchTerm(e.target.value)}
+          className="theme-input !pl-10"
+        />
       </div>
 
-      {/* Users Cards (mobile) */}
-      <div className="md:hidden space-y-3">
-        {filteredUtilisateurs.length === 0 ? (
-          <div className="theme-card p-6 text-center theme-text-muted">
-            Aucun utilisateur trouvé
-          </div>
-        ) : (
-          filteredUtilisateurs.map((user) => (
-            <div key={user.id_utilisateur} className="theme-card p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold flex-shrink-0"
-                       style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+      {filtered.length === 0 ? (
+        <p className="theme-card p-8 text-center theme-text-muted">Aucun utilisateur ne correspond à la recherche.</p>
+      ) : (
+        <ul className="space-y-2">
+          {filtered.map(user => {
+            const isAdmin = user.role === 'admin'
+            return (
+              <li key={user.id_utilisateur} className="theme-card p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="flex items-center gap-3 flex-1 min-w-0">
+                  <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-gradient-to-br from-teal-600 to-teal-400 text-white font-semibold" aria-hidden="true">
                     {user.nom.charAt(0).toUpperCase()}
-                  </div>
+                  </span>
                   <div className="min-w-0">
-                    <p className="font-medium theme-text truncate">{user.nom}</p>
-                    <p className="theme-text-muted text-sm truncate">{user.email}</p>
+                    <p className="font-semibold theme-text truncate flex items-center gap-2">
+                      {user.nom}
+                      <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${
+                        isAdmin ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-teal-500/10 text-teal-700 dark:text-teal-300'
+                      }`}>
+                        {isAdmin ? <Shield size={12} aria-hidden="true" /> : <UserCog size={12} aria-hidden="true" />}
+                        {isAdmin ? 'Admin' : 'Utilisateur'}
+                      </span>
+                    </p>
+                    <p className="text-sm theme-text-muted truncate">{user.email}</p>
+                    <p className="text-xs theme-text-faint">
+                      Inscrit le {formatDate(user.date_inscription)}
+                      {user._count && ` · ${user._count.commentaires} commentaire(s) · ${user._count.favoris} favori(s)`}
+                    </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 flex-shrink-0">
-                  {user.id_utilisateur !== currentUserId && (
+
+                {!isAdmin && (
+                  <div className="flex gap-2 sm:shrink-0">
                     <button
-                      onClick={() => handleToggleRole(user.id_utilisateur, user.role)}
-                      className="p-2 rounded-lg theme-hover transition-colors"
-                      title={user.role === 'admin' ? 'Rétrograder' : 'Promouvoir admin'}
+                      type="button"
+                      onClick={() => setTransferTarget(user)}
+                      className="btn-secondary !min-h-[40px] !py-2 text-sm flex-1 sm:flex-none"
                     >
-                      {user.role === 'admin' ? (
-                        <ShieldOff size={18} className="text-orange-500" />
-                      ) : (
-                        <Shield size={18} className="text-purple-500" />
-                      )}
+                      <Crown size={16} aria-hidden="true" /> Transférer le rôle admin
                     </button>
-                  )}
-                  {user.id_utilisateur !== currentUserId && (
                     <button
-                      onClick={() => handleDeleteUser(user.id_utilisateur, user.nom)}
-                      className="p-2 rounded-lg theme-hover transition-colors"
-                      title="Supprimer"
+                      type="button"
+                      onClick={() => handleDeleteUser(user)}
+                      className="btn-ghost !min-h-[40px] !py-2 !text-red-600 dark:!text-red-400"
+                      aria-label={`Supprimer ${user.nom}`}
                     >
-                      <Trash2 size={18} className="text-red-500" />
+                      <Trash2 size={16} aria-hidden="true" />
                     </button>
-                  )}
-                </div>
-              </div>
-              <div className="flex items-center flex-wrap gap-2 mt-3">
-                <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold ${
-                  user.role === 'admin'
-                    ? 'bg-purple-500/20 text-purple-400'
-                    : 'bg-blue-500/20 text-blue-400'
-                }`}>
-                  {user.role === 'admin' ? <Shield size={12} /> : <UserCog size={12} />}
-                  {user.role === 'admin' ? 'Admin' : 'Utilisateur'}
-                </span>
-                <span className="text-xs theme-text-muted">
-                  Inscrit le {formatDate(user.date_inscription)}
-                </span>
-              </div>
-              {user._count && (
-                <div className="flex gap-3 text-xs theme-text-muted mt-2">
-                  <span>{user._count.ecoutes} écoutes</span>
-                  <span>{user._count.commentaires} comm.</span>
-                  <span>{user._count.favoris} favoris</span>
-                </div>
-              )}
-            </div>
-          ))
-        )}
-      </div>
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+
+      {transferTarget && (
+        <TransferAdminDialog target={transferTarget} onClose={() => setTransferTarget(null)} />
+      )}
+    </div>
+  )
+}
+
+function TransferAdminDialog({ target, onClose }: { target: Utilisateur; onClose: () => void }) {
+  const toast = useToast()
+  const [password, setPassword] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !submitting && onClose()
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [onClose, submitting])
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (submitting) return
+    setSubmitting(true)
+    setError('')
+    try {
+      const response = await fetch(`/api/utilisateurs/${target.id_utilisateur}/transfert-admin`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPassword: password }),
+      })
+      const data = await readJson(response)
+      if (!response.ok) {
+        setError(apiErrorMessage(data) || 'Transfert impossible')
+        return
+      }
+      toast.success(`${target.nom} est maintenant l'administrateur`)
+      // L'ancien admin n'a plus accès : reconnexion pour rafraîchir la session
+      await signOut({ callbackUrl: '/auth/login' })
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4"
+         role="dialog" aria-modal="true" aria-labelledby="transfer-title">
+      <form onSubmit={handleSubmit} className="theme-card w-full sm:max-w-md !rounded-b-none sm:!rounded-2xl p-6 pb-safe animate-scale-in">
+        <div className="flex items-start justify-between gap-3 mb-3">
+          <h2 id="transfer-title" className="text-lg font-bold theme-text">Transférer le rôle d&apos;administrateur</h2>
+          <button type="button" onClick={onClose} className="btn-ghost !min-h-[36px] !p-2" aria-label="Fermer">
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+        <p className="text-sm theme-text-muted mb-4">
+          <strong className="theme-text">{target.nom}</strong> ({target.email}) deviendra l&apos;unique administrateur.
+          Vous redeviendrez simple utilisateur et serez déconnecté.
+        </p>
+        {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400 mb-3">{error}</p>}
+        <label htmlFor="transfer-password" className="block text-sm font-medium theme-text mb-1.5">
+          Votre mot de passe (confirmation)
+        </label>
+        <PasswordInput id="transfer-password" autoComplete="current-password" required autoFocus
+                       value={password} onChange={e => setPassword(e.target.value)} />
+        <div className="flex justify-end gap-2 mt-6">
+          <button type="button" onClick={onClose} className="btn-ghost">Annuler</button>
+          <button type="submit" disabled={submitting || !password} className="btn-primary">
+            {submitting ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : <Crown size={16} aria-hidden="true" />}
+            Transférer
+          </button>
+        </div>
+      </form>
     </div>
   )
 }

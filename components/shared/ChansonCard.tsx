@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Music2, ChevronRight, Mic2, Play, Pause } from 'lucide-react'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
@@ -26,6 +27,7 @@ interface ChansonCardProps {
 }
 
 export default function ChansonCard({ chanson, variant = 'default' }: ChansonCardProps) {
+  const router = useRouter()
   const { playTrack, currentTrack, isPlaying, togglePlay } = useMusicPlayer()
   const isCurrentlyPlaying = currentTrack?.id === chanson.id_chanson && isPlaying
 
@@ -66,7 +68,7 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
               onClick={(e) => {
                 e.preventDefault()
                 e.stopPropagation()
-                window.location.href = `/artistes/${chanson.artiste.slug}`
+                router.push(`/artistes/${chanson.artiste.slug}`)
               }}
             >
               {chanson.artiste.nom}
@@ -129,7 +131,7 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
               onClick={(e) => {
                 e.preventDefault()
                 e.stopPropagation()
-                window.location.href = `/artistes/${chanson.artiste.slug}`
+                router.push(`/artistes/${chanson.artiste.slug}`)
               }}
             >
               <Mic2 size={11} />
@@ -168,7 +170,7 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
                 onClick={(e) => {
                   e.preventDefault()
                   e.stopPropagation()
-                  window.location.href = `/artistes/${chanson.artiste.slug}`
+                  router.push(`/artistes/${chanson.artiste.slug}`)
                 }}
               >
                 <Mic2 size={12} />

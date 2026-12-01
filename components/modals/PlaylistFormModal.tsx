@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { useToast } from '@/lib/toast'
+import { apiErrorMessage } from '@/lib/api-client'
 
 interface PlaylistFormModalProps {
   isOpen: boolean
@@ -59,7 +60,7 @@ export default function PlaylistFormModal({
 
       if (!response.ok) {
         const data = await response.json()
-        throw new Error(data.message || 'Erreur lors de la sauvegarde')
+        throw new Error(apiErrorMessage(data) || 'Erreur lors de la sauvegarde')
       }
 
       toast.success(
@@ -80,7 +81,7 @@ export default function PlaylistFormModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
       <div className="theme-card shadow-2xl max-w-md w-full animate-scale-in rounded-2xl overflow-hidden">
         {/* Header */}
         <div className="p-4 sm:p-6 theme-divider border-b"

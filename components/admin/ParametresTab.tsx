@@ -18,50 +18,37 @@ interface ParametresGroupes {
   [groupe: string]: Parametre[]
 }
 
-const GROUPES_DEFAUT = ['general', 'apparence', 'actualites', 'notifications']
+const GROUPES_DEFAUT = ['contact', 'reseaux_sociaux']
 
+// Paramètres réellement utilisés par le site (pied de page public : lib/site-settings.ts)
 const PARAMETRES_DEFAUT = [
   {
-    cle: 'site_nom',
-    valeur: 'JoeLyrics',
-    label: 'Nom du site',
-    groupe: 'general',
-    description: 'Nom affiché dans le titre et l\'en-tête'
-  },
-  {
-    cle: 'site_description',
-    valeur: 'Plateforme de paroles gospel béninois',
-    label: 'Description du site',
-    groupe: 'general',
-    description: 'Description pour le SEO'
-  },
-  {
-    cle: 'site_maintenance',
-    valeur: 'false',
-    label: 'Mode maintenance',
-    groupe: 'general',
-    description: 'Activer le mode maintenance (true/false)'
-  },
-  {
-    cle: 'theme_couleur_primaire',
-    valeur: '#40E0D0',
-    label: 'Couleur primaire',
-    groupe: 'apparence',
-    description: 'Couleur principale du thème (hex)'
-  },
-  {
-    cle: 'actualites_source_externe',
-    valeur: 'false',
-    label: 'Actualités externes',
-    groupe: 'actualites',
-    description: 'Activer les actualités externes (true/false)'
-  },
-  {
-    cle: 'actualites_api_key',
+    cle: 'contact_email',
     valeur: '',
-    label: 'Clé API actualités',
-    groupe: 'actualites',
-    description: 'Clé API pour GNews ou autre service'
+    label: 'Email de contact',
+    groupe: 'contact',
+    description: 'Affiché dans le pied de page (laisser vide pour masquer)'
+  },
+  {
+    cle: 'lien_facebook',
+    valeur: '',
+    label: 'Page Facebook',
+    groupe: 'reseaux_sociaux',
+    description: 'URL complète (https://…) — icône masquée si vide'
+  },
+  {
+    cle: 'lien_instagram',
+    valeur: '',
+    label: 'Compte Instagram',
+    groupe: 'reseaux_sociaux',
+    description: 'URL complète (https://…) — icône masquée si vide'
+  },
+  {
+    cle: 'lien_youtube',
+    valeur: '',
+    label: 'Chaîne YouTube',
+    groupe: 'reseaux_sociaux',
+    description: 'URL complète (https://…) — icône masquée si vide'
   },
 ]
 
@@ -438,7 +425,7 @@ export default function ParametresTab() {
 
       {/* Modal d'ajout */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-modal p-4">
           <div className="theme-card p-6 max-w-lg w-full">
             <h3 className="text-xl font-bold theme-text mb-4">Ajouter un paramètre</h3>
             <div className="space-y-4">

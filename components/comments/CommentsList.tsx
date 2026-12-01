@@ -1,136 +1,104 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useToast } from '@/lib/toast'
+import { useState, useEffect, useCallback } from 'react'
+import { MessageCircle, Loader2 } from 'lucide-react'
 import CommentForm from './CommentForm'
 import CommentItem from './CommentItem'
-import { MessageCircle } from 'lucide-react'
+import { apiErrorMessage, readJson } from '@/lib/api-client'
 
 interface CommentsListProps {
   chansonId: number
 }
 
+type SortOrder = 'recent' | 'oldest'
+
+interface CommentData {
+  id_commentaire: number
+  id_utilisateur: number
+  contenu: string
+  date_commentaire: string
+  utilisateur: { id_utilisateur: number; nom: string; photo_profil?: string | null }
+}
+
 export default function CommentsList({ chansonId }: CommentsListProps) {
-  const toast = useToast()
-  const [comments, setComments] = useState<any[]>([])
+  const [comments, setComments] = useState<CommentData[]>([])
   const [loading, setLoading] = useState(true)
-  const [replyTo, setReplyTo] = useState<{ id: number; userName: string } | null>(null)
-  const [sortBy, setSortBy] = useState<'recent' | 'oldest'>('recent')
+  const [error, setError] = useState<string | null>(null)
+  const [sortBy, setSortBy] = useState<SortOrder>('recent')
+  const [reloadKey, setReloadKey] = useState(0)
+
+  const reload = useCallback(() => setReloadKey(k => k + 1), [])
 
   useEffect(() => {
-    fetchComments()
-  }, [chansonId, sortBy])
+    // Annule la requête précédente si le tri change pendant le chargement
+    const controller = new AbortController()
+    setLoading(true)
+    setError(null)
 
-  const fetchComments = async () => {
-    try {
-      const response = await fetch(`/api/commentaires?id_chanson=${chansonId}&sort=${sortBy}`)
-      if (response.ok) {
-        const data = await response.json()
-        setComments(data.data || [])
-      }
-    } catch (error) {
-      console.error('Erreur chargement commentaires:', error)
-      toast.error('Erreur lors du chargement des commentaires')
-    } finally {
-      setLoading(false)
-    }
-  }
+    fetch(`/api/commentaires?chanson_id=${chansonId}&sort=${sortBy}`, { signal: controller.signal })
+      .then(async response => {
+        const data = await readJson(response)
+        if (!response.ok) throw new Error(apiErrorMessage(data) || 'Chargement impossible')
+        setComments((data as { data?: CommentData[] })?.data ?? [])
+      })
+      .catch(err => {
+        if (controller.signal.aborted) return
+        setError(err instanceof Error ? err.message : 'Chargement impossible')
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
 
-  const handleReply = (commentId: number, userName: string) => {
-    setReplyTo({ id: commentId, userName })
-    // Scroll to form
-    document.getElementById('comment-form')?.scrollIntoView({ behavior: 'smooth' })
-  }
-
-  const handleCancelReply = () => {
-    setReplyTo(null)
-  }
-
-  // Organiser les commentaires en arbre
-  const organizeComments = (comments: any[]) => {
-    const commentMap = new Map()
-    const rootComments: any[] = []
-
-    // Créer une map de tous les commentaires
-    comments.forEach(comment => {
-      commentMap.set(comment.id_commentaire, { ...comment, reponses: [] })
-    })
-
-    // Organiser en arbre
-    comments.forEach(comment => {
-      const commentWithReplies = commentMap.get(comment.id_commentaire)
-      if (comment.id_parent) {
-        const parent = commentMap.get(comment.id_parent)
-        if (parent) {
-          parent.reponses.push(commentWithReplies)
-        }
-      } else {
-        rootComments.push(commentWithReplies)
-      }
-    })
-
-    return rootComments
-  }
-
-  const organizedComments = organizeComments(comments)
+    return () => controller.abort()
+  }, [chansonId, sortBy, reloadKey])
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>
-          Commentaires ({comments.length})
+    <section className="space-y-6" aria-labelledby="comments-title">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="comments-title" className="text-xl sm:text-2xl font-bold theme-text">
+          Commentaires {!loading && !error && <span className="theme-text-muted font-normal">({comments.length})</span>}
         </h2>
 
-        <select
-          value={sortBy}
-          onChange={(e) => setSortBy(e.target.value as 'recent' | 'oldest')}
-          className="theme-input !w-auto"
-        >
-          <option value="recent">Plus récents</option>
-          <option value="oldest">Plus anciens</option>
-        </select>
+        <label className="flex items-center gap-2 text-sm theme-text-muted">
+          <span className="sr-only sm:not-sr-only">Trier :</span>
+          <select
+            value={sortBy}
+            onChange={e => setSortBy(e.target.value as SortOrder)}
+            className="theme-input !w-auto !py-2"
+          >
+            <option value="recent">Plus récents</option>
+            <option value="oldest">Plus anciens</option>
+          </select>
+        </label>
       </div>
 
-      {/* Comment Form */}
-      <div id="comment-form">
-        <CommentForm
-          chansonId={chansonId}
-          onCommentAdded={fetchComments}
-          replyTo={replyTo || undefined}
-          onCancelReply={replyTo ? handleCancelReply : undefined}
-        />
-      </div>
+      <CommentForm chansonId={chansonId} onCommentAdded={reload} />
 
-      {/* Comments List */}
       {loading ? (
-        <div className="text-center py-12">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 mx-auto mb-4"
-               style={{ borderColor: 'var(--primary)' }}></div>
-          <p className="theme-text-muted">Chargement des commentaires...</p>
+        <div className="flex justify-center py-10" role="status">
+          <Loader2 className="animate-spin theme-text-accent" size={28} aria-hidden="true" />
+          <span className="sr-only">Chargement des commentaires…</span>
         </div>
-      ) : organizedComments.length === 0 ? (
-        <div className="theme-card p-12 text-center">
-          <div className="mb-4 flex justify-center">
-            <MessageCircle className="w-12 h-12 theme-text-muted" />
-          </div>
-          <h3 className="text-xl font-bold mb-2 theme-text">Aucun commentaire</h3>
-          <p className="theme-text-muted">
-            Soyez le premier à partager votre avis sur cette chanson !
-          </p>
+      ) : error ? (
+        <div className="theme-card p-6 text-center" role="alert">
+          <p className="theme-text mb-3">{error}</p>
+          <button type="button" onClick={reload} className="btn-secondary">Réessayer</button>
+        </div>
+      ) : comments.length === 0 ? (
+        <div className="theme-card p-10 text-center">
+          <MessageCircle className="w-10 h-10 mx-auto mb-3 theme-text-faint" aria-hidden="true" />
+          <h3 className="text-lg font-bold mb-1 theme-text">Aucun commentaire</h3>
+          <p className="theme-text-muted text-sm">Soyez le premier à partager votre avis sur cette chanson !</p>
         </div>
       ) : (
-        <div className="space-y-6">
-          {organizedComments.map(comment => (
-            <CommentItem
-              key={comment.id_commentaire}
-              comment={comment}
-              onReply={handleReply}
-              onDelete={fetchComments}
-            />
+        <ul className="space-y-4">
+          {comments.map(comment => (
+            <li key={comment.id_commentaire}>
+              <CommentItem comment={comment} onDelete={reload} />
+            </li>
           ))}
-        </div>
+        </ul>
       )}
-    </div>
+    </section>
   )
 }

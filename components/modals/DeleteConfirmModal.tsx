@@ -35,7 +35,7 @@ export default function DeleteConfirmModal({
     <div className="space-y-3">
       <p>
         Êtes-vous sûr de vouloir supprimer {typeLabels[itemType]}{' '}
-        <span className="font-semibold text-gray-900">"{itemName}"</span> ?
+        <span className="font-semibold theme-text">"{itemName}"</span> ?
       </p>
       
       {additionalWarning && (
@@ -46,7 +46,7 @@ export default function DeleteConfirmModal({
         </div>
       )}
       
-      <p className="text-sm text-gray-600">
+      <p className="text-sm theme-text-muted">
         Cette action est irréversible et ne peut pas être annulée.
       </p>
     </div>

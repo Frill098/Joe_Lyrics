@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useSession } from 'next-auth/react'
 import { Bell, BellOff } from 'lucide-react'
 import { useToast } from '@/lib/toast'
+import { apiErrorMessage } from '@/lib/api-client'
 
 interface SubscribeButtonProps {
   artisteId: number
@@ -61,7 +62,7 @@ export default function SubscribeButton({ artisteId, artisteNom }: SubscribeButt
         setIsSubscribed(true)
         toast.success(`Vous êtes maintenant abonné à ${artisteNom}`)
       } else {
-        toast.error(data.message || 'Erreur lors de l\'abonnement')
+        toast.error(apiErrorMessage(data) || 'Erreur lors de l\'abonnement')
       }
     } catch (error) {
       console.error('Erreur lors de l\'abonnement:', error)
@@ -90,7 +91,7 @@ export default function SubscribeButton({ artisteId, artisteNom }: SubscribeButt
         setIsSubscribed(false)
         toast.success(`Vous n'êtes plus abonné à ${artisteNom}`)
       } else {
-        toast.error(data.message || 'Erreur lors du désabonnement')
+        toast.error(apiErrorMessage(data) || 'Erreur lors du désabonnement')
       }
     } catch (error) {
       console.error('Erreur lors du désabonnement:', error)

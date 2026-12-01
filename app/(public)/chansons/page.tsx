@@ -1,285 +1,183 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import Link from 'next/link'
+import { useState, useEffect, useRef } from 'react'
+import { Music2, Search, Loader2, X } from 'lucide-react'
 import ChansonCard from '@/components/shared/ChansonCard'
-import { Music2, Disc3 } from 'lucide-react'
 
-interface Chanson {
+const PAGE_SIZE = 24
+const SEARCH_DEBOUNCE_MS = 300
+
+type SortOption = 'titre' | 'recent' | 'populaire'
+
+const SORTS: { id: SortOption; label: string }[] = [
+  { id: 'titre', label: 'A → Z' },
+  { id: 'recent', label: 'Récentes' },
+  { id: 'populaire', label: 'Populaires' },
+]
+
+interface ChansonItem {
   id_chanson: number
   slug: string
   titre: string
-  youtube_url?: string | null
+  duree: string | null
+  image_url: string | null
+  youtube_url: string | null
   est_single: boolean
-  artiste: {
-    nom: string
-    slug: string
-  }
-  album?: {
-    titre: string
-    couverture?: string | null
-  } | null
+  artiste: { nom: string; slug: string }
+  album: { titre: string; couverture: string | null } | null
 }
 
-interface Album {
-  id_album: number
-  slug: string
-  titre: string
-  couverture?: string | null
-  annee_sortie: number
-  artiste: {
-    nom: string
-    slug: string
-  }
+interface Pagination {
+  total: number
+  page: number
+  totalPages: number
 }
 
 export default function ChansonsPage() {
-  const [chansons, setChansons] = useState<Chanson[]>([])
-  const [albums, setAlbums] = useState<Album[]>([])
+  const [chansons, setChansons] = useState<ChansonItem[]>([])
+  const [pagination, setPagination] = useState<Pagination | null>(null)
+  const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [sort, setSort] = useState<SortOption>('titre')
+  const [singlesOnly, setSinglesOnly] = useState(false)
+  const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState<'all' | 'singles' | 'albums'>('all')
+  const [error, setError] = useState(false)
+  const requestId = useRef(0)
+
+  // Recherche différée pour ne pas interroger l'API à chaque frappe
+  useEffect(() => {
+    const id = window.setTimeout(() => setDebouncedSearch(search.trim()), SEARCH_DEBOUNCE_MS)
+    return () => window.clearTimeout(id)
+  }, [search])
+
+  // Un changement de filtre repart de la première page
+  useEffect(() => {
+    setPage(1)
+  }, [debouncedSearch, sort, singlesOnly])
 
   useEffect(() => {
-    fetchData()
-  }, [])
+    const current = ++requestId.current
+    const controller = new AbortController()
+    setLoading(true)
+    setError(false)
 
-  const fetchData = async () => {
-    try {
-      const [chansonsRes, albumsRes] = await Promise.all([
-        fetch('/api/chansons?limit=100'),
-        fetch('/api/albums')
-      ])
+    const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE), sort })
+    if (debouncedSearch) params.set('search', debouncedSearch)
+    if (singlesOnly) params.set('singles', 'true')
 
-      if (chansonsRes.ok) {
-        const chansonsData = await chansonsRes.json()
-        // L'API renvoie { chansons, pagination }
-        setChansons(chansonsData.data?.chansons ?? (Array.isArray(chansonsData.data) ? chansonsData.data : []))
-      }
+    fetch(`/api/chansons?${params}`, { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error()
+        const data = await response.json()
+        if (current !== requestId.current) return
+        const items: ChansonItem[] = data.data?.chansons ?? []
+        setChansons(prev => (page === 1 ? items : [...prev, ...items]))
+        setPagination(data.data?.pagination ?? null)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError(true)
+      })
+      .finally(() => {
+        if (current === requestId.current) setLoading(false)
+      })
 
-      if (albumsRes.ok) {
-        const albumsData = await albumsRes.json()
-        setAlbums(albumsData.data || [])
-      }
-    } catch (error) {
-      console.error('Erreur lors du chargement:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
+    return () => controller.abort()
+  }, [page, debouncedSearch, sort, singlesOnly])
 
-  // Filtrer les chansons
-  const singles = chansons.filter(c => c.est_single)
-  const recentSongs = chansons.slice(0, 10) // Sons de la semaine
-  const forYou = chansons.slice(0, 8) // Pour vous (recommandations)
-  const recentAlbums = albums.slice(0, 6)
-
-  if (loading) {
-    return (
-      <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
-        <div className="container mx-auto px-4 py-8">
-          <p className="text-center theme-text">Chargement...</p>
-        </div>
-      </div>
-    )
-  }
+  const hasMore = pagination !== null && page < pagination.totalPages
+  const isFirstLoad = loading && page === 1
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
-      <div className="container mx-auto px-4 py-8">
-        {/* Header avec navigation */}
-        <div className="mb-8">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>
-            Découvrir la musique
-          </h1>
-          
-          <div className="flex gap-4 border-b theme-divider">
+    <div className="container mx-auto px-4 py-6 lg:py-10 page-enter">
+      <header className="mb-6 lg:mb-8">
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-2 theme-text">Chansons</h1>
+        <p className="theme-text-muted">
+          {pagination ? `${pagination.total.toLocaleString('fr-FR')} chanson(s) au catalogue` : 'Tout le catalogue de paroles'}
+        </p>
+      </header>
+
+      {/* Recherche, tri et filtre */}
+      <div className="flex flex-col lg:flex-row gap-3 mb-6 lg:items-center">
+        <div className="relative flex-1 lg:max-w-md">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 theme-text-muted" size={18} aria-hidden="true" />
+          <label htmlFor="songs-search" className="sr-only">Rechercher une chanson ou un artiste</label>
+          <input
+            id="songs-search"
+            type="search"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Titre ou artiste…"
+            className="theme-input !pl-10 !pr-10"
+          />
+          {search && (
             <button
-              onClick={() => setActiveTab('all')}
-              className={`px-4 py-2 font-semibold transition-colors ${
-                activeTab === 'all'
-                  ? 'theme-text border-b-2'
-                  : 'theme-text-muted hover:theme-text'
-              }`}
-              style={activeTab === 'all' ? { borderBottomColor: 'var(--primary)' } : {}}
+              type="button"
+              onClick={() => setSearch('')}
+              className="absolute right-1 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg theme-text-muted"
+              aria-label="Effacer la recherche"
             >
-              Tout
+              <X size={16} aria-hidden="true" />
             </button>
-            <button
-              onClick={() => setActiveTab('singles')}
-              className={`px-4 py-2 font-semibold transition-colors ${
-                activeTab === 'singles'
-                  ? 'theme-text border-b-2'
-                  : 'theme-text-muted hover:theme-text'
-              }`}
-              style={activeTab === 'singles' ? { borderBottomColor: 'var(--primary)' } : {}}
-            >
-              Singles
-            </button>
-            <button
-              onClick={() => setActiveTab('albums')}
-              className={`px-4 py-2 font-semibold transition-colors ${
-                activeTab === 'albums'
-                  ? 'theme-text border-b-2'
-                  : 'theme-text-muted hover:theme-text'
-              }`}
-              style={activeTab === 'albums' ? { borderBottomColor: 'var(--primary)' } : {}}
-            >
-              Albums
-            </button>
-          </div>
+          )}
         </div>
 
-        {/* Contenu selon l'onglet actif */}
-        {activeTab === 'all' && (
-          <div className="space-y-12">
-            {/* Pour vous - Grille responsive */}
-            <section>
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-3xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>Pour vous</h2>
-                <Link href="/chansons" className="text-sm theme-text-muted hover:theme-text">
-                  Voir tout
-                </Link>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
-                {forYou.map(chanson => (
-                  <ChansonCard key={chanson.id_chanson} chanson={chanson} variant="large" />
-                ))}
-              </div>
-            </section>
+        <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4 lg:mx-0 lg:px-0" role="group" aria-label="Trier et filtrer">
+          {SORTS.map(option => (
+            <button key={option.id} type="button" className="chip" aria-pressed={sort === option.id} onClick={() => setSort(option.id)}>
+              {option.label}
+            </button>
+          ))}
+          <span className="w-px bg-[var(--border)] mx-1 shrink-0" aria-hidden="true" />
+          <button type="button" className="chip" aria-pressed={singlesOnly} onClick={() => setSinglesOnly(v => !v)}>
+            Singles uniquement
+          </button>
+        </div>
+      </div>
 
-            {/* Sons de la semaine */}
-            <section>
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-3xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>Sons de la semaine</h2>
-                <Link href="/chansons" className="text-sm theme-text-muted hover:theme-text">
-                  Voir tout
-                </Link>
-              </div>
-              <div className="theme-card p-4">
-                {recentSongs.map((chanson, index) => (
-                  <div key={chanson.id_chanson} className="flex items-center gap-4 p-3 rounded-lg theme-hover transition-colors group cursor-pointer"
-                       onClick={() => window.location.href = `/chansons/${chanson.slug}`}>
-                    <span className="theme-text-muted font-semibold w-6">{index + 1}</span>
-                    <div className="w-12 h-12 rounded flex items-center justify-center flex-shrink-0"
-                         style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-                      {chanson.album?.couverture ? (
-                        <img src={chanson.album.couverture} alt={chanson.titre} className="w-full h-full object-cover rounded" />
-                      ) : (
-                        <Music2 className="w-6 h-6 text-white" />
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-semibold hover:underline block truncate theme-text">
-                        {chanson.titre}
-                      </div>
-                      <span 
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          window.location.href = `/artistes/${chanson.artiste.slug}`
-                        }}
-                        className="text-sm theme-text-muted hover:theme-text hover:underline cursor-pointer"
-                      >
-                        {chanson.artiste.nom}
-                      </span>
-                    </div>
-                    {chanson.album && (
-                      <div className="hidden md:block text-sm theme-text-muted truncate max-w-xs">
-                        {chanson.album.titre}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </section>
+      {isFirstLoad ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4" aria-hidden="true">
+          {Array.from({ length: 10 }, (_, i) => (
+            <div key={i} className="skeleton aspect-[3/4]" />
+          ))}
+        </div>
+      ) : error && chansons.length === 0 ? (
+        <div role="alert" className="theme-card p-8 text-center">
+          <p className="theme-text mb-4">Impossible de charger les chansons.</p>
+          <button type="button" onClick={() => setPage(1)} className="btn-secondary">Réessayer</button>
+        </div>
+      ) : chansons.length === 0 ? (
+        <div className="theme-card p-10 text-center">
+          <Music2 size={40} className="mx-auto mb-3 theme-text-faint" aria-hidden="true" />
+          <p className="theme-text font-semibold mb-1">Aucune chanson trouvée</p>
+          <p className="theme-text-muted text-sm">
+            {debouncedSearch ? 'Essayez un autre mot-clé.' : 'Le catalogue sera bientôt enrichi.'}
+          </p>
+        </div>
+      ) : (
+        <>
+          <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+            {chansons.map(chanson => (
+              <li key={chanson.id_chanson}>
+                <ChansonCard chanson={chanson} variant="large" />
+              </li>
+            ))}
+          </ul>
 
-            {/* Albums récents - Grille responsive */}
-            <section>
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl sm:text-2xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>Albums récents</h2>
-                <Link href="/albums" className="text-sm theme-text-muted hover:theme-text">
-                  Voir tout
-                </Link>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4">
-                {recentAlbums.map(album => (
-                  <div key={album.id_album} className="group cursor-pointer">
-                    <Link href={`/albums/${album.slug}`}>
-                      <div className="aspect-square rounded-lg mb-2 overflow-hidden relative"
-                           style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-                        {album.couverture ? (
-                          <img src={album.couverture} alt={album.titre} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center">
-                            <Disc3 className="w-12 h-12 text-white" />
-                          </div>
-                        )}
-                      </div>
-                    </Link>
-                    <Link href={`/albums/${album.slug}`}>
-                      <h3 className="font-semibold text-sm truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">{album.titre}</h3>
-                    </Link>
-                    <p className="text-xs theme-text-muted truncate">{album.artiste.nom}</p>
-                    <p className="text-xs theme-text-faint">{album.annee_sortie}</p>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* Singles populaires - Grille responsive */}
-            {singles.length > 0 && (
-              <section>
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl sm:text-2xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>Singles populaires</h2>
-                  <button onClick={() => setActiveTab('singles')} className="text-sm theme-text-muted hover:theme-text">
-                    Voir tout
-                  </button>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
-                  {singles.slice(0, 8).map(chanson => (
-                    <ChansonCard key={chanson.id_chanson} chanson={chanson} variant="large" />
-                  ))}
-                </div>
-              </section>
+          <div className="flex justify-center mt-8">
+            {hasMore ? (
+              <button type="button" onClick={() => setPage(p => p + 1)} disabled={loading} className="btn-secondary">
+                {loading && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+                {loading ? 'Chargement…' : 'Afficher plus'}
+              </button>
+            ) : (
+              pagination && pagination.total > PAGE_SIZE && (
+                <p className="text-sm theme-text-faint">Vous avez tout vu !</p>
+              )
             )}
           </div>
-        )}
-
-        {/* Onglet Singles - Grille 5x1 (mobile: 1, tablette: 2, desktop: 3, large: 5) */}
-        {activeTab === 'singles' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
-            {singles.map(chanson => (
-              <ChansonCard key={chanson.id_chanson} chanson={chanson} variant="large" />
-            ))}
-          </div>
-        )}
-
-        {/* Onglet Albums - Grille responsive */}
-        {activeTab === 'albums' && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 md:gap-4">
-            {albums.map(album => (
-              <div key={album.id_album} className="group cursor-pointer">
-                <Link href={`/albums/${album.slug}`}>
-                  <div className="aspect-square rounded-lg mb-2 overflow-hidden relative"
-                       style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-                    {album.couverture ? (
-                      <img src={album.couverture} alt={album.titre} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <Disc3 className="w-12 h-12 text-white" />
-                      </div>
-                    )}
-                  </div>
-                </Link>
-                <Link href={`/albums/${album.slug}`}>
-                  <h3 className="font-semibold text-sm truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">{album.titre}</h3>
-                </Link>
-                <p className="text-xs theme-text-muted truncate">{album.artiste.nom}</p>
-                <p className="text-xs theme-text-faint">{album.annee_sortie}</p>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+        </>
+      )}
     </div>
   )
 }

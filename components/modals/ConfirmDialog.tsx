@@ -31,7 +31,7 @@ export default function ConfirmDialog({
   const colors = {
     danger: 'bg-red-600 hover:bg-red-700',
     warning: 'bg-yellow-600 hover:bg-yellow-700',
-    info: 'bg-blue-600 hover:bg-blue-700'
+    info: 'bg-teal-700 hover:bg-teal-800'
   }
 
   const iconMap = {
@@ -41,7 +41,7 @@ export default function ConfirmDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
       <div className="theme-card shadow-2xl max-w-md w-full animate-scale-in">
         {/* Header */}
         <div className="p-6 theme-divider border-b">

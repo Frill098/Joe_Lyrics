@@ -68,7 +68,7 @@ export default function HistoriqueModal({ isOpen, onClose }: HistoriqueModalProp
   const fetchEcoutes = async () => {
     setLoading(true)
     try {
-      const response = await fetch(`/api/ecoutes?utilisateur_id=${session?.user?.id}&limit=200`)
+      const response = await fetch(`/api/ecoutes?limit=100`)
       if (response.ok) {
         const data = await response.json()
         // Trier du plus récent au plus ancien
@@ -161,7 +161,7 @@ export default function HistoriqueModal({ isOpen, onClose }: HistoriqueModalProp
     <>
       {/* Overlay + Modal Container */}
       <div 
-        className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in"
+        className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in"
         style={{ 
           position: 'fixed !important' as any,
           top: 0,
@@ -324,7 +324,7 @@ export default function HistoriqueModal({ isOpen, onClose }: HistoriqueModalProp
 
       {/* Modal de confirmation de suppression */}
       {showConfirmDelete && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
+        <div className="fixed inset-0 z-modal-top flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
           <div className="theme-card shadow-2xl max-w-md w-full p-6 animate-scale-in">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-12 h-12 rounded-full bg-red-500 bg-opacity-20 flex items-center justify-center">
