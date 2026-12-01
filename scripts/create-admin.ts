@@ -1,60 +1,56 @@
-// Script pour créer un utilisateur admin
-// Usage: npx tsx scripts/create-admin.ts
+// Crée l'UNIQUE administrateur de la plateforme.
+// Usage : ADMIN_EMAIL=... ADMIN_PASSWORD=... ADMIN_NOM=... npx tsx scripts/create-admin.ts
+//
+// Règle métier : un seul admin. Le script refuse de s'exécuter si un admin existe déjà.
+// Pour changer d'admin, l'admin actuel utilise « Transférer le rôle admin » dans l'interface.
 
 import { config } from 'dotenv'
 import prisma from '../lib/prisma'
 import { hashPassword } from '../lib/password'
+import { passwordSchema } from '../lib/validations'
+import { countAdmins } from '../lib/admin-rules'
 
 config()
 
 async function createAdmin() {
-  console.log('🔐 Création d\'un utilisateur admin...\n')
-  
-  const adminData = {
-    nom: 'Admin',
-    email: 'admin@joellyrics.com',
-    password: 'Admin123!',
-    role: 'admin' as const
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase()
+  const password = process.env.ADMIN_PASSWORD
+  const nom = process.env.ADMIN_NOM?.trim() || 'Administrateur'
+
+  if (!email || !password) {
+    console.error('ADMIN_EMAIL et ADMIN_PASSWORD doivent être définis (variables d\'environnement).')
+    process.exit(1)
   }
-  
+
+  const passwordCheck = passwordSchema.safeParse(password)
+  if (!passwordCheck.success) {
+    console.error('Mot de passe trop faible :', passwordCheck.error.issues.map(i => i.message).join(', '))
+    process.exit(1)
+  }
+
   try {
-    // Vérifier si l'admin existe déjà
-    const existingAdmin = await prisma.utilisateur.findUnique({
-      where: { email: adminData.email }
-    })
-    
-    if (existingAdmin) {
-      console.log('✅ L\'utilisateur admin existe déjà')
-      console.log(`   Email: ${adminData.email}`)
-      console.log(`   ID: ${existingAdmin.id_utilisateur}`)
-      return
+    if ((await countAdmins(prisma)) > 0) {
+      console.error('Un administrateur existe déjà : un seul admin est autorisé.')
+      process.exit(1)
     }
-    
-    // Hasher le mot de passe
-    const hashedPassword = await hashPassword(adminData.password)
-    
-    // Créer l'admin
-    const admin = await prisma.utilisateur.create({
-      data: {
-        nom: adminData.nom,
-        email: adminData.email,
-        mot_de_passe: hashedPassword,
-        role: adminData.role
-      }
+
+    const existing = await prisma.utilisateur.findFirst({
+      where: { email: { equals: email, mode: 'insensitive' } },
+      select: { id_utilisateur: true },
     })
-    
-    console.log('✅ Utilisateur admin créé avec succès!\n')
-    console.log('📋 Informations de connexion:')
-    console.log('=' .repeat(50))
-    console.log(`Email:        ${adminData.email}`)
-    console.log(`Mot de passe: ${adminData.password}`)
-    console.log(`Role:         ${adminData.role}`)
-    console.log(`ID:           ${admin.id_utilisateur}`)
-    console.log('=' .repeat(50))
-    console.log('\n⚠️  IMPORTANT: Changez ce mot de passe en production!')
-    
-  } catch (error: any) {
-    console.error('❌ Erreur lors de la création de l\'admin:', error.message)
+
+    const admin = existing
+      ? await prisma.utilisateur.update({
+          where: { id_utilisateur: existing.id_utilisateur },
+          data: { role: 'admin' },
+        })
+      : await prisma.utilisateur.create({
+          data: { nom, email, mot_de_passe: await hashPassword(password), role: 'admin' },
+        })
+
+    console.log(`Administrateur prêt : ${admin.email} (id ${admin.id_utilisateur})`)
+  } catch (error) {
+    console.error('Erreur lors de la création de l\'admin :', error instanceof Error ? error.message : error)
     process.exit(1)
   } finally {
     await prisma.$disconnect()

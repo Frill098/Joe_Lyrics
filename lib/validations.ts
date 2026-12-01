@@ -1,35 +1,48 @@
 import { z } from 'zod';
 
+// Plafond commun des listes (évite ?limit=1000000)
+export const MAX_PAGE_SIZE = 100;
+const limitParam = z.string().regex(/^\d+$/).transform(Number)
+  .pipe(z.number().int().min(1).max(MAX_PAGE_SIZE)).optional();
+const pageParam = z.string().regex(/^\d+$/).transform(Number)
+  .pipe(z.number().int().min(1).max(10_000)).optional();
+
 // ============================================================================
 // UTILISATEUR SCHEMAS
 // ============================================================================
 
+// Règle unique de mot de passe (inscription, changement, réinitialisation)
+export const passwordSchema = z.string()
+  .min(8, "Le mot de passe doit contenir au moins 8 caractères")
+  .max(128, "Le mot de passe ne doit pas dépasser 128 caractères")
+  .regex(/[A-Z]/, "Le mot de passe doit contenir au moins une majuscule")
+  .regex(/[a-z]/, "Le mot de passe doit contenir au moins une minuscule")
+  .regex(/[0-9]/, "Le mot de passe doit contenir au moins un chiffre")
+  .regex(/[^A-Za-z0-9]/, "Le mot de passe doit contenir au moins un caractère spécial");
+
+const emailSchema = z.string().trim().toLowerCase().email("Email invalide").max(254);
+
+// Inscription publique : le rôle n'est JAMAIS accepté (forcé à « user » côté serveur)
 export const utilisateurSchema = z.object({
-  nom: z.string().min(1, "Le nom est requis").max(100),
-  email: z.string().email("Email invalide"),
-  motDePasse: z.string()
-    .min(8, "Le mot de passe doit contenir au moins 8 caractères")
-    .regex(/[A-Z]/, "Le mot de passe doit contenir au moins une majuscule")
-    .regex(/[a-z]/, "Le mot de passe doit contenir au moins une minuscule")
-    .regex(/[0-9]/, "Le mot de passe doit contenir au moins un chiffre")
-    .regex(/[^A-Za-z0-9]/, "Le mot de passe doit contenir au moins un caractère spécial"),
-  role: z.enum(['USER', 'ADMIN']).default('USER'),
-  photoProfil: z.string().url().optional().nullable(),
-  bio: z.string().max(500).optional().nullable(),
+  nom: z.string().trim().min(1, "Le nom est requis").max(100),
+  email: emailSchema,
+  motDePasse: passwordSchema,
 });
 
 export const utilisateurUpdateSchema = z.object({
-  nom: z.string().min(1).max(100).optional(),
-  email: z.string().email().optional(),
+  nom: z.string().trim().min(1).max(100).optional(),
+  email: emailSchema.optional(),
   bio: z.string().max(500).optional().nullable(),
   photo_profil: z.string().url().optional().nullable(),
-  role: z.enum(['admin', 'user']).optional(),
   // Changement de mot de passe — les deux champs doivent être fournis ensemble
-  motDePasse: z.string().min(8).optional(),
-  currentPassword: z.string().optional(),
-}).refine(
+  motDePasse: passwordSchema.optional(),
+  currentPassword: z.string().max(128).optional(),
+}).strict().refine(
   (data) => !data.motDePasse || !!data.currentPassword,
   { message: 'Mot de passe actuel requis pour changer le mot de passe', path: ['currentPassword'] }
+).refine(
+  (data) => !data.email || !!data.currentPassword,
+  { message: "Mot de passe actuel requis pour changer d'email", path: ['currentPassword'] }
 );
 
 export const utilisateurLoginSchema = z.object({
@@ -68,7 +81,8 @@ export const albumSchema = z.object({
 export const albumUpdateSchema = albumSchema.partial();
 
 export const albumQuerySchema = z.object({
-  limit: z.string().regex(/^\d+$/).transform(Number).optional(),
+  limit: limitParam,
+  page: pageParam,
   artiste_id: z.string().regex(/^\d+$/).transform(Number).optional(),
   search: z.string().optional(),
 });
@@ -90,11 +104,13 @@ export const chansonSchema = z.object({
 export const chansonUpdateSchema = chansonSchema.partial();
 
 export const chansonQuerySchema = z.object({
-  limit: z.string().regex(/^\d+$/).transform(Number).optional(),
+  limit: limitParam,
   artiste_id: z.string().regex(/^\d+$/).transform(Number).optional(),
   album_id: z.string().regex(/^\d+$/).transform(Number).optional(),
   search: z.string().optional(),
   singles: z.enum(['true', 'false']).optional(),
+  page: pageParam,
+  sort: z.enum(['recent', 'titre', 'populaire']).optional(),
 });
 
 // ============================================================================
@@ -112,7 +128,7 @@ export const articleSchema = z.object({
 export const articleUpdateSchema = articleSchema.partial();
 
 export const articleQuerySchema = z.object({
-  limit: z.string().regex(/^\d+$/).transform(Number).optional(),
+  limit: limitParam,
   search: z.string().optional(),
 });
 
@@ -132,7 +148,7 @@ export const evenementSchema = z.object({
 export const evenementUpdateSchema = evenementSchema.partial();
 
 export const evenementQuerySchema = z.object({
-  limit: z.string().regex(/^\d+$/).transform(Number).optional(),
+  limit: limitParam,
   artiste_id: z.string().regex(/^\d+$/).transform(Number).optional(),
   a_venir: z.enum(['true', 'false']).optional(),
 });
@@ -141,9 +157,9 @@ export const evenementQuerySchema = z.object({
 // COMMENTAIRE SCHEMAS
 // ============================================================================
 
+// L'auteur est toujours l'utilisateur de la session (jamais un id envoyé par le client)
 export const commentaireSchema = z.object({
-  contenu: z.string().min(1, "Le contenu est requis").max(1000),
-  id_utilisateur: z.number().int().positive("L'ID de l'utilisateur doit être un entier positif"),
+  contenu: z.string().trim().min(1, "Le contenu est requis").max(1000),
   id_chanson: z.number().int().positive("L'ID de la chanson doit être un entier positif"),
 });
 
@@ -153,8 +169,11 @@ export const commentaireUpdateSchema = z.object({
 
 export const commentaireQuerySchema = z.object({
   chanson_id: z.string().regex(/^\d+$/).transform(Number).optional(),
+  // Alias accepté pour compatibilité
+  id_chanson: z.string().regex(/^\d+$/).transform(Number).optional(),
+  sort: z.enum(['recent', 'oldest']).optional(),
   utilisateur_id: z.string().regex(/^\d+$/).transform(Number).optional(),
-  limit: z.string().regex(/^\d+$/).transform(Number).optional(),
+  limit: limitParam,
 });
 
 // ============================================================================
@@ -202,7 +221,6 @@ export const abonnementDeleteSchema = z.object({
 // ============================================================================
 
 export const ecouteSchema = z.object({
-  id_utilisateur: z.number().int().positive("L'ID de l'utilisateur doit être un entier positif"),
   id_chanson: z.number().int().positive("L'ID de la chanson doit être un entier positif"),
 });
 
@@ -211,8 +229,9 @@ export const ecouteSchema = z.object({
 // ============================================================================
 
 export const artisteQuerySchema = z.object({
-  limit: z.string().regex(/^\d+$/).transform(Number).optional(),
-  search: z.string().optional(),
+  limit: limitParam,
+  page: pageParam,
+  search: z.string().max(100).optional(),
 });
 
 // ============================================================================
@@ -225,21 +244,6 @@ export const slugParamSchema = z.object({
 
 export const idParamSchema = z.object({
   id: z.string().regex(/^\d+$/, "L'ID doit être un nombre").transform(Number),
-});
-
-// ============================================================================
-// LYRICS UPLOAD SCHEMAS
-// ============================================================================
-
-export const lyricsUploadSchema = z.object({
-  chansonId: z.number().int().positive("L'ID de la chanson doit être un entier positif"),
-  file: z.instanceof(File).refine(
-    (file) => file.type === 'text/plain' || file.name.endsWith('.txt'),
-    "Le fichier doit être au format .txt"
-  ).refine(
-    (file) => file.size <= 1024 * 1024, // 1MB
-    "Le fichier ne doit pas dépasser 1MB"
-  ),
 });
 
 // ============================================================================

@@ -1,12 +1,9 @@
 import { NextAuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
-import { PrismaAdapter } from '@next-auth/prisma-adapter'
 import { compare } from 'bcryptjs'
 import prisma from './prisma'
 
 export const authOptions: NextAuthOptions = {
-  adapter: PrismaAdapter(prisma),
-
   providers: [
     CredentialsProvider({
       name: 'Credentials',
@@ -19,8 +16,9 @@ export const authOptions: NextAuthOptions = {
           throw new Error('Email et mot de passe requis')
         }
 
-        const user = await prisma.utilisateur.findUnique({
-          where: { email: credentials.email }
+        // Recherche insensible à la casse : « Jean@X.com » == « jean@x.com »
+        const user = await prisma.utilisateur.findFirst({
+          where: { email: { equals: credentials.email.trim(), mode: 'insensitive' } }
         })
 
         if (!user || !user.mot_de_passe) {
@@ -100,7 +98,7 @@ export const authOptions: NextAuthOptions = {
 
   session: {
     strategy: 'jwt',
-    maxAge: 30 * 24 * 60 * 60,   // 30 jours
+    maxAge: 7 * 24 * 60 * 60,    // 7 jours
     updateAge: 24 * 60 * 60,      // régénéré chaque jour d'activité — fenêtre glissante
   },
 

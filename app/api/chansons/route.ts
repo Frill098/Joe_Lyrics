@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
+import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { withAdmin } from '@/lib/auth-middleware'
 import { chansonSchema, chansonQuerySchema } from '@/lib/validations'
@@ -9,7 +10,8 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { notifyNewSong } from '@/lib/notifications'
 
-// GET /api/chansons - Liste toutes les chansons (PUBLIC)
+// GET /api/chansons - Liste paginée des chansons (PUBLIC)
+// ?page=&limit=(≤100)&search=&sort=recent|titre|populaire&singles=true&artiste_id=&album_id=
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
@@ -17,38 +19,63 @@ export async function GET(request: NextRequest) {
     const validation = validateSearchParams(searchParams, chansonQuerySchema)
     if (validation.success === false) return validation.response
 
-    const { limit = 20, artiste_id, album_id, search, singles } = validation.data
-    const page = Math.max(1, parseInt(searchParams.get('page') ?? '1'))
+    const { limit = 20, page = 1, artiste_id, album_id, search, singles, sort = 'titre' } = validation.data
     const offset = (page - 1) * limit
 
-    const where: any = {}
-    if (artiste_id) where.id_artiste = artiste_id
-    if (album_id) where.id_album = album_id
-    if (singles === 'true') where.est_single = true
-    if (search) {
-      where.OR = [
-        { titre: { contains: search, mode: 'insensitive' as const } },
-        { lyrics_synchronises: { contains: search, mode: 'insensitive' as const } }
-      ]
+    const where: Prisma.ChansonWhereInput = {
+      ...(artiste_id ? { id_artiste: artiste_id } : {}),
+      ...(album_id ? { id_album: album_id } : {}),
+      ...(singles === 'true' ? { est_single: true } : {}),
+      ...(search
+        ? {
+            OR: [
+              { titre: { contains: search, mode: 'insensitive' } },
+              { artiste: { nom: { contains: search, mode: 'insensitive' } } },
+            ],
+          }
+        : {}),
     }
+
+    const orderBy: Prisma.ChansonOrderByWithRelationInput[] =
+      sort === 'recent' ? [{ id_chanson: 'desc' }]
+        : sort === 'populaire' ? [{ ecoutes: { _count: 'desc' } }, { titre: 'asc' }]
+          : [{ titre: 'asc' }]
 
     const [chansons, total] = await Promise.all([
       prisma.chanson.findMany({
         where,
-        include: {
-          artiste: true,
-          album: true,
-          _count: { select: { commentaires: true, ecoutes: true } }
+        // Pas de texte des paroles dans les listes (réponses légères)
+        select: {
+          id_chanson: true,
+          id_artiste: true,
+          id_album: true,
+          titre: true,
+          slug: true,
+          youtube_url: true,
+          image_url: true,
+          duree: true,
+          est_single: true,
+          artiste: { select: { id_artiste: true, nom: true, slug: true, photo: true } },
+          album: { select: { id_album: true, titre: true, slug: true, couverture: true, annee_sortie: true } },
+          _count: { select: { commentaires: true, ecoutes: true } },
         },
         take: limit,
         skip: offset,
-        orderBy: { titre: 'asc' }
+        orderBy,
       }),
-      prisma.chanson.count({ where })
+      prisma.chanson.count({ where }),
     ])
 
+    // Indicateur « paroles disponibles » sans transférer le texte
+    const avecParoles = new Set(
+      (await prisma.chanson.findMany({
+        where: { id_chanson: { in: chansons.map(c => c.id_chanson) }, lyrics_synchronises: { not: null } },
+        select: { id_chanson: true },
+      })).map(c => c.id_chanson)
+    )
+
     return apiSuccess({
-      chansons,
+      chansons: chansons.map(c => ({ ...c, avec_paroles: avecParoles.has(c.id_chanson) })),
       pagination: { total, page, limit, totalPages: Math.ceil(total / limit) }
     })
   } catch (error) {

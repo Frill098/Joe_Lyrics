@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server'
+import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { requireAuth, canModifyResource } from '@/lib/auth-middleware'
 import { hashPassword, verifyPassword } from '@/lib/password'
@@ -58,7 +59,8 @@ export async function GET(
           take: 10
         },
         favoris: {
-          orderBy: { date_ajout: 'desc' }
+          orderBy: { date_ajout: 'desc' },
+          take: 50
         },
         abonnements: {
           include: {
@@ -137,7 +139,7 @@ export async function PUT(
     }
 
     const { motDePasse, currentPassword, ...profileFields } = bodyValidation.data
-    const data: any = {}
+    const data: Prisma.UtilisateurUpdateInput = {}
 
     // Copier uniquement les champs définis (pas undefined)
     if (profileFields.nom          !== undefined) data.nom          = profileFields.nom
@@ -145,43 +147,34 @@ export async function PUT(
     if (profileFields.bio          !== undefined) data.bio          = profileFields.bio
     if (profileFields.photo_profil !== undefined) data.photo_profil = profileFields.photo_profil
 
-    // Changement de rôle : réservé aux admins
-    if (profileFields.role !== undefined) {
-      if (session?.user?.role !== 'admin') {
-        return apiError('Seul un administrateur peut modifier les rôles', 403)
-      }
-      // Un admin ne peut pas se rétrograder lui-même
-      if (
-        session?.user?.id &&
-        parseInt(session.user.id) === paramsValidation.data.id &&
-        profileFields.role !== 'admin'
-      ) {
-        return apiError('Un administrateur ne peut pas se rétrograder lui-même', 403)
-      }
-      data.role = profileFields.role
-    }
+    // Le rôle ne se modifie jamais ici (règle « un seul admin ») :
+    // voir POST /api/utilisateurs/[id]/transfert-admin
 
-    // Mot de passe — vérifier l'ancien avant de hasher
-    if (motDePasse) {
+    // Changement de mot de passe ou d'email : le mot de passe actuel est exigé
+    const emailChanged = data.email !== undefined && data.email !== utilisateurAvant.email
+    if (motDePasse || emailChanged) {
       if (!currentPassword) {
         return apiError('Mot de passe actuel requis', 400)
       }
-      
+
       const user = await prisma.utilisateur.findUnique({
-        where: { id_utilisateur: paramsValidation.data.id }
+        where: { id_utilisateur: paramsValidation.data.id },
+        select: { mot_de_passe: true }
       })
-      
+
       if (!user) {
         return apiError('Utilisateur non trouvé', 404)
       }
-      
+
       const isValid = await verifyPassword(currentPassword, user.mot_de_passe)
-      
+
       if (!isValid) {
         return apiError('Mot de passe actuel incorrect', 401)
       }
-      
-      data.mot_de_passe = await hashPassword(motDePasse)
+
+      if (motDePasse) {
+        data.mot_de_passe = await hashPassword(motDePasse)
+      }
     }
 
     if (Object.keys(data).length === 0) {

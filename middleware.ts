@@ -2,75 +2,63 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { getToken } from 'next-auth/jwt'
 
-export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl
-  
-  // Récupérer le token de session
-  const token = await getToken({ 
-    req: request, 
-    secret: process.env.NEXTAUTH_SECRET 
-  })
+// Pages réservées aux utilisateurs connectés
+const PROTECTED_USER_PATHS = [
+  '/dashboard',
+  '/settings',
+  '/playlists',
+  '/historique',
+  '/bibliotheque',
+  '/notifications',
+  '/favorites',
+]
 
-  // Pages nécessitant une authentification (utilisateur connecté)
-  const protectedUserPaths = [
-    '/favorites',
-    '/playlists',
-    '/history',
-    '/dashboard',
-    '/settings'
-  ]
+// Pages réservées à l'administrateur
+const PROTECTED_ADMIN_PATHS = ['/admin']
 
-  // Pages nécessitant le rôle admin
-  const protectedAdminPaths = ['/admin']
+const AUTH_PATHS = ['/auth/login', '/auth/register']
 
-  // Vérifier si la route nécessite une authentification utilisateur
-  const isProtectedUserPath = protectedUserPaths.some(path => 
-    pathname.startsWith(path)
-  )
+const matches = (pathname: string, paths: string[]) =>
+  paths.some(path => pathname === path || pathname.startsWith(`${path}/`))
 
-  // Vérifier si la route nécessite le rôle admin
-  const isProtectedAdminPath = protectedAdminPaths.some(path => 
-    pathname.startsWith(path)
-  )
+export async function middleware(request: NextRequest) {
+  const { pathname, search } = request.nextUrl
+  const token = await getToken({ req: request, secret: process.env.NEXTAUTH_SECRET })
 
-  // Rediriger vers login si pas de token sur une route protégée
-  if ((isProtectedUserPath || isProtectedAdminPath) && !token) {
+  const isAdminPath = matches(pathname, PROTECTED_ADMIN_PATHS)
+  const isUserPath = matches(pathname, PROTECTED_USER_PATHS)
+
+  if ((isAdminPath || isUserPath) && !token) {
     const loginUrl = new URL('/auth/login', request.url)
-    loginUrl.searchParams.set('callbackUrl', pathname)
+    loginUrl.searchParams.set('callbackUrl', `${pathname}${search}`)
     return NextResponse.redirect(loginUrl)
   }
 
-  // Vérifier le rôle admin pour les routes admin
-  if (isProtectedAdminPath && token) {
-    if (token.role !== 'admin') {
-      // Rediriger vers la page d'accueil si pas admin
-      return NextResponse.redirect(new URL('/', request.url))
-    }
+  // Le rôle est relu en base par chaque route API admin ; ici on évite d'afficher l'admin
+  if (isAdminPath && token?.role !== 'admin') {
+    return NextResponse.redirect(new URL('/', request.url))
   }
 
-  // Rediriger les utilisateurs connectés qui tentent d'accéder aux pages d'auth
-  const authPaths = ['/auth/login', '/auth/register']
-  const isAuthPath = authPaths.some(path => pathname.startsWith(path))
-  
-  if (isAuthPath && token) {
-    // Rediriger selon le rôle
-    const redirectUrl = token.role === 'admin' ? '/admin' : '/dashboard'
-    return NextResponse.redirect(new URL(redirectUrl, request.url))
+  // Utilisateur déjà connecté sur les pages de connexion / inscription
+  if (matches(pathname, AUTH_PATHS) && token) {
+    const target = token.role === 'admin' ? '/admin' : '/dashboard'
+    return NextResponse.redirect(new URL(target, request.url))
   }
 
   return NextResponse.next()
 }
 
-// Configuration des routes à protéger
 export const config = {
   matcher: [
-    '/favorites/:path*',
-    '/playlists/:path*',
-    '/history/:path*',
+    '/admin/:path*',
     '/dashboard/:path*',
     '/settings/:path*',
-    '/admin/:path*',
+    '/playlists/:path*',
+    '/historique/:path*',
+    '/bibliotheque/:path*',
+    '/notifications/:path*',
+    '/favorites/:path*',
     '/auth/login',
-    '/auth/register'
-  ]
+    '/auth/register',
+  ],
 }

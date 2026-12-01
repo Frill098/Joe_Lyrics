@@ -74,6 +74,7 @@ model Utilisateur {
   playlists                Playlist[]
   historique_modifications HistoriqueModification[]
   notifications            Notification[]
+  reset_tokens             PasswordResetToken[]
 
   @@map("utilisateur")
 }
@@ -252,4 +253,18 @@ enum TypeNotification {
   NOUVEL_EVENEMENT
   NOUVEAU_COMMENTAIRE
   SYSTEME
+}
+
+// Jeton de réinitialisation du mot de passe : stocké haché (SHA-256), usage unique, 1 h
+model PasswordResetToken {
+  id             Int         @id @default(autoincrement())
+  id_utilisateur Int
+  token_hash     String      @unique
+  expires_at     DateTime
+  used_at        DateTime?
+  created_at     DateTime    @default(now())
+  utilisateur    Utilisateur @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
+
+  @@index([id_utilisateur])
+  @@map("password_reset_token")
 }

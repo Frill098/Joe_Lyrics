@@ -9,8 +9,9 @@ const globalForPrisma = globalThis as unknown as {
 export const prisma = globalForPrisma.prisma ?? new PrismaClient({
   datasources: {
     db: {
-      url: process.env.NODE_ENV === 'production' 
-        ? process.env.DATABASE_URL_POOLER 
+      // Repli sur DATABASE_URL si le pooler n'est pas configuré
+      url: process.env.NODE_ENV === 'production'
+        ? (process.env.DATABASE_URL_POOLER || process.env.DATABASE_URL)
         : process.env.DATABASE_URL
     }
   }

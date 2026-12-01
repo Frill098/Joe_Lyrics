@@ -1,20 +1,32 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
+import { Prisma } from '@prisma/client'
+import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
-import { parseLyrics } from '@/lib/lyrics-parser'
+import { readStoredLyrics } from '@/lib/lyrics-parser'
 import { withAdmin } from '@/lib/auth-middleware'
 import { idParamSchema } from '@/lib/validations'
-import { validateRouteParams } from '@/lib/validation-utils'
+import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
+
+const MAX_LYRIC_LINES = 2000
+
+const lyricsUpdateSchema = z.object({
+  lyrics: z.array(
+    z.object({
+      text: z.string().max(500),
+      timestamp: z.number().min(-1).max(24 * 3600),
+      time: z.string().max(20).optional(),
+    })
+  ).max(MAX_LYRIC_LINES, `${MAX_LYRIC_LINES} lignes maximum`),
+})
 
 // GET /api/lyrics/[chansonId] - Récupérer les lyrics d'une chanson (PUBLIC)
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ chansonId: string }> }
 ) {
   try {
     const { chansonId } = await params
-    
-    // Validation des paramètres de route
     const validation = validateRouteParams({ id: chansonId }, idParamSchema)
     if (validation.success === false) {
       return validation.response
@@ -28,37 +40,16 @@ export async function GET(
         slug: true,
         lyrics_synchronises: true,
         youtube_url: true,
-        artiste: {
-          select: {
-            nom: true,
-            slug: true
-          }
-        }
-      }
+        artiste: { select: { nom: true, slug: true } },
+      },
     })
 
     if (!chanson) {
       return apiError('Chanson non trouvée', 404)
     }
 
-    // Parser les lyrics : supporte le format JSON (nouveau) ET le format LRC/texte brut (legacy)
-    const parseStoredLyrics = (raw: string) => {
-      // 1. Tenter le format JSON ({ timestamp, time, text })
-      try {
-        const parsed = JSON.parse(raw)
-        if (Array.isArray(parsed) && (parsed.length === 0 || 'text' in parsed[0])) {
-          return parsed
-        }
-      } catch {
-        // pas du JSON → on continue
-      }
-      // 2. Fallback : parser comme LRC / SRT / texte brut
-      return parseLyrics(raw).lines
-    }
-
-    const lines = chanson.lyrics_synchronises
-      ? parseStoredLyrics(chanson.lyrics_synchronises)
-      : []
+    // Supporte le format JSON (actuel) ET le format LRC / texte brut (historique)
+    const lines = readStoredLyrics(chanson.lyrics_synchronises)
 
     return apiSuccess({
       chanson: {
@@ -66,13 +57,13 @@ export async function GET(
         titre: chanson.titre,
         slug: chanson.slug,
         youtube_url: chanson.youtube_url,
-        artiste: chanson.artiste
+        artiste: chanson.artiste,
       },
       lyrics: {
         lines,
         hasTimestamps: lines.some(line => line.timestamp !== -1),
-        linesCount: lines.length
-      }
+        linesCount: lines.length,
+      },
     })
   } catch (error) {
     console.error('Erreur GET lyrics:', error)
@@ -81,14 +72,9 @@ export async function GET(
 }
 
 // DELETE /api/lyrics/[chansonId] - Supprimer les lyrics d'une chanson (ADMIN ONLY)
-export const DELETE = withAdmin(async (
-  request: NextRequest,
-  { params }: { params: Promise<{ chansonId: string }> }
-) => {
+export const DELETE = withAdmin<{ chansonId: string }>(async (_request, { params }) => {
   try {
     const { chansonId } = await params
-    
-    // Validation des paramètres de route
     const validation = validateRouteParams({ id: chansonId }, idParamSchema)
     if (validation.success === false) {
       return validation.response
@@ -96,74 +82,43 @@ export const DELETE = withAdmin(async (
 
     await prisma.chanson.update({
       where: { id_chanson: validation.data.id },
-      data: {
-        lyrics_synchronises: null
-      }
+      data: { lyrics_synchronises: null },
     })
 
-    return apiSuccess({ message: 'Lyrics supprimées avec succès' })
-  } catch (error: any) {
-    console.error('Erreur DELETE lyrics:', error)
-
-    if (error.code === 'P2025') {
+    return apiSuccess({ message: 'Paroles supprimées' })
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
       return apiError('Chanson non trouvée', 404)
     }
-
+    console.error('Erreur DELETE lyrics:', error)
     return apiError('Erreur lors de la suppression des lyrics', 500)
   }
 })
 
 // PUT /api/lyrics/[chansonId] - Mettre à jour les lyrics synchronisées (ADMIN ONLY)
-export const PUT = withAdmin(async (
-  request: NextRequest,
-  { params }: { params: Promise<{ chansonId: string }> }
-) => {
+export const PUT = withAdmin<{ chansonId: string }>(async (request, { params }) => {
   try {
     const { chansonId } = await params
-    
-    // Validation des paramètres de route
     const validation = validateRouteParams({ id: chansonId }, idParamSchema)
     if (validation.success === false) {
       return validation.response
     }
 
-    const body = await request.json()
-    const { lyrics } = body
-
-    if (!lyrics || !Array.isArray(lyrics)) {
-      return apiError('Le champ "lyrics" est requis et doit être un tableau', 400)
+    const body = await validateRequestBody(request, lyricsUpdateSchema)
+    if (body.success === false) {
+      return body.response
     }
+    const { lyrics } = body.data
 
-    // Valider la structure des lyrics
-    for (const line of lyrics) {
-      if (typeof line.text !== 'string') {
-        return apiError('Chaque ligne doit avoir un champ "text" de type string', 400)
-      }
-      if (typeof line.timestamp !== 'number') {
-        return apiError('Chaque ligne doit avoir un champ "timestamp" de type number', 400)
-      }
-    }
-
-    // Convertir en JSON string pour stockage
-    const lyricsJSON = JSON.stringify(lyrics)
-
-    // Mettre à jour la chanson
     const chanson = await prisma.chanson.update({
       where: { id_chanson: validation.data.id },
-      data: {
-        lyrics_synchronises: lyricsJSON
-      },
+      data: { lyrics_synchronises: JSON.stringify(lyrics) },
       select: {
         id_chanson: true,
         titre: true,
         slug: true,
-        lyrics_synchronises: true,
-        artiste: {
-          select: {
-            nom: true
-          }
-        }
-      }
+        artiste: { select: { nom: true } },
+      },
     })
 
     return apiSuccess(
@@ -172,23 +127,21 @@ export const PUT = withAdmin(async (
           id: chanson.id_chanson,
           titre: chanson.titre,
           slug: chanson.slug,
-          artiste: chanson.artiste
+          artiste: chanson.artiste,
         },
         lyrics: {
           lines: lyrics,
           linesCount: lyrics.length,
-          hasTimestamps: lyrics.some((line: any) => line.timestamp !== -1)
-        }
+          hasTimestamps: lyrics.some(line => line.timestamp !== -1),
+        },
       },
-      'Lyrics synchronisées mises à jour avec succès'
+      'Paroles synchronisées mises à jour'
     )
-  } catch (error: any) {
-    console.error('Erreur PUT lyrics:', error)
-
-    if (error.code === 'P2025') {
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
       return apiError('Chanson non trouvée', 404)
     }
-
+    console.error('Erreur PUT lyrics:', error)
     return apiError('Erreur lors de la mise à jour des lyrics', 500)
   }
 })

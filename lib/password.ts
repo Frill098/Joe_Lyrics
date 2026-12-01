@@ -1,7 +1,7 @@
 // Utilitaires pour les mots de passe
 import { hash, compare } from 'bcryptjs'
 
-const SALT_ROUNDS = 10
+const SALT_ROUNDS = 12
 
 /**
  * Hasher un mot de passe

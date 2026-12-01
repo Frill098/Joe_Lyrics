@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { validateSearchParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { withAdmin } from '@/lib/auth-middleware'
 import { z } from 'zod'
 
 const statsQuerySchema = z.object({
@@ -17,8 +18,8 @@ const statsQuerySchema = z.object({
   { message: 'L\'ID est requis pour les types "artiste" et "chanson"' }
 )
 
-// GET /api/stats - Statistiques globales
-export async function GET(request: NextRequest) {
+// GET /api/stats - Statistiques globales (ADMIN ONLY)
+export const GET = withAdmin(async (request: NextRequest) => {
   try {
     const { searchParams } = new URL(request.url)
     
@@ -266,4 +267,4 @@ export async function GET(request: NextRequest) {
     console.error('Erreur GET /api/stats:', error)
     return apiError('Erreur lors de la récupération des statistiques', 500)
   }
-}
+})
