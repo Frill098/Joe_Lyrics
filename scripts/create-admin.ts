@@ -13,6 +13,12 @@ import { countAdmins } from '../lib/admin-rules'
 config()
 
 async function createAdmin() {
+  // Créer l'admin de production est légitime (c'est le seul moyen) mais doit être volontaire
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PRODUCTION_ADMIN !== 'yes') {
+    console.error('NODE_ENV=production : définissez ALLOW_PRODUCTION_ADMIN=yes pour confirmer la création de l\'admin de production.')
+    process.exit(1)
+  }
+
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase()
   const password = process.env.ADMIN_PASSWORD
   const nom = process.env.ADMIN_NOM?.trim() || 'Administrateur'

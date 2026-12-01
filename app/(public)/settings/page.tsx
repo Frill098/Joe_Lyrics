@@ -5,7 +5,7 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/lib/toast'
 import { User, Mail, Eye, EyeOff, Shield, Trash2, Camera, Loader2 } from 'lucide-react'
-import { uploadAvatar } from '@/lib/supabase-storage'
+import { uploadImage, validateImageFile } from '@/lib/upload-client'
 import { apiErrorMessage } from '@/lib/api-client'
 
 export default function SettingsPage() {
@@ -77,10 +77,9 @@ export default function SettingsPage() {
 
     setLoading(true)
     try {
-      const result = await uploadAvatar(file, Number(session.user.id))
-      if (!result) {
-        throw new Error('Échec de l\'upload')
-      }
+      const invalid = validateImageFile(file)
+      if (invalid) throw new Error(invalid)
+      const result = await uploadImage('avatar', file)
 
       // Sauvegarder l'URL en DB
       const response = await fetch(`/api/utilisateurs/${session.user.id}`, {

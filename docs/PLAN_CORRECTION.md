@@ -77,14 +77,14 @@ Branche : `audit/lot-0-build`
 
 Branche : `audit/lot-1-securite`
 
-- [ ] **SEC-01** (P0) — Création de compte admin via l'inscription publique.
+- [x] **SEC-01** (P0) — Création de compte admin via l'inscription publique.
   - `lib/validations.ts:~16`, `app/api/utilisateurs/route.ts:~72`
   - Retirer `role` du schéma d'inscription ; le serveur force `role: 'USER'` (vérifier la casse exacte de l'enum Prisma). Créer un schéma séparé `adminCreateUserSchema`, utilisé seulement sous `withAdmin`.
   - ✅ Test : `POST /api/utilisateurs` avec `"role":"ADMIN"` → compte créé en `USER` (ou 400 si le schéma est `.strict()`).
-- [ ] **SEC-02** (P0) — `PATCH /api/parametres/[cle]` sans protection.
+- [x] **SEC-02** (P0) — `PATCH /api/parametres/[cle]` sans protection.
   - `withAdmin` sur `PATCH` ; `GET` public limité à une **liste blanche** de clés publiques (`lib/parametres.ts`) ; schéma Zod borné pour `valeur`.
   - ✅ Test : `PATCH` anonyme → 401 ; `PATCH` utilisateur → 403 ; `GET` d'une clé non publique → 404.
-- [ ] **SEC-03** (P0) — Stockage Supabase ouvert en écriture/suppression à `anon`.
+- [~] **SEC-03** (P0) — Stockage Supabase ouvert en écriture/suppression à `anon`.
   - Nouvelle route `app/api/uploads/route.ts` (`POST` + `DELETE`) protégée par `withAdmin` (et `withAuth` limité au dossier `avatars/<userId>/` pour la photo de profil).
   - Client Supabase **serveur** dans `lib/supabase-admin.ts` avec `SUPABASE_SERVICE_ROLE_KEY` (`import 'server-only'`).
   - Validation côté serveur : type MIME **et** magic bytes (JPEG, PNG, WebP ; DOCX = `PK\x03\x04`), taille max par type.
@@ -92,13 +92,13 @@ Branche : `audit/lot-1-securite`
   - Nouveau script `scripts/supabase-storage-policies-prod.sql` : supprimer les règles `INSERT/UPDATE/DELETE` pour `anon`/`authenticated`, ne garder que `SELECT` public ; `allowed_mime_types` et `file_size_limit` sur chaque bucket. Marquer l'ancien script comme obsolète.
   - 👤 Appliquer le SQL dans la console Supabase (dev puis prod).
   - ✅ Test d'intégration : upload anonyme direct avec la clé `anon` refusé (documenter la commande de vérification dans le Journal).
-- [ ] **SEC-04** (P0) — Middleware jamais exécuté.
+- [x] **SEC-04** (P0) — Middleware jamais exécuté.
   - Renommer `proxy.ts` → `middleware.ts`, fonction `proxy` → `middleware`.
   - Chemins protégés : `/admin/:path*` (rôle ADMIN), `/dashboard`, `/settings`, `/playlists/:path*`, `/historique`, `/bibliotheque`, `/notifications`, `/favorites`. Supprimer `/history`.
   - Redirection vers `/auth/login?callbackUrl=<chemin>`.
   - Vérification serveur supplémentaire dans `app/(admin)/layout.tsx` (`getServerSession` + `redirect`).
   - ✅ Test : accès anonyme à `/admin` → redirection côté serveur (statut 307), sans flash de contenu.
-- [ ] **SEC-10 / OPS-09** (P0) — Mots de passe en dur et scripts dangereux.
+- [~] **SEC-10 / OPS-09** (P0) — Mots de passe en dur et scripts dangereux.
   - Supprimer `scripts/reset-passwords.ts`.
   - `create-admin.ts`, `seed-test-users.ts` : mot de passe lu dans une variable d'env, refus d'exécution si `NODE_ENV=production` ou si l'URL de base ressemble à celle de prod.
   - Retirer les identifiants de test du `CHANGELOG.md` (et de tout autre fichier : `grep -ri "Admin@2024\|admin123\|Password123"`).
@@ -363,6 +363,21 @@ Toutes les tâches **P2** ci-dessus, plus : modération des commentaires dans l'
 ## Journal de bord
 
 > Claude Code ajoute une entrée à la fin de chaque session (la plus récente en haut).
+
+### 2026-12-01 — Lot 1 (branche audit/lot-1-securite)
+- Fait : SEC-01, SEC-02, SEC-04 (déjà corrigés dans le code → ajout des tests qui les prouvent : inscription avec `role:'admin'` → `user`, PATCH paramètres anonyme 401 / user 403 / jeton admin périmé 403, middleware 307 + `callbackUrl`, rôle refusé, admin autorisé). SEC-03 côté code : `app/api/uploads` (POST/DELETE), `lib/supabase-admin.ts` (service_role, `server-only`), `lib/upload-validation.ts` (magic bytes JPEG/PNG/WebP, extension tirée du type détecté, slug assaini, anti-traversée), `lib/upload-client.ts`, `ImageUploadButton` et `settings` migrés ; `lib/supabase-storage.ts` supprimé (plus aucun appel direct du navigateur au stockage). SEC-10 côté code : mot de passe de `API_EXAMPLES.http` retiré, `create-admin.ts` refuse `NODE_ENV=production` sans `ALLOW_PRODUCTION_ADMIN=yes`, `seed-test-users.ts` refuse déjà la prod, `reset-passwords.ts` absent.
+- Écarts : envoi limité aux **images** (JPEG/PNG/WebP, 2 Mo) — le bucket `lyrics` n'est plus écrit depuis le navigateur (aucun appelant) ; le DOCX passe par `/api/lyrics/upload` (Lot 4, SEC-16). Garde « URL de prod » des scripts non implémentée (pas d'URL fiable à reconnaître) : seule la garde `NODE_ENV` + opt-in explicite. Les anciens scripts SQL sont marqués obsolètes et `setup-supabase-buckets.ts` renvoie vers le nouveau.
+- Tests : le correctif SEC-01/02/04 existait déjà, donc ces tests n'ont pas été vus « rouges » ; SEC-03 a été écrit test d'abord (rouge → vert).
+- **Actions 👤 à faire (dans l'ordre)** :
+  1. Vercel (et `.env` local) : renseigner `SUPABASE_SERVICE_ROLE_KEY` (clé « service_role », jamais en `NEXT_PUBLIC_`).
+  2. **Déployer ce code avant d'appliquer le SQL**, sinon les envois d'images cassent.
+  3. Supabase dev puis prod > SQL Editor : exécuter `scripts/supabase-storage-policies-prod.sql`. Résultat attendu de la dernière requête : une seule règle `joelyrics_public_read` / SELECT.
+  4. Vérifier : `curl -i -X POST "<URL>/storage/v1/object/covers/test.png" -H "apikey: <ANON_KEY>" -H "Authorization: Bearer <ANON_KEY>" -H "Content-Type: image/png" --data-binary x` doit renvoyer 400/401/403, jamais 200.
+  5. Tester dans l'admin : envoi d'une pochette, puis de sa photo de profil dans `/settings`.
+  6. SEC-10 : changer les mots de passe des comptes existants en prod ; désactiver `admin@joelyrics.bj` s'il s'agit d'un compte de test.
+- Reste (hors Lot 1) : l'ancien historique git contient encore d'éventuels mots de passe de test (pas de réécriture d'historique sans accord).
+- État : typecheck ✅ lint ✅ (0 erreur, 325 avertissements) tests ✅ (85) build ✅
+- Prochaine étape : Lot 2 (BUG-06, ERR-08 : inventaire + proposition de format de réponse API à valider).
 
 ### 2026-12-01 — Lot 0 (branche audit/lot-0-build)
 - Fait : BLD-01 (déjà corrigé), BLD-02 (déjà corrigé + test de rendu), BLD-03 (déjà corrigé : tsc propre, sans `as any`), BLD-04 (@types/react et react-dom en 18.3), BLD-05/OPS-01 (`eslint.config.mjs` ; scripts `lint`, `typecheck`), OPS-03 socle (Vitest + testing-library + jsdom, JSX via `oxc`), OPS-02 (`.github/workflows/ci.yml`), DB-03 build (postinstall).

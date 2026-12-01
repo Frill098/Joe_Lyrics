@@ -109,28 +109,7 @@ async function setupPolicies() {
   console.log('\n🔐 Configuration des policies RLS...')
   console.log('⚠️  Les policies doivent être créées manuellement via SQL Editor')
   console.log('   Consultez SUPABASE_SETUP.md pour les commandes SQL\n')
-  
-  console.log('SQL à exécuter dans Supabase SQL Editor:')
-  console.log('=' .repeat(70))
-  
-  for (const bucket of bucketsConfig) {
-    console.log(`
--- Policies pour ${bucket.name}
-CREATE POLICY "Public read access for ${bucket.name}"
-ON storage.objects FOR SELECT
-USING (bucket_id = '${bucket.name}');
-
-CREATE POLICY "Authenticated upload for ${bucket.name}"
-ON storage.objects FOR INSERT
-WITH CHECK (bucket_id = '${bucket.name}' AND auth.role() = 'authenticated');
-
-CREATE POLICY "Authenticated delete for ${bucket.name}"
-ON storage.objects FOR DELETE
-USING (bucket_id = '${bucket.name}' AND auth.role() = 'authenticated');
-`)
-  }
-  
-  console.log('=' .repeat(70))
+  console.log("Appliquez scripts/supabase-storage-policies-prod.sql dans le SQL Editor (lecture publique seule ; les envois passent par /api/uploads).")
 }
 
 async function verifySetup() {

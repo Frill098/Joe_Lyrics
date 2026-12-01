@@ -2,12 +2,12 @@
 
 import { useState, useRef } from 'react'
 import { Upload, Loader2 } from 'lucide-react'
-import { uploadAlbumCover, uploadArtistePhoto, uploadEventAffiche, uploadChansonImage, uploadArticleImage, uploadAvatar, validateFile } from '@/lib/supabase-storage'
+import { uploadImage, validateImageFile } from '@/lib/upload-client'
+import type { UploadKind } from '@/lib/upload-config'
 
 interface ImageUploadButtonProps {
-  type: 'album' | 'artiste' | 'event' | 'chanson' | 'article' | 'avatar'
+  type: UploadKind
   slug: string
-  userId?: number // Pour les avatars
   onUploadSuccess: (url: string) => void
   onUploadError?: (error: string) => void
 }
@@ -15,7 +15,6 @@ interface ImageUploadButtonProps {
 export default function ImageUploadButton({
   type,
   slug,
-  userId,
   onUploadSuccess,
   onUploadError
 }: ImageUploadButtonProps) {
@@ -30,51 +29,19 @@ export default function ImageUploadButton({
     const file = e.target.files?.[0]
     if (!file) return
 
-    // Validation
-    const validation = validateFile(file, 'image')
-    if (!validation.valid) {
-      if (onUploadError) {
-        onUploadError(validation.error || 'Fichier invalide')
-      }
+    const invalid = validateImageFile(file)
+    if (invalid) {
+      onUploadError?.(invalid)
       return
     }
 
     setUploading(true)
 
     try {
-      let result = null
-
-      switch (type) {
-        case 'album':
-          result = await uploadAlbumCover(file, slug)
-          break
-        case 'artiste':
-          result = await uploadArtistePhoto(file, slug)
-          break
-        case 'event':
-          result = await uploadEventAffiche(file, slug)
-          break
-        case 'chanson':
-          result = await uploadChansonImage(file, slug)
-          break
-        case 'article':
-          result = await uploadArticleImage(file, slug)
-          break
-        case 'avatar':
-          if (!userId) throw new Error('User ID requis pour les avatars')
-          result = await uploadAvatar(file, userId)
-          break
-      }
-
-      if (!result) {
-        throw new Error('Échec de l\'upload')
-      }
-
+      const result = await uploadImage(type, file, slug)
       onUploadSuccess(result.url)
-    } catch (err: any) {
-      if (onUploadError) {
-        onUploadError(err.message || 'Erreur lors de l\'upload')
-      }
+    } catch (err) {
+      onUploadError?.(err instanceof Error ? err.message : 'Erreur lors de l\'upload')
     } finally {
       setUploading(false)
       // Reset input
@@ -89,7 +56,7 @@ export default function ImageUploadButton({
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/jpg"
+        accept="image/jpeg,image/png,image/webp"
         onChange={handleFileChange}
         className="hidden"
       />
@@ -97,6 +64,7 @@ export default function ImageUploadButton({
         type="button"
         onClick={handleClick}
         disabled={uploading}
+        aria-label="Envoyer une image depuis votre ordinateur"
         className="p-2 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed theme-card theme-hover"
         title="Uploader une image depuis votre ordinateur"
       >

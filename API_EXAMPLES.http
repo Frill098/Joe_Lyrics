@@ -1,6 +1,7 @@
 ### Fichier de test des API (utilisable avec REST Client VS Code)
 ### Base URL
 @baseUrl = http://localhost:3000/api
+@userPassword = <à définir localement, ne pas committer>
 
 ###############################################
 # 1. ARTISTES
@@ -133,7 +134,7 @@ Content-Type: application/json
 {
   "nom": "John Doe",
   "email": "john@example.com",
-  "mot_de_passe": "password123"
+  "motDePasse": "{{userPassword}}"
 }
 
 ### Liste des utilisateurs

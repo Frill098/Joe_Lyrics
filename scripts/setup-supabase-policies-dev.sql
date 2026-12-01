@@ -1,3 +1,5 @@
+-- ⛔ OBSOLÈTE ET DANGEREUX : ouvre l'écriture/suppression à anon. Utiliser scripts/supabase-storage-policies-prod.sql (SEC-03).
+
 -- Script SQL pour configurer les policies RLS Supabase Storage
 -- VERSION DÉVELOPPEMENT (sans authentification requise)
 -- ⚠️ À REMPLACER par des policies sécurisées en production
