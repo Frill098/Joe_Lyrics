@@ -169,30 +169,30 @@ Branche : `audit/lot-3-parcours` · Pour chaque bug : un test (route API) qui é
 
 Branche : `audit/lot-4-compte-securite`
 
-- [ ] **OPS-06 / ERR-01** (P0) — `lib/env.ts` avec Zod : `DATABASE_URL`, `DIRECT_URL`, `NEXTAUTH_SECRET` (≥ 32 caractères), `NEXTAUTH_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`, (optionnels) `NEWS_API_KEY`, `SENTRY_DSN`, `UPSTASH_*`. Chargé dans `instrumentation.ts`. Plus de `createClient('', '')`. Mettre à jour `.env.example`.
-- [ ] **SEO-03** (P0) — `lib/site-url.ts` unique (`NEXT_PUBLIC_SITE_URL`, erreur en prod si absente). Remplacer `NEXTAUTH_URL` / `NEXT_PUBLIC_BASE_URL` / `localhost` dans `app/layout.tsx`, `sitemap.ts`, `robots.ts`, `actualites/[slug]`, `lib/structured-data.ts`.
-- [ ] **OPS-05 + FCT-01** (P0) — Mot de passe oublié réel.
+- [x] **OPS-06 / ERR-01** (P0) — `lib/env.ts` avec Zod : `DATABASE_URL`, `DIRECT_URL`, `NEXTAUTH_SECRET` (≥ 32 caractères), `NEXTAUTH_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `EMAIL_FROM`, (optionnels) `NEWS_API_KEY`, `SENTRY_DSN`, `UPSTASH_*`. Chargé dans `instrumentation.ts`. Plus de `createClient('', '')`. Mettre à jour `.env.example`.
+- [x] **SEO-03** (P0) — `lib/site-url.ts` unique (`NEXT_PUBLIC_SITE_URL`, erreur en prod si absente). Remplacer `NEXTAUTH_URL` / `NEXT_PUBLIC_BASE_URL` / `localhost` dans `app/layout.tsx`, `sitemap.ts`, `robots.ts`, `actualites/[slug]`, `lib/structured-data.ts`.
+- [-] **OPS-05 + FCT-01** (P0) — Mot de passe oublié réel.
   - `lib/email.ts` (Resend) + gabarits simples en français.
   - Modèle Prisma `PasswordResetToken` (`tokenHash`, `userId`, `expiresAt`, `usedAt`) — jeton aléatoire 32 octets, **stocké haché** (SHA-256), usage unique, expiration 1 h.
   - Routes `POST /api/auth/forgot-password` (réponse identique que l'email existe ou non) et `POST /api/auth/reset-password`.
   - Page `/auth/reset-password?token=…` ; la page `/auth/forgot-password` passe aux couleurs turquoise (UI-17) et appelle la vraie route.
   - Après réinitialisation : invalider les autres jetons de l'utilisateur.
   - 👤 Créer le compte Resend, vérifier le domaine d'envoi, fournir la clé.
-- [ ] **Vérification d'email** (P1) — Champ `emailVerifiedAt`, jeton (même mécanique), email à l'inscription, page de confirmation. Décision à noter : connexion autorisée avant vérification (recommandé pour la V1, avec bandeau de rappel) ou bloquée.
-- [ ] **SEC-07** (P0) — Limitation de débit : `lib/rate-limit.ts` (Upstash Ratelimit ; repli en mémoire en dev). Appliquer à : connexion (par IP **et** par email), inscription, mot de passe oublié, commentaires, écoutes, recherche. Réponse 429 avec message en français.
+- [x] **Vérification d'email** (P1) — Champ `emailVerifiedAt`, jeton (même mécanique), email à l'inscription, page de confirmation. Décision à noter : connexion autorisée avant vérification (recommandé pour la V1, avec bandeau de rappel) ou bloquée.
+- [x] **SEC-07** (P0) — Limitation de débit : `lib/rate-limit.ts` (Upstash Ratelimit ; repli en mémoire en dev). Appliquer à : connexion (par IP **et** par email), inscription, mot de passe oublié, commentaires, écoutes, recherche. Réponse 429 avec message en français.
   - 👤 Créer la base Upstash Redis (gratuite) et fournir les variables.
-- [ ] **SEC-08** (P0) — `headers()` dans `next.config.js` : HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` / `frame-ancestors 'none'`, `Permissions-Policy`. CSP : commencer en `Content-Security-Policy-Report-Only` (YouTube, Supabase, GNews à autoriser), passer en bloquant après la recette.
-- [ ] **SEC-09** (P0) — `npm audit fix` ; mettre Next 15 à la dernière version patchée 15.x ; traiter au cas par cas le reste. ✅ `npm audit --omit=dev` sans critique ni élevée (ou exceptions justifiées dans le Journal).
-- [ ] **SEC-12** (P1) — Relire le rôle en base dans `requireAdmin` (ou dans le callback `jwt` toutes les N minutes) ; `maxAge` de session à 7 jours.
-- [ ] **SEC-13** (P1) — Changement d'email : exiger `currentPassword` ; email de confirmation sur la nouvelle adresse (si le temps manque : mot de passe obligatoire + notification à l'ancienne adresse).
-- [ ] **SEC-15** (P1) — Schémas Zod bornés : `PATCH playlists/[id]`, `ids` des notifications (tableau ≤ 100), branche JSON de l'upload de paroles (taille max), `valeur` des paramètres.
-- [ ] **SEC-16** (P1) — Upload DOCX : vérifier `PK\x03\x04`, taille du fichier ≤ 2 Mo, texte extrait borné (ex. 100 000 caractères).
-- [ ] **SEC-18** (P1) — Une seule règle de mot de passe (`passwordSchema`) pour inscription, changement et réinitialisation ; bcrypt **12** tours (les anciens hachages restent valides).
-- [ ] **SEC-19** (P1) — Vérification de l'en-tête `Origin` sur les mutations (`POST/PATCH/PUT/DELETE`) dans le middleware ou les wrappers.
-- [ ] **SEC-20** (P0, car SEO-01 va brancher le composant) — `StructuredData.tsx` : `JSON.stringify(data).replace(/</g, '\\u003c')`.
-- [ ] **SEC-21** (P1) — `remotePatterns` : uniquement le sous-domaine Supabase du projet (+ `i.ytimg.com` si nécessaire) ; retirer `http://localhost` en prod.
-- [ ] **SEC-22** (P1) — Normaliser l'email (`trim().toLowerCase()`) à l'inscription, à la connexion et à la réinitialisation. 👤 Vérifier qu'aucun doublon de casse n'existe en base avant.
-- [ ] **Préférences factices** (P2) — Préférences utilisateur stockées dans le navigateur et lues par aucun code : soit les brancher (lecture auto, affichage des paroles), soit retirer les options sans effet. **Pour la V1 : retirer celles qui n'ont aucun effet.**
+- [x] **SEC-08** (P0) — `headers()` dans `next.config.js` : HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` / `frame-ancestors 'none'`, `Permissions-Policy`. CSP : commencer en `Content-Security-Policy-Report-Only` (YouTube, Supabase, GNews à autoriser), passer en bloquant après la recette.
+- [x] **SEC-09** (P0) — `npm audit fix` ; mettre Next 15 à la dernière version patchée 15.x ; traiter au cas par cas le reste. ✅ `npm audit --omit=dev` sans critique ni élevée (ou exceptions justifiées dans le Journal).
+- [-] **SEC-12** (P1) — Relire le rôle en base dans `requireAdmin` (ou dans le callback `jwt` toutes les N minutes) ; `maxAge` de session à 7 jours.
+- [x] **SEC-13** (P1) — Changement d'email : exiger `currentPassword` ; email de confirmation sur la nouvelle adresse (si le temps manque : mot de passe obligatoire + notification à l'ancienne adresse).
+- [x] **SEC-15** (P1) — Schémas Zod bornés : `PATCH playlists/[id]`, `ids` des notifications (tableau ≤ 100), branche JSON de l'upload de paroles (taille max), `valeur` des paramètres.
+- [x] **SEC-16** (P1) — Upload DOCX : vérifier `PK\x03\x04`, taille du fichier ≤ 2 Mo, texte extrait borné (ex. 100 000 caractères).
+- [x] **SEC-18** (P1) — Une seule règle de mot de passe (`passwordSchema`) pour inscription, changement et réinitialisation ; bcrypt **12** tours (les anciens hachages restent valides).
+- [x] **SEC-19** (P1) — Vérification de l'en-tête `Origin` sur les mutations (`POST/PATCH/PUT/DELETE`) dans le middleware ou les wrappers.
+- [-] **SEC-20** (P0, car SEO-01 va brancher le composant) — `StructuredData.tsx` : `JSON.stringify(data).replace(/</g, '\\u003c')`.
+- [x] **SEC-21** (P1) — `remotePatterns` : uniquement le sous-domaine Supabase du projet (+ `i.ytimg.com` si nécessaire) ; retirer `http://localhost` en prod.
+- [-] **SEC-22** (P1) — Normaliser l'email (`trim().toLowerCase()`) à l'inscription, à la connexion et à la réinitialisation. 👤 Vérifier qu'aucun doublon de casse n'existe en base avant.
+- [x] **Préférences factices** (P2) — Préférences utilisateur stockées dans le navigateur et lues par aucun code : soit les brancher (lecture auto, affichage des paroles), soit retirer les options sans effet. **Pour la V1 : retirer celles qui n'ont aucun effet.**
 
 ---
 
@@ -363,6 +363,36 @@ Toutes les tâches **P2** ci-dessus, plus : modération des commentaires dans l'
 ## Journal de bord
 
 > Claude Code ajoute une entrée à la fin de chaque session (la plus récente en haut).
+
+### 2026-12-01 — Lot 4 (branche audit/lot-4-compte-securite)
+- Convention : à partir de ce lot, `[-]` = constat déjà corrigé avant intervention (règle du CLAUDE.md). Les lots 0 à 3 ont utilisé `[x]` pour ces cas, détaillés dans leurs entrées.
+- **Fait** (un commit par référence, tests écrits rouges d'abord) :
+  - OPS-06 : `lib/env.ts` (Zod) validé au démarrage par `instrumentation.ts` ; la liste des variables fautives s'affiche, jamais leur valeur. Obligatoires partout : DB, NextAuth (secret ≥ 32), Supabase. **En production en plus** : `NEXT_PUBLIC_SITE_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, `UPSTASH_REDIS_REST_*`. Vérifié : `next start` en local refuse de démarrer sans Upstash.
+  - SEO-03 : `getSiteUrl()` = `NEXT_PUBLIC_SITE_URL` uniquement, erreur en production si absente (plus de repli sur `NEXTAUTH_URL` / URL Vercel) ; `forgot-password` l'utilise.
+  - SEC-07 : `lib/rate-limit.ts` (Upstash, fenêtre glissante ; repli mémoire en dev/tests ; clés hachées, pas d'email en clair dans Redis ; Redis injoignable → requête autorisée + log). Connexion (20/15 min par IP, 5/15 min par email), inscription (5/h par IP), mot de passe oublié (10/h par IP, 3/h par email), commentaires (10/10 min), écoutes (120/10 min), recherche (60/min), renvoi du lien de confirmation (3/h). 429 en français + `Retry-After` ; la page de connexion affiche « Trop de tentatives… ».
+  - SEC-08 : en-têtes dans `security-headers.mjs` (testés) ; CSP en **Report-Only** (YouTube autorisé, `connect-src 'self'`, pas d'`unsafe-eval` en prod). Vérifié sur un `next start` : tous les en-têtes servis. `next.config.js` → `next.config.mjs` (ESM, pour ne pas désactiver `no-require-imports`).
+  - SEC-09 : `npm audit fix` → next 15.5.29 (dernier 15.x), next-auth 4.24.15, zod 4.6.7 ; 0 critique. CLI `prisma` déplacée en devDependencies. **Exceptions restantes (6, toutes « majeure requise »)** : chaîne `prisma` CLI (`@prisma/config`, `effect`, `deepmerge-ts`) — outil de build/migration, jamais chargé à l'exécution, encore listé car pair optionnel de `@prisma/client` ; correctif = Prisma 7 (majeure, décision à prendre) ; `postcss` embarqué dans `next` — traitement de nos propres CSS au build, pas d'entrée attaquant ; correctif = Next 16 (majeure, hors V1).
+  - SEC-13 : mot de passe actuel déjà exigé ; ajout : avertissement à l'**ancienne** adresse + la nouvelle adresse redevient « non confirmée » et reçoit un lien.
+  - SEC-15 : `playlistUpdateSchema` (nom 1–100, description ≤ 1000, types stricts) et `notificationBatchSchema` (≤ 100 ids entiers).
+  - SEC-16 : signatures DOCX/PDF et texte ≤ 100 000 car. existaient ; limite passée de 5 à **2 Mo**, taille vérifiée avant lecture (413).
+  - SEC-18 : `lib/password-rules.ts` = règle unique partagée par `passwordSchema` et les formulaires (inscription, paramètres) ; `validatePasswordStrength` (règle divergente, inutilisée) supprimée.
+  - SEC-19 : middleware étendu à `/api/*` : mutation avec un `Origin` étranger ou `null` → 403 (sans `Origin` : autorisé, l'authentification s'applique).
+  - SEC-21 : `remotePatterns` = sous-domaine Supabase du projet (déduit de l'URL) + `i.ytimg.com` ; aucun composant n'utilise encore `next/image` (PERF-04, Lot 5).
+  - Vérification d'email (P1) : colonne `email_verifie_le`, modèle `EmailVerificationToken` (même mécanique, 24 h), lien envoyé à l'inscription (un échec n'empêche pas l'inscription), `POST /api/auth/verify-email`, `POST /api/auth/resend-verification`, page `/auth/verify-email`, bandeau de rappel masquable. **Décision : connexion autorisée avant confirmation** ; comptes existants = non confirmés (bandeau).
+  - Préférences factices (P2) : les 3 interrupteurs (notifications email, lecture auto, paroles) n'étaient lus par aucun code → retirés ; l'onglet devient « Compte » (suppression de compte), masqué pour l'admin qui ne peut pas supprimer le sien.
+- **Déjà corrigé avant intervention (`[-]`)** : OPS-05/FCT-01 (mot de passe oublié complet), SEC-12 (rôle relu en base, session 7 j ; test existant), SEC-20 (`StructuredData.tsx` supprimé comme code mort ; le seul `dangerouslySetInnerHTML` restant est le script de thème, constant — **au Lot 8, tout JSON-LD devra être sérialisé avec `.replace(/</g, '\\u003c')`**), SEC-22 (email normalisé à l'inscription, à la connexion et au mot de passe oublié).
+- **Migration** `20261201000000_email_verification` : SQL généré **hors ligne** (`prisma migrate diff` entre deux fichiers de schéma, aucune connexion à une base). Elle n'est appliquée nulle part.
+- **Écart de processus à signaler** : le commit `e85ca3c` (« docs: ajoute audit… ») contient aussi 18 suppressions de fichiers morts et le renommage `proxy.ts` → `middleware.ts`, déjà indexés par le travail local antérieur. Contenu relu et voulu ; seul le découpage du commit est trompeur. Pas de réécriture d'historique sans accord.
+- Hors lot, noté : pas de token de couleur « erreur » dans le thème (les classes `red-*` d'`AuthAlert` et du bandeau sont reprises) → Lot 7. `PATCH /api/playlists/[id]` relisait la session alors que `withAuth` la fournit déjà (corrigé au passage du schéma).
+- **Actions 👤** :
+  1. `.env` local : ajouter `NEXT_PUBLIC_SITE_URL=http://localhost:3000` — sinon `npm run build` échoue désormais (voulu en production).
+  2. Créer la base Upstash Redis (gratuite) → `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` sur Vercel.
+  3. Compte Resend + domaine d'envoi vérifié → `RESEND_API_KEY`, `EMAIL_FROM`.
+  4. Appliquer en dev puis en prod (après sauvegarde) les migrations `20261112000000_single_admin`, `20261112000001_password_reset_token`, `20261201000000_email_verification`.
+  5. SEC-22 : vérifier l'absence de doublons de casse avant prod : `SELECT lower(email), count(*) FROM utilisateur GROUP BY 1 HAVING count(*) > 1;`
+  6. Décider : passage à Prisma 7 (majeure) ou exception acceptée pour la V1.
+- État : typecheck ✅ lint ✅ (0 erreur, 316 avertissements) tests ✅ (209) build ✅ (avec `NEXT_PUBLIC_SITE_URL` fournie)
+- Prochaine étape : Lot 5 (base de données et performance) — DB-01 rendra `DIRECT_URL` obligatoire dans `lib/env.ts`.
 
 ### 2026-12-01 — Lot 3 (branche audit/lot-3-parcours)
 - **Constat déjà corrigé dans le code avant intervention** (vérifié, puis couvert par des tests de contrat) : BUG-01 (la page envoie `motDePasse`), BUG-02 (`MusicPlayerProvider` : un seul effet d'enregistrement par démarrage de piste, sans `id_utilisateur`, ignoré si non connecté, `console.warn` et non plus `.catch(()=>{})` muet ; l'API dédoublonne sur une fenêtre), BUG-03 (`chanson_id` obligatoire, tri `recent|oldest`, plus de réponses `id_parent` dans l'UI), BUG-04, BUG-05 (DELETE par paramètres d'URL), BUG-07 (tri par nombre d'écoutes), BUG-08 (`ShareButton` client), BUG-09 (favoris hydratés, 1 requête par type, cibles supprimées ignorées), BUG-09b (`ConditionalFavoriteButton` supprimé), liens 7.2 (`callbackUrl` validé par `safeInternalPath`, `?tab=`, `/historique?historique=1`), Bibliothèque (état d'erreur + « Réessayer »).
