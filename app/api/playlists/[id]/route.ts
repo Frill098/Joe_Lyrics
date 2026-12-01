@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { withAuth } from '@/lib/auth-middleware'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { playlistUpdateSchema, formatZodErrors } from '@/lib/validations'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 
@@ -96,8 +97,11 @@ export const PATCH = withAuth(async (
       return apiError('ID de playlist invalide', 400)
     }
 
-    const body = await request.json()
-    const { nom, description, est_publique } = body
+    const parsed = playlistUpdateSchema.safeParse(await request.json().catch(() => null))
+    if (!parsed.success) {
+      return apiError('Données invalides', 400, formatZodErrors(parsed.error))
+    }
+    const { nom, description, est_publique } = parsed.data
 
     // Vérifier que la playlist existe et appartient à l'utilisateur
     const existingPlaylist = await prisma.playlist.findUnique({
@@ -112,23 +116,11 @@ export const PATCH = withAuth(async (
       return apiError('Accès non autorisé à cette playlist', 403)
     }
 
-    // Préparer les données de mise à jour
-    const updateData: any = {}
-    if (nom !== undefined) {
-      if (!nom || nom.trim().length === 0) {
-        return apiError('Le nom de la playlist ne peut pas être vide', 400)
-      }
-      if (nom.length > 100) {
-        return apiError('Le nom ne peut pas dépasser 100 caractères', 400)
-      }
-      updateData.nom = nom.trim()
-    }
-    if (description !== undefined) {
-      updateData.description = description?.trim() || null
-    }
-    if (est_publique !== undefined) {
-      updateData.est_publique = est_publique === true
-    }
+    // Préparer les données de mise à jour (déjà validées et nettoyées par le schéma)
+    const updateData: { nom?: string; description?: string | null; est_publique?: boolean } = {}
+    if (nom !== undefined) updateData.nom = nom
+    if (description !== undefined) updateData.description = description || null
+    if (est_publique !== undefined) updateData.est_publique = est_publique
 
     const playlist = await prisma.playlist.update({
       where: { id_playlist: playlistId },

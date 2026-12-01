@@ -269,3 +269,19 @@ export function formatZodErrors(error: z.ZodError): Record<string, string[]> {
   });
   return formatted;
 }
+
+// ============================================================================
+// PLAYLISTS / NOTIFICATIONS (SEC-15 : entrées bornées)
+// ============================================================================
+
+export const playlistUpdateSchema = z.object({
+  nom: z.string().trim().min(1, 'Le nom de la playlist ne peut pas être vide').max(100, 'Le nom ne peut pas dépasser 100 caractères').optional(),
+  description: z.string().trim().max(1000, 'La description ne peut pas dépasser 1000 caractères').nullable().optional(),
+  est_publique: z.boolean().optional(),
+});
+
+export const notificationBatchSchema = z.object({
+  ids: z.array(z.number().int().positive()).min(1).max(MAX_PAGE_SIZE, `${MAX_PAGE_SIZE} notifications maximum à la fois`).optional(),
+  tout_marquer: z.boolean().optional(),
+  tout_supprimer: z.boolean().optional(),
+});

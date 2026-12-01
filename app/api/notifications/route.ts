@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { apiSuccess, apiError } from '@/lib/api-response'
-import { formatZodErrors } from '@/lib/validations'
+import { formatZodErrors, notificationBatchSchema } from '@/lib/validations'
 import { z } from 'zod'
 
 // Schema de validation pour les paramètres de requête
@@ -82,8 +82,11 @@ export async function PATCH(request: NextRequest) {
       return apiError('Non authentifié', 401)
     }
 
-    const body = await request.json()
-    const { ids, tout_marquer } = body
+    const parsed = notificationBatchSchema.safeParse(await request.json().catch(() => null))
+    if (!parsed.success) {
+      return apiError('Données invalides', 400, formatZodErrors(parsed.error))
+    }
+    const { ids, tout_marquer } = parsed.data
 
     if (tout_marquer) {
       // Marquer toutes les notifications comme lues
@@ -100,7 +103,7 @@ export async function PATCH(request: NextRequest) {
       return apiSuccess(null, 'Toutes les notifications ont été marquées comme lues')
     }
 
-    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+    if (!ids) {
       return apiError('IDs de notifications requis', 400)
     }
 
@@ -136,8 +139,11 @@ export async function DELETE(request: NextRequest) {
       return apiError('Non authentifié', 401)
     }
 
-    const body = await request.json()
-    const { ids, tout_supprimer } = body
+    const parsed = notificationBatchSchema.safeParse(await request.json().catch(() => null))
+    if (!parsed.success) {
+      return apiError('Données invalides', 400, formatZodErrors(parsed.error))
+    }
+    const { ids, tout_supprimer } = parsed.data
 
     if (tout_supprimer) {
       // Supprimer toutes les notifications lues
@@ -151,7 +157,7 @@ export async function DELETE(request: NextRequest) {
       return apiSuccess(null, 'Toutes les notifications lues ont été supprimées')
     }
 
-    if (!ids || !Array.isArray(ids) || ids.length === 0) {
+    if (!ids) {
       return apiError('IDs de notifications requis', 400)
     }
 
