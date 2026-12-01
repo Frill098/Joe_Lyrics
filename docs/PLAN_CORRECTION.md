@@ -55,19 +55,19 @@
 
 Branche : `audit/lot-0-build`
 
-- [ ] **Préalable** — `git log --oneline 7979b87..HEAD` : lister ce qui a changé depuis l'audit et noter dans le Journal les constats déjà corrigés.
-- [ ] **BLD-01** (P0) — Parenthèse en trop. · `components/modals/AddToPlaylistModal.tsx:~435` · Supprimer la `)` orpheline. · ✅ `tsc --noEmit` ne signale plus ce fichier.
-- [ ] **BLD-02** (P0) — `HorizontalScroller` réécrit sans adapter ses utilisateurs → l'accueil plante.
+- [x] **Préalable** — `git log --oneline 7979b87..HEAD` : lister ce qui a changé depuis l'audit et noter dans le Journal les constats déjà corrigés.
+- [x] **BLD-01** (P0) — Parenthèse en trop. · `components/modals/AddToPlaylistModal.tsx:~435` · Supprimer la `)` orpheline. · ✅ `tsc --noEmit` ne signale plus ce fichier.
+- [x] **BLD-02** (P0) — `HorizontalScroller` réécrit sans adapter ses utilisateurs → l'accueil plante.
   - Fichiers : `components/shared/HorizontalScroller.tsx`, `components/home/FeaturedArtists.tsx`, `PopularSongs.tsx`, `RecentAlbums.tsx`
   - Correctif : réexporter un composant `ScrollItem` depuis `HorizontalScroller` **et** réintroduire la prop optionnelle `viewAllHref` (lien « Voir tout »). Déplacer le `<style jsx global>` dans `app/globals.css` (cf. 8.6 de l'audit).
   - ✅ La page d'accueil se rend sans « Element type is invalid » (`npm run build` puis `npm start`, ou test de rendu).
-- [ ] **BLD-03** (P0) — `Chanson.artiste` optionnel dans `types/index.ts` mais requis par `ChansonCard`. Aligner les types (préférer un type « liste » où `artiste` est garanti par la requête) — pas de `!` ni de `as any`.
-- [ ] **BLD-04** (P0) — `@types/react` et `@types/react-dom` en `^18.3` (React est en 18.3). Réinstaller, relancer `tsc`.
-- [ ] **BLD-05 / OPS-01** (P0) — Créer `eslint.config.mjs` (`next/core-web-vitals` + `plugin:jsx-a11y/recommended`). Ajouter les scripts `"lint": "next lint"` (ou `eslint .`) et `"typecheck": "tsc --noEmit"`.
+- [x] **BLD-03** (P0) — `Chanson.artiste` optionnel dans `types/index.ts` mais requis par `ChansonCard`. Aligner les types (préférer un type « liste » où `artiste` est garanti par la requête) — pas de `!` ni de `as any`.
+- [x] **BLD-04** (P0) — `@types/react` et `@types/react-dom` en `^18.3` (React est en 18.3). Réinstaller, relancer `tsc`.
+- [x] **BLD-05 / OPS-01** (P0) — Créer `eslint.config.mjs` (`next/core-web-vitals` + `plugin:jsx-a11y/recommended`). Ajouter les scripts `"lint": "next lint"` (ou `eslint .`) et `"typecheck": "tsc --noEmit"`.
   - Les erreurs **`react-hooks/rules-of-hooks`** se corrigent maintenant ; les autres avertissements (exhaustive-deps, a11y) sont listés dans le Journal et traités dans les lots concernés. Ne pas désactiver de règle globalement.
-- [ ] **OPS-03 (socle)** (P0) — Installer **Vitest** (+ `@testing-library/react`, `jsdom`), `vitest.config.ts` avec l'alias `@/`, script `"test": "vitest run"`. Un premier test sur `lib/lyrics-parser.ts` pour valider la config.
-- [ ] **OPS-02** (P0) — `.github/workflows/ci.yml` : sur push et PR → `npm ci`, `prisma generate`, `typecheck`, `lint`, `test`, `build` (variables d'env factices pour le build).
-- [ ] **DB-03 (partie build)** (P0) — Ajouter `"postinstall": "prisma generate"` dans `package.json`.
+- [x] **OPS-03 (socle)** (P0) — Installer **Vitest** (+ `@testing-library/react`, `jsdom`), `vitest.config.ts` avec l'alias `@/`, script `"test": "vitest run"`. Un premier test sur `lib/lyrics-parser.ts` pour valider la config.
+- [x] **OPS-02** (P0) — `.github/workflows/ci.yml` : sur push et PR → `npm ci`, `prisma generate`, `typecheck`, `lint`, `test`, `build` (variables d'env factices pour le build).
+- [x] **DB-03 (partie build)** (P0) — Ajouter `"postinstall": "prisma generate"` dans `package.json`.
 
 ✅ **Fin de lot :** CI verte sur la branche, accueil fonctionnel en local.
 
@@ -363,6 +363,15 @@ Toutes les tâches **P2** ci-dessus, plus : modération des commentaires dans l'
 ## Journal de bord
 
 > Claude Code ajoute une entrée à la fin de chaque session (la plus récente en haut).
+
+### 2026-12-01 — Lot 0 (branche audit/lot-0-build)
+- Fait : BLD-01 (déjà corrigé), BLD-02 (déjà corrigé + test de rendu), BLD-03 (déjà corrigé : tsc propre, sans `as any`), BLD-04 (@types/react et react-dom en 18.3), BLD-05/OPS-01 (`eslint.config.mjs` ; scripts `lint`, `typecheck`), OPS-03 socle (Vitest + testing-library + jsdom, JSX via `oxc`), OPS-02 (`.github/workflows/ci.yml`), DB-03 build (postinstall).
+- Écarts : ESLint 9 et non 10 (eslint-config-next 15 n'est pas compatible ESLint 10). Pour que `lint` passe, 6 règles de dette sont en **warn** (aucune désactivée) ; `rules-of-hooks` reste bloquante (0 occurrence). Le dossier `scripts/` est ignoré par ESLint.
+- **Avertissements ESLint restants (331)** : no-explicit-any 118 (Lots 2/3 selon fichier), no-unused-vars 53 (Lot 9), react/no-unescaped-entities 50 (Lot 7), no-img-element 26 (PERF-04, Lot 5), label-has-associated-control 26 (A11Y-05, Lot 7), exhaustive-deps 25 (BUG-21/22, Lot 6), click-events-have-key-events 15 + no-static-element-interactions 15 (A11Y, Lot 7), no-autofocus 3 (Lot 7).
+- Bloqué / en attente : la CI n'a pas été exécutée sur GitHub (pas de push) ; les mêmes commandes passent en local.
+- Décision client : on **garde un seul administrateur** (trigger + transfert-admin conservés).
+- État : typecheck ✅ lint ✅ (0 erreur, 331 avertissements) tests ✅ (50) build ✅
+- Prochaine étape : Lot 1 (SEC-03 : architecture d'upload à valider avant de coder, SEC-10, tests SEC-01/02/04).
 
 ### 2026-12-01 — Audit d'état Lots 0 à 4 (aucun code applicatif modifié)
 - Contexte : `HEAD` était encore `7979b87` mais 144 changements non commités existaient (travail local antérieur). Relus (pas de secret, `.env` ignoré), puis commités sur `audit/baseline-travail-local` en 4 commits (docs, chore tests, socle serveur, interface). Lint non exécuté faute de config → exception à la règle « lint vert avant commit ».
