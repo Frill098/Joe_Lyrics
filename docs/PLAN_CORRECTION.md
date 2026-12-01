@@ -364,6 +364,17 @@ Toutes les tâches **P2** ci-dessus, plus : modération des commentaires dans l'
 
 > Claude Code ajoute une entrée à la fin de chaque session (la plus récente en haut).
 
+### 2026-12-01 — Audit d'état Lots 0 à 4 (aucun code applicatif modifié)
+- Contexte : `HEAD` était encore `7979b87` mais 144 changements non commités existaient (travail local antérieur). Relus (pas de secret, `.env` ignoré), puis commités sur `audit/baseline-travail-local` en 4 commits (docs, chore tests, socle serveur, interface). Lint non exécuté faute de config → exception à la règle « lint vert avant commit ».
+- Mesuré : `tsc --noEmit` ✅ · `vitest` ✅ (47 tests, 4 fichiers, uniquement `lib/`, aucun test de route API) · `next build` ✅ · `npm run lint` ❌ (ESLint non configuré, invite interactive).
+- **Constat déjà corrigé dans le code** (vérifié par lecture, critère ✅ pas encore testé par un test dédié) :
+  BLD-02 (`ScrollItem` + `viewAllHref`), SEC-01 (schéma sans `role`), SEC-02 (`withAdmin` sur `parametres/[cle]`), SEC-04 (`middleware.ts`, `callbackUrl`, `/history` retiré), SEC-05, SEC-06, SEC-11, BUG-06 (session en 3ᵉ argument), OPS-05/FCT-01 (jeton SHA-256 usage unique 1 h, réponse générique, page `/auth/reset-password`, migration), SEC-12 partiel (`maxAge` 7 j), SEC-08 partiel (en-têtes sans CSP), SEC-14 partiel (`limitParam` : à vérifier qu'il borne ≤ 100), BUG-08 (`ShareButton`), liens 7.2 (`safeInternalPath`, `useSearchParams` bibliothèque), UI-10 (pages d'erreur), SEO-03 (`lib/site-url.ts`, à propager), BUG-12/BUG-14 (début : `lib/player/queue.ts` + test).
+- **Reste ouvert (Lots 0–4)** : BLD-01 (à revérifier), BLD-04 (`@types/react` en ^19), BLD-05/OPS-01 (pas d'`eslint.config.mjs`), OPS-02 (pas de `.github/workflows`), SEC-03 (pas de `app/api/uploads`, ni `lib/supabase-admin.ts`, uploads encore côté navigateur), SEC-10 (mots de passe de test encore dans `API_EXAMPLES.http`), ERR-08 (`lib/api-response.ts` toujours `any`, 2 lectures de `data.message` restantes), BUG-02 (pas de `recordListen` unique), BUG-17 (8 `window.location.href`), ERR-01/OPS-06 (pas de `lib/env.ts`), SEC-07 (pas de rate limit, dont `forgot-password`), SEC-08 CSP report-only, SEC-09 (`npm audit` non lancé), SEC-20 (à vérifier), SEC-16/18/19/21/22, vérification d'email, tests de routes API.
+- **Écarts / décisions non prévues par le plan** : règle métier « un seul admin » (trigger PostgreSQL `20261112000000_single_admin` + `transfert-admin`) — à valider avec le client ; rôles en minuscules (`'admin'`, `'user'`). Les deux migrations ne sont appliquées sur aucune base par Claude.
+- Écarts de forme : `docs/audit/` créé, `CLAUDE.md` créé depuis le bloc « Règles permanentes ».
+- Bloqué / en attente 👤 : appliquer les migrations en dev puis prod (après sauvegarde) ; valider la règle admin unique.
+- Prochaine étape : Lot 0 restant (BLD-04, BLD-05/OPS-01, OPS-02, vérif BLD-01/03), puis Lot 1 (SEC-03, SEC-10).
+
 ```
 ### AAAA-MM-JJ — Lot X
 - Fait : SEC-01, SEC-02 (commits abc123, def456)
