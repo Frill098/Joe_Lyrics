@@ -7,6 +7,7 @@ import { useToast } from '@/lib/toast'
 import { User, Mail, Eye, EyeOff, Shield, Trash2, Camera, Loader2 } from 'lucide-react'
 import { uploadImage, validateImageFile } from '@/lib/upload-client'
 import { apiErrorMessage } from '@/lib/api-client'
+import { passwordProblems } from '@/lib/password-rules'
 
 export default function SettingsPage() {
   const { data: session, update } = useSession()
@@ -152,8 +153,9 @@ export default function SettingsPage() {
       return
     }
 
-    if (newPassword.length < 8) {
-      toast.error('Le mot de passe doit contenir au moins 8 caractères')
+    const passwordProblem = passwordProblems(newPassword)[0]
+    if (passwordProblem) {
+      toast.error(passwordProblem)
       return
     }
 

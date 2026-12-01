@@ -7,15 +7,9 @@ import { Loader2, UserPlus, Check, X } from 'lucide-react'
 import AuthShell, { AuthAlert, AuthField } from '@/components/auth/AuthShell'
 import PasswordInput from '@/components/auth/PasswordInput'
 import { apiErrorMessage, readJson } from '@/lib/api-client'
+// Mêmes règles que le serveur (passwordSchema)
+import { PASSWORD_RULES } from '@/lib/password-rules'
 
-// Mêmes règles que le serveur (lib/validations.ts → passwordSchema)
-const PASSWORD_RULES = [
-  { label: '8 caractères minimum', test: (p: string) => p.length >= 8 },
-  { label: 'Une majuscule', test: (p: string) => /[A-Z]/.test(p) },
-  { label: 'Une minuscule', test: (p: string) => /[a-z]/.test(p) },
-  { label: 'Un chiffre', test: (p: string) => /[0-9]/.test(p) },
-  { label: 'Un caractère spécial', test: (p: string) => /[^A-Za-z0-9]/.test(p) },
-]
 
 export default function RegisterPage() {
   const router = useRouter()

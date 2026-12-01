@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { passwordProblems } from './password-rules';
 
 // Plafond commun des listes (évite ?limit=1000000)
 export const MAX_PAGE_SIZE = 100;
@@ -11,14 +12,12 @@ const pageParam = z.string().regex(/^\d+$/).transform(Number)
 // UTILISATEUR SCHEMAS
 // ============================================================================
 
-// Règle unique de mot de passe (inscription, changement, réinitialisation)
-export const passwordSchema = z.string()
-  .min(8, "Le mot de passe doit contenir au moins 8 caractères")
-  .max(128, "Le mot de passe ne doit pas dépasser 128 caractères")
-  .regex(/[A-Z]/, "Le mot de passe doit contenir au moins une majuscule")
-  .regex(/[a-z]/, "Le mot de passe doit contenir au moins une minuscule")
-  .regex(/[0-9]/, "Le mot de passe doit contenir au moins un chiffre")
-  .regex(/[^A-Za-z0-9]/, "Le mot de passe doit contenir au moins un caractère spécial");
+// Règle unique de mot de passe (inscription, changement, réinitialisation) : lib/password-rules.ts
+export const passwordSchema = z.string().superRefine((password, ctx) => {
+  for (const message of passwordProblems(password)) {
+    ctx.addIssue({ code: 'custom', message });
+  }
+});
 
 const emailSchema = z.string().trim().toLowerCase().email("Email invalide").max(254);
 

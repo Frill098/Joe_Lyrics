@@ -123,3 +123,19 @@ describe('politique de mot de passe unique', () => {
     expect(passwordSchema.safeParse('Aa1!').success).toBe(false)
   })
 })
+
+describe('SEC-18 — règle unique de mot de passe', () => {
+  it('serveur et formulaires appliquent exactement les mêmes règles', async () => {
+    const { passwordProblems } = await import('@/lib/password-rules')
+    const samples = ['Aaaa1111!', 'aaaa1111!', 'Aaaa1111', 'Aa1!', 'AAAA1111!', 'Aaaaaaaa!', `Aa1!${'x'.repeat(130)}`, '']
+    for (const sample of samples) {
+      expect(passwordSchema.safeParse(sample).success).toBe(passwordProblems(sample).length === 0)
+    }
+  })
+
+  it('le serveur renvoie le message de la règle non respectée', () => {
+    const result = passwordSchema.safeParse('aaaa1111!')
+    expect(result.success).toBe(false)
+    if (!result.success) expect(result.error.issues[0].message).toMatch(/majuscule/)
+  })
+})
