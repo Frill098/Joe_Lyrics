@@ -41,7 +41,8 @@ export async function authorizeCredentials(credentials: CredentialsInput, header
     email: user.email,
     name: user.nom,
     role: user.role,
-    image: user.photo_profil
+    image: user.photo_profil,
+    emailConfirmed: user.email_verifie_le !== null
   }
 }
 
@@ -65,6 +66,7 @@ export const authOptions: NextAuthOptions = {
         token.id = user.id
         token.role = (user as { role?: string }).role ?? ''
         token.image = (user as { image?: string | null }).image ?? null
+        token.emailConfirmed = user.emailConfirmed ?? false
       }
 
       // Rafraîchir les données depuis la DB quand update() est appelé
@@ -77,7 +79,8 @@ export const authOptions: NextAuthOptions = {
               nom: true,
               email: true,
               role: true,
-              photo_profil: true
+              photo_profil: true,
+              email_verifie_le: true
             }
           })
 
@@ -86,6 +89,7 @@ export const authOptions: NextAuthOptions = {
             token.email = updatedUser.email
             token.role = updatedUser.role
             token.image = updatedUser.photo_profil
+            token.emailConfirmed = updatedUser.email_verifie_le !== null
           }
         } catch (error) {
           console.error('Error refreshing user data:', error)
@@ -102,6 +106,7 @@ export const authOptions: NextAuthOptions = {
         session.user.name = token.name as string
         session.user.email = token.email as string
         session.user.image = token.image as string | null
+        session.user.emailConfirmed = token.emailConfirmed ?? false
       }
       return session
     }

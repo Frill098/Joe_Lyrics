@@ -8,6 +8,8 @@ declare module 'next-auth' {
   interface User {
     role?: string
     image?: string | null
+    /** Adresse email confirmée (vérification d'email) */
+    emailConfirmed?: boolean
   }
 
   /**
@@ -21,6 +23,7 @@ declare module 'next-auth' {
       email: string
       role: string
       image: string | null
+      emailConfirmed: boolean
     }
   }
 }
@@ -32,5 +35,6 @@ declare module 'next-auth/jwt' {
     name?: string
     email?: string
     image?: string | null
+    emailConfirmed?: boolean
   }
 }

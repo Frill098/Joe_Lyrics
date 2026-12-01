@@ -33,6 +33,7 @@ export const RATE_LIMITS = {
   comment: { prefix: 'comment-user', limit: 10, windowSeconds: 10 * MINUTE },
   listen: { prefix: 'listen-user', limit: 120, windowSeconds: 10 * MINUTE },
   search: { prefix: 'search-ip', limit: 60, windowSeconds: MINUTE },
+  verificationEmail: { prefix: 'verify-user', limit: 3, windowSeconds: HOUR },
 } as const satisfies Record<string, RateLimitRule>
 
 export interface RateLimitStore {

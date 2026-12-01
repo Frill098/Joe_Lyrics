@@ -7,6 +7,7 @@ import { utilisateurSchema } from '@/lib/validations'
 import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
 import { checkRateLimit, getClientIp, tooManyRequests, RATE_LIMITS } from '@/lib/rate-limit'
+import { sendVerificationEmail } from '@/lib/email-verification'
 import { z } from 'zod'
 import { MAX_PAGE_SIZE } from '@/lib/validations'
 
@@ -88,6 +89,13 @@ export async function POST(request: NextRequest) {
         date_inscription: true
       }
     })
+
+    // Lien de confirmation : un échec d'envoi ne bloque pas l'inscription (renvoi possible depuis le compte)
+    try {
+      await sendVerificationEmail(prisma, utilisateur)
+    } catch (error) {
+      console.error("Email de confirmation non envoyé à l'inscription:", error)
+    }
 
     return apiSuccess(utilisateur, 'Utilisateur créé avec succès', 201)
   } catch (error) {

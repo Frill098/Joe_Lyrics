@@ -78,3 +78,21 @@ export function emailChangedEmail(nom: string, newEmail: string): Omit<EmailMess
 </div>`,
   }
 }
+
+/** Lien de confirmation d'adresse (inscription, changement d'email) */
+export function emailVerificationEmail(nom: string, verifyUrl: string): Omit<EmailMessage, 'to'> {
+  const safeNom = escapeHtml(nom)
+  return {
+    subject: 'Confirmez votre adresse email JoeLyrics',
+    text: `Bonjour ${nom},\n\nPour confirmer votre adresse email, ouvrez ce lien (valable 24 heures) :\n${verifyUrl}\n\nSi vous n'avez pas créé de compte JoeLyrics, ignorez cet email.\n\nL'équipe JoeLyrics`,
+    html: `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#1E293B">
+  <h2 style="color:#0F766E">JoeLyrics</h2>
+  <p>Bonjour ${safeNom},</p>
+  <p>Pour confirmer votre adresse email, cliquez sur le bouton ci-dessous. Le lien est valable <strong>24 heures</strong>.</p>
+  <p style="text-align:center;margin:32px 0">
+    <a href="${escapeHtml(verifyUrl)}" style="background:#0D9488;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;font-weight:bold">Confirmer mon adresse</a>
+  </p>
+  <p style="font-size:13px;color:#64748B">Si vous n'avez pas créé de compte JoeLyrics, ignorez cet email.</p>
+</div>`,
+  }
+}

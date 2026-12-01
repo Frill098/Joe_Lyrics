@@ -66,6 +66,8 @@ model Utilisateur {
   photo_profil             String?
   bio                      String?
   date_inscription         DateTime                  @default(now())
+  /// Date de confirmation de l'adresse email (null : pas encore confirmée)
+  email_verifie_le         DateTime?
   abonnements              Abonnement[]
   articles                 Article[]
   commentaires             Commentaire[]
@@ -75,6 +77,7 @@ model Utilisateur {
   historique_modifications HistoriqueModification[]
   notifications            Notification[]
   reset_tokens             PasswordResetToken[]
+  verification_tokens      EmailVerificationToken[]
 
   @@map("utilisateur")
 }
@@ -267,4 +270,19 @@ model PasswordResetToken {
 
   @@index([id_utilisateur])
   @@map("password_reset_token")
+}
+
+/// Jeton de confirmation d'adresse email : même mécanique que PasswordResetToken
+/// (aléatoire 32 octets, stocké haché en SHA-256, usage unique, expiration)
+model EmailVerificationToken {
+  id             Int         @id @default(autoincrement())
+  id_utilisateur Int
+  token_hash     String      @unique
+  expires_at     DateTime
+  used_at        DateTime?
+  created_at     DateTime    @default(now())
+  utilisateur    Utilisateur @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
+
+  @@index([id_utilisateur])
+  @@map("email_verification_token")
 }

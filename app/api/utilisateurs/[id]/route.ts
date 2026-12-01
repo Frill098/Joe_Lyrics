@@ -10,6 +10,7 @@ import { logModification, getChangedFields } from '@/lib/audit-log'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { sendEmail, emailChangedEmail } from '@/lib/email'
+import { sendVerificationEmail } from '@/lib/email-verification'
 
 // GET /api/utilisateurs/[id] - Récupérer un utilisateur par ID (OWNER OR ADMIN)
 export async function GET(
@@ -176,6 +177,10 @@ export async function PUT(
       if (motDePasse) {
         data.mot_de_passe = await hashPassword(motDePasse)
       }
+      // La nouvelle adresse doit être confirmée à son tour
+      if (emailChanged) {
+        data.email_verifie_le = null
+      }
     }
 
     if (Object.keys(data).length === 0) {
@@ -200,6 +205,7 @@ export async function PUT(
     if (emailChanged) {
       try {
         await sendEmail({ to: utilisateurAvant.email, ...emailChangedEmail(utilisateurAvant.nom, utilisateur.email) })
+        await sendVerificationEmail(prisma, utilisateur)
       } catch (error) {
         // L'email est déjà modifié : on ne fait pas échouer la requête, mais l'incident est tracé
         console.error("Avertissement de changement d'email non envoyé:", error)
