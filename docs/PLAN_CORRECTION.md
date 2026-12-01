@@ -112,19 +112,19 @@ Branche : `audit/lot-1-securite`
 
 Branche : `audit/lot-2-socle-api` · À faire **avant** le Lot 3, car les corrections de parcours en dépendent.
 
-- [ ] **BUG-06** (P0) — `withAuth` / `withAdmin` passent le contexte de route en 2ᵉ argument ; certaines routes le lisent comme la session.
+- [x] **BUG-06** (P0) — `withAuth` / `withAdmin` passent le contexte de route en 2ᵉ argument ; certaines routes le lisent comme la session.
   - `lib/auth-middleware.ts:~75, 98` : signature unique et typée `handler(req, { params, session })` (ou `(req, ctx, session)`) — choisir **une** forme et migrer **toutes** les routes qui utilisent ces wrappers (`grep -rn "withAuth\|withAdmin" app/api`).
   - ✅ Tests : création d'artiste → 201 ; vider l'historique → 200.
-- [ ] **ERR-08 + BUG-09c** (P0) — Deux formats de réponse API ; le front lit `data.message` alors que l'API renvoie `{error}`.
+- [x] **ERR-08 + BUG-09c** (P0) — Deux formats de réponse API ; le front lit `data.message` alors que l'API renvoie `{error}`.
   - Un seul format dans `lib/api-response.ts` : succès `{ data }`, erreur `{ error: { message, code, details? } }` (ou le format le plus utilisé aujourd'hui — décider et noter dans le Journal).
   - Helper client `lib/api-client.ts` : `apiFetch<T>()` qui lève une `ApiError` avec le vrai message, et `getApiError(err)` pour l'affichage.
   - Remplacer les ≈ 20 lectures de `data.message` (`*FormModal`, onglets admin, `SubscribeButton`, `CommentForm`, `register`, `settings`).
   - ✅ « Slug déjà utilisé » s'affiche réellement dans la modale admin.
-- [ ] **SEC-05** (P0) — Identité lue dans le corps de requête. `app/api/commentaires/route.ts`, `app/api/ecoutes/route.ts` : ignorer tout `id_utilisateur` reçu, utiliser `session.user.id`. Retirer `id_utilisateur` des schémas Zod côté client.
-- [ ] **SEC-06** (P0) — `GET /api/ecoutes` public. Auth obligatoire ; filtre forcé sur l'utilisateur courant (sauf admin) ; `limit ≤ 100`.
-- [ ] **SEC-11** (P0) — `GET /api/stats` réservé à l'admin.
-- [ ] **SEC-14 / DB-10** (P0) — Schéma commun de pagination dans `lib/validations.ts` : `limit: z.coerce.number().int().min(1).max(100).default(20)`, `page`/`cursor`. L'appliquer à tous les schémas de liste (lignes ~71, 93, 115, 135, 157, 214) ; ajouter un `take` aux listes favoris, abonnements, playlists.
-- [ ] **SEC-17** (P1) — Messages d'erreur génériques côté client, détail dans les logs serveur (`lyrics/upload`, `lyrics/download`). Centraliser dans un `handleApiError()`.
+- [x] **SEC-05** (P0) — Identité lue dans le corps de requête. `app/api/commentaires/route.ts`, `app/api/ecoutes/route.ts` : ignorer tout `id_utilisateur` reçu, utiliser `session.user.id`. Retirer `id_utilisateur` des schémas Zod côté client.
+- [x] **SEC-06** (P0) — `GET /api/ecoutes` public. Auth obligatoire ; filtre forcé sur l'utilisateur courant (sauf admin) ; `limit ≤ 100`.
+- [x] **SEC-11** (P0) — `GET /api/stats` réservé à l'admin.
+- [x] **SEC-14 / DB-10** (P0) — Schéma commun de pagination dans `lib/validations.ts` : `limit: z.coerce.number().int().min(1).max(100).default(20)`, `page`/`cursor`. L'appliquer à tous les schémas de liste (lignes ~71, 93, 115, 135, 157, 214) ; ajouter un `take` aux listes favoris, abonnements, playlists.
+- [x] **SEC-17** (P1) — Messages d'erreur génériques côté client, détail dans les logs serveur (`lyrics/upload`, `lyrics/download`). Centraliser dans un `handleApiError()`.
 
 ✅ **Fin de lot :** tests unitaires des wrappers d'auth et du format de réponse verts.
 
