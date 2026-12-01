@@ -1,16 +1,10 @@
-/** @type {import('next').NextConfig} */
+import { buildSecurityHeaders } from './security-headers.mjs'
 
 const isDev = process.env.NODE_ENV !== 'production'
 
-const securityHeaders = [
-  { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  // Interdit l'affichage du site dans une iframe (clickjacking)
-  { key: 'X-Frame-Options', value: 'DENY' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-  ...(isDev ? [] : [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }]),
-]
+const securityHeaders = buildSecurityHeaders({ isDev })
 
+/** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
     remotePatterns: [
@@ -35,4 +29,4 @@ const nextConfig = {
   },
 }
 
-module.exports = nextConfig
+export default nextConfig
