@@ -42,15 +42,22 @@ describe('parseEnv (OPS-06)', () => {
     }
   })
 
-  it('en production, exige l’URL du site, Resend et Upstash', () => {
+  it('en production, exige l’URL du site', () => {
     const result = parseEnv({ ...base, NODE_ENV: 'production' })
     expect(result.success).toBe(false)
-    if (!result.success) {
-      expect(result.missing).toEqual(
-        expect.arrayContaining(['NEXT_PUBLIC_SITE_URL', 'RESEND_API_KEY', 'EMAIL_FROM', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN'])
-      )
-    }
+    if (!result.success) expect(result.missing).toEqual(['NEXT_PUBLIC_SITE_URL'])
     expect(parseEnv(production).success).toBe(true)
+  })
+
+  it('en production, démarre sans Resend ni Upstash mais le signale', () => {
+    const result = parseEnv({ ...base, NODE_ENV: 'production', NEXT_PUBLIC_SITE_URL: 'https://joelyrics.bj' })
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.warnings.join('\n')).toContain('RESEND_API_KEY')
+      expect(result.warnings.join('\n')).toContain('UPSTASH_REDIS_REST_URL')
+    }
+    const complete = parseEnv(production)
+    if (complete.success) expect(complete.warnings).toEqual([])
   })
 
   it('les chaînes vides comptent comme absentes', () => {

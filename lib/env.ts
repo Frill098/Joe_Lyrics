@@ -33,7 +33,7 @@ const envSchema = z
     NEXT_PUBLIC_SUPABASE_ANON_KEY: required,
     SUPABASE_SERVICE_ROLE_KEY: required,
 
-    // Emails (Resend) et limitation de débit (Upstash) : obligatoires en production
+    // Emails (Resend) et limitation de débit (Upstash) : facultatifs, signalés au démarrage en production
     RESEND_API_KEY: optionalString,
     EMAIL_FROM: optionalString,
     UPSTASH_REDIS_REST_URL: optionalUrl,
@@ -45,29 +45,37 @@ const envSchema = z
     SENTRY_DSN: optionalUrl,
   })
   .superRefine((env, ctx) => {
-    if (env.NODE_ENV !== 'production') return
-    const requiredInProduction = [
-      'NEXT_PUBLIC_SITE_URL',
-      'RESEND_API_KEY',
-      'EMAIL_FROM',
-      'UPSTASH_REDIS_REST_URL',
-      'UPSTASH_REDIS_REST_TOKEN',
-    ] as const
-    for (const key of requiredInProduction) {
-      if (!env[key]) ctx.addIssue({ code: 'custom', path: [key], message: 'requise en production' })
+    if (env.NODE_ENV === 'production' && !env.NEXT_PUBLIC_SITE_URL) {
+      ctx.addIssue({ code: 'custom', path: ['NEXT_PUBLIC_SITE_URL'], message: 'requise en production' })
     }
   })
 
 export type Env = z.infer<typeof envSchema>
 
 export type ParseEnvResult =
-  | { success: true; data: Env }
+  | { success: true; data: Env; warnings: string[] }
   | { success: false; missing: string[]; message: string }
+
+/**
+ * Services absents en production : le site démarre (décision du 2026-12-08, pas de Resend ni
+ * d'Upstash pour le moment) mais chaque manque est signalé dans les journaux.
+ */
+function productionWarnings(env: Env): string[] {
+  if (env.NODE_ENV !== 'production') return []
+  const warnings: string[] = []
+  if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {
+    warnings.push('RESEND_API_KEY / EMAIL_FROM absentes : aucun email envoyé (confirmation d\'adresse, mot de passe oublié).')
+  }
+  if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) {
+    warnings.push('UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN absentes : limitation de débit en mémoire, propre à chaque instance.')
+  }
+  return warnings
+}
 
 /** Valide un objet d'environnement (pur : testable sans toucher à process.env) */
 export function parseEnv(source: Record<string, string | undefined>): ParseEnvResult {
   const result = envSchema.safeParse(source)
-  if (result.success) return { success: true, data: result.data }
+  if (result.success) return { success: true, data: result.data, warnings: productionWarnings(result.data) }
 
   const problems = result.error.issues.map(issue => ({ key: String(issue.path[0] ?? '?'), reason: issue.message }))
   const missing = [...new Set(problems.map(p => p.key))]
@@ -85,6 +93,7 @@ export function getEnv(): Env {
   if (cached) return cached
   const result = parseEnv(process.env)
   if (!result.success) throw new Error(result.message)
+  for (const warning of result.warnings) console.warn(`[env] ${warning}`)
   cached = result.data
   return cached
 }
