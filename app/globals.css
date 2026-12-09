@@ -283,7 +283,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
    BOTTOM-NAV SPACING UTILITIES (+ zone sécurisée iPhone)
 ═══════════════════════════════════════════════════════ */
 .pb-nav        { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
-.pb-nav-player { padding-bottom: calc(56px + 64px + env(safe-area-inset-bottom)); }
+.pb-nav-player { padding-bottom: calc(56px + 72px + env(safe-area-inset-bottom)); } /* onglets + mini-lecteur (60 px + 8 px de marge) + 4 px d'air */
 .pb-safe       { padding-bottom: env(safe-area-inset-bottom); }
 .pt-safe       { padding-top: env(safe-area-inset-top); }
 .bottom-safe-nav { bottom: calc(56px + env(safe-area-inset-bottom)); }

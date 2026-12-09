@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
+import { findActiveLine } from '@/lib/lyrics-sync'
 
 export interface LyricLine {
   timestamp: number
@@ -26,14 +27,7 @@ export default function LyricsDisplay({ lyrics, chanson }: LyricsDisplayProps) {
   // Calculer la ligne active à chaque tick du lecteur
   useEffect(() => {
     if (!lyrics.length) return
-    let idx = -1
-    for (let i = lyrics.length - 1; i >= 0; i--) {
-      if (lyrics[i].timestamp !== -1 && time >= lyrics[i].timestamp) {
-        idx = i
-        break
-      }
-    }
-    setActiveLine(idx)
+    setActiveLine(findActiveLine(lyrics, time))
   }, [time, lyrics])
 
   // Appliquer le seek en attente quand la piste devient active et que la durée est connue
