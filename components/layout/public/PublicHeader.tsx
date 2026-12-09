@@ -13,6 +13,7 @@ import {
   LayoutDashboard, Settings, ShieldCheck, LogOut, Menu, X,
   ChevronDown, Home, Calendar
 } from 'lucide-react'
+import OptimizedImage from '@/components/shared/OptimizedImage'
 
 export default function PublicHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -108,7 +109,7 @@ export default function PublicHeader() {
                   className="flex items-center gap-2 theme-hover rounded-full p-1 pr-3 transition"
                 >
                   {session?.user?.image ? (
-                    <img src={session.user.image} alt={session?.user?.name || 'User'} className="w-9 h-9 rounded-full object-cover" />
+                    <OptimizedImage sizes="36px" src={session.user.image} alt={session?.user?.name || 'User'} className="w-9 h-9 rounded-full object-cover" />
                   ) : (
                     <div className="w-9 h-9 bg-accent rounded-full flex items-center justify-center text-accent-contrast font-semibold text-sm">
                       {getInitials(session?.user?.name || 'U')}

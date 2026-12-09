@@ -24,7 +24,7 @@ export default function AlbumCard({ album, variant = 'default' }: AlbumCardProps
       <Link href={`/albums/${album.slug}`}>
         <div className="flex items-center gap-3 p-3 rounded-xl theme-hover transition-colors cursor-pointer group">
           <div className="w-14 h-14 rounded-lg overflow-hidden flex-shrink-0">
-            <ImageWithFallback
+            <ImageWithFallback sizes="56px"
               src={album.couverture}
               alt={album.titre}
               type="album"
@@ -81,7 +81,7 @@ export default function AlbumCard({ album, variant = 'default' }: AlbumCardProps
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
-              <ImageWithFallback
+              <ImageWithFallback sizes="64px"
                 src={album.couverture}
                 alt={album.titre}
                 type="album"

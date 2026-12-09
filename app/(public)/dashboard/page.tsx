@@ -9,6 +9,7 @@ import { formatRelativeTime } from '@/lib/utils'
 import HistoriqueModal from '@/components/modals/HistoriqueModal'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
+import OptimizedImage from '@/components/shared/OptimizedImage'
 
 interface Favori {
   id_favori: number
@@ -154,7 +155,7 @@ export default function DashboardPage() {
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-4">
             {/* Avatar */}
             {session?.user?.image ? (
-              <img 
+              <OptimizedImage sizes="64px" 
                 src={session.user.image} 
                 alt={session?.user?.name || 'User'} 
                 className="w-16 h-16 rounded-full object-cover"

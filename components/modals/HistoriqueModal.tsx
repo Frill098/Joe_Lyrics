@@ -287,7 +287,7 @@ export default function HistoriqueModal({ isOpen, onClose }: HistoriqueModalProp
                   >
                     <div className="flex gap-3">
                       <div className="w-14 h-14 rounded-lg overflow-hidden flex-shrink-0">
-                        <ImageWithFallback
+                        <ImageWithFallback sizes="56px"
                           src={ecoute.chanson.image_url}
                           alt={ecoute.chanson.titre}
                           type="chanson"

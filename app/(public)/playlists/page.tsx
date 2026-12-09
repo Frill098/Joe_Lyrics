@@ -10,6 +10,7 @@ import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import PlaylistFormModal from '@/components/modals/PlaylistFormModal'
 import ConfirmDialog from '@/components/modals/ConfirmDialog'
 import type { Track } from '@/components/providers/MusicPlayerProvider'
+import OptimizedImage from '@/components/shared/OptimizedImage'
 
 interface Playlist {
   id_playlist: number
@@ -115,13 +116,13 @@ export default function PlaylistsPage() {
     }
     if (covers.length < 4) {
       return (
-        <img src={covers[0]} alt="" className="w-full h-full object-cover" />
+        <OptimizedImage src={covers[0]} alt="" className="w-full h-full object-cover" />
       )
     }
     return (
       <div className="w-full h-full grid grid-cols-2 gap-0.5">
         {covers.map((src, i) => (
-          <img key={i} src={src} alt="" className="w-full h-full object-cover" />
+          <OptimizedImage sizes="(max-width: 640px) 25vw, 120px" key={i} src={src} alt="" className="w-full h-full object-cover" />
         ))}
       </div>
     )

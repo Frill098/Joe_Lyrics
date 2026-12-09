@@ -7,6 +7,7 @@ import FavoriteButton from '@/components/shared/FavoriteButton'
 import SubscribeButton from '@/components/artistes/SubscribeButton'
 import { Mic2, Music2, Disc3, Play, Pause, Camera, ArrowRight, Headphones, Globe } from 'lucide-react'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
+import OptimizedImage from '@/components/shared/OptimizedImage'
 
 interface Artiste {
   id_artiste: number
@@ -120,7 +121,7 @@ export default function ArtisteDetailClient({ artiste }: ArtisteDetailClientProp
             {/* Artist Photo */}
             <div className="w-24 h-24 md:w-40 md:h-40 lg:w-48 lg:h-48 rounded-full overflow-hidden shadow-2xl flex-shrink-0 border-4 border-accent/20">
               {artiste.photo ? (
-                <img src={artiste.photo} alt={artiste.nom} className="w-full h-full object-cover" />
+                <OptimizedImage sizes="(max-width: 768px) 96px, 192px" src={artiste.photo} alt={artiste.nom} className="w-full h-full object-cover" />
               ) : (
                 <div className="bg-accent w-full h-full flex items-center justify-center">
                   <Mic2 className="w-10 h-10 md:w-16 md:h-16 text-accent-contrast" />
@@ -255,7 +256,7 @@ export default function ArtisteDetailClient({ artiste }: ArtisteDetailClientProp
                     <span className="theme-text-muted w-6 text-center">{index + 1}</span>
                     
                     {chanson.album?.couverture ? (
-                      <img
+                      <OptimizedImage sizes="48px"
                         src={chanson.album.couverture}
                         alt={chanson.titre}
                         className="w-12 h-12 rounded object-cover"
@@ -397,7 +398,7 @@ export default function ArtisteDetailClient({ artiste }: ArtisteDetailClientProp
                       <div className="group cursor-pointer">
                         <div className="bg-accent aspect-square rounded-lg mb-3 overflow-hidden relative">
                           {album.couverture ? (
-                            <img
+                            <OptimizedImage
                               src={album.couverture}
                               alt={album.titre}
                               className="w-full h-full object-cover group-hover:scale-105 transition-transform"
@@ -430,7 +431,7 @@ export default function ArtisteDetailClient({ artiste }: ArtisteDetailClientProp
                 <div className="group cursor-pointer">
                   <div className="bg-accent aspect-square rounded-lg mb-3 overflow-hidden relative shadow-lg">
                     {album.couverture ? (
-                      <img src={album.couverture} alt={album.titre} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                      <OptimizedImage src={album.couverture} alt={album.titre} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <Disc3 className="w-16 h-16 text-accent-contrast" />
@@ -460,7 +461,7 @@ export default function ArtisteDetailClient({ artiste }: ArtisteDetailClientProp
                 <span className="theme-text-faint w-8 text-center text-sm">{index + 1}</span>
 
                 {chanson.album?.couverture ? (
-                  <img src={chanson.album.couverture} alt={chanson.titre} className="w-12 h-12 rounded object-cover" />
+                  <OptimizedImage sizes="48px" src={chanson.album.couverture} alt={chanson.titre} className="w-12 h-12 rounded object-cover" />
                 ) : (
                   <div className="bg-accent w-12 h-12 rounded flex items-center justify-center">
                     <Music2 className="w-6 h-6 text-accent-contrast" />

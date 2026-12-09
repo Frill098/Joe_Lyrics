@@ -98,7 +98,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
         {/* Image de l'article */}
         <div className="aspect-video rounded-xl mb-8 overflow-hidden">
-          <ImageWithFallback
+          <ImageWithFallback sizes="(max-width: 1024px) 100vw, 1024px"
             src={article.image_url}
             alt={article.titre}
             type="article"

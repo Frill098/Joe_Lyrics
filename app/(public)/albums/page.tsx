@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Disc3 } from 'lucide-react'
+import OptimizedImage from '@/components/shared/OptimizedImage'
 
 interface Album {
   id_album: number
@@ -131,7 +132,7 @@ export default function AlbumsPage() {
                       <Link href={`/albums/${album.slug}`}>
                         <div className="bg-accent aspect-square rounded-lg mb-3 overflow-hidden relative shadow-lg">
                           {album.couverture ? (
-                            <img 
+                            <OptimizedImage 
                               src={album.couverture} 
                               alt={album.titre} 
                               className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" 

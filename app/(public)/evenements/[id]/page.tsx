@@ -186,7 +186,7 @@ export default async function EvenementDetailPage({
           {/* Affiche */}
           {evenement.affiche && (
             <div className="mb-8 rounded-xl overflow-hidden">
-              <ImageWithFallback
+              <ImageWithFallback sizes="(max-width: 1024px) 100vw, 1024px"
                 src={evenement.affiche}
                 alt={evenement.titre}
                 className="w-full h-auto"

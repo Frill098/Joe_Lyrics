@@ -74,7 +74,7 @@ export default function ChansonDetailClient({ chanson }: ChansonDetailClientProp
           {/* Mobile hero : cover petite + infos côte à côte */}
           <div className="flex lg:hidden gap-4 items-center mb-4">
             <div className="w-24 h-24 flex-shrink-0 rounded-xl shadow-xl overflow-hidden">
-              <ImageWithFallback
+              <ImageWithFallback sizes="96px"
                 src={chanson.album?.couverture}
                 alt={chanson.titre}
                 type="chanson"
@@ -95,7 +95,7 @@ export default function ChansonDetailClient({ chanson }: ChansonDetailClientProp
             {/* Cover Art */}
             <div className="w-80 flex-shrink-0">
               <div className="aspect-square rounded-2xl shadow-2xl overflow-hidden">
-                <ImageWithFallback
+                <ImageWithFallback sizes="320px"
                   src={chanson.album?.couverture}
                   alt={chanson.titre}
                   type="chanson"
@@ -119,7 +119,7 @@ export default function ChansonDetailClient({ chanson }: ChansonDetailClientProp
                 <Link href={`/artistes/${chanson.artiste.slug}`}>
                   <div className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                     <div className="w-12 h-12 rounded-full overflow-hidden">
-                      <ImageWithFallback src={chanson.artiste.photo} alt={chanson.artiste.nom} type="artiste" className="w-full h-full object-cover" iconSize={24} />
+                      <ImageWithFallback sizes="48px" src={chanson.artiste.photo} alt={chanson.artiste.nom} type="artiste" className="w-full h-full object-cover" iconSize={24} />
                     </div>
                     <span className="text-xl font-semibold theme-text">{chanson.artiste.nom}</span>
                   </div>

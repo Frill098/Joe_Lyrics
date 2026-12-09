@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Music2, Disc3, Mic2, Search } from 'lucide-react'
 import { LoadingRegion, SkeletonTrackList } from '@/components/ui/skeleton'
 import SearchLoading from './loading'
+import OptimizedImage from '@/components/shared/OptimizedImage'
 
 function SearchResults() {
   const searchParams = useSearchParams()
@@ -128,7 +129,7 @@ function SearchResults() {
               >
                 <div className="flex items-center gap-4">
                   {result.image ? (
-                    <img
+                    <OptimizedImage sizes="64px"
                       src={result.image}
                       alt={result.titre || result.nom}
                       className="w-16 h-16 rounded object-cover"

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search, X, Music2, Disc3, Mic2, Loader2 } from 'lucide-react'
 import Link from 'next/link'
+import OptimizedImage from '@/components/shared/OptimizedImage'
 
 interface SearchResult {
   type: 'chanson' | 'album' | 'artiste'
@@ -140,9 +141,9 @@ export default function GlobalSearch() {
                   className="flex items-center gap-3 px-4 py-3 theme-hover transition-colors"
                 >
                   {result.image ? (
-                    <img
+                    <OptimizedImage sizes="48px"
                       src={result.image}
-                      alt={result.titre || result.nom}
+                      alt={result.titre || result.nom || ''}
                       className="w-12 h-12 rounded object-cover"
                     />
                   ) : (

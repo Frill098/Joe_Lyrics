@@ -179,7 +179,7 @@ export default function GlobalMusicBar() {
             onClick={() => setShowFullScreen(true)}
           >
             <div className="w-10 h-10 rounded-lg flex-shrink-0 overflow-hidden">
-              <ImageWithFallback
+              <ImageWithFallback sizes="40px"
                 src={currentTrack.image_url}
                 alt={currentTrack.titre}
                 type="chanson"
@@ -240,7 +240,7 @@ export default function GlobalMusicBar() {
           {/* Cover grande */}
           <div className="flex-1 flex flex-col items-center justify-center px-8 gap-6">
             <div className="w-64 h-64 rounded-2xl overflow-hidden shadow-2xl">
-              <ImageWithFallback
+              <ImageWithFallback sizes="256px"
                 src={currentTrack.image_url}
                 alt={currentTrack.titre}
                 type="chanson"
@@ -410,7 +410,7 @@ export default function GlobalMusicBar() {
             {/* Cover + infos */}
             <Link href={`/chansons/${currentTrack.slug}`} className="flex items-center gap-3 min-w-0 flex-1 group">
               <div className="w-10 h-10 rounded-full flex-shrink-0 overflow-hidden">
-                <ImageWithFallback
+                <ImageWithFallback sizes="40px"
                   src={currentTrack.image_url}
                   alt={currentTrack.titre}
                   type="chanson"

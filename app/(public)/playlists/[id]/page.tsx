@@ -10,6 +10,7 @@ import { Play, Pause, MoreVertical, Trash2, Edit, Music2, ArrowLeft, Shuffle, Lo
 import PlaylistFormModal from '@/components/modals/PlaylistFormModal'
 import ConfirmDialog from '@/components/modals/ConfirmDialog'
 import { LoadingRegion, Skeleton, SkeletonTrackList } from '@/components/ui/skeleton'
+import OptimizedImage from '@/components/shared/OptimizedImage'
 
 interface PlaylistDetail {
   id_playlist: number
@@ -215,7 +216,7 @@ export default function PlaylistDetailPage() {
                 <div className="w-full h-full grid grid-cols-2 gap-0.5">
                   {playlist.chansons.slice(0, 4).map((pc, idx) => (
                     pc.chanson.album?.couverture ? (
-                      <img
+                      <OptimizedImage sizes="96px"
                         key={idx}
                         src={pc.chanson.album.couverture}
                         alt=""
@@ -344,7 +345,7 @@ export default function PlaylistDetailPage() {
                 <span className="theme-text-muted w-8 text-center">{index + 1}</span>
                 
                 {pc.chanson.album?.couverture ? (
-                  <img
+                  <OptimizedImage sizes="48px"
                     src={pc.chanson.album.couverture}
                     alt={pc.chanson.titre}
                     className="w-12 h-12 rounded object-cover"

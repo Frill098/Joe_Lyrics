@@ -20,7 +20,7 @@ export default function ArtisteCard({ artiste, variant = 'default' }: ArtisteCar
       <Link href={`/artistes/${artiste.slug}`}>
         <div className="flex items-center gap-3 p-3 rounded-xl theme-hover transition-colors cursor-pointer group">
           <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
-            <ImageWithFallback
+            <ImageWithFallback sizes="48px"
               src={artiste.photo}
               alt={artiste.nom}
               type="artiste"
@@ -70,7 +70,7 @@ export default function ArtisteCard({ artiste, variant = 'default' }: ArtisteCar
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <div className="w-16 h-16 rounded-full overflow-hidden flex-shrink-0">
-              <ImageWithFallback
+              <ImageWithFallback sizes="64px"
                 src={artiste.photo}
                 alt={artiste.nom}
                 type="artiste"

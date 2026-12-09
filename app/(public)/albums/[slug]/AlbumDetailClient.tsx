@@ -10,6 +10,7 @@ import ImageWithFallback from '@/components/shared/ImageWithFallback'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import { Play, Pause, Disc3, Mic2, ArrowRight } from 'lucide-react'
 import { apiFetch, getApiError } from '@/lib/api-client'
+import OptimizedImage from '@/components/shared/OptimizedImage'
 
 interface Album {
   id_album: number
@@ -173,7 +174,7 @@ export default function AlbumDetailClient({
             <div className="w-32 md:w-72 lg:w-80 flex-shrink-0 mx-auto md:mx-0">
               <div className="aspect-square rounded-2xl overflow-hidden group"
                    style={{ boxShadow: 'var(--shadow-card)' }}>
-                <ImageWithFallback
+                <ImageWithFallback sizes="(max-width: 768px) 128px, 320px"
                   src={album.couverture}
                   alt={album.titre}
                   type="album"
@@ -197,7 +198,7 @@ export default function AlbumDetailClient({
                 <Link href={`/artistes/${album.artiste.slug}`}>
                   <div className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                     {album.artiste.photo ? (
-                      <img
+                      <OptimizedImage sizes="48px"
                         src={album.artiste.photo}
                         alt={album.artiste.nom}
                         className="w-12 h-12 rounded-full object-cover"
