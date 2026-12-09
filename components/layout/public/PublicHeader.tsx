@@ -40,8 +40,8 @@ export default function PublicHeader() {
 
   return (
     <header className="theme-header sticky top-0 z-50">
-      <nav className="container mx-auto px-3 sm:px-4 py-3">
-        <div className="flex items-center justify-between gap-2">
+      <nav className="container mx-auto px-3 sm:px-4 py-3 lg:py-0 lg:max-w-none lg:px-6">
+        <div className="flex items-center justify-between gap-2 lg:h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group flex-shrink-0">
             <div
@@ -61,26 +61,7 @@ export default function PublicHeader() {
             <GlobalSearch />
           </div>
 
-          {/* Desktop nav links */}
-          <div className="hidden lg:flex items-center gap-1">
-            <Link href="/artistes" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-accent-ink theme-hover transition text-sm whitespace-nowrap">
-              <Users size={15} /> Artistes
-            </Link>
-            <Link href="/chansons" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-accent-ink theme-hover transition text-sm whitespace-nowrap">
-              <Music2 size={15} /> Chansons
-            </Link>
-            <Link href="/albums" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-accent-ink theme-hover transition text-sm whitespace-nowrap">
-              <Disc3 size={15} /> Albums
-            </Link>
-            <Link href="/actualites" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-accent-ink theme-hover transition text-sm whitespace-nowrap">
-              <Newspaper size={15} /> Actualités
-            </Link>
-            {status === 'authenticated' && !isAdmin && (
-              <Link href="/bibliotheque" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-accent-ink theme-hover transition text-sm whitespace-nowrap">
-                <Library size={15} /> Bibliothèque
-              </Link>
-            )}
-          </div>
+          {/* Liens de navigation PC : dans la barre latérale (DesktopSidebar) */}
 
           {/* Actions */}
           <div className="flex items-center gap-1 sm:gap-2">
