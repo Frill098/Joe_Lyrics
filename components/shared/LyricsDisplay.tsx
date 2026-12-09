@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Maximize2, Presentation } from 'lucide-react'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import type { LyricLine } from '@/lib/lyrics-parser'
 import { findActiveLine, isSynchronized } from '@/lib/lyrics-sync'
@@ -9,6 +10,10 @@ import { FontSizeButtons, ResumeFollowButton } from '@/components/lyrics/LyricsC
 import { useLyricsFontSize } from '@/components/lyrics/useLyricsFontSize'
 import { useLyricsFollow } from '@/components/lyrics/useLyricsFollow'
 import { useWakeLock } from '@/components/lyrics/useWakeLock'
+import LyricsImmersive from '@/components/lyrics/LyricsImmersive'
+import ChoirMode from '@/components/lyrics/ChoirMode'
+
+type LyricsMode = 'page' | 'immersive' | 'choir'
 
 /** Chanson telle que la page la fournit (lecture depuis une ligne) */
 export interface LyricsSong {
@@ -37,13 +42,15 @@ export default function LyricsDisplay({ lyrics, chanson }: LyricsDisplayProps) {
   const listRef = useRef<HTMLOListElement>(null)
   const pendingSeekRef = useRef<number | null>(null)
   const fontSize = useLyricsFontSize()
+  const [mode, setMode] = useState<LyricsMode>('page')
+  const backToPage = useCallback(() => setMode('page'), [])
 
   const synced = isSynchronized(lyrics)
   const isThisSong = currentTrack?.id === chanson.id_chanson
   const activeLine = synced && isThisSong ? findActiveLine(lyrics, currentTime) : -1
   const following = synced && isThisSong && isPlaying
 
-  const { paused, resume } = useLyricsFollow({ activeLine, enabled: following, containerRef: listRef })
+  const { paused, resume } = useLyricsFollow({ activeLine, enabled: following && mode === 'page', containerRef: listRef })
   useWakeLock(isThisSong && isPlaying)
 
   // Seek demandé avant que la piste soit prête : appliqué dès que sa durée est connue
@@ -78,7 +85,15 @@ export default function LyricsDisplay({ lyrics, chanson }: LyricsDisplayProps) {
   return (
     <div className="p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <FontSizeButtons {...fontSize} />
+        <div className="flex flex-wrap items-center gap-2">
+          <FontSizeButtons {...fontSize} />
+          <button type="button" onClick={() => setMode('immersive')} className="btn-secondary btn-sm">
+            <Maximize2 size={16} aria-hidden="true" /> Plein écran
+          </button>
+          <button type="button" onClick={() => setMode('choir')} className="btn-secondary btn-sm">
+            <Presentation size={16} aria-hidden="true" /> Mode chorale
+          </button>
+        </div>
         {canSeek && !isThisSong && (
           <p className="text-xs text-fg-faint">Touchez une ligne pour écouter à partir de ce passage</p>
         )}
@@ -93,7 +108,24 @@ export default function LyricsDisplay({ lyrics, chanson }: LyricsDisplayProps) {
         onSeek={canSeek ? handleSeek : undefined}
       />
 
-      {paused && (
+      {mode === 'immersive' && (
+        <LyricsImmersive
+          title={chanson.titre}
+          artist={chanson.artiste.nom}
+          lines={lyrics}
+          activeLine={activeLine}
+          synced={synced}
+          isThisSong={isThisSong}
+          isPlaying={isPlaying}
+          onSeek={canSeek ? handleSeek : undefined}
+          onClose={backToPage}
+        />
+      )}
+      {mode === 'choir' && (
+        <ChoirMode title={chanson.titre} lines={lyrics} activeLine={following ? activeLine : -1} onClose={backToPage} />
+      )}
+
+      {paused && mode === 'page' && (
         <div className="fixed inset-x-0 bottom-[calc(56px+72px+12px+env(safe-area-inset-bottom))] lg:bottom-24 flex justify-center pointer-events-none">
           <ResumeFollowButton onClick={resume} className="pointer-events-auto" />
         </div>
