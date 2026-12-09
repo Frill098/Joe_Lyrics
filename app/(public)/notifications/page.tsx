@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Bell, Check, CheckCheck, Trash2, Filter, Disc3, Music2, Calendar, MessageSquare } from 'lucide-react'
 import { useToast } from '@/lib/toast'
+import { LoadingRegion, Skeleton, SkeletonTrackList } from '@/components/ui/skeleton'
 
 interface Notification {
   id_notification: number
@@ -168,13 +169,10 @@ export default function NotificationsPage() {
 
   if (status === 'loading' || loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 mx-auto mb-4"
-               style={{ borderColor: 'var(--primary)' }}></div>
-          <p className="theme-text-muted">Chargement...</p>
-        </div>
-      </div>
+      <LoadingRegion className="container mx-auto px-4 py-8 max-w-4xl">
+        <Skeleton className="h-8 sm:h-10 w-56 mb-6" />
+        <SkeletonTrackList count={6} />
+      </LoadingRegion>
     )
   }
 

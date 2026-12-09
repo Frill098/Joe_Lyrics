@@ -4,6 +4,8 @@ import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Music2, Disc3, Mic2, Search } from 'lucide-react'
+import { LoadingRegion, SkeletonTrackList } from '@/components/ui/skeleton'
+import SearchLoading from './loading'
 
 function SearchResults() {
   const searchParams = useSearchParams()
@@ -103,9 +105,9 @@ function SearchResults() {
 
         {/* Results */}
         {loading ? (
-          <div className="text-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary)] mx-auto"></div>
-          </div>
+          <LoadingRegion>
+            <SkeletonTrackList count={6} />
+          </LoadingRegion>
         ) : filteredResults.length === 0 ? (
           <div className="theme-card p-12 text-center">
             <div className="mb-4 flex justify-center">
@@ -168,15 +170,7 @@ function SearchResults() {
 
 export default function SearchPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen py-12" style={{ backgroundColor: 'var(--bg-page)' }}>
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="text-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary)] mx-auto"></div>
-          </div>
-        </div>
-      </div>
-    }>
+    <Suspense fallback={<SearchLoading />}>
       <SearchResults />
     </Suspense>
   )

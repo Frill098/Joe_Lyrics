@@ -9,6 +9,7 @@ import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import { Play, Pause, MoreVertical, Trash2, Edit, Music2, ArrowLeft, Shuffle, Lock, Globe } from 'lucide-react'
 import PlaylistFormModal from '@/components/modals/PlaylistFormModal'
 import ConfirmDialog from '@/components/modals/ConfirmDialog'
+import { LoadingRegion, Skeleton, SkeletonTrackList } from '@/components/ui/skeleton'
 
 interface PlaylistDetail {
   id_playlist: number
@@ -180,13 +181,17 @@ export default function PlaylistDetailPage() {
 
   if (status === 'loading' || loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 mx-auto mb-4"
-               style={{ borderColor: 'var(--primary)' }}></div>
-          <p className="theme-text-muted">Chargement...</p>
+      <LoadingRegion className="container mx-auto px-4 py-6 lg:py-10">
+        <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-end mb-8">
+          <Skeleton className="w-40 sm:w-48 aspect-square shrink-0 rounded-2xl" />
+          <div className="flex-1 w-full">
+            <Skeleton className="h-4 w-20 mb-3" />
+            <Skeleton className="h-9 w-2/3 mb-3" />
+            <Skeleton className="h-4 w-32" />
+          </div>
         </div>
-      </div>
+        <SkeletonTrackList count={8} />
+      </LoadingRegion>
     )
   }
 

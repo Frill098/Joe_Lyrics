@@ -8,6 +8,7 @@ import { User, Mail, Eye, EyeOff, Shield, Trash2, Camera, Loader2 } from 'lucide
 import { uploadImage, validateImageFile } from '@/lib/upload-client'
 import { apiErrorMessage } from '@/lib/api-client'
 import { passwordProblems } from '@/lib/password-rules'
+import { LoadingRegion, Skeleton } from '@/components/ui/skeleton'
 
 export default function SettingsPage() {
   const { data: session, update } = useSession()
@@ -172,9 +173,17 @@ export default function SettingsPage() {
 
   if (!session) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-[var(--primary)]"></div>
-      </div>
+      <LoadingRegion className="max-w-4xl mx-auto px-4 py-12">
+        <Skeleton className="h-9 w-48 mb-8" />
+        <div className="theme-card p-6 flex items-center gap-6 mb-6">
+          <Skeleton className="w-24 h-24 shrink-0 rounded-full" />
+          <div className="flex-1">
+            <Skeleton className="h-7 w-48 mb-2" />
+            <Skeleton className="h-4 w-56 max-w-full" />
+          </div>
+        </div>
+        <Skeleton className="h-64 w-full rounded-2xl" />
+      </LoadingRegion>
     )
   }
 
