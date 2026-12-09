@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { passwordProblems } from './password-rules';
+import { MOMENT_VALUES } from './moments';
 
 // Plafond commun des listes (évite ?limit=1000000)
 export const MAX_PAGE_SIZE = 100;
@@ -90,6 +91,12 @@ export const albumQuerySchema = z.object({
 // CHANSON SCHEMAS
 // ============================================================================
 
+/** Moments d'une chanson : valeurs connues, doublons retirés */
+const momentsSchema = z
+  .array(z.enum(MOMENT_VALUES, { error: 'Moment inconnu' }))
+  .max(MOMENT_VALUES.length)
+  .transform(list => [...new Set(list)])
+
 export const chansonSchema = z.object({
   titre: z.string().min(1, "Le titre est requis").max(200),
   slug: z.string().min(1, "Le slug est requis").max(200).regex(/^[a-z0-9-]+$/, "Le slug doit contenir uniquement des lettres minuscules, chiffres et tirets"),
@@ -98,9 +105,11 @@ export const chansonSchema = z.object({
   youtube_url: z.string().url("URL YouTube invalide").optional().nullable(),
   lyrics_synchronises: z.string().optional().nullable(),
   est_single: z.boolean().default(false),
+  moments: momentsSchema.default([]),
 });
 
-export const chansonUpdateSchema = chansonSchema.partial();
+// Modification : un champ absent n'est pas touché (pas de valeur par défaut pour moments)
+export const chansonUpdateSchema = chansonSchema.partial().extend({ moments: momentsSchema.optional() });
 
 export const chansonQuerySchema = z.object({
   limit: limitParam,

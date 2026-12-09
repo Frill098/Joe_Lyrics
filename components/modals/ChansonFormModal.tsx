@@ -5,6 +5,8 @@ import { Lightbulb } from 'lucide-react'
 import { useToast } from '@/lib/toast'
 import ImageUploadButton from '@/components/admin/ImageUploadButton'
 import { apiErrorMessage } from '@/lib/api-client'
+import { MOMENTS } from '@/lib/moments'
+import type { Moment } from '@prisma/client'
 
 interface ChansonFormModalProps {
   isOpen: boolean
@@ -19,6 +21,7 @@ interface ChansonFormModalProps {
     est_single: boolean
     id_artiste: number
     id_album?: number | null
+    moments?: Moment[]
   } | null
 }
 
@@ -40,8 +43,15 @@ export default function ChansonFormModal({
     youtube_url: '',
     est_single: false,
     id_artiste: 0,
-    id_album: 0
+    id_album: 0,
+    moments: [] as Moment[]
   })
+
+  const toggleMoment = (moment: Moment) =>
+    setFormData(prev => ({
+      ...prev,
+      moments: prev.moments.includes(moment) ? prev.moments.filter(m => m !== moment) : [...prev.moments, moment]
+    }))
 
   useEffect(() => {
     if (isOpen) {
@@ -58,7 +68,8 @@ export default function ChansonFormModal({
         youtube_url: chanson.youtube_url || '',
         est_single: chanson.est_single,
         id_artiste: chanson.id_artiste,
-        id_album: chanson.id_album || 0
+        id_album: chanson.id_album || 0,
+        moments: chanson.moments ?? []
       })
     } else {
       setFormData({
@@ -68,7 +79,8 @@ export default function ChansonFormModal({
         youtube_url: '',
         est_single: false,
         id_artiste: 0,
-        id_album: 0
+        id_album: 0,
+        moments: []
       })
     }
   }, [chanson, isOpen])
@@ -244,6 +256,24 @@ export default function ChansonFormModal({
               ))}
             </select>
           </div>
+
+          {/* Moments où le chant est chanté (collections de l'accueil) */}
+          <fieldset>
+            <legend className="block text-sm font-medium theme-text mb-2">Moments</legend>
+            <div className="flex flex-wrap gap-2">
+              {MOMENTS.map(({ value, label }) => (
+                <label key={value} className="chip cursor-pointer has-[:checked]:bg-accent has-[:checked]:border-accent has-[:checked]:text-accent-contrast">
+                  <input
+                    type="checkbox"
+                    className="sr-only"
+                    checked={formData.moments.includes(value)}
+                    onChange={() => toggleMoment(value)}
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
           {/* Type: Single ou Album */}
           <div>

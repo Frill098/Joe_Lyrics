@@ -48,6 +48,8 @@ model Chanson {
   duree               String?
   lyrics_synchronises String?
   est_single          Boolean           @default(false)
+  /// Moments où le chant est chanté (collections de l'accueil)
+  moments             Moment[]          @default([])
   album               Album?            @relation(fields: [id_album], references: [id_album])
   artiste             Artiste           @relation(fields: [id_artiste], references: [id_artiste], onDelete: Cascade)
   commentaires        Commentaire[]
@@ -193,6 +195,16 @@ model HistoriqueModification {
   @@index([id_utilisateur])
   @@index([date_action])
   @@map("historique_modification")
+}
+
+/// Occasions de chant (liste validée le 2026-12-09, révisable)
+enum Moment {
+  louange
+  adoration
+  culte_dimanche
+  mariage
+  veillee
+  obseques
 }
 
 enum Role {
