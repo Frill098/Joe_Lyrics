@@ -57,3 +57,4 @@ Thumbs.db
 
 # MagicUI source (composants copiés dans components/magicui/)
 magicui-main/
+.env*

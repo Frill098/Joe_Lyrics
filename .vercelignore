@@ -1,0 +1,9 @@
+# Fichiers jamais envoyés lors d'un `vercel deploy` depuis le poste local
+# (les variables d'environnement sont configurées dans le projet Vercel)
+.env
+.env.*
+!.env.example
+node_modules
+.next
+*.tsbuildinfo
+PLAN_REFONTE_UI.md
