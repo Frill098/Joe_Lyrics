@@ -163,14 +163,23 @@ Reprises de `CLAUDE.md`, adaptées :
 | Lot | État | Branche |
 |---|---|---|
 | 0 — Maquettes | [x] fait (canevas de maquettes, décisions §6) | — |
-| 1 — Fondations visuelles | [x] fait, **validation visuelle sur téléphone à faire** | `refonte/lot-1-fondations` |
-| 2 à 7 | à faire | — |
+| 1 — Fondations visuelles | [x] fait, couleurs validées sur Vercel | `refonte/lot-1-fondations` |
+| 2 — Performance | [x] fait, déployé en préproduction, **validation sur téléphone à faire** | `refonte/lot-2-performance` |
+| 3 à 7 | à faire | — |
 
 Lot 1 :
 - [x] **UI-01** tokens de couleur (B clair, A sombre), palette de référence `lib/theme-colors.ts`, contrastes AA testés
 - [x] **UI-02** titres en Fraunces (`next/font`), Inter complétée, Montserrat retirée
 - [x] **UI-03** plus aucune couleur en dur dans `app/` et `components/` (test garde-fou `tests/ui/no-hardcoded-colors.test.ts`)
 - [x] **UI-04** composants de base : `Button`, `Card` (option `interactive`), `Skeleton` / `SkeletonScroller`, section défilante
+
+Lot 2 :
+- [x] **UI-05** accueil en cache 60 s (`unstable_cache`, étiquette `catalogue`), vidé par les 9 routes admin du catalogue
+- [x] **UI-06** pages chanson, album, artiste : plus de chargement client de secours ni de spinner plein écran
+- [x] **UI-07** `loading.tsx` pour 9 routes, calqués sur la mise en page mobile ; spinners plein écran remplacés (notifications, playlist, paramètres, recherche)
+- [x] **UI-08** pas de flou sur mobile (en-tête, verre, modales), plus de transition sur `body`
+- [x] **UI-09** barre de lecture et `react-player` chargés à la première lecture (gain modeste : ~28 kB non compressés)
+- [x] **UI-10** `next/image` (composant `OptimizedImage`, `sizes` par usage) ; sources hors domaines autorisés servies telles quelles
 
 ## 8. Journal
 
@@ -188,3 +197,16 @@ Lot 1 :
   - Lot 5 : la ligne active des paroles garde son zoom `scale-105` (désormais sur fond accent).
   - `AlbumDetailClient` : bloc d'arrière-plan vide (ancien dégradé sombre) à supprimer lors de la refonte de la page.
   - `PLAN_REFONTE_UI.md` en double à la racine du dépôt (non suivi par git, différent de `docs/`).
+
+### 2026-12-09 — Lot 2 (branche refonte/lot-2-performance)
+- Branche créée depuis `refonte/lot-1-fondations`. Déployée sur la préproduction par `vercel deploy --prod` (dossier relié au projet `joe-lyrics-preprod`, `.vercelignore` excluant tous les `.env`).
+- Le push GitHub de la branche Lot 1 a été fait avec un jeton collé par l'utilisateur dans la conversation : **jeton à révoquer**. Le compte `Deo-gratias-refuge` n'a pas le droit d'écrire sur `Frill098/Joe_Lyrics` (403) ; la branche Lot 2 n'est pas poussée.
+- Vérifié en ligne : accueil et page chanson rendus ; images Supabase servies telles quelles en préproduction (elles pointent vers le stockage `erzyxlywfahzjemeovdq`, autre projet que la base `gbllrhfesooluocchawi` : garde de sécurité de UI-10) ; deux miniatures YouTube introuvables chez YouTube (vidéos `dI3stCojBTs`, `pJnBm3QS1oE` supprimées ou privées) → icône de repli.
+- Vérifié : typecheck, lint (0 erreur, 291 avertissements préexistants), 277 tests, build.
+- Non vérifié : rendu sur téléphone réel.
+- Hors lot, noté (non corrigé) :
+  - Lot 3 : `GlobalChrome` affiche un second bouton de thème, non positionné, en bas de chaque page (doublon de celui de l'en-tête).
+  - Pages album et artiste : bascule mobile/PC à `md:` (768 px) au lieu de `lg:` (convention) ; les squelettes reprennent volontairement ces `md:`.
+  - Modale de connexion : tout échec est affiché « Email ou mot de passe incorrect » (y compris « Trop de tentatives » et les erreurs serveur) ; la page `/auth/login` distingue ces cas.
+  - Données : 2 chansons avec une vidéo YouTube supprimée ; pochettes de la préproduction stockées dans un autre projet Supabase que sa base.
+  - Spinners restants dans deux modales (ajout à une playlist, historique) : non plein écran.
