@@ -1,0 +1,159 @@
+# Plan de refonte UI/UX — JoeLyrics
+
+> Chantier séparé de la correction de l'audit (`docs/PLAN_CORRECTION.md`).
+> Ne commence qu'après accord explicite. Branches dédiées : `refonte/lot-<n>-<nom>`.
+> Date de rédaction : 8 décembre 2026.
+
+## Objectif
+
+Faire passer JoeLyrics d'un site « passable » à une app de paroles gospel qui tient la comparaison avec Boomplay, Audiomack, Spotify ou Apple Music, sur mobile comme sur PC :
+- **fluide** (chargements instantanés, aucun saut de mise en page, retour visuel au toucher) ;
+- **belle** (identité visuelle propre, plus d'aspect « template ») ;
+- **jamais vide** (l'accueil a toujours du contenu) ;
+- **centrée sur les paroles**, ce qui la distingue des autres apps.
+
+---
+
+## 1. Diagnostic (constaté dans le code)
+
+### 1.1 Accueil = site vitrine, pas une app
+- `app/(public)/page.tsx` : gros titre « JoeLyrics » centré, deux boutons, compteurs animés, section « Explorez la louange » qui décrit les fonctionnalités, carte « Prêt à chanter ? ».
+- Les sections utiles (`PopularSongs`, `FeaturedArtists`, `RecentAlbums`) ne s'affichent que si la base renvoie des données.
+- Catalogue maigre ou base lente → page quasi vide.
+
+### 1.2 Couleurs sans identité
+- Turquoise `#40E0D0` + or + corail, fond bleu nuit `#0A0E27` en dégradé vers le noir, cartes `#1F2937` / `#374151` (gris Tailwind par défaut).
+- Dégradé `linear-gradient(135deg, #40E0D0, #0D9488)` écrit en dur dans plusieurs composants (`LyricsDisplay`, `ChansonCard`…), en contradiction avec la convention « tokens `theme-*` uniquement ».
+- Classes Tailwind en dur (`bg-teal-500`, `text-teal-600`, `border-teal-600/20`…).
+- Typo Montserrat + Inter : correct, mais générique.
+
+### 1.3 Manque de fluidité
+| Cause | Fichier | Effet |
+|---|---|---|
+| `export const dynamic = 'force-dynamic'` | `app/(public)/page.tsx` | Requête base à chaque visite, aucun cache → accueil lent |
+| `backdrop-filter: blur()` sur header et `.glass-card` | `app/globals.css` | Saccades sur Android d'entrée de gamme |
+| `transition` sur `background-color` du `body` | `app/globals.css` | Repaint coûteux |
+| Spinner plein écran au chargement d'une chanson | `ChansonDetailClient.tsx` | Écran blanc + rond qui tourne au lieu de la page |
+| Chargement de la chanson côté client (`fetch`) | `ChansonDetailClient.tsx` | Double chargement |
+| Paroles dans un bloc `max-h-[560px] overflow-y-auto` | `LyricsDisplay.tsx` | Défilement dans le défilement sur mobile |
+| `scale-105` sur la ligne active | `LyricsDisplay.tsx` | La mise en page saute à chaque ligne |
+| Lecteur YouTube chargé d'office | `GlobalMusicBar.tsx` / `react-player` | Poids de page important |
+
+### 1.4 Navigation mobile
+- 5 onglets (Accueil, Rechercher, Chansons, Bibliothèque, Profil) : « Chansons » fait doublon avec la recherche.
+- Pas de lecteur plein écran avec paroles accessible depuis la barre du lecteur.
+
+---
+
+## 2. Propositions
+
+### 2.1 Nouvelle page d'accueil « app »
+Ordre des sections (mobile et PC) :
+1. **En-tête** : salutation selon l'heure (« Bonjour / Bonsoir {prénom} », ou « Bienvenue » si non connecté) + barre de recherche.
+2. **Reprendre** : dernières chansons ouvertes (historique existant). Masqué si non connecté ou historique vide.
+3. **Verset / chant du jour** : carte mise en avant, choisie depuis l'admin (repli : chanson aléatoire du catalogue).
+4. **Tendances** : chansons les plus écoutées (requête actuelle).
+5. **Nouveautés** : derniers ajouts.
+6. **Collections par moment** : Louange, Adoration, Culte du dimanche, Mariage, Veillée, Obsèques.
+7. **Collections par langue** : Fon, Goun, Yoruba, Mina, Français, Anglais.
+8. **Artistes** : cercles défilants.
+9. **Albums récents**.
+
+Règles :
+- Suppression des sections marketing (« Explorez la louange », « Prêt à chanter ? », compteurs) pour l'utilisateur de l'app. Elles peuvent survivre sur une page « À propos ».
+- **Jamais d'écran vide** : si une section n'a rien, elle disparaît ; si tout est vide, afficher les derniers ajouts ou la sélection de l'admin.
+- Nécessite des champs en base pour les **moments** et la **langue** des chansons (migration en dev uniquement, accord requis pour la prod).
+
+### 2.2 Expérience paroles (le point fort)
+- **Mode plein écran** des paroles (style Apple Music) : gros texte, ligne active nette et lumineuse, autres lignes atténuées (opacité), **sans zoom** (`scale`).
+- Les paroles **défilent avec la page**, plus de bloc à hauteur fixe.
+- Défilement automatique doux qui se met en pause quand l'utilisateur fait défiler lui-même, avec un bouton « Revenir à la ligne en cours ».
+- **Taille de texte réglable** (A− / A+), mémorisée.
+- **Écran toujours allumé** pendant la lecture (API Wake Lock, avec repli silencieux si non supportée).
+- **Mode chorale / projection** : très gros texte, plein écran, adapté au paysage, pour chanter à l'église ou projeter.
+- Paroles non synchronisées : affichage lisible et aéré, sans surbrillance.
+- Plus tard (lot optionnel) : traduction ligne par ligne (ex. fon → français).
+
+### 2.3 Nouvelle identité de couleurs
+**Une seule couleur d'accent**, définie en tokens CSS, jamais en dur.
+
+| Direction | Fond | Surface / cartes | Accent | Ambiance |
+|---|---|---|---|---|
+| **A. Nuit d'adoration** (sombre par défaut) | `#0E0B14` | `#1A1622` | `#F2B544` or ambré | Premium, spirituel, « veillée » |
+| **B. Terre & lumière** (clair par défaut) | `#FAF6EF` | `#FFFFFF` | `#C2512B` terre cuite + `#1F4D3A` vert profond | Chaleureux, africain, lisible en plein soleil |
+| **C. Turquoise assagi** | `#0B1416` | `#132226` | `#14B8A6` | Garde l'identité actuelle, en plus mûr |
+
+> **Décision à prendre :** choisir A, B ou C (ou un mélange) après les maquettes. Chaque direction aura un mode clair et un mode sombre.
+
+Compléments :
+- **Couleur de la pochette** : sur la page chanson et le lecteur plein écran, fond teinté par la couleur dominante de la pochette (calculée à l'upload et stockée en base, pour ne rien calculer côté client).
+- Remplacer tous les dégradés et couleurs Tailwind en dur par des tokens (`--accent`, `--accent-contrast`, `--bg-elevated`…).
+- Contrastes WCAG AA vérifiés pour chaque token texte.
+- Typo : garder Inter pour le texte ; étudier une police de titres plus caractérielle (à valider sur maquette).
+
+### 2.4 Fluidité et performance
+- **Cache** : remplacer `force-dynamic` par une revalidation (ex. 60 s) ou `unstable_cache` avec invalidation lors des modifications admin.
+- **Squelettes** : un `loading.tsx` par route principale (accueil, chanson, artiste, album, recherche, bibliothèque) qui reproduit la forme de la page. Plus de spinner plein écran.
+- **Page chanson chargée côté serveur** : `ChansonDetailClient` reçoit toujours les données, suppression du `fetch` client de secours.
+- **Flou** : supprimé sur mobile (fond opaque), conservé éventuellement sur PC.
+- **Pas de transition** sur `body`.
+- **Retour au toucher** : léger enfoncement (`scale(0.97)`) sur cartes et boutons, transitions 150–200 ms.
+- **YouTube** : chargement différé (image de prévisualisation jusqu'au premier « lecture »).
+- **Images** : `next/image` avec `sizes` adaptés et placeholders flous.
+- **Préchargement** des pages au survol / à l'affichage des liens (comportement natif Next `Link`, à vérifier).
+- Respect de `prefers-reduced-motion`.
+
+### 2.5 App installable et hors ligne (PWA)
+- Manifeste + icônes : l'app s'installe sur l'écran d'accueil du téléphone et s'ouvre sans barre de navigateur.
+- Service worker : pages et ressources statiques en cache.
+- **Paroles des favoris disponibles hors ligne.**
+- Indicateur « Hors ligne » discret.
+
+### 2.6 Navigation
+- **Mobile** : 4 onglets — Accueil, Rechercher, Bibliothèque, Profil.
+- **Mini-lecteur** collé au-dessus des onglets (pochette, titre, lecture/pause, progression fine).
+- Toucher le mini-lecteur → **lecteur plein écran** (glisser vers le bas pour fermer) avec onglets « Paroles » / « À suivre ».
+- **PC** : barre latérale gauche (Accueil, Rechercher, Bibliothèque, Playlists) + lecteur en bas, à la façon de Spotify. Bascule au breakpoint `lg:` uniquement (convention du projet).
+
+---
+
+## 3. Découpage en lots
+
+| Lot | Nom | Contenu | Dépend de |
+|---|---|---|---|
+| 0 | Maquettes | Maquettes mobile + PC de l'accueil et de la page paroles dans 2 directions de couleurs → choix final | — |
+| 1 | Fondations visuelles | Nouveaux tokens couleurs/typo, suppression des couleurs en dur, composants de base (bouton, carte, section défilante, squelette) | Lot 0 |
+| 2 | Performance | Cache accueil, squelettes par route, page chanson serveur, flou mobile, YouTube différé, images | Lot 1 |
+| 3 | Navigation & lecteur | 4 onglets, mini-lecteur, lecteur plein écran, barre latérale PC | Lot 1 |
+| 4 | Nouvel accueil | Sections 2.1, champs « moment » et « langue », sélection admin du chant du jour | Lots 1, 2 |
+| 5 | Expérience paroles | Section 2.2 complète + couleur de pochette | Lots 1, 3 |
+| 6 | PWA & hors ligne | Section 2.5 | Lot 2 |
+| 7 (option) | Traductions | Paroles traduites ligne par ligne | Lot 5 |
+
+---
+
+## 4. Règles du chantier
+Reprises de `CLAUDE.md`, adaptées :
+- Une branche par lot : `refonte/lot-<n>-<nom>`. Jamais de push direct sur `main`.
+- Commits en français : `feat(UI-xx): …`, `perf(UI-xx): …`, `refactor(UI-xx): …`.
+- Avant chaque commit : `npm run typecheck && npm run lint && npm test && npm run build`.
+- Interface en français ; couleurs uniquement via tokens ; bascule mobile/PC en `lg:`.
+- Toute nouvelle dépendance (PWA, extraction de couleur, animations) : **demander d'abord**.
+- Toute migration Prisma : en dev uniquement ; la prod seulement avec accord explicite.
+- Pas de régression d'accessibilité : focus visible, `aria-*`, contrastes AA, navigation clavier.
+
+## 5. Critères d'acceptation globaux
+- Accueil affiché (contenu visible) en **moins de 1,5 s** sur un Android moyen en 4G ; score Lighthouse mobile Performance ≥ 85, Accessibilité ≥ 95.
+- **Aucun écran vide** sur l'accueil, quel que soit l'état du catalogue.
+- **Aucun spinner plein écran** : squelettes partout.
+- **Aucun saut de mise en page** pendant la lecture des paroles (CLS ≈ 0).
+- **Aucune couleur en dur** dans `components/` et `app/` (vérifiable par recherche `#[0-9A-Fa-f]{6}` et `bg-teal-`, `text-teal-`…).
+- App installable sur Android et iOS ; paroles des favoris consultables hors ligne.
+- Validation visuelle par Godpeace sur téléphone réel avant fusion de chaque lot.
+
+## 6. Décisions en attente
+- [x] Direction de couleurs : **B pour le mode clair, A pour le mode sombre** (décidé le 9 décembre 2026)
+- [x] Police des titres : **Fraunces** (texte courant : Inter)
+- [x] Langues : **français uniquement** pour l'instant → pas de champ « langue » ni de section « Par langue » au Lot 4
+- [x] Moments : **Louange, Adoration, Culte du dimanche, Mariage, Veillée, Obsèques** (liste provisoire, révisable)
+- [ ] Ordre de priorité des lots 3 à 6
