@@ -179,6 +179,8 @@ export default function PublicHeader() {
             {/* Mobile hamburger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+              aria-expanded={mobileMenuOpen}
               className="lg:hidden p-2 theme-hover rounded-lg transition theme-text-muted min-h-[44px] min-w-[44px] flex items-center justify-center"
             >
               {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -195,7 +197,16 @@ export default function PublicHeader() {
                 <GlobalSearch />
               </div>
 
-              {/* Secondary nav */}
+              {/* Explorer le catalogue (les onglets du bas couvrent Accueil / Recherche / Bibliothèque / Profil) */}
+              <Link href="/chansons" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-4 py-3 theme-text-muted theme-hover rounded-lg transition min-h-[44px]">
+                <Music2 size={16} /> Chansons
+              </Link>
+              <Link href="/albums" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-4 py-3 theme-text-muted theme-hover rounded-lg transition min-h-[44px]">
+                <Disc3 size={16} /> Albums
+              </Link>
+              <Link href="/artistes" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-4 py-3 theme-text-muted theme-hover rounded-lg transition min-h-[44px]">
+                <Users size={16} /> Artistes
+              </Link>
               <Link href="/actualites" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-4 py-3 theme-text-muted theme-hover rounded-lg transition min-h-[44px]">
                 <Newspaper size={16} /> Actualités
               </Link>

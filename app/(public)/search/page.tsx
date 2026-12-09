@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { Music2, Disc3, Mic2, Search } from 'lucide-react'
 import { LoadingRegion, SkeletonTrackList } from '@/components/ui/skeleton'
 import SearchLoading from './loading'
+import SearchForm from '@/components/search/SearchForm'
 import OptimizedImage from '@/components/shared/OptimizedImage'
 
 function SearchResults() {
@@ -13,7 +14,8 @@ function SearchResults() {
   const query = searchParams.get('q') || ''
   
   const [results, setResults] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
+  // Pas de recherche dans l'adresse → rien à charger (sinon le squelette resterait affiché)
+  const [loading, setLoading] = useState(Boolean(query))
   const [filter, setFilter] = useState<'all' | 'chanson' | 'album' | 'artiste'>('all')
 
   useEffect(() => {
@@ -50,11 +52,18 @@ function SearchResults() {
   }
 
   return (
-    <div className="min-h-screen py-12" style={{ backgroundColor: 'var(--bg-page)' }}>
+    <div className="min-h-screen py-6 lg:py-12" style={{ backgroundColor: 'var(--bg-page)' }}>
       <div className="max-w-7xl mx-auto px-4">
-        <h1 className="text-4xl font-bold mb-2 theme-text">Résultats de recherche</h1>
-        <p className="theme-text-muted mb-8">
-          {results.length} résultat{results.length > 1 ? 's' : ''} pour "{query}"
+        <SearchForm key={query} initialQuery={query} />
+        {!query ? (
+          <p className="theme-text-muted text-center py-12">
+            Cherchez une chanson, un artiste, un album ou un passage des paroles.
+          </p>
+        ) : (
+        <>
+        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-2 theme-text">Résultats de recherche</h1>
+        <p className="theme-text-muted mb-6 lg:mb-8">
+          {results.length} résultat{results.length > 1 ? 's' : ''} pour « {query} »
         </p>
 
         {/* Filters */}
@@ -163,6 +172,8 @@ function SearchResults() {
               </Link>
             ))}
           </div>
+        )}
+        </>
         )}
       </div>
     </div>

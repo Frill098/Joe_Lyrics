@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState, useRef, useEffect } from 'react'
 import { useSession, signOut } from 'next-auth/react'
+import ThemeToggle from '@/components/ui/ThemeToggle'
 
 export default function AdminHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -76,6 +77,7 @@ export default function AdminHeader() {
           </div>
 
           <div className="flex items-center gap-4">
+            <ThemeToggle />
             <div className="relative" ref={userMenuRef}>
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}

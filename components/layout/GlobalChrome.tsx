@@ -1,7 +1,6 @@
 'use client'
 import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
-import ThemeToggle from '@/components/ui/ThemeToggle'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 
 // Lecteur (et lecteur YouTube react-player) téléchargé seulement après la première demande de lecture :
@@ -12,10 +11,6 @@ export default function GlobalChrome() {
   const pathname = usePathname()
   const { currentTrack } = useMusicPlayer()
   if (pathname?.startsWith('/auth')) return null
-  return (
-    <>
-      <ThemeToggle />
-      {currentTrack && <GlobalMusicBar />}
-    </>
-  )
+  // Le bouton de thème est dans l'en-tête (un second bouton s'affichait ici, non positionné)
+  return currentTrack ? <GlobalMusicBar /> : null
 }
