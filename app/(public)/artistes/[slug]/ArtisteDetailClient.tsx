@@ -1,7 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import Link from 'next/link'
 import { useToast } from '@/lib/toast'
 import FavoriteButton from '@/components/shared/FavoriteButton'
@@ -51,48 +50,14 @@ interface Artiste {
 }
 
 interface ArtisteDetailClientProps {
-  initialArtiste: Artiste
-  slug: string
+  /** Artiste chargé côté serveur (page.tsx renvoie 404 s'il n'existe pas) */
+  artiste: Artiste
 }
 
-export default function ArtisteDetailClient({
-  initialArtiste,
-  slug
-}: ArtisteDetailClientProps) {
-  const router = useRouter()
+export default function ArtisteDetailClient({ artiste }: ArtisteDetailClientProps) {
   const toast = useToast()
   const { playAlbum, currentTrack, isPlaying, togglePlay } = useMusicPlayer()
-  const [artiste, setArtiste] = useState<Artiste | null>(initialArtiste)
-  const [loading, setLoading] = useState(false)
   const [activeTab, setActiveTab] = useState<'overview' | 'albums' | 'chansons'>('overview')
-
-  useEffect(() => {
-    if (!initialArtiste) {
-      fetchArtiste()
-    }
-  }, [slug])
-
-  const fetchArtiste = async () => {
-    setLoading(true)
-    try {
-      const response = await fetch(`/api/artistes/${slug}`)
-      if (!response.ok) {
-        if (response.status === 404) {
-          toast.error('Artiste non trouvé')
-          router.push('/artistes')
-          return
-        }
-        throw new Error('Erreur lors du chargement')
-      }
-      const data = await response.json()
-      setArtiste(data.data)
-    } catch (error) {
-      console.error('Erreur:', error)
-      toast.error('Erreur lors du chargement de l\'artiste')
-    } finally {
-      setLoading(false)
-    }
-  }
 
   const handlePlayArtiste = () => {
     if (!artiste) return
@@ -140,31 +105,6 @@ export default function ArtisteDetailClient({
   }
 
   const isArtistePlaying = artiste?.chansons.some(c => c.id_chanson === currentTrack?.id) && isPlaying
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 mx-auto mb-4"
-               style={{ borderColor: 'var(--primary)' }}></div>
-          <p className="theme-text-muted">Chargement...</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (!artiste) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
-        <div className="text-center">
-          <p className="text-2xl mb-4 theme-text">Artiste non trouvé</p>
-          <Link href="/artistes" className="theme-text-accent hover:underline">
-            Retour aux artistes
-          </Link>
-        </div>
-      </div>
-    )
-  }
 
   const popularSongs = artiste.chansons.slice(0, 5)
 

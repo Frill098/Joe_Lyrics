@@ -52,8 +52,8 @@ export default function AlbumDetailClient({
   const { data: session } = useSession()
   const userId = session?.user?.id
   const { playAlbum, currentTrack, isPlaying, togglePlay } = useMusicPlayer()
-  const [album, setAlbum] = useState<Album | null>(initialAlbum)
-  const [loading, setLoading] = useState(false)
+  // Album chargé côté serveur (page.tsx renvoie 404 s'il n'existe pas)
+  const album = initialAlbum
   const [isFavorite, setIsFavorite] = useState(false)
   const [favoriteBusy, setFavoriteBusy] = useState(false)
 
@@ -97,34 +97,6 @@ export default function AlbumDetailClient({
       } else {
         toast.error('Aucune chanson disponible pour la lecture')
       }
-    }
-  }
-
-  useEffect(() => {
-    if (!initialAlbum) {
-      fetchAlbum()
-    }
-  }, [slug])
-
-  const fetchAlbum = async () => {
-    setLoading(true)
-    try {
-      const response = await fetch(`/api/albums/${slug}`)
-      if (!response.ok) {
-        if (response.status === 404) {
-          toast.error('Album non trouvé')
-          router.push('/albums')
-          return
-        }
-        throw new Error('Erreur lors du chargement')
-      }
-      const data = await response.json()
-      setAlbum(data.data)
-    } catch (error) {
-      console.error('Erreur:', error)
-      toast.error('Erreur lors du chargement de l\'album')
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -186,30 +158,6 @@ export default function AlbumDetailClient({
       return `${hours}h ${minutes}min`
     }
     return `${minutes}:${seconds.toString().padStart(2, '0')}`
-  }
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-[var(--primary)] mx-auto mb-4"></div>
-          <p className="theme-text-muted">Chargement...</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (!album) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
-        <div className="text-center">
-          <p className="text-2xl mb-4 theme-text">Album non trouvé</p>
-          <Link href="/albums" className="theme-text-accent hover:opacity-80">
-            Retour aux albums
-          </Link>
-        </div>
-      </div>
-    )
   }
 
   return (

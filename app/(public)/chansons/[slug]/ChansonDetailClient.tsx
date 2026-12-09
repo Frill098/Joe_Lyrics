@@ -1,7 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import Link from 'next/link'
 import { useToast } from '@/lib/toast'
 import LyricsDisplay from '@/components/shared/LyricsDisplay'
@@ -38,86 +37,27 @@ interface Chanson {
 }
 
 interface ChansonDetailClientProps {
-  initialChanson: Chanson
-  slug: string
+  /** Chanson chargée côté serveur (page.tsx renvoie 404 si elle n'existe pas) */
+  chanson: Chanson
 }
 
-export default function ChansonDetailClient({
-  initialChanson,
-  slug
-}: ChansonDetailClientProps) {
-  const router = useRouter()
+export default function ChansonDetailClient({ chanson }: ChansonDetailClientProps) {
   const toast = useToast()
   const { playTrack, currentTrack, isPlaying, togglePlay } = useMusicPlayer()
-  const [chanson, setChanson] = useState<Chanson | null>(initialChanson)
-  const [loading, setLoading] = useState(false)
   const [activeTab, setActiveTab] = useState<'lyrics' | 'about' | 'comments'>('lyrics')
   const [isPlaylistModalOpen, setIsPlaylistModalOpen] = useState(false)
-
-  useEffect(() => {
-    if (!initialChanson) {
-      fetchChanson()
-    }
-  }, [slug])
-
-  const fetchChanson = async () => {
-    setLoading(true)
-    try {
-      const response = await fetch(`/api/chansons/${slug}`)
-      if (!response.ok) {
-        if (response.status === 404) {
-          toast.error('Chanson non trouvée')
-          router.push('/chansons')
-          return
-        }
-        throw new Error('Erreur lors du chargement')
-      }
-      const data = await response.json()
-      setChanson(data.data)
-    } catch (error) {
-      console.error('Erreur:', error)
-      toast.error('Erreur lors du chargement de la chanson')
-    } finally {
-      setLoading(false)
-    }
-  }
 
   const handleShare = () => {
     if (navigator.share) {
       navigator.share({
-        title: chanson?.titre,
-        text: `Écoutez "${chanson?.titre}" de ${chanson?.artiste.nom}`,
+        title: chanson.titre,
+        text: `Écoutez "${chanson.titre}" de ${chanson.artiste.nom}`,
         url: window.location.href
       })
     } else {
       navigator.clipboard.writeText(window.location.href)
       toast.success('Lien copié dans le presse-papier')
     }
-  }
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 mx-auto mb-4"
-               style={{ borderColor: 'var(--primary)' }}></div>
-          <p className="theme-text-muted">Chargement...</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (!chanson) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
-        <div className="text-center">
-          <p className="text-2xl mb-4 theme-text">Chanson non trouvée</p>
-          <Link href="/chansons" className="theme-text-accent hover:underline">
-            Retour aux chansons
-          </Link>
-        </div>
-      </div>
-    )
   }
 
   // JSON (format actuel) ou LRC / texte brut (ancien format)
