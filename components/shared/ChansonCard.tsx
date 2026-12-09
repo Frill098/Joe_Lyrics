@@ -123,7 +123,7 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
           </div>
           <CardContent className="p-3">
             <h3 className="font-bold text-sm mb-1 truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
-                style={{ fontFamily: 'Montserrat' }}>
+               >
               {chanson.titre}
             </h3>
             <span
@@ -162,7 +162,7 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
             {/* Texte */}
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-base truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors duration-200"
-                  style={{ fontFamily: 'Montserrat' }}>
+                 >
                 {chanson.titre}
               </h3>
               <span

@@ -65,7 +65,7 @@ export default function ArtistesPage() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>Explorer les artistes</h1>
+        <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold mb-6 theme-text">Explorer les artistes</h1>
         
         {/* Barre de recherche et filtres */}
         <div className="mb-8 space-y-4">

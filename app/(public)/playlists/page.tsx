@@ -156,7 +156,7 @@ export default function PlaylistsPage() {
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>
+            <h1 className="text-3xl font-bold theme-text">
               Mes Playlists
             </h1>
             <p className="theme-text-muted mt-1">

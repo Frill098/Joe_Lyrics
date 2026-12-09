@@ -22,7 +22,7 @@ export default function AuthShell({ title, subtitle, children, footer }: AuthShe
               <span className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg bg-gradient-to-br from-teal-400 to-teal-700 transition-transform group-hover:scale-105">
                 <Music2 size={26} className="text-white" aria-hidden="true" />
               </span>
-              <span className="text-xl font-bold theme-text font-montserrat">
+              <span className="text-xl font-bold theme-text font-display">
                 Joe<span className="theme-text-accent">Lyrics</span>
               </span>
             </Link>
@@ -46,7 +46,7 @@ export default function AuthShell({ title, subtitle, children, footer }: AuthShe
         <div className="absolute -top-20 -right-20 w-80 h-80 rounded-full bg-white/10 blur-2xl" />
         <div className="absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-amber-300/20 blur-2xl" />
         <Music2 size={56} className="mb-6 relative" />
-        <p className="text-3xl font-bold mb-3 text-center font-montserrat relative">JoeLyrics</p>
+        <p className="text-3xl font-bold mb-3 text-center font-display relative">JoeLyrics</p>
         <p className="text-lg text-center text-white/90 italic relative">« Au commencement était la Parole »</p>
         <p className="mt-4 text-center text-white/80 max-w-sm relative">
           Les paroles des chants gospel béninois, synchronisées et téléchargeables.

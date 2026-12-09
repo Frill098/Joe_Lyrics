@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from 'next'
-import '@fontsource/montserrat/400.css'
-import '@fontsource/montserrat/600.css'
-import '@fontsource/montserrat/700.css'
+import { Fraunces } from 'next/font/google'
 import '@fontsource/inter/400.css'
 import '@fontsource/inter/500.css'
+import '@fontsource/inter/600.css'
+import '@fontsource/inter/700.css'
 import './globals.css'
 import SessionProvider from '@/components/providers/SessionProvider'
 import ToastProvider from '@/components/ui/ToastProvider'
@@ -12,6 +12,9 @@ import { MusicPlayerProvider } from '@/components/providers/MusicPlayerProvider'
 import GlobalChrome from '@/components/layout/GlobalChrome'
 import { getSiteUrl } from '@/lib/site-url'
 import { THEME_COLORS } from '@/lib/theme-colors'
+
+// Police des titres (servie par le site lui-même : compatible CSP font-src 'self')
+const fraunces = Fraunces({ subsets: ['latin'], axes: ['opsz'], display: 'swap', variable: '--font-display' })
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -84,7 +87,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang="fr" className={fraunces.variable} suppressHydrationWarning>
       {/* Script anti-flash : s'exécute avant tout rendu */}
       <head>
         <script

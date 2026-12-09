@@ -57,7 +57,7 @@ export default function ActualitesPage() {
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-2 theme-text flex items-center gap-3" style={{ fontFamily: 'Montserrat' }}>
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-2 theme-text flex items-center gap-3">
             <Newspaper size={32} className="theme-text-accent" />
             Actualités Gospel
           </h1>
@@ -111,7 +111,7 @@ export default function ActualitesPage() {
             <div className="mb-4 flex justify-center">
               <Newspaper className="w-16 h-16 theme-text-muted" />
             </div>
-            <h2 className="text-2xl font-bold mb-2 theme-text" style={{ fontFamily: 'Montserrat' }}>Aucun article pour le moment</h2>
+            <h2 className="text-2xl font-bold mb-2 theme-text">Aucun article pour le moment</h2>
             <p className="theme-text-muted">Les actualités seront bientôt disponibles ici.</p>
           </div>
         ) : (
@@ -159,7 +159,7 @@ export default function ActualitesPage() {
                       </div>
                       
                       <h2 className="text-base sm:text-xl font-bold mb-3 theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors line-clamp-2"
-                          style={{ fontFamily: 'Montserrat' }}>
+                         >
                         {article.titre}
                       </h2>
                       

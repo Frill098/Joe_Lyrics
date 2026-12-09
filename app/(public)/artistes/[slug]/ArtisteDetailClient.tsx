@@ -196,7 +196,7 @@ export default function ArtisteDetailClient({
               <div className="mb-1">
                 <span className="text-xs theme-text-muted uppercase tracking-wider">Artiste</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold mb-2 theme-text truncate" style={{ fontFamily: 'Montserrat' }}>
+              <h1 className="text-2xl sm:text-3xl md:text-5xl lg:text-6xl font-bold mb-2 theme-text truncate">
                 {artiste.nom}
               </h1>
               <div className="flex items-center gap-3 text-sm theme-text-muted">
@@ -308,7 +308,7 @@ export default function ArtisteDetailClient({
           <div className="space-y-12">
             {/* Popular Songs */}
             <section>
-              <h2 className="text-2xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>Titres populaires</h2>
+              <h2 className="text-2xl font-bold mb-6 theme-text">Titres populaires</h2>
               <div className="space-y-2">
                 {popularSongs.map((chanson, index) => (
                   <Link
@@ -347,7 +347,7 @@ export default function ArtisteDetailClient({
             {/* Biography */}
             {artiste.biographie && (
               <section>
-                <h2 className="text-2xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>À propos</h2>
+                <h2 className="text-2xl font-bold mb-6 theme-text">À propos</h2>
                 <div className="theme-card p-6">
                   <p className="theme-text-muted leading-relaxed whitespace-pre-line">
                     {artiste.biographie}
@@ -359,7 +359,7 @@ export default function ArtisteDetailClient({
             {/* Social Links */}
             {artiste.liens_sociaux && Object.values(artiste.liens_sociaux).some(Boolean) && (
               <section>
-                <h2 className="text-2xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>Retrouvez-nous sur</h2>
+                <h2 className="text-2xl font-bold mb-6 theme-text">Retrouvez-nous sur</h2>
                 <div className="flex flex-wrap gap-3">
                   {artiste.liens_sociaux.youtube && (
                     <a
@@ -453,7 +453,7 @@ export default function ArtisteDetailClient({
             {artiste.albums.length > 0 && (
               <section>
                 <div className="flex items-center justify-between mb-6">
-                  <h2 className="text-2xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>Albums récents</h2>
+                  <h2 className="text-2xl font-bold theme-text">Albums récents</h2>
                   {artiste.albums.length > 4 && (
                     <button
                       onClick={() => setActiveTab('albums')}

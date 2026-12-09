@@ -104,7 +104,7 @@ function Bibliotheque() {
 
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold theme-text">
             Bibliothèque
           </h1>
           <div className="flex items-center gap-2 w-full sm:w-auto">

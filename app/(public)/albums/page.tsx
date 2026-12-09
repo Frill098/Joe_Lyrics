@@ -71,7 +71,7 @@ export default function AlbumsPage() {
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold mb-6 theme-text flex items-center gap-3" style={{ fontFamily: 'Montserrat' }}>
+          <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold mb-6 theme-text flex items-center gap-3">
             <Disc3 size={32} className="theme-text-accent" />
             Albums Gospel
           </h1>
@@ -118,7 +118,7 @@ export default function AlbumsPage() {
           <div className="space-y-12">
             {years.map(year => (
               <section key={year}>
-                <h2 className="text-2xl sm:text-3xl font-bold mb-6 flex items-center gap-3" style={{ fontFamily: 'Montserrat' }}>
+                <h2 className="text-2xl sm:text-3xl font-bold mb-6 flex items-center gap-3">
                   <span className="theme-text-accent">{year}</span>
                   <span className="text-xs sm:text-sm theme-text-faint font-normal">
                     ({albumsByYear[year].length} {albumsByYear[year].length > 1 ? 'albums' : 'album'})

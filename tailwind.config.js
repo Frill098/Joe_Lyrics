@@ -79,8 +79,9 @@ module.exports = {
         toast:  '90',
       },
       fontFamily: {
-        montserrat: ['Montserrat', 'sans-serif'],
-        inter:      ['Inter', 'sans-serif'],
+        // Titres : Fraunces (next/font, variable --font-display) ; texte : Inter
+        display: ['var(--font-display)', 'Georgia', 'serif'],
+        inter:   ['Inter', 'sans-serif'],
       },
     },
   },

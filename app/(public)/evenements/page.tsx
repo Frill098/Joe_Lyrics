@@ -96,7 +96,7 @@ export default function EvenementsPage() {
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2 theme-text" style={{ fontFamily: 'Montserrat' }}>
+          <h1 className="text-4xl font-bold mb-2 theme-text">
             Événements Gospel
           </h1>
           <p className="theme-text-muted">
@@ -166,7 +166,7 @@ export default function EvenementsPage() {
             <div className="mb-4 flex justify-center">
               <Calendar className="w-16 h-16 theme-text-muted" />
             </div>
-            <h2 className="text-2xl font-bold mb-2 theme-text" style={{ fontFamily: 'Montserrat' }}>
+            <h2 className="text-2xl font-bold mb-2 theme-text">
               {searchQuery ? 'Aucun résultat' : 'Aucun événement'}
             </h2>
             <p className="theme-text-muted">
@@ -228,7 +228,7 @@ export default function EvenementsPage() {
                       {/* Titre */}
                       <h2
                         className="text-xl font-bold mb-3 theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors line-clamp-2"
-                        style={{ fontFamily: 'Montserrat' }}
+                       
                       >
                         {event.titre}
                       </h2>

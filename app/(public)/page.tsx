@@ -109,7 +109,7 @@ export default async function HomePage() {
             ].map(({ label, value, icon: Icon }) => (
               <div key={label} className="flex flex-col-reverse items-center gap-2">
                 <dt className="theme-text-muted text-sm font-medium">{label}</dt>
-                <dd className="text-3xl sm:text-4xl lg:text-5xl font-bold theme-text font-montserrat">
+                <dd className="text-3xl sm:text-4xl lg:text-5xl font-bold theme-text font-display">
                   <NumberTicker value={value} />
                 </dd>
                 <Icon size={26} className="theme-text-accent" aria-hidden="true" />

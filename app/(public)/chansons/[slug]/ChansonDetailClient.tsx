@@ -144,7 +144,7 @@ export default function ChansonDetailClient({
             </div>
             <div className="min-w-0 flex-1">
               <span className="text-xs theme-text-muted uppercase tracking-wider">{chanson.est_single ? 'Single' : 'Chanson'}</span>
-              <h1 className="text-xl font-bold theme-text leading-tight" style={{ fontFamily: 'Montserrat' }}>{chanson.titre}</h1>
+              <h1 className="text-xl font-bold theme-text leading-tight">{chanson.titre}</h1>
               <Link href={`/artistes/${chanson.artiste.slug}`} className="text-sm theme-text-accent hover:opacity-80 transition">{chanson.artiste.nom}</Link>
               {chanson.album && <p className="text-xs theme-text-muted truncate">{chanson.album.titre} ({chanson.album.annee_sortie})</p>}
             </div>
@@ -172,7 +172,7 @@ export default function ChansonDetailClient({
                   {chanson.est_single ? 'Single' : 'Chanson'}
                 </span>
               </div>
-              <h1 className="text-5xl lg:text-6xl font-bold mb-4 theme-text" style={{ fontFamily: 'Montserrat' }}>
+              <h1 className="text-5xl lg:text-6xl font-bold mb-4 theme-text">
                 {chanson.titre}
               </h1>
               <div className="flex items-center gap-4 mb-6">
@@ -318,7 +318,7 @@ export default function ChansonDetailClient({
                 <div className="theme-card rounded-2xl overflow-hidden">
                   {/* En-tête de la section paroles */}
                   <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b theme-divider">
-                    <h2 className="font-bold text-base sm:text-lg theme-text" style={{ fontFamily: 'Montserrat' }}>
+                    <h2 className="font-bold text-base sm:text-lg theme-text">
                       Paroles
                     </h2>
                     {/* Badge synchronisé ou non */}

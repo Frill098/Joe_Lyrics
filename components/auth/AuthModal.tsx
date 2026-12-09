@@ -98,7 +98,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                style={{ background: 'linear-gradient(135deg, #40E0D0, #000080)' }}>
             <User size={28} className="text-white" />
           </div>
-          <h2 className="text-2xl font-bold" style={{ fontFamily: 'Montserrat', color: '#000080' }}>
+          <h2 className="text-2xl font-bold" style={{ color: '#000080' }}>
             {mode === 'login' ? 'Connexion' : 'Inscription'}
           </h2>
           <p className="text-sm mt-2" style={{ color: '#708090' }}>

@@ -141,7 +141,7 @@ export default async function EvenementDetailPage({
           </div>
 
           {/* Titre */}
-          <h1 className="text-4xl font-bold theme-text mb-6" style={{ fontFamily: 'Montserrat' }}>
+          <h1 className="text-4xl font-bold theme-text mb-6">
             {evenement.titre}
           </h1>
 
@@ -197,7 +197,7 @@ export default async function EvenementDetailPage({
           {/* Description */}
           {evenement.description && (
             <div className="mb-8">
-              <h2 className="text-2xl font-bold theme-text mb-4" style={{ fontFamily: 'Montserrat' }}>
+              <h2 className="text-2xl font-bold theme-text mb-4">
                 À propos
               </h2>
               <div className="prose prose-lg max-w-none">
@@ -215,7 +215,7 @@ export default async function EvenementDetailPage({
           {/* Artistes participants */}
           {evenement.artistes.length > 0 && (
             <div className="mb-8">
-              <h2 className="text-2xl font-bold theme-text mb-4 flex items-center gap-2" style={{ fontFamily: 'Montserrat' }}>
+              <h2 className="text-2xl font-bold theme-text mb-4 flex items-center gap-2">
                 <Users className="w-6 h-6" />
                 Artistes participants
               </h2>

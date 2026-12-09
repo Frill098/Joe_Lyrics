@@ -185,7 +185,7 @@ export default function NotificationsPage() {
       <div className="container mx-auto px-4 max-w-4xl">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2 theme-text" style={{ fontFamily: 'Montserrat' }}>
+          <h1 className="text-4xl font-bold mb-2 theme-text">
             Notifications
           </h1>
           <p className="theme-text-muted">
