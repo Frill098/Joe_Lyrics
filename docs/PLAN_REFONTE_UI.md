@@ -157,3 +157,34 @@ Reprises de `CLAUDE.md`, adaptées :
 - [x] Langues : **français uniquement** pour l'instant → pas de champ « langue » ni de section « Par langue » au Lot 4
 - [x] Moments : **Louange, Adoration, Culte du dimanche, Mariage, Veillée, Obsèques** (liste provisoire, révisable)
 - [ ] Ordre de priorité des lots 3 à 6
+
+## 7. Suivi
+
+| Lot | État | Branche |
+|---|---|---|
+| 0 — Maquettes | [x] fait (canevas de maquettes, décisions §6) | — |
+| 1 — Fondations visuelles | [x] fait, **validation visuelle sur téléphone à faire** | `refonte/lot-1-fondations` |
+| 2 à 7 | à faire | — |
+
+Lot 1 :
+- [x] **UI-01** tokens de couleur (B clair, A sombre), palette de référence `lib/theme-colors.ts`, contrastes AA testés
+- [x] **UI-02** titres en Fraunces (`next/font`), Inter complétée, Montserrat retirée
+- [x] **UI-03** plus aucune couleur en dur dans `app/` et `components/` (test garde-fou `tests/ui/no-hardcoded-colors.test.ts`)
+- [x] **UI-04** composants de base : `Button`, `Card` (option `interactive`), `Skeleton` / `SkeletonScroller`, section défilante
+
+## 8. Journal
+
+### 2026-12-09 — Lots 0 et 1
+- Lot 0 : maquettes (accueil et paroles, mobile et PC, directions A et B) ; décisions du §6 prises.
+- Branche `refonte/lot-1-fondations` créée depuis `audit/lot-4-compte-securite` (et non `main`, resté à `7979b87` sans les lots d'audit).
+  Le journal de préproduction non commité de `docs/PLAN_CORRECTION.md` (branche `feat/verification-telephone`) a été mis de côté :
+  `git stash list` → « journal preprod (PLAN_CORRECTION) » ; le récupérer avec `git stash pop` sur cette branche.
+- Méthode UI-03 : conversion par scripts (palette Tailwind → tokens, puis analyse JSX pour le texte posé sur un fond), relue à la main ; ~940 occurrences dans 68 fichiers.
+- Vérifié : `typecheck`, `lint` (0 erreur, avertissements préexistants), 246 tests, `build`.
+- **Non vérifié** : rendu à l'écran. Aucun contrôle visuel n'a été fait ; à valider par Godpeace sur téléphone, en mode clair et sombre (accueil, chanson, recherche, bibliothèque, admin).
+- Hors lot, noté (non corrigé) :
+  - `npm run build` exige `NEXT_PUBLIC_SITE_URL` (OPS-06) : l'ajouter au `.env` local (`http://localhost:3000`) ; les builds de vérification l'ont passée en ligne de commande.
+  - Lot 2 : transition sur `body`, flou du header et de `.glass-card` toujours présents.
+  - Lot 5 : la ligne active des paroles garde son zoom `scale-105` (désormais sur fond accent).
+  - `AlbumDetailClient` : bloc d'arrière-plan vide (ancien dégradé sombre) à supprimer lors de la refonte de la page.
+  - `PLAN_REFONTE_UI.md` en double à la racine du dépôt (non suivi par git, différent de `docs/`).
