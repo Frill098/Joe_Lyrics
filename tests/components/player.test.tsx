@@ -65,7 +65,7 @@ describe('lecteur plein écran (UI-13)', () => {
     expect(screen.getByRole('dialog', { name: 'Lecteur' })).toBeTruthy()
     expect(screen.getByRole('tab', { name: 'Paroles' }).getAttribute('aria-selected')).toBe('true')
     const active = await screen.findByText('À toi la victoire pour l’éternité !')
-    expect(active.getAttribute('aria-current')).toBe('true')
+    expect(active.closest('li')?.getAttribute('aria-current')).toBe('true')
     expect(fetch).toHaveBeenCalledWith('/api/chansons/a-toi-la-gloire', expect.anything())
   })
 

@@ -4,8 +4,13 @@ import { useEffect, useRef, useState } from 'react'
 import { apiFetch } from '@/lib/api-client'
 import { readStoredLyrics, type LyricLine } from '@/lib/lyrics-parser'
 import { findActiveLine, isSynchronized } from '@/lib/lyrics-sync'
+import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import { Skeleton } from '@/components/ui/skeleton'
-import { cn } from '@/lib/utils'
+import LyricsLines from '@/components/lyrics/LyricsLines'
+import { FontSizeButtons, ResumeFollowButton } from '@/components/lyrics/LyricsControls'
+import { useLyricsFontSize } from '@/components/lyrics/useLyricsFontSize'
+import { useLyricsFollow } from '@/components/lyrics/useLyricsFollow'
+import { useWakeLock } from '@/components/lyrics/useWakeLock'
 
 type LyricsState =
   | { status: 'loading' }
@@ -17,10 +22,15 @@ interface PlayerLyricsProps {
   currentTime: number
 }
 
-/** Paroles de la piste en cours dans le lecteur plein écran (ligne active nette, sans zoom) */
+/**
+ * Paroles de la piste en cours dans le lecteur plein écran : ligne en cours nette, suivie
+ * automatiquement (pause si l'utilisateur fait défiler), taille réglable, écran allumé en lecture.
+ */
 export default function PlayerLyrics({ slug, currentTime }: PlayerLyricsProps) {
+  const { isPlaying, seekTo } = useMusicPlayer()
   const [state, setState] = useState<LyricsState>({ status: 'loading' })
   const listRef = useRef<HTMLOListElement>(null)
+  const fontSize = useLyricsFontSize()
 
   useEffect(() => {
     const controller = new AbortController()
@@ -37,13 +47,13 @@ export default function PlayerLyrics({ slug, currentTime }: PlayerLyricsProps) {
   const synced = isSynchronized(lines)
   const active = synced ? findActiveLine(lines, currentTime) : -1
 
-  // La ligne en cours reste visible (défilement doux, désactivé si l'utilisateur réduit les animations)
-  useEffect(() => {
-    if (active < 0) return
-    const el = listRef.current?.querySelector<HTMLElement>(`[data-line="${active}"]`)
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    el?.scrollIntoView?.({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' })
-  }, [active])
+  const { paused, resume } = useLyricsFollow({
+    activeLine: active,
+    enabled: synced && isPlaying,
+    containerRef: listRef,
+    scrollsInContainer: true,
+  })
+  useWakeLock(isPlaying)
 
   if (state.status === 'loading') {
     return (
@@ -65,25 +75,23 @@ export default function PlayerLyrics({ slug, currentTime }: PlayerLyricsProps) {
   }
 
   return (
-    <ol ref={listRef} className="px-6 py-6 flex flex-col gap-4 text-2xl leading-snug font-bold">
-      {lines.map((line, index) =>
-        line.text === '' ? (
-          <li key={index} aria-hidden="true" className="h-2" />
-        ) : (
-          <li
-            key={index}
-            data-line={index}
-            aria-current={index === active ? 'true' : undefined}
-            className={cn(
-              'transition-colors duration-200',
-              !synced && 'text-fg',
-              synced && (index === active ? 'text-accent-ink' : 'text-fg-muted')
-            )}
-          >
-            {line.text}
-          </li>
-        )
+    <div className="relative">
+      <FontSizeButtons {...fontSize} className="px-6 pt-4" />
+      <LyricsLines
+        ref={listRef}
+        lines={lines}
+        activeLine={active}
+        synced={synced}
+        size={fontSize.size + 4}
+        onSeek={synced ? seekTo : undefined}
+        variant="immersive"
+        className="px-6 pt-4 pb-[20vh]"
+      />
+      {paused && (
+        <div className="sticky bottom-3 flex justify-center pointer-events-none">
+          <ResumeFollowButton onClick={resume} className="pointer-events-auto" />
+        </div>
       )}
-    </ol>
+    </div>
   )
 }
