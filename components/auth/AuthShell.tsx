@@ -19,8 +19,8 @@ export default function AuthShell({ title, subtitle, children, footer }: AuthShe
         <div className="max-w-md mx-auto w-full page-enter">
           <div className="text-center mb-8">
             <Link href="/" className="inline-flex flex-col items-center gap-3 group" aria-label="Retour à l'accueil JoeLyrics">
-              <span className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg bg-gradient-to-br from-teal-400 to-teal-700 transition-transform group-hover:scale-105">
-                <Music2 size={26} className="text-white" aria-hidden="true" />
+              <span className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg bg-accent transition-transform group-hover:scale-105">
+                <Music2 size={26} className="text-accent-contrast" aria-hidden="true" />
               </span>
               <span className="text-xl font-bold theme-text font-display">
                 Joe<span className="theme-text-accent">Lyrics</span>
@@ -39,16 +39,15 @@ export default function AuthShell({ title, subtitle, children, footer }: AuthShe
       </main>
 
       <aside
-        className="hidden lg:flex flex-col items-center justify-center px-12 text-white relative overflow-hidden"
-        style={{ background: 'linear-gradient(135deg, #14B8A6 0%, #0F766E 55%, #134E4A 100%)' }}
+        className="hidden lg:flex flex-col items-center justify-center px-12 bg-accent text-accent-contrast relative overflow-hidden"
         aria-hidden="true"
       >
-        <div className="absolute -top-20 -right-20 w-80 h-80 rounded-full bg-white/10 blur-2xl" />
-        <div className="absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-amber-300/20 blur-2xl" />
+        <div className="absolute -top-20 -right-20 w-80 h-80 rounded-full bg-accent-contrast/10 blur-2xl" />
+        <div className="absolute -bottom-24 -left-16 w-72 h-72 rounded-full bg-warning/20 blur-2xl" />
         <Music2 size={56} className="mb-6 relative" />
         <p className="text-3xl font-bold mb-3 text-center font-display relative">JoeLyrics</p>
-        <p className="text-lg text-center text-white/90 italic relative">« Au commencement était la Parole »</p>
-        <p className="mt-4 text-center text-white/80 max-w-sm relative">
+        <p className="text-lg text-center italic relative">« Au commencement était la Parole »</p>
+        <p className="mt-4 text-center max-w-sm relative">
           Les paroles des chants gospel béninois, synchronisées et téléchargeables.
         </p>
       </aside>
@@ -83,8 +82,8 @@ export function AuthField({
 export function AuthAlert({ tone, children }: { tone: 'error' | 'success'; children: React.ReactNode }) {
   const styles =
     tone === 'error'
-      ? 'bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-300'
-      : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+      ? 'bg-danger/10 border-danger/30 text-danger'
+      : 'bg-success/10 border-success/30 text-success'
   return (
     <div role={tone === 'error' ? 'alert' : 'status'} className={`border px-4 py-3 rounded-xl text-sm ${styles}`}>
       {children}

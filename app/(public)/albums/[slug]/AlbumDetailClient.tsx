@@ -217,7 +217,7 @@ export default function AlbumDetailClient({
       {/* Hero Section */}
       <div className="relative">
         {/* Background blur effect - mode sombre uniquement */}
-        <div className="absolute inset-0 dark:bg-gradient-to-b dark:from-purple-900/20 dark:to-transparent h-96"></div>
+        <div className="absolute inset-0 dark:bg-gradient-to-b dark:to-transparent h-96"></div>
         
         <div className="container mx-auto px-4 py-6 md:py-12 relative">
           <div className="flex flex-col md:flex-row gap-6 items-start">
@@ -255,9 +255,8 @@ export default function AlbumDetailClient({
                         className="w-12 h-12 rounded-full object-cover"
                       />
                     ) : (
-                      <div className="w-12 h-12 rounded-full flex items-center justify-center"
-                           style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-                        <Mic2 className="w-6 h-6 text-white" />
+                      <div className="bg-accent w-12 h-12 rounded-full flex items-center justify-center">
+                        <Mic2 className="w-6 h-6 text-accent-contrast" />
                       </div>
                     )}
                     <span className="text-xl font-semibold theme-text">{album.artiste.nom}</span>
@@ -283,8 +282,7 @@ export default function AlbumDetailClient({
               <div className="flex flex-wrap gap-4">
                 <button 
                   onClick={handlePlayAlbum}
-                  className="px-8 py-3 rounded-full font-semibold flex items-center gap-2 transition-all text-white hover:scale-105 active:scale-95"
-                  style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                  className="bg-accent px-8 py-3 rounded-full font-semibold flex items-center gap-2 transition-all text-accent-contrast hover:scale-105 active:scale-95"
                 >
                   {isAlbumPlaying ? (
                     <>
@@ -305,7 +303,7 @@ export default function AlbumDetailClient({
                   aria-pressed={isFavorite}
                   className={`px-6 py-3 rounded-full font-semibold flex items-center gap-2 transition-all ${
                     isFavorite
-                      ? 'bg-[#F97316] hover:bg-[#EA580C] text-white'
+                      ? 'bg-accent hover:bg-accent/90 text-accent-contrast'
                       : 'theme-card theme-hover'
                   }`}
                 >

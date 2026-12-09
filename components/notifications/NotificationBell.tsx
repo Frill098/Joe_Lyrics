@@ -123,7 +123,7 @@ export default function NotificationBell() {
           <button
             onClick={markAllAsRead}
             disabled={loading}
-            className="text-sm text-teal-600 hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300 transition flex items-center gap-1"
+            className="text-sm text-accent-ink hover:text-accent-ink transition flex items-center gap-1"
           >
             <Check size={14} /> Tout lire
           </button>
@@ -142,7 +142,7 @@ export default function NotificationBell() {
             <div
               key={notif.id_notification}
               className={`p-4 border-b theme-divider theme-hover transition ${
-                !notif.lu ? 'bg-teal-50/50 dark:bg-teal-900/10' : ''
+                !notif.lu ? 'bg-accent/50' : ''
               }`}
             >
               <div className="flex items-start gap-3">
@@ -156,7 +156,7 @@ export default function NotificationBell() {
                       onClick={() => { if (!notif.lu) markAsRead([notif.id_notification]); setIsOpen(false) }}
                       className="block"
                     >
-                      <h4 className="font-semibold theme-text text-sm mb-1 hover:text-teal-600 dark:hover:text-teal-400 transition">{notif.titre}</h4>
+                      <h4 className="font-semibold theme-text text-sm mb-1 hover:text-accent-ink transition">{notif.titre}</h4>
                       <p className="text-sm theme-text-muted line-clamp-2">{notif.message}</p>
                       <p className="text-xs theme-text-faint mt-1">{formatDate(notif.date_creation)}</p>
                     </Link>
@@ -189,7 +189,7 @@ export default function NotificationBell() {
           <Link
             href="/notifications"
             onClick={() => setIsOpen(false)}
-            className="text-sm text-teal-600 hover:text-teal-700 dark:text-teal-400 dark:hover:text-teal-300 transition font-medium"
+            className="text-sm text-accent-ink hover:text-accent-ink transition font-medium"
           >
             Voir toutes les notifications
           </Link>
@@ -208,7 +208,7 @@ export default function NotificationBell() {
       >
         <Bell className="w-5 h-5" />
         {countNonLues > 0 && (
-          <span className="absolute top-0 right-0 bg-red-500 text-white text-xs font-bold rounded-full w-4.5 h-4.5 flex items-center justify-center" style={{ width: '18px', height: '18px', fontSize: '10px' }}>
+          <span className="absolute top-0 right-0 bg-danger text-danger-contrast text-xs font-bold rounded-full w-4.5 h-4.5 flex items-center justify-center" style={{ width: '18px', height: '18px', fontSize: '10px' }}>
             {countNonLues > 9 ? '9+' : countNonLues}
           </span>
         )}

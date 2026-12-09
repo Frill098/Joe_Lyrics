@@ -96,10 +96,9 @@ export default function ArtistesPage() {
                 onClick={() => setBeninoisOnly(!beninoisOnly)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${
                   beninoisOnly
-                    ? 'text-white border-teal-500'
-                    : 'theme-text-muted border-gray-300 dark:border-gray-700 theme-hover'
+                    ? 'bg-accent text-accent-contrast border-accent'
+                    : 'theme-text-muted border-line-strong theme-hover'
                 }`}
-                style={beninoisOnly ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
               >
                 <Mic2 size={15} />
                 Artistes Béninois

@@ -60,10 +60,9 @@ function SearchResults() {
             onClick={() => setFilter('all')}
             className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap transition-all ${
               filter === 'all'
-                ? 'text-white'
+                ? 'bg-accent text-accent-contrast'
                 : 'theme-card theme-hover'
             }`}
-            style={filter === 'all' ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
           >
             Tout ({counts.all})
           </button>
@@ -71,10 +70,9 @@ function SearchResults() {
             onClick={() => setFilter('chanson')}
             className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap transition-all flex items-center gap-2 ${
               filter === 'chanson'
-                ? 'text-white'
+                ? 'bg-accent text-accent-contrast'
                 : 'theme-card theme-hover'
             }`}
-            style={filter === 'chanson' ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
           >
             <Music2 className="w-4 h-4" />
             Chansons ({counts.chanson})
@@ -83,10 +81,9 @@ function SearchResults() {
             onClick={() => setFilter('album')}
             className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap transition-all flex items-center gap-2 ${
               filter === 'album'
-                ? 'text-white'
+                ? 'bg-accent text-accent-contrast'
                 : 'theme-card theme-hover'
             }`}
-            style={filter === 'album' ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
           >
             <Disc3 className="w-4 h-4" />
             Albums ({counts.album})
@@ -95,10 +92,9 @@ function SearchResults() {
             onClick={() => setFilter('artiste')}
             className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap transition-all flex items-center gap-2 ${
               filter === 'artiste'
-                ? 'text-white'
+                ? 'bg-accent text-accent-contrast'
                 : 'theme-card theme-hover'
             }`}
-            style={filter === 'artiste' ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
           >
             <Mic2 className="w-4 h-4" />
             Artistes ({counts.artiste})
@@ -136,14 +132,13 @@ function SearchResults() {
                       className="w-16 h-16 rounded object-cover"
                     />
                   ) : (
-                    <div className="w-16 h-16 rounded flex items-center justify-center"
-                         style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
+                    <div className="bg-accent w-16 h-16 rounded flex items-center justify-center">
                       {result.type === 'chanson' ? (
-                        <Music2 className="w-8 h-8 text-white" />
+                        <Music2 className="w-8 h-8 text-accent-contrast" />
                       ) : result.type === 'album' ? (
-                        <Disc3 className="w-8 h-8 text-white" />
+                        <Disc3 className="w-8 h-8 text-accent-contrast" />
                       ) : (
-                        <Mic2 className="w-8 h-8 text-white" />
+                        <Mic2 className="w-8 h-8 text-accent-contrast" />
                       )}
                     </div>
                   )}

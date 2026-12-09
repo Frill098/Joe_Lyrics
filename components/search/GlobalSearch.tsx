@@ -72,9 +72,9 @@ export default function GlobalSearch() {
 
   const getIcon = (type: string) => {
     switch (type) {
-      case 'chanson': return <Music2 size={16} style={{ color: '#40E0D0' }} />
-      case 'album': return <Disc3 size={16} style={{ color: '#FFD700' }} />
-      case 'artiste': return <Mic2 size={16} style={{ color: '#FF7F50' }} />
+      case 'chanson': return <Music2 size={16} className="text-accent-ink" />
+      case 'album': return <Disc3 size={16} className="text-info" />
+      case 'artiste': return <Mic2 size={16} className="text-warning" />
       default: return null
     }
   }
@@ -146,8 +146,7 @@ export default function GlobalSearch() {
                       className="w-12 h-12 rounded object-cover"
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded flex items-center justify-center"
-                         style={{ background: 'rgba(64,224,208,0.15)' }}>
+                    <div className="w-12 h-12 rounded flex items-center justify-center bg-accent/15">
                       {getIcon(result.type)}
                     </div>
                   )}
@@ -172,11 +171,7 @@ export default function GlobalSearch() {
                 <Link
                   href={`/search?q=${encodeURIComponent(query)}`}
                   onClick={handleResultClick}
-                  className="block px-4 py-3 text-center text-sm font-medium border-t transition-colors theme-hover"
-                  style={{ 
-                    color: '#40E0D0',
-                    borderColor: 'rgba(64,224,208,0.2)'
-                  }}
+                  className="block px-4 py-3 text-center text-sm font-medium border-t border-accent/20 text-accent-ink transition-colors theme-hover"
                 >
                   Voir tous les résultats ({results.length})
                 </Link>

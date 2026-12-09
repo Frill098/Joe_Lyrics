@@ -40,8 +40,8 @@ export default async function PublicFooter() {
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="col-span-2 lg:col-span-1">
             <Link href="/" className="inline-flex items-center gap-2 mb-4">
-              <span className="w-10 h-10 rounded-xl flex items-center justify-center bg-gradient-to-br from-teal-400 to-teal-700" aria-hidden="true">
-                <Music2 size={20} className="text-white" />
+              <span className="w-10 h-10 rounded-xl flex items-center justify-center bg-accent" aria-hidden="true">
+                <Music2 size={20} className="text-accent-contrast" />
               </span>
               <span className="text-xl font-bold theme-text">JoeLyrics</span>
             </Link>

@@ -129,8 +129,7 @@ export default function AlbumsPage() {
                   {albumsByYear[year].map(album => (
                     <div key={album.id_album} className="group cursor-pointer">
                       <Link href={`/albums/${album.slug}`}>
-                        <div className="aspect-square rounded-lg mb-3 overflow-hidden relative shadow-lg"
-                             style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
+                        <div className="bg-accent aspect-square rounded-lg mb-3 overflow-hidden relative shadow-lg">
                           {album.couverture ? (
                             <img 
                               src={album.couverture} 
@@ -139,7 +138,7 @@ export default function AlbumsPage() {
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center">
-                              <Disc3 className="w-16 sm:w-20 h-16 sm:h-20 text-white" />
+                              <Disc3 className="w-16 sm:w-20 h-16 sm:h-20 text-accent-contrast" />
                             </div>
                           )}
                         </div>
@@ -147,7 +146,7 @@ export default function AlbumsPage() {
                       
                       <div>
                         <Link href={`/albums/${album.slug}`}>
-                          <h3 className="font-bold text-sm mb-1 truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+                          <h3 className="font-bold text-sm mb-1 truncate theme-text group-hover:text-accent-ink transition-colors">
                             {album.titre}
                           </h3>
                         </Link>

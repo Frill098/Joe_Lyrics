@@ -81,7 +81,7 @@ export default function PlaylistFormModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-scrim bg-opacity-50 animate-fade-in">
       <div className="theme-card shadow-2xl max-w-md w-full animate-scale-in rounded-2xl overflow-hidden">
         {/* Header */}
         <div className="p-4 sm:p-6 theme-divider border-b"
@@ -106,7 +106,7 @@ export default function PlaylistFormModal({
           {/* Nom */}
           <div>
             <label htmlFor="nom" className="block text-sm font-medium theme-text mb-2">
-              Nom de la playlist <span className="text-red-500">*</span>
+              Nom de la playlist <span className="text-danger">*</span>
             </label>
             <input
               id="nom"
@@ -137,8 +137,7 @@ export default function PlaylistFormModal({
             <button
               type="submit"
               disabled={loading || !nom.trim()}
-              className="px-4 sm:px-6 py-2.5 text-white rounded-lg text-sm sm:text-base transition-all disabled:opacity-50 font-semibold"
-              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+              className="bg-accent px-4 sm:px-6 py-2.5 text-accent-contrast rounded-lg text-sm sm:text-base transition-all disabled:opacity-50 font-semibold"
             >
               {loading ? 'Enregistrement...' : (playlist ? 'Modifier' : 'Créer')}
             </button>

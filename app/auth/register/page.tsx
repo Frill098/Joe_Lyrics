@@ -92,7 +92,7 @@ export default function RegisterPage() {
             {PASSWORD_RULES.map(rule => {
               const ok = rule.test(form.password)
               return (
-                <li key={rule.label} className={`flex items-center gap-1.5 text-xs ${ok ? 'text-emerald-600 dark:text-emerald-400' : 'theme-text-muted'}`}>
+                <li key={rule.label} className={`flex items-center gap-1.5 text-xs ${ok ? 'text-success' : 'theme-text-muted'}`}>
                   {ok ? <Check size={12} aria-hidden="true" /> : <X size={12} aria-hidden="true" />}
                   {rule.label}
                   <span className="sr-only">{ok ? ' : respecté' : ' : manquant'}</span>
@@ -106,7 +106,7 @@ export default function RegisterPage() {
           <PasswordInput id="confirmPassword" autoComplete="new-password" required aria-invalid={confirmMismatch}
                          value={form.confirmPassword} onChange={update('confirmPassword')} placeholder="••••••••" />
           {confirmMismatch && (
-            <p className="mt-1 text-xs text-red-600 dark:text-red-400">Les mots de passe ne correspondent pas</p>
+            <p className="mt-1 text-xs text-danger">Les mots de passe ne correspondent pas</p>
           )}
         </AuthField>
 

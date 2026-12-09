@@ -45,8 +45,8 @@ export default function ForgotPasswordPage() {
     return (
       <AuthShell title="Vérifiez vos emails" footer={backLink}>
         <div className="text-center py-2" role="status">
-          <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 bg-emerald-500/10">
-            <MailCheck size={30} className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+          <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 bg-success/10">
+            <MailCheck size={30} className="text-success" aria-hidden="true" />
           </div>
           <p className="theme-text-muted text-sm">
             Si un compte existe avec l&apos;adresse <strong className="theme-text">{email}</strong>, vous allez recevoir

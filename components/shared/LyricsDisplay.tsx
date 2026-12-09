@@ -93,15 +93,11 @@ export default function LyricsDisplay({ lyrics, chanson }: LyricsDisplayProps) {
               px-4 py-3 rounded-xl transition-all duration-300
               ${line.timestamp !== -1 ? 'cursor-pointer' : ''}
               ${index === activeLine
-                ? 'scale-105'
+                ? 'scale-105 bg-accent text-accent-contrast font-bold'
                 : line.text === ''
                   ? 'my-1'
                   : 'theme-text-muted hover:theme-text theme-hover'}
             `}
-            style={index === activeLine
-              ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)',
-                  color: '#ffffff', fontWeight: 700 }
-              : {}}
           >
             {line.text !== '' ? (
               <span className="text-lg leading-relaxed">{line.text}</span>

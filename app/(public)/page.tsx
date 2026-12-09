@@ -47,17 +47,15 @@ export default async function HomePage() {
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           <div
-            className="absolute -top-24 -right-24 w-[28rem] h-[28rem] rounded-full opacity-30 dark:opacity-20 blur-2xl"
-            style={{ background: 'radial-gradient(circle, #40E0D0, transparent 70%)' }}
+            className="absolute -top-24 -right-24 w-[28rem] h-[28rem] rounded-full opacity-30 dark:opacity-20 blur-2xl bg-accent"
           />
           <div
-            className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full opacity-20 dark:opacity-15 blur-2xl"
-            style={{ background: 'radial-gradient(circle, #F59E0B, transparent 70%)' }}
+            className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full opacity-20 dark:opacity-15 blur-2xl bg-warning"
           />
         </div>
 
         <div className="container mx-auto px-4 pt-12 pb-10 sm:pt-16 lg:pt-24 lg:pb-16 text-center relative">
-          <p className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6 sm:mb-8 text-sm font-medium theme-text-accent border border-teal-600/20 bg-teal-600/5">
+          <p className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6 sm:mb-8 text-sm font-medium theme-text-accent border border-accent/20 bg-accent/5">
             <Sparkles size={14} aria-hidden="true" />
             Gospel béninois — Paroles &amp; louange
           </p>
@@ -90,7 +88,7 @@ export default async function HomePage() {
       {data === null && (
         <div role="alert" className="container mx-auto px-4 mb-8">
           <div className="theme-card p-5 flex items-start gap-3">
-            <AlertTriangle className="text-amber-500 shrink-0 mt-0.5" size={20} aria-hidden="true" />
+            <AlertTriangle className="text-warning shrink-0 mt-0.5" size={20} aria-hidden="true" />
             <p className="theme-text-muted text-sm">
               Le catalogue est momentanément indisponible. Réessayez dans quelques instants.
             </p>
@@ -138,7 +136,7 @@ export default async function HomePage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-6">
           {FEATURES.map(({ icon: Icon, title, description }) => (
             <div key={title} className="theme-card card-lift p-6 lg:p-8 text-center">
-              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 bg-teal-500/10 border border-teal-500/20">
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4 bg-accent/10 border border-accent/20">
                 <Icon size={26} className="theme-text-accent" aria-hidden="true" />
               </div>
               <h3 className="text-lg font-bold mb-2 theme-text">{title}</h3>
@@ -150,7 +148,7 @@ export default async function HomePage() {
 
       {totaux.albums > 0 && (
         <section className="container mx-auto px-4 pb-16 lg:pb-24">
-          <div className="glass-card p-8 sm:p-12 text-center bg-gradient-to-br from-teal-400/10 to-amber-400/10">
+          <div className="glass-card p-8 sm:p-12 text-center bg-accent/10">
             <Disc3 size={40} className="mx-auto mb-4 theme-text-accent" aria-hidden="true" />
             <h2 className="text-2xl font-bold mb-3 theme-text">Prêt à chanter ?</h2>
             <p className="mb-6 text-sm theme-text-muted">Parcourez notre catalogue d&apos;albums gospel béninois.</p>

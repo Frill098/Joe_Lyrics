@@ -39,8 +39,8 @@ export default function DeleteConfirmModal({
       </p>
       
       {additionalWarning && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-lg">
-          <p className="text-sm text-red-800">
+        <div className="p-3 bg-danger/10 border border-danger rounded-lg">
+          <p className="text-sm text-danger">
             <span className="inline-flex items-center gap-1 font-semibold"><AlertTriangle size={14} /> Attention :</span> {additionalWarning}
           </p>
         </div>

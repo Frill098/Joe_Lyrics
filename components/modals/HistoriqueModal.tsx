@@ -161,7 +161,7 @@ export default function HistoriqueModal({ isOpen, onClose }: HistoriqueModalProp
     <>
       {/* Overlay + Modal Container */}
       <div 
-        className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in"
+        className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-scrim bg-opacity-50 animate-fade-in"
         style={{ 
           position: 'fixed !important' as any,
           top: 0,
@@ -194,7 +194,7 @@ export default function HistoriqueModal({ isOpen, onClose }: HistoriqueModalProp
               {ecoutes.length > 0 && (
                 <button
                   onClick={() => setShowConfirmDelete(true)}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg theme-hover transition-colors text-red-500 hover:text-red-600"
+                  className="flex items-center gap-2 px-3 py-2 rounded-lg theme-hover transition-colors text-danger hover:text-danger"
                   title="Vider l'historique"
                 >
                   <Trash2 size={18} />
@@ -215,10 +215,9 @@ export default function HistoriqueModal({ isOpen, onClose }: HistoriqueModalProp
               onClick={() => setFilter('all')}
               className={`px-3 sm:px-4 py-2 rounded-lg font-semibold transition-all text-xs sm:text-sm ${
                 filter === 'all'
-                  ? 'text-white'
+                  ? 'bg-accent text-accent-contrast'
                   : 'theme-card theme-hover theme-text'
               }`}
-              style={filter === 'all' ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
             >
               Tout
             </button>
@@ -226,10 +225,9 @@ export default function HistoriqueModal({ isOpen, onClose }: HistoriqueModalProp
               onClick={() => setFilter('week')}
               className={`px-3 sm:px-4 py-2 rounded-lg font-semibold transition-all text-xs sm:text-sm ${
                 filter === 'week'
-                  ? 'text-white'
+                  ? 'bg-accent text-accent-contrast'
                   : 'theme-card theme-hover theme-text'
               }`}
-              style={filter === 'week' ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
             >
               <span className="hidden sm:inline">Cette semaine</span>
               <span className="sm:hidden">Semaine</span>
@@ -238,10 +236,9 @@ export default function HistoriqueModal({ isOpen, onClose }: HistoriqueModalProp
               onClick={() => setFilter('month')}
               className={`px-3 sm:px-4 py-2 rounded-lg font-semibold transition-all text-xs sm:text-sm ${
                 filter === 'month'
-                  ? 'text-white'
+                  ? 'bg-accent text-accent-contrast'
                   : 'theme-card theme-hover theme-text'
               }`}
-              style={filter === 'month' ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
             >
               <span className="hidden sm:inline">Ce mois</span>
               <span className="sm:hidden">Mois</span>
@@ -273,8 +270,7 @@ export default function HistoriqueModal({ isOpen, onClose }: HistoriqueModalProp
                 <Link
                   href="/chansons"
                   onClick={onClose}
-                  className="inline-flex items-center gap-2 text-white px-6 py-3 rounded-lg font-semibold transition-all hover:opacity-90"
-                  style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                  className="bg-accent inline-flex items-center gap-2 text-accent-contrast px-6 py-3 rounded-lg font-semibold transition-all hover:opacity-90"
                 >
                   <Music2 size={20} />
                   Découvrir des chansons
@@ -300,7 +296,7 @@ export default function HistoriqueModal({ isOpen, onClose }: HistoriqueModalProp
                         />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="font-semibold theme-text truncate group-hover:text-teal-500 transition-colors text-sm">
+                        <h4 className="font-semibold theme-text truncate group-hover:text-accent-ink transition-colors text-sm">
                           {ecoute.chanson.titre}
                         </h4>
                         <p className="text-xs theme-text-muted truncate">
@@ -324,11 +320,11 @@ export default function HistoriqueModal({ isOpen, onClose }: HistoriqueModalProp
 
       {/* Modal de confirmation de suppression */}
       {showConfirmDelete && (
-        <div className="fixed inset-0 z-modal-top flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
+        <div className="fixed inset-0 z-modal-top flex items-center justify-center p-4 bg-scrim bg-opacity-50 animate-fade-in">
           <div className="theme-card shadow-2xl max-w-md w-full p-6 animate-scale-in">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-12 h-12 rounded-full bg-red-500 bg-opacity-20 flex items-center justify-center">
-                <Trash2 size={24} className="text-red-500" />
+              <div className="w-12 h-12 rounded-full bg-danger bg-opacity-20 flex items-center justify-center">
+                <Trash2 size={24} className="text-danger" />
               </div>
               <div>
                 <h3 className="text-xl font-bold theme-text">Vider l'historique ?</h3>
@@ -350,7 +346,7 @@ export default function HistoriqueModal({ isOpen, onClose }: HistoriqueModalProp
               <button
                 onClick={handleClearHistory}
                 disabled={deleting}
-                className="px-6 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-all disabled:opacity-50 font-semibold"
+                className="px-6 py-2 bg-danger hover:bg-danger/90 text-danger-contrast rounded-lg transition-all disabled:opacity-50 font-semibold"
               >
                 {deleting ? 'Suppression...' : 'Vider l\'historique'}
               </button>

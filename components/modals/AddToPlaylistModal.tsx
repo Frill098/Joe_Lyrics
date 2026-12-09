@@ -235,7 +235,7 @@ export default function AddToPlaylistModal({
 
   if (!session) {
     return (
-      <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
+      <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-scrim bg-opacity-50 animate-fade-in">
         <div className="theme-card shadow-2xl max-w-md w-full p-4 sm:p-6 text-center animate-scale-in rounded-2xl">
           <h2 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4 theme-text">Connexion requise</h2>
           <p className="theme-text-muted text-sm sm:text-base mb-4 sm:mb-6">
@@ -250,8 +250,7 @@ export default function AddToPlaylistModal({
             </button>
             <button
               onClick={() => router.push('/auth/login')}
-              className="px-4 sm:px-6 py-2 text-white rounded-lg text-sm sm:text-base transition-all font-semibold"
-              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+              className="bg-accent px-4 sm:px-6 py-2 text-accent-contrast rounded-lg text-sm sm:text-base transition-all font-semibold"
             >
               Se connecter
             </button>
@@ -293,16 +292,16 @@ export default function AddToPlaylistModal({
                   className={`
                     w-full flex items-center gap-3 p-3 rounded-lg transition-all
                     ${isSelected
-                      ? 'border-2 border-teal-500 bg-teal-500 bg-opacity-10'
+                      ? 'border-2 border-accent bg-accent bg-opacity-10'
                       : 'theme-card theme-hover border-2 border-transparent'
                     }
                   `}
                 >
                   <div className={`
                     w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0
-                    ${isSelected ? 'bg-teal-500 border-teal-500' : 'theme-divider'}
+                    ${isSelected ? 'bg-accent border-accent' : 'theme-divider'}
                   `}>
-                    {isSelected && <Check size={14} className="text-white" />}
+                    {isSelected && <Check size={14} className="text-accent-contrast" />}
                   </div>
                   <div className="flex-1 text-left min-w-0">
                     <div className={`font-semibold truncate ${isSelected ? 'theme-text-accent' : 'theme-text'}`}>
@@ -349,8 +348,7 @@ export default function AddToPlaylistModal({
                 <button
                   onClick={handleCreatePlaylist}
                   disabled={!newPlaylistName.trim()}
-                  className="flex-1 px-4 py-2 text-white rounded-lg transition-all disabled:opacity-50 font-semibold"
-                  style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                  className="bg-accent flex-1 px-4 py-2 text-accent-contrast rounded-lg transition-all disabled:opacity-50 font-semibold"
                 >
                   Créer
                 </button>
@@ -381,8 +379,7 @@ export default function AddToPlaylistModal({
           <button
             onClick={handleSave}
             disabled={loading || loadingPlaylists}
-            className="px-4 sm:px-6 py-2 text-white rounded-lg text-sm sm:text-base transition-all disabled:opacity-50 font-semibold"
-            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+            className="bg-accent px-4 sm:px-6 py-2 text-accent-contrast rounded-lg text-sm sm:text-base transition-all disabled:opacity-50 font-semibold"
           >
             {loading ? 'Enregistrement...' : 'Enregistrer'}
           </button>
@@ -406,7 +403,7 @@ export default function AddToPlaylistModal({
 
       {/* Desktop: centered modal */}
       {isOpen && (
-        <div className="hidden md:flex fixed inset-0 z-modal items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
+        <div className="hidden md:flex fixed inset-0 z-modal items-center justify-center p-4 bg-scrim bg-opacity-50 animate-fade-in">
           <div className="theme-card shadow-2xl max-w-lg w-full max-h-[80vh] overflow-hidden animate-scale-in flex flex-col">
             {/* Header */}
             <div className="p-4 sm:p-6 theme-divider border-b">

@@ -68,10 +68,10 @@ export default function CommentItem({ comment, onDelete }: CommentItemProps) {
   return (
     <article className="flex gap-3 sm:gap-4">
       <div
-        className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-gradient-to-br from-teal-600 to-teal-400"
+        className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-accent"
         aria-hidden="true"
       >
-        <span className="text-white font-semibold">{comment.utilisateur.nom.charAt(0).toUpperCase()}</span>
+        <span className="text-accent-contrast font-semibold">{comment.utilisateur.nom.charAt(0).toUpperCase()}</span>
       </div>
 
       <div className="flex-1 min-w-0 theme-card p-4">
@@ -87,7 +87,7 @@ export default function CommentItem({ comment, onDelete }: CommentItemProps) {
             <button
               type="button"
               onClick={() => setShowDeleteModal(true)}
-              className="w-9 h-9 -m-2 flex items-center justify-center rounded-lg theme-text-muted hover:text-red-500 transition-colors"
+              className="w-9 h-9 -m-2 flex items-center justify-center rounded-lg theme-text-muted hover:text-danger transition-colors"
               aria-label={`Supprimer le commentaire de ${comment.utilisateur.nom}`}
             >
               <Trash2 size={16} aria-hidden="true" />

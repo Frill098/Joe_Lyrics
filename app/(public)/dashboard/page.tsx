@@ -160,8 +160,7 @@ export default function DashboardPage() {
                 className="w-16 h-16 rounded-full object-cover"
               />
             ) : (
-              <div className="w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-xl"
-                   style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+              <div className="bg-accent w-16 h-16 rounded-full flex items-center justify-center text-accent-contrast font-bold text-xl">
                 {session?.user?.name?.charAt(0).toUpperCase() || 'U'}
               </div>
             )}
@@ -177,8 +176,7 @@ export default function DashboardPage() {
           <div className="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-3">
             <Link
               href="/chansons"
-              className="inline-flex items-center justify-center gap-2 text-white px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg text-sm sm:text-base font-semibold transition-all hover:opacity-90"
-              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+              className="bg-accent inline-flex items-center justify-center gap-2 text-accent-contrast px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg text-sm sm:text-base font-semibold transition-all hover:opacity-90"
             >
               <Music2 size={18} />
               <span className="hidden sm:inline">Découvrir de nouvelles paroles</span>
@@ -207,13 +205,12 @@ export default function DashboardPage() {
           <section className="mb-8">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
-                <Sparkles size={20} className="text-teal-500" />
+                <Sparkles size={20} className="text-accent-ink" />
                 <h2 className="text-2xl font-bold theme-text">
                   {recoType === 'personalized' ? 'Pour vous' : 'Tendances'}
                 </h2>
                 {recoType === 'personalized' && (
-                  <span className="text-xs px-2 py-0.5 rounded-full font-medium text-white"
-                        style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+                  <span className="bg-accent text-xs px-2 py-0.5 rounded-full font-medium text-accent-contrast">
                     Personnalisé
                   </span>
                 )}
@@ -234,19 +231,18 @@ export default function DashboardPage() {
                         type="chanson"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
-                      <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-center justify-center">
+                      <div className="absolute inset-0 bg-scrim bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-center justify-center">
                         <button
                           onClick={() => handlePlayReco(chanson)}
                           disabled={!chanson.youtube_url}
-                          className="w-10 h-10 rounded-full flex items-center justify-center text-white shadow-lg
+                          className="bg-accent w-10 h-10 rounded-full flex items-center justify-center text-accent-contrast shadow-lg
                                      opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100 transition-all
                                      disabled:cursor-not-allowed"
-                          style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
                         >
                           {isActive && isPlaying ? (
                             <span className="flex gap-0.5 items-end h-4">
                               {[1,2,3].map(i => (
-                                <span key={i} className="w-0.5 bg-white rounded-full animate-pulse"
+                                <span key={i} className="w-0.5 bg-accent-contrast rounded-full animate-pulse"
                                       style={{ height: `${6+i*3}px`, animationDelay: `${i*0.15}s` }} />
                               ))}
                             </span>
@@ -256,16 +252,16 @@ export default function DashboardPage() {
                         </button>
                       </div>
                       {isActive && (
-                        <div className="absolute bottom-1 right-1 flex gap-0.5 items-end h-4 bg-black bg-opacity-50 px-1 rounded">
+                        <div className="absolute bottom-1 right-1 flex gap-0.5 items-end h-4 bg-scrim bg-opacity-50 px-1 rounded">
                           {[1,2,3].map(i => (
-                            <span key={i} className="w-0.5 bg-teal-400 rounded-full animate-pulse"
+                            <span key={i} className="w-0.5 bg-accent rounded-full animate-pulse"
                                   style={{ height: `${4+i*3}px`, animationDelay: `${i*0.15}s` }} />
                           ))}
                         </div>
                       )}
                     </div>
                     <Link href={`/chansons/${chanson.slug}`}>
-                      <h3 className="font-semibold text-xs theme-text truncate group-hover:text-teal-500 transition-colors">
+                      <h3 className="font-semibold text-xs theme-text truncate group-hover:text-accent-ink transition-colors">
                         {chanson.titre}
                       </h3>
                       <p className="text-xs theme-text-muted truncate">{chanson.artiste.nom}</p>
@@ -306,9 +302,8 @@ export default function DashboardPage() {
                       href={`/chansons/${ecoute.chanson.slug}`}
                       className="flex items-center gap-3 p-3 rounded-lg theme-hover transition"
                     >
-                      <div className="w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0"
-                           style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-                        <Music2 size={20} className="text-white" />
+                      <div className="bg-accent w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <Music2 size={20} className="text-accent-contrast" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-semibold text-sm truncate theme-text">
@@ -352,9 +347,8 @@ export default function DashboardPage() {
                       href={`/chansons/${favori.chanson?.slug}`}
                       className="flex items-center gap-3 p-3 rounded-lg theme-hover transition"
                     >
-                      <div className="w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0"
-                           style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-                        <Music2 size={20} className="text-white" />
+                      <div className="bg-accent w-12 h-12 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <Music2 size={20} className="text-accent-contrast" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-semibold text-sm truncate theme-text">
@@ -395,9 +389,8 @@ export default function DashboardPage() {
                       href={`/artistes/${favori.artiste?.slug}`}
                       className="flex flex-col items-center gap-2 p-3 rounded-lg theme-hover transition min-w-[100px]"
                     >
-                      <div className="w-16 h-16 rounded-full flex items-center justify-center"
-                           style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
-                        <Mic2 size={24} className="text-white" />
+                      <div className="bg-accent w-16 h-16 rounded-full flex items-center justify-center">
+                        <Mic2 size={24} className="text-accent-contrast" />
                       </div>
                       <p className="font-semibold text-xs text-center theme-text truncate w-full">
                         {favori.artiste?.nom}
@@ -421,8 +414,7 @@ export default function DashboardPage() {
                 <div className="space-y-4">
                   {ecoutes.map(ecoute => (
                     <div key={ecoute.id_ecoute} className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full flex items-center justify-center"
-                           style={{ backgroundColor: 'rgba(13, 148, 136, 0.2)' }}>
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center bg-accent/20">
                         <Music2 size={16} className="theme-text-accent" />
                       </div>
                       <div className="flex-1">
@@ -480,8 +472,7 @@ export default function DashboardPage() {
                 <div className="space-y-3">
                   {favoris.slice(0, 2).map(fav => (
                     <div key={fav.id_favori} className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
-                           style={{ backgroundColor: 'rgba(13, 148, 136, 0.2)' }}>
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-accent/20">
                         <Heart size={16} className="theme-text-accent" />
                       </div>
                       <p className="text-sm theme-text">
@@ -491,9 +482,8 @@ export default function DashboardPage() {
                   ))}
                   {commentaires.slice(0, 2).map(c => (
                     <div key={c.id_commentaire} className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0"
-                           style={{ backgroundColor: 'rgba(168, 85, 247, 0.2)' }}>
-                        <MessageCircle size={16} className="text-purple-400" />
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 bg-accent/20">
+                        <MessageCircle size={16} className="text-accent-ink" />
                       </div>
                       <p className="text-sm theme-text">
                         Vous avez commenté '{c.chanson.titre}'
@@ -513,8 +503,7 @@ export default function DashboardPage() {
               </p>
               <Link
                 href="/settings"
-                className="inline-flex items-center gap-2 text-white px-4 py-2 rounded-lg font-semibold text-sm transition-all"
-                style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                className="bg-accent inline-flex items-center gap-2 text-accent-contrast px-4 py-2 rounded-lg font-semibold text-sm transition-all"
               >
                 <Settings size={16} />
                 Gérer le compte

@@ -112,7 +112,7 @@ export default function EvenementsPage() {
               onClick={() => setFilter('all')}
               className={`px-4 py-2 rounded-lg font-medium transition-all flex items-center gap-2 ${
                 filter === 'all'
-                  ? 'bg-teal-600 text-white shadow-md'
+                  ? 'bg-accent text-accent-contrast shadow-md'
                   : 'theme-card theme-text hover:shadow-md'
               }`}
             >
@@ -123,7 +123,7 @@ export default function EvenementsPage() {
               onClick={() => setFilter('upcoming')}
               className={`px-4 py-2 rounded-lg font-medium transition-all flex items-center gap-2 ${
                 filter === 'upcoming'
-                  ? 'bg-teal-600 text-white shadow-md'
+                  ? 'bg-accent text-accent-contrast shadow-md'
                   : 'theme-card theme-text hover:shadow-md'
               }`}
             >
@@ -134,7 +134,7 @@ export default function EvenementsPage() {
               onClick={() => setFilter('past')}
               className={`px-4 py-2 rounded-lg font-medium transition-all flex items-center gap-2 ${
                 filter === 'past'
-                  ? 'bg-teal-600 text-white shadow-md'
+                  ? 'bg-accent text-accent-contrast shadow-md'
                   : 'theme-card theme-text hover:shadow-md'
               }`}
             >
@@ -151,7 +151,7 @@ export default function EvenementsPage() {
               placeholder="Rechercher un événement, lieu ou artiste..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-lg theme-card theme-text border border-gray-200 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-teal-500"
+              className="w-full pl-10 pr-4 py-2 rounded-lg theme-card theme-text border border-line focus:outline-none focus:ring-2 focus:ring-accent"
             />
           </div>
         </div>
@@ -190,8 +190,8 @@ export default function EvenementsPage() {
                       <span
                         className={`px-3 py-1 text-xs font-medium rounded-full ${
                           upcoming
-                            ? 'bg-green-600 text-white'
-                            : 'bg-gray-600 text-white'
+                            ? 'bg-success text-page'
+                            : 'bg-subtle text-page'
                         }`}
                       >
                         {upcoming ? 'À venir' : 'Passé'}
@@ -208,10 +208,9 @@ export default function EvenementsPage() {
                         />
                       ) : (
                         <div
-                          style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}
-                          className="w-full h-full flex items-center justify-center"
+                          className="bg-accent w-full h-full flex items-center justify-center"
                         >
-                          <Calendar className="w-24 h-24 text-white" />
+                          <Calendar className="w-24 h-24 text-accent-contrast" />
                         </div>
                       )}
                     </div>
@@ -227,7 +226,7 @@ export default function EvenementsPage() {
 
                       {/* Titre */}
                       <h2
-                        className="text-xl font-bold mb-3 theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors line-clamp-2"
+                        className="text-xl font-bold mb-3 theme-text group-hover:text-accent-ink transition-colors line-clamp-2"
                        
                       >
                         {event.titre}

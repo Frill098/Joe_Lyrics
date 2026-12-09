@@ -84,7 +84,7 @@ export default function HorizontalScroller({
           <button
             type="button"
             onClick={() => scroll('left')}
-            className="hidden lg:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+            className="hidden lg:flex absolute left-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center rounded-full bg-scrim/60 text-on-media hover:bg-scrim/80 transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
             aria-label="Défiler vers la gauche"
           >
             <ChevronLeft size={24} aria-hidden="true" />
@@ -102,7 +102,7 @@ export default function HorizontalScroller({
           <button
             type="button"
             onClick={() => scroll('right')}
-            className="hidden lg:flex absolute right-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80 transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+            className="hidden lg:flex absolute right-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 items-center justify-center rounded-full bg-scrim/60 text-on-media hover:bg-scrim/80 transition-all opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
             aria-label="Défiler vers la droite"
           >
             <ChevronRight size={24} aria-hidden="true" />

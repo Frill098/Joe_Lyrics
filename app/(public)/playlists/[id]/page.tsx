@@ -200,8 +200,7 @@ export default function PlaylistDetailPage() {
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
       {/* Header */}
       <div className="relative h-80 overflow-hidden">
-        <div className="absolute inset-0"
-             style={{ background: 'linear-gradient(to bottom, rgba(64,224,208,0.12), var(--bg-page))' }}></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-accent/10 to-page"></div>
         
         <div className="container mx-auto px-4 h-full flex items-end pb-8 relative">
           <div className="flex items-end gap-6 w-full">
@@ -220,18 +219,16 @@ export default function PlaylistDetailPage() {
                     ) : (
                       <div
                         key={idx}
-                        className="w-full h-full flex items-center justify-center"
-                        style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}
+                        className="bg-accent w-full h-full flex items-center justify-center"
                       >
-                        <Music2 className="w-8 h-8 text-white" />
+                        <Music2 className="w-8 h-8 text-accent-contrast" />
                       </div>
                     )
                   ))}
                 </div>
               ) : (
-                <div className="w-full h-full flex items-center justify-center"
-                     style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-                  <Music2 className="w-16 h-16 text-white" />
+                <div className="bg-accent w-full h-full flex items-center justify-center">
+                  <Music2 className="w-16 h-16 text-accent-contrast" />
                 </div>
               )}
             </div>
@@ -277,8 +274,7 @@ export default function PlaylistDetailPage() {
             <button 
               onClick={handlePlay}
               disabled={playlist.chansons.length === 0}
-              className="px-8 py-3 rounded-full font-semibold flex items-center gap-2 transition-all text-white hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+              className="bg-accent px-8 py-3 rounded-full font-semibold flex items-center gap-2 transition-all text-accent-contrast hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isPlaylistPlaying ? (
                 <>
@@ -314,7 +310,7 @@ export default function PlaylistDetailPage() {
 
             <button
               onClick={() => setIsDeleteDialogOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg theme-hover transition-colors text-red-500"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg theme-hover transition-colors text-danger"
             >
               <Trash2 size={18} />
               <span>Supprimer</span>
@@ -349,16 +345,15 @@ export default function PlaylistDetailPage() {
                     className="w-12 h-12 rounded object-cover"
                   />
                 ) : (
-                  <div className="w-12 h-12 rounded flex items-center justify-center"
-                       style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-                    <Music2 className="w-6 h-6 text-white" />
+                  <div className="bg-accent w-12 h-12 rounded flex items-center justify-center">
+                    <Music2 className="w-6 h-6 text-accent-contrast" />
                   </div>
                 )}
 
                 <div className="flex-1 min-w-0">
                   <Link
                     href={`/chansons/${pc.chanson.slug}`}
-                    className="font-semibold theme-text hover:text-teal-600 dark:hover:text-teal-400 transition-colors truncate block"
+                    className="font-semibold theme-text hover:text-accent-ink transition-colors truncate block"
                   >
                     {pc.chanson.titre}
                   </Link>
@@ -378,7 +373,7 @@ export default function PlaylistDetailPage() {
 
                 <button
                   onClick={() => handleRemoveSong(pc.chanson.id_chanson)}
-                  className="opacity-0 group-hover:opacity-100 p-2 rounded-lg theme-hover transition-all text-red-500"
+                  className="opacity-0 group-hover:opacity-100 p-2 rounded-lg theme-hover transition-all text-danger"
                   title="Retirer de la playlist"
                 >
                   <Trash2 size={18} />

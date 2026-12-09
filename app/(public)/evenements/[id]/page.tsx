@@ -132,8 +132,8 @@ export default async function EvenementDetailPage({
             <span
               className={`inline-block px-4 py-2 text-sm font-medium rounded-full ${
                 isUpcoming
-                  ? 'bg-green-600 text-white'
-                  : 'bg-gray-600 text-white'
+                  ? 'bg-success text-page'
+                  : 'bg-subtle text-page'
               }`}
             >
               <span className="inline-flex items-center gap-1"><Calendar size={14} />{isUpcoming ? 'Événement à venir' : 'Événement passé'}</span>
@@ -171,7 +171,7 @@ export default async function EvenementDetailPage({
               <a
                 href={generateICalUrl()}
                 download={`${evenement.titre.replace(/\s+/g, '-')}.ics`}
-                className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition font-medium"
+                className="flex items-center gap-2 px-4 py-2 bg-accent text-accent-contrast rounded-lg hover:bg-accent/90 transition font-medium"
               >
                 <Download className="w-4 h-4" />
                 Ajouter au calendrier
@@ -226,7 +226,7 @@ export default async function EvenementDetailPage({
                     href={`/artistes/${artiste.slug}`}
                     className="theme-card p-4 rounded-lg hover:shadow-lg transition text-center group"
                   >
-                    <p className="font-medium theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition">
+                    <p className="font-medium theme-text group-hover:text-accent-ink transition">
                       {artiste.nom}
                     </p>
                   </Link>

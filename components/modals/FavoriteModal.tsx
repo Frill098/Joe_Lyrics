@@ -77,7 +77,7 @@ export default function FavoriteModal({
   }
 
   return (
-    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-scrim/70 backdrop-blur-sm">
       <div className="theme-card shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 border theme-divider rounded-2xl">
         {/* Header */}
         <div className="flex items-center justify-between mb-4 sm:mb-6">
@@ -97,12 +97,11 @@ export default function FavoriteModal({
         {/* Content */}
         <div className="mb-4 sm:mb-6">
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center"
-                 style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+            <div className="bg-accent w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center">
               {type === 'chanson' ? (
-                <Music2 className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                <Music2 className="w-5 h-5 sm:w-6 sm:h-6 text-accent-contrast" />
               ) : (
-                <Mic2 className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                <Mic2 className="w-5 h-5 sm:w-6 sm:h-6 text-accent-contrast" />
               )}
             </div>
             <div className="flex-1 min-w-0">
@@ -132,10 +131,10 @@ export default function FavoriteModal({
           <button
             onClick={handleToggleFavorite}
             disabled={loading}
-            className={`flex-1 px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base transition-colors disabled:opacity-50 text-white ${
+            className={`flex-1 px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm sm:text-base transition-colors disabled:opacity-50 ${
               isFavorite
-                ? 'bg-red-600 hover:bg-red-700'
-                : 'bg-blue-600 hover:bg-blue-700'
+                ? 'bg-danger hover:bg-danger/90 text-danger-contrast'
+                : 'bg-accent hover:bg-accent/90 text-accent-contrast'
             }`}
           >
             {loading ? 'Chargement...' : (isFavorite ? 'Retirer' : 'Ajouter')}

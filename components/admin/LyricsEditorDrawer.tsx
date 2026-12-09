@@ -168,7 +168,7 @@ export default function LyricsEditorDrawer({ chansonId, onClose }: LyricsEditorD
       <button
         type="button"
         aria-label="Fermer le panneau des paroles"
-        className="hidden sm:block flex-1 bg-black/40 backdrop-blur-sm cursor-default"
+        className="hidden sm:block flex-1 bg-scrim/40 backdrop-blur-sm cursor-default"
         onClick={requestClose}
       />
 
@@ -256,7 +256,7 @@ export default function LyricsEditorDrawer({ chansonId, onClose }: LyricsEditorD
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={handleDrop}
                 className={`border-2 border-dashed rounded-2xl p-8 sm:p-10 text-center cursor-pointer transition-colors
-                  ${isDragging ? 'border-teal-500 bg-teal-500/5' : 'theme-divider hover:border-teal-500'}`}
+                  ${isDragging ? 'border-accent bg-accent/5' : 'theme-divider hover:border-accent'}`}
               >
                 {importing ? (
                   <Loader2 size={40} className="mx-auto mb-3 animate-spin theme-text-accent" aria-hidden="true" />
@@ -315,7 +315,7 @@ export default function LyricsEditorDrawer({ chansonId, onClose }: LyricsEditorD
             type="button"
             onClick={handleDelete}
             disabled={!savedText || saving}
-            className="btn-ghost !text-red-600 dark:!text-red-400 text-sm"
+            className="btn-ghost !text-danger dark:!text-danger text-sm"
           >
             <Trash2 size={14} aria-hidden="true" /> <span className="hidden sm:inline">Supprimer</span>
           </button>

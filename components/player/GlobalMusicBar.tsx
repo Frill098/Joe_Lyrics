@@ -104,8 +104,7 @@ export default function GlobalMusicBar() {
       }}
     >
       <div
-        className="h-full rounded-full transition-all"
-        style={{ width: `${progress}%`, background: 'linear-gradient(90deg, #40E0D0, #0D9488)' }}
+        className="h-full rounded-full transition-all bg-accent" style={{ width: `${progress}%` }}
       />
     </div>
   )
@@ -114,7 +113,7 @@ export default function GlobalMusicBar() {
     <button
       onClick={toggleFavorite}
       disabled={loadingFavorite}
-      className={'p-2 rounded-full transition-all disabled:opacity-50 min-h-[44px] min-w-[44px] flex items-center justify-center ' + (isFavorite ? 'text-red-500 hover:text-red-600' : 'theme-text-muted hover:text-red-500')}
+      className={'p-2 rounded-full transition-all disabled:opacity-50 min-h-[44px] min-w-[44px] flex items-center justify-center ' + (isFavorite ? 'text-danger hover:text-danger' : 'theme-text-muted hover:text-danger')}
       title={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
     >
       {loadingFavorite
@@ -134,7 +133,7 @@ export default function GlobalMusicBar() {
         }
         setShowPlaylistModal(true)
       }}
-      className="p-2 rounded-full transition-all theme-text-muted hover:text-teal-500 min-h-[44px] min-w-[44px] flex items-center justify-center"
+      className="p-2 rounded-full transition-all theme-text-muted hover:text-accent-ink min-h-[44px] min-w-[44px] flex items-center justify-center"
       title="Ajouter à une playlist"
     >
       <ListPlus size={size} />
@@ -162,13 +161,13 @@ export default function GlobalMusicBar() {
       {/* ═══════════════════════════════════
           BARRE MOBILE (< md) — compacte fixe au-dessus de la bottom-nav
       ═══════════════════════════════════ */}
-      <div className="lg:hidden fixed bottom-safe-nav left-0 right-0 z-player animate-fade-in rounded-t-xl" style={{ background: 'var(--bg-card)', boxShadow: '0 -2px 20px rgba(0,0,0,0.25)' }}>
+      <div className="lg:hidden fixed bottom-safe-nav left-0 right-0 z-player animate-fade-in rounded-t-xl" style={{ background: 'var(--bg-card)', boxShadow: '0 -2px 20px rgb(var(--c-scrim) / 0.25)' }}>
         {/* Barre de progression fine */}
         {seekBar('w-full rounded-none')}
 
         {/* Erreur */}
         {playerError && (
-          <div className="px-4 py-1 text-xs text-center font-medium text-white" style={{ background: 'rgba(239,68,68,0.9)' }}>
+          <div className="px-4 py-1 text-xs text-center font-medium bg-danger/90 text-danger-contrast">
             {playerError} — <button onClick={nextTrack} className="underline ml-1">Piste suivante</button>
           </div>
         )}
@@ -197,8 +196,7 @@ export default function GlobalMusicBar() {
           {/* Play/Pause */}
           <button
             onClick={togglePlay}
-            className="w-11 h-11 rounded-full flex items-center justify-center text-white flex-shrink-0"
-            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+            className="bg-accent w-11 h-11 rounded-full flex items-center justify-center text-accent-contrast flex-shrink-0"
           >
             {isPlaying ? <Pause size={20} /> : <Play size={20} className="ml-0.5" />}
           </button>
@@ -256,7 +254,7 @@ export default function GlobalMusicBar() {
               <Link
                 href={`/chansons/${currentTrack.slug}`}
                 onClick={() => setShowFullScreen(false)}
-                className="text-xl font-bold theme-text hover:text-teal-500 transition truncate block"
+                className="text-xl font-bold theme-text hover:text-accent-ink transition truncate block"
               >
                 {currentTrack.titre}
               </Link>
@@ -276,7 +274,7 @@ export default function GlobalMusicBar() {
             <div className="flex items-center gap-2 w-full justify-between">
               <button
                 onClick={toggleShuffle}
-                className={`p-3 rounded-full transition min-h-[44px] min-w-[44px] flex items-center justify-center ${isShuffled ? 'text-teal-400' : 'theme-text-muted'}`}
+                className={`p-3 rounded-full transition min-h-[44px] min-w-[44px] flex items-center justify-center ${isShuffled ? 'text-accent-ink' : 'theme-text-muted'}`}
               >
                 <Shuffle size={20} />
               </button>
@@ -285,8 +283,7 @@ export default function GlobalMusicBar() {
               </button>
               <button
                 onClick={togglePlay}
-                className="w-16 h-16 rounded-full flex items-center justify-center text-white shadow-lg"
-                style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                className="bg-accent w-16 h-16 rounded-full flex items-center justify-center text-accent-contrast shadow-lg"
               >
                 {isPlaying ? <Pause size={28} /> : <Play size={28} className="ml-1" />}
               </button>
@@ -295,7 +292,7 @@ export default function GlobalMusicBar() {
               </button>
               <button
                 onClick={toggleRepeat}
-                className={`p-3 rounded-full transition min-h-[44px] min-w-[44px] flex items-center justify-center ${repeatMode !== 'none' ? 'text-teal-400' : 'theme-text-muted'}`}
+                className={`p-3 rounded-full transition min-h-[44px] min-w-[44px] flex items-center justify-center ${repeatMode !== 'none' ? 'text-accent-ink' : 'theme-text-muted'}`}
               >
                 {repeatMode === 'one' ? <Repeat1 size={20} /> : <Repeat size={20} />}
               </button>
@@ -312,13 +309,12 @@ export default function GlobalMusicBar() {
                   type="range" min={0} max={1} step={0.05}
                   value={isMuted ? 0 : volume}
                   onChange={e => setVolume(parseFloat(e.target.value))}
-                  className="flex-1"
-                  style={{ accentColor: '#40E0D0' }}
+                  className="flex-1 accent-accent"
                 />
               </div>
               <button
                 onClick={() => setShowQueue(p => !p)}
-                className={`p-2 rounded-full transition min-h-[44px] min-w-[44px] flex items-center justify-center ${showQueue ? 'text-teal-400' : 'theme-text-muted'}`}
+                className={`p-2 rounded-full transition min-h-[44px] min-w-[44px] flex items-center justify-center ${showQueue ? 'text-accent-ink' : 'theme-text-muted'}`}
               >
                 <ListMusic size={20} />
               </button>
@@ -327,7 +323,7 @@ export default function GlobalMusicBar() {
 
             {/* Erreur */}
             {playerError && (
-              <div className="w-full px-4 py-2 rounded-xl text-xs text-center font-medium text-white" style={{ background: 'rgba(239,68,68,0.9)' }}>
+              <div className="w-full px-4 py-2 rounded-xl text-xs text-center font-medium bg-danger/90 text-danger-contrast">
                 {playerError} — <button onClick={nextTrack} className="underline ml-1">Piste suivante</button>
               </div>
             )}
@@ -345,11 +341,11 @@ export default function GlobalMusicBar() {
               {queue.map((track, i) => (
                 <div
                   key={track.id}
-                  className={'flex items-center gap-3 px-4 py-3 theme-hover ' + ((currentTrack && track.id === currentTrack.id) ? 'border-l-2 border-teal-500' : '')}
+                  className={'flex items-center gap-3 px-4 py-3 theme-hover ' + ((currentTrack && track.id === currentTrack.id) ? 'border-l-2 border-accent' : '')}
                 >
                   <span className="text-xs theme-text-faint w-4 text-center">{i + 1}</span>
                   <div className="flex-1 min-w-0">
-                    <p className={`text-sm font-medium truncate ${(currentTrack && track.id === currentTrack.id) ? 'text-teal-500' : 'theme-text'}`}>{track.titre}</p>
+                    <p className={`text-sm font-medium truncate ${(currentTrack && track.id === currentTrack.id) ? 'text-accent-ink' : 'theme-text'}`}>{track.titre}</p>
                     <p className="text-xs theme-text-muted truncate">{track.artiste}</p>
                   </div>
                   {track.duree && <span className="text-xs theme-text-faint">{track.duree}</span>}
@@ -376,14 +372,13 @@ export default function GlobalMusicBar() {
             borderRadius: '999px',
             backdropFilter: 'blur(24px)',
             WebkitBackdropFilter: 'blur(24px)',
-            boxShadow: '0 8px 40px rgba(0,0,0,0.35), 0 0 0 1px var(--glass-border)',
+            boxShadow: '0 8px 40px rgb(var(--c-scrim) / 0.35), 0 0 0 1px var(--glass-border)',
           }}
         >
           {/* Bouton fermer */}
           <button
             onClick={stopPlayer}
-            className="absolute -top-2 -right-2 w-6 h-6 rounded-full flex items-center justify-center shadow-lg text-white hover:scale-110 active:scale-95 transition-all z-10"
-            style={{ background: '#374151' }}
+            className="absolute -top-2 -right-2 w-6 h-6 rounded-full flex items-center justify-center shadow-lg bg-fg text-page hover:scale-110 active:scale-95 transition-all z-10"
             title="Fermer le lecteur"
           >
             <X size={12} />
@@ -400,15 +395,13 @@ export default function GlobalMusicBar() {
             }}
           >
             <div
-              className="h-full rounded-full transition-all"
-              style={{ width: `${progress}%`, background: 'linear-gradient(90deg, #40E0D0, #0D9488)' }}
+              className="h-full rounded-full transition-all bg-accent" style={{ width: `${progress}%` }}
             />
           </div>
 
           {/* Bandeau erreur */}
           {playerError && (
-            <div className="absolute bottom-full left-0 right-0 mb-2 mx-4 px-4 py-2 rounded-xl text-xs text-center font-medium text-white"
-                 style={{ background: 'rgba(239,68,68,0.9)', backdropFilter: 'blur(8px)' }}>
+            <div className="absolute bottom-full left-0 right-0 mb-2 mx-4 px-4 py-2 rounded-xl text-xs text-center font-medium bg-danger/90 text-danger-contrast backdrop-blur-sm">
               {playerError} — <button onClick={nextTrack} className="underline ml-1">Piste suivante</button>
             </div>
           )}
@@ -426,7 +419,7 @@ export default function GlobalMusicBar() {
                 />
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-semibold theme-text truncate group-hover:text-teal-500 transition">{currentTrack.titre}</p>
+                <p className="text-sm font-semibold theme-text truncate group-hover:text-accent-ink transition">{currentTrack.titre}</p>
                 <p className="text-xs theme-text-muted truncate">{currentTrack.artiste}</p>
               </div>
             </Link>
@@ -435,7 +428,7 @@ export default function GlobalMusicBar() {
             <button
               onClick={toggleFavorite}
               disabled={loadingFavorite}
-              className={'p-2 rounded-full transition-all flex-shrink-0 disabled:opacity-50 ' + (isFavorite ? 'text-red-500 hover:text-red-600' : 'theme-text-muted hover:text-red-500')}
+              className={'p-2 rounded-full transition-all flex-shrink-0 disabled:opacity-50 ' + (isFavorite ? 'text-danger hover:text-danger' : 'theme-text-muted hover:text-danger')}
               title={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
             >
               {loadingFavorite ? <Loader2 size={18} className="animate-spin" /> : <Heart size={18} fill={isFavorite ? 'currentColor' : 'none'} className="transition-all" />}
@@ -447,7 +440,7 @@ export default function GlobalMusicBar() {
                 if (!session) { toast.info('Connectez-vous pour gérer vos playlists'); router.push('/auth/login'); return }
                 setShowPlaylistModal(true)
               }}
-              className="p-2 rounded-full transition-all flex-shrink-0 theme-text-muted hover:text-teal-500"
+              className="p-2 rounded-full transition-all flex-shrink-0 theme-text-muted hover:text-accent-ink"
               title="Ajouter à une playlist"
             >
               <ListPlus size={18} />
@@ -455,7 +448,7 @@ export default function GlobalMusicBar() {
 
             {/* Contrôles centraux */}
             <div className="flex items-center gap-1 flex-shrink-0">
-              <button onClick={toggleShuffle} className={`p-2 rounded-full transition ${isShuffled ? 'text-teal-400' : 'theme-text-muted hover:theme-text'}`}>
+              <button onClick={toggleShuffle} className={`p-2 rounded-full transition ${isShuffled ? 'text-accent-ink' : 'theme-text-muted hover:theme-text'}`}>
                 <Shuffle size={14} />
               </button>
               <button onClick={prevTrack} className="p-2 rounded-full theme-text-muted hover:theme-text transition">
@@ -463,15 +456,14 @@ export default function GlobalMusicBar() {
               </button>
               <button
                 onClick={togglePlay}
-                className="w-10 h-10 rounded-full flex items-center justify-center text-white transition hover:scale-105 active:scale-95"
-                style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                className="bg-accent w-10 h-10 rounded-full flex items-center justify-center text-accent-contrast transition hover:scale-105 active:scale-95"
               >
                 {isPlaying ? <Pause size={18} /> : <Play size={18} className="ml-0.5" />}
               </button>
               <button onClick={nextTrack} className="p-2 rounded-full theme-text-muted hover:theme-text transition">
                 <SkipForward size={18} />
               </button>
-              <button onClick={toggleRepeat} className={`p-2 rounded-full transition ${repeatMode !== 'none' ? 'text-teal-400' : 'theme-text-muted hover:theme-text'}`}>
+              <button onClick={toggleRepeat} className={`p-2 rounded-full transition ${repeatMode !== 'none' ? 'text-accent-ink' : 'theme-text-muted hover:theme-text'}`}>
                 {repeatMode === 'one' ? <Repeat1 size={14} /> : <Repeat size={14} />}
               </button>
             </div>
@@ -486,12 +478,11 @@ export default function GlobalMusicBar() {
                 type="range" min={0} max={1} step={0.05}
                 value={isMuted ? 0 : volume}
                 onChange={e => setVolume(parseFloat(e.target.value))}
-                className="w-16"
-                style={{ accentColor: '#40E0D0' }}
+                className="w-16 accent-accent"
               />
               <button
                 onClick={() => setShowQueue(p => !p)}
-                className={`p-1.5 rounded-full transition ${showQueue ? 'text-teal-400' : 'theme-text-muted hover:theme-text'}`}
+                className={`p-1.5 rounded-full transition ${showQueue ? 'text-accent-ink' : 'theme-text-muted hover:theme-text'}`}
               >
                 <ListMusic size={16} />
               </button>
@@ -514,11 +505,11 @@ export default function GlobalMusicBar() {
             {queue.map((track, i) => (
               <div
                 key={track.id}
-                className={'flex items-center gap-3 px-4 py-2.5 transition theme-hover cursor-pointer ' + ((currentTrack && track.id === currentTrack.id) ? 'border-l-2 border-teal-500' : '')}
+                className={'flex items-center gap-3 px-4 py-2.5 transition theme-hover cursor-pointer ' + ((currentTrack && track.id === currentTrack.id) ? 'border-l-2 border-accent' : '')}
               >
                 <span className="text-xs theme-text-faint w-4 text-center">{i + 1}</span>
                 <div className="flex-1 min-w-0">
-                  <p className={`text-sm font-medium truncate ${(currentTrack && track.id === currentTrack.id) ? 'text-teal-500' : 'theme-text'}`}>{track.titre}</p>
+                  <p className={`text-sm font-medium truncate ${(currentTrack && track.id === currentTrack.id) ? 'text-accent-ink' : 'theme-text'}`}>{track.titre}</p>
                   <p className="text-xs theme-text-muted truncate">{track.artiste}</p>
                 </div>
                 {track.duree && <span className="text-xs theme-text-faint">{track.duree}</span>}

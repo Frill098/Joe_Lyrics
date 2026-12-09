@@ -29,9 +29,9 @@ export default function ConfirmDialog({
   if (!isOpen) return null
 
   const colors = {
-    danger: 'bg-red-600 hover:bg-red-700',
-    warning: 'bg-yellow-600 hover:bg-yellow-700',
-    info: 'bg-teal-700 hover:bg-teal-800'
+    danger: 'bg-danger hover:bg-danger/90 text-danger-contrast',
+    warning: 'bg-warning hover:bg-warning/90 text-page',
+    info: 'bg-accent hover:bg-accent/90 text-accent-contrast'
   }
 
   const iconMap = {
@@ -41,12 +41,12 @@ export default function ConfirmDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-scrim bg-opacity-50 animate-fade-in">
       <div className="theme-card shadow-2xl max-w-md w-full animate-scale-in">
         {/* Header */}
         <div className="p-6 theme-divider border-b">
           <div className="flex items-center gap-3">
-            <div className="text-teal-500">{iconMap[type]}</div>
+            <div className="text-accent-ink">{iconMap[type]}</div>
             <h2 className="text-xl font-bold theme-text">{title}</h2>
           </div>
         </div>
@@ -69,7 +69,7 @@ export default function ConfirmDialog({
           <button
             onClick={onConfirm}
             disabled={loading}
-            className={`px-4 py-2 text-white rounded-lg transition-colors disabled:opacity-50 ${colors[type]}`}
+            className={`px-4 py-2 rounded-lg transition-colors disabled:opacity-50 ${colors[type]}`}
           >
             {loading ? 'Chargement...' : confirmText}
           </button>

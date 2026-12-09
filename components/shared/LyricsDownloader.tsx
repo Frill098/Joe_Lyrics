@@ -86,10 +86,10 @@ export default function LyricsDownloader({ chansonId, hasTimestamps }: LyricsDow
               disabled={pending !== null}
               aria-busy={isPending}
               className="group flex flex-col items-center justify-center gap-1.5 min-h-[96px] p-3 rounded-2xl border theme-divider
-                         transition-all duration-200 hover:border-teal-500 hover:bg-teal-500/5 active:scale-[0.97]
-                         focus-visible:border-teal-500 disabled:cursor-wait"
+                         transition-all duration-200 hover:border-accent hover:bg-accent/5 active:scale-[0.97]
+                         focus-visible:border-accent disabled:cursor-wait"
             >
-              <span className="w-10 h-10 rounded-xl flex items-center justify-center bg-teal-500/10 text-teal-700 dark:text-teal-300 transition-transform group-hover:scale-110">
+              <span className="w-10 h-10 rounded-xl flex items-center justify-center bg-accent/10 text-accent-ink transition-transform group-hover:scale-110">
                 {isPending ? (
                   <Loader2 size={20} className="animate-spin" aria-hidden="true" />
                 ) : isDone ? (

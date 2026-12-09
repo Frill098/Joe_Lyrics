@@ -236,8 +236,7 @@ export default function SettingsPage() {
             <div className="theme-card p-6">
               <div className="flex items-center gap-6">
                 <div 
-                  className="relative w-24 h-24 rounded-full flex items-center justify-center text-3xl font-bold text-white flex-shrink-0 cursor-pointer group"
-                  style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                  className="bg-accent relative w-24 h-24 rounded-full flex items-center justify-center text-3xl font-bold text-accent-contrast flex-shrink-0 cursor-pointer group"
                   onClick={() => fileInputRef.current?.click()}
                 >
                   {profilePhoto ? (
@@ -247,12 +246,12 @@ export default function SettingsPage() {
                   )}
                   {/* Overlay spinner pendant upload, sinon overlay hover */}
                   {loading ? (
-                    <div className="absolute inset-0 rounded-full bg-black/60 flex items-center justify-center">
-                      <Loader2 size={24} className="text-white animate-spin" />
+                    <div className="absolute inset-0 rounded-full bg-scrim/60 flex items-center justify-center">
+                      <Loader2 size={24} className="text-on-media animate-spin" />
                     </div>
                   ) : (
-                    <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-                      <Camera size={24} className="text-white" />
+                    <div className="absolute inset-0 rounded-full bg-scrim/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
+                      <Camera size={24} className="text-on-media" />
                     </div>
                   )}
                   <input 
@@ -267,8 +266,7 @@ export default function SettingsPage() {
                 <div>
                   <p className="theme-text font-bold text-2xl">{session?.user?.name}</p>
                   <p className="theme-text-muted text-sm">{session?.user?.email}</p>
-                  <span className="inline-block mt-2 px-3 py-1 rounded-full text-xs font-medium"
-                        style={{ background: 'rgba(13, 148, 136, 0.15)', color: 'var(--primary-text)' }}>
+                  <span className="inline-block mt-2 px-3 py-1 rounded-full text-xs font-medium bg-accent/15 text-accent-ink">
                     {session?.user?.role === 'admin' ? 'Administrateur' : 'Membre'}
                   </span>
                   <p className="text-xs theme-text-faint mt-2">Cliquez sur l'avatar pour changer la photo</p>
@@ -323,8 +321,7 @@ export default function SettingsPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full px-6 py-3 rounded-lg font-semibold transition-all disabled:opacity-50 text-white"
-                  style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                  className="bg-accent w-full px-6 py-3 rounded-lg font-semibold transition-all disabled:opacity-50 text-accent-contrast"
                 >
                   {loading ? 'Enregistrement...' : 'Enregistrer les modifications'}
                 </button>
@@ -406,8 +403,7 @@ export default function SettingsPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full px-6 py-3 rounded-lg font-semibold transition-all disabled:opacity-50 text-white"
-                style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                className="bg-accent w-full px-6 py-3 rounded-lg font-semibold transition-all disabled:opacity-50 text-accent-contrast"
               >
                 {loading ? 'Modification...' : 'Changer le mot de passe'}
               </button>
@@ -421,12 +417,11 @@ export default function SettingsPage() {
           <div className="space-y-6">
             {/* Zone dangereuse — un administrateur ne peut pas supprimer son propre compte */}
             {session?.user?.role !== 'admin' && (
-            <div className="rounded-xl p-6 border border-red-500/30"
-                 style={{ backgroundColor: 'rgba(239, 68, 68, 0.05)' }}>
+            <div className="rounded-xl p-6 border border-danger/30 bg-danger/5">
               <div className="flex items-start gap-3 mb-4">
-                <Shield className="text-red-400 flex-shrink-0 mt-1" size={24} />
+                <Shield className="text-danger flex-shrink-0 mt-1" size={24} />
                 <div>
-                  <h3 className="text-red-400 font-bold text-lg mb-1">Zone dangereuse</h3>
+                  <h3 className="text-danger font-bold text-lg mb-1">Zone dangereuse</h3>
                   <p className="theme-text-muted text-sm">
                     La suppression de votre compte est irréversible. Toutes vos données (favoris, commentaires, historique) seront supprimées définitivement.
                   </p>
@@ -434,7 +429,7 @@ export default function SettingsPage() {
               </div>
               <button
                 onClick={() => setShowDeleteModal(true)}
-                className="px-4 py-2 border border-red-500 text-red-400 rounded-lg hover:bg-red-500/10 transition text-sm font-medium flex items-center gap-2"
+                className="px-4 py-2 border border-danger text-danger rounded-lg hover:bg-danger/10 transition text-sm font-medium flex items-center gap-2"
               >
                 <Trash2 size={16} />
                 Supprimer mon compte
@@ -446,11 +441,11 @@ export default function SettingsPage() {
 
         {/* Delete Account Modal */}
         {showDeleteModal && (
-          <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-50">
-            <div className="theme-card shadow-2xl max-w-md w-full border border-red-500/30 p-6">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-scrim bg-opacity-50">
+            <div className="theme-card shadow-2xl max-w-md w-full border border-danger/30 p-6">
               <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">
-                  <Trash2 className="w-6 h-6 text-red-400" />
+                <div className="w-12 h-12 rounded-full bg-danger/20 flex items-center justify-center">
+                  <Trash2 className="w-6 h-6 text-danger" />
                 </div>
                 <div>
                   <h3 className="text-xl font-bold theme-text">Supprimer le compte</h3>
@@ -459,7 +454,7 @@ export default function SettingsPage() {
               </div>
               
               <p className="theme-text mb-6">
-                Êtes-vous absolument sûr de vouloir supprimer votre compte ? Cette action est <span className="font-bold text-red-400">définitive et irréversible</span>.
+                Êtes-vous absolument sûr de vouloir supprimer votre compte ? Cette action est <span className="font-bold text-danger">définitive et irréversible</span>.
               </p>
 
               <div className="flex gap-3 justify-end">
@@ -490,7 +485,7 @@ export default function SettingsPage() {
                     }
                     setShowDeleteModal(false)
                   }}
-                  className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition font-semibold"
+                  className="px-4 py-2 bg-danger hover:bg-danger/90 text-danger-contrast rounded-lg transition font-semibold"
                 >
                   Supprimer définitivement
                 </button>

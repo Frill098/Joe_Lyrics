@@ -17,10 +17,10 @@ const iconMap = {
 }
 
 const colors = {
-  success: 'text-teal-500 dark:text-teal-400',
-  error: 'text-red-500 dark:text-red-400',
-  warning: 'text-yellow-500 dark:text-yellow-400',
-  info: 'text-blue-500 dark:text-blue-400',
+  success: 'text-accent-ink',
+  error: 'text-danger',
+  warning: 'text-warning',
+  info: 'text-info',
 }
 
 export default function Toast({ toast, onClose }: ToastProps) {

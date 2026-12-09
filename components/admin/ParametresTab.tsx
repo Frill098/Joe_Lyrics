@@ -275,7 +275,7 @@ export default function ParametresTab() {
           <button
             onClick={handleSaveAll}
             disabled={saving}
-            className="px-4 py-2 rounded-lg bg-gradient-to-r from-teal-500 to-cyan-500 text-white hover:from-teal-600 hover:to-cyan-600 text-sm flex items-center gap-2"
+            className="px-4 py-2 rounded-lg bg-accent text-accent-contrast hover:bg-accent/90 text-sm flex items-center gap-2"
           >
             <Save size={16} />
             {saving ? 'Enregistrement...' : 'Tout enregistrer'}
@@ -290,7 +290,7 @@ export default function ParametresTab() {
           <button
             onClick={initializeDefaultParams}
             disabled={saving}
-            className="px-6 py-3 rounded-lg bg-gradient-to-r from-teal-500 to-cyan-500 text-white hover:from-teal-600 hover:to-cyan-600"
+            className="px-6 py-3 rounded-lg bg-accent text-accent-contrast hover:bg-accent/90"
           >
             Initialiser les paramètres par défaut
           </button>
@@ -308,7 +308,7 @@ export default function ParametresTab() {
                 </h2>
                 <div className="space-y-4">
                   {params.map(param => (
-                    <div key={param.cle} className="border-b border-gray-200 dark:border-gray-700 pb-4 last:border-0">
+                    <div key={param.cle} className="border-b border-line pb-4 last:border-0">
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1">
                           <label className="block font-semibold theme-text mb-1">
@@ -324,7 +324,7 @@ export default function ParametresTab() {
                               <select
                                 value={editedValues[param.cle] || param.valeur}
                                 onChange={(e) => handleValueChange(param.cle, e.target.value)}
-                                className="flex-1 px-3 py-2 rounded-lg theme-card border border-gray-300 dark:border-gray-600 theme-text"
+                                className="flex-1 px-3 py-2 rounded-lg theme-card border border-line-strong theme-text"
                               >
                                 <option value="true">Activé</option>
                                 <option value="false">Désactivé</option>
@@ -334,33 +334,33 @@ export default function ParametresTab() {
                                 type="color"
                                 value={editedValues[param.cle] || param.valeur}
                                 onChange={(e) => handleValueChange(param.cle, e.target.value)}
-                                className="w-20 h-10 rounded-lg border border-gray-300 dark:border-gray-600"
+                                className="w-20 h-10 rounded-lg border border-line-strong"
                               />
                             ) : (
                               <input
                                 type="text"
                                 value={editedValues[param.cle] || param.valeur}
                                 onChange={(e) => handleValueChange(param.cle, e.target.value)}
-                                className="flex-1 px-3 py-2 rounded-lg theme-card border border-gray-300 dark:border-gray-600 theme-text"
+                                className="flex-1 px-3 py-2 rounded-lg theme-card border border-line-strong theme-text"
                                 placeholder={param.label || param.cle}
                               />
                             )}
                             <button
                               onClick={() => handleSave(param)}
                               disabled={saving || editedValues[param.cle] === param.valeur}
-                              className="px-4 py-2 rounded-lg bg-teal-500 text-white hover:bg-teal-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                              className="px-4 py-2 rounded-lg bg-accent text-accent-contrast hover:bg-accent/90 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               <Save size={16} />
                             </button>
                             <button
                               onClick={() => handleDelete(param.cle)}
-                              className="px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600"
+                              className="px-4 py-2 rounded-lg bg-danger text-danger-contrast hover:bg-danger/90"
                             >
                               <Trash2 size={16} />
                             </button>
                           </div>
                           <p className="text-xs theme-text-faint mt-1">
-                            Clé: <code className="bg-gray-100 dark:bg-gray-800 px-1 rounded">{param.cle}</code>
+                            Clé: <code className="bg-subtle px-1 rounded">{param.cle}</code>
                           </p>
                         </div>
                       </div>
@@ -381,7 +381,7 @@ export default function ParametresTab() {
                 </h2>
                 <div className="space-y-4">
                   {params.map(param => (
-                    <div key={param.cle} className="border-b border-gray-200 dark:border-gray-700 pb-4 last:border-0">
+                    <div key={param.cle} className="border-b border-line pb-4 last:border-0">
                       <div className="flex items-start justify-between gap-4">
                         <div className="flex-1">
                           <label className="block font-semibold theme-text mb-1">
@@ -397,18 +397,18 @@ export default function ParametresTab() {
                               type="text"
                               value={editedValues[param.cle] || param.valeur}
                               onChange={(e) => handleValueChange(param.cle, e.target.value)}
-                              className="flex-1 px-3 py-2 rounded-lg theme-card border border-gray-300 dark:border-gray-600 theme-text"
+                              className="flex-1 px-3 py-2 rounded-lg theme-card border border-line-strong theme-text"
                             />
                             <button
                               onClick={() => handleSave(param)}
                               disabled={saving || editedValues[param.cle] === param.valeur}
-                              className="px-4 py-2 rounded-lg bg-teal-500 text-white hover:bg-teal-600 disabled:opacity-50"
+                              className="px-4 py-2 rounded-lg bg-accent text-accent-contrast hover:bg-accent/90 disabled:opacity-50"
                             >
                               <Save size={16} />
                             </button>
                             <button
                               onClick={() => handleDelete(param.cle)}
-                              className="px-4 py-2 rounded-lg bg-red-500 text-white hover:bg-red-600"
+                              className="px-4 py-2 rounded-lg bg-danger text-danger-contrast hover:bg-danger/90"
                             >
                               <Trash2 size={16} />
                             </button>
@@ -426,7 +426,7 @@ export default function ParametresTab() {
 
       {/* Modal d'ajout */}
       {showAddModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-modal p-4">
+        <div className="fixed inset-0 bg-scrim/50 flex items-center justify-center z-modal p-4">
           <div className="theme-card p-6 max-w-lg w-full">
             <h3 className="text-xl font-bold theme-text mb-4">Ajouter un paramètre</h3>
             <div className="space-y-4">
@@ -438,7 +438,7 @@ export default function ParametresTab() {
                   type="text"
                   value={newParam.cle}
                   onChange={(e) => setNewParam({ ...newParam, cle: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg theme-card border border-gray-300 dark:border-gray-600 theme-text"
+                  className="w-full px-3 py-2 rounded-lg theme-card border border-line-strong theme-text"
                   placeholder="ex: site_email"
                 />
               </div>
@@ -450,7 +450,7 @@ export default function ParametresTab() {
                   type="text"
                   value={newParam.valeur}
                   onChange={(e) => setNewParam({ ...newParam, valeur: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg theme-card border border-gray-300 dark:border-gray-600 theme-text"
+                  className="w-full px-3 py-2 rounded-lg theme-card border border-line-strong theme-text"
                   placeholder="ex: contact@joelyrics.com"
                 />
               </div>
@@ -462,7 +462,7 @@ export default function ParametresTab() {
                   type="text"
                   value={newParam.label}
                   onChange={(e) => setNewParam({ ...newParam, label: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg theme-card border border-gray-300 dark:border-gray-600 theme-text"
+                  className="w-full px-3 py-2 rounded-lg theme-card border border-line-strong theme-text"
                   placeholder="ex: Email de contact"
                 />
               </div>
@@ -473,7 +473,7 @@ export default function ParametresTab() {
                 <select
                   value={newParam.groupe}
                   onChange={(e) => setNewParam({ ...newParam, groupe: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg theme-card border border-gray-300 dark:border-gray-600 theme-text"
+                  className="w-full px-3 py-2 rounded-lg theme-card border border-line-strong theme-text"
                 >
                   {GROUPES_DEFAUT.map(g => (
                     <option key={g} value={g}>{g}</option>
@@ -487,7 +487,7 @@ export default function ParametresTab() {
                 <textarea
                   value={newParam.description}
                   onChange={(e) => setNewParam({ ...newParam, description: e.target.value })}
-                  className="w-full px-3 py-2 rounded-lg theme-card border border-gray-300 dark:border-gray-600 theme-text"
+                  className="w-full px-3 py-2 rounded-lg theme-card border border-line-strong theme-text"
                   rows={2}
                   placeholder="Description du paramètre"
                 />
@@ -503,7 +503,7 @@ export default function ParametresTab() {
               <button
                 onClick={handleAddParameter}
                 disabled={saving || !newParam.cle || !newParam.valeur}
-                className="flex-1 px-4 py-2 rounded-lg bg-gradient-to-r from-teal-500 to-cyan-500 text-white hover:from-teal-600 hover:to-cyan-600 disabled:opacity-50"
+                className="flex-1 px-4 py-2 rounded-lg bg-accent text-accent-contrast hover:bg-accent/90 disabled:opacity-50"
               >
                 {saving ? 'Création...' : 'Créer'}
               </button>

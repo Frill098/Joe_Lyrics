@@ -161,7 +161,7 @@ export default function ChansonFormModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-scrim bg-opacity-50 animate-fade-in">
       <div className="theme-card shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto animate-scale-in">
         {/* Header */}
         <div className="p-6 theme-divider border-b sticky top-0"
@@ -186,7 +186,7 @@ export default function ChansonFormModal({
           {/* Titre */}
           <div>
             <label htmlFor="titre" className="block text-sm font-medium theme-text mb-2">
-              Titre de la chanson <span className="text-red-500">*</span>
+              Titre de la chanson <span className="text-danger">*</span>
             </label>
             <input
               id="titre"
@@ -209,7 +209,7 @@ export default function ChansonFormModal({
           {/* Slug */}
           <div>
             <label htmlFor="slug" className="block text-sm font-medium theme-text mb-2">
-              Slug (URL) <span className="text-red-500">*</span>
+              Slug (URL) <span className="text-danger">*</span>
             </label>
             <input
               id="slug"
@@ -227,7 +227,7 @@ export default function ChansonFormModal({
           {/* Artiste */}
           <div>
             <label htmlFor="artiste" className="block text-sm font-medium theme-text mb-2">
-              Artiste <span className="text-red-500">*</span>
+              Artiste <span className="text-danger">*</span>
             </label>
             <select
               id="artiste"
@@ -340,8 +340,7 @@ export default function ChansonFormModal({
           </div>
 
           {/* Info */}
-          <div className="p-4 rounded-lg"
-               style={{ backgroundColor: 'rgba(13, 148, 136, 0.1)', border: '1px solid rgba(13, 148, 136, 0.2)' }}>
+          <div className="p-4 rounded-lg bg-accent/10 border border-accent/20">
             <p className="text-sm theme-text-accent">
               <Lightbulb size={14} className="inline mr-1" /><span className="font-semibold">Astuce :</span> Après création, vous pourrez ajouter les paroles synchronisées via l'onglet Lyrics.
             </p>
@@ -360,8 +359,7 @@ export default function ChansonFormModal({
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2 text-white rounded-lg transition-all disabled:opacity-50 font-semibold"
-              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+              className="bg-accent px-6 py-2 text-accent-contrast rounded-lg transition-all disabled:opacity-50 font-semibold"
             >
               {loading ? 'Enregistrement...' : (chanson ? 'Modifier' : 'Créer')}
             </button>

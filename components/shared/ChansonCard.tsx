@@ -55,16 +55,15 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
     return (
       <Link href={`/chansons/${chanson.slug}`}>
         <div className="flex items-center gap-3 p-3 rounded-xl theme-hover transition-colors cursor-pointer group">
-          <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0"
-               style={{ background: 'rgba(13,148,136,0.10)', border: '1px solid rgba(64,224,208,0.2)' }}>
+          <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-accent/10 border border-accent/20">
             <Music2 size={20} style={{ color: 'var(--primary-text)' }} />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-semibold text-sm truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+            <h4 className="font-semibold text-sm truncate theme-text group-hover:text-accent-ink transition-colors">
               {chanson.titre}
             </h4>
             <span 
-              className="text-xs theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer"
+              className="text-xs theme-text-muted hover:text-accent-ink transition-colors cursor-pointer"
               onClick={(e) => {
                 e.preventDefault()
                 e.stopPropagation()
@@ -77,13 +76,12 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
           {chanson.youtube_url && (
             <button
               onClick={handlePlayClick}
-              className="w-8 h-8 rounded-full flex items-center justify-center transition-all hover:scale-110"
-              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+              className="bg-accent w-8 h-8 rounded-full flex items-center justify-center transition-all hover:scale-110"
             >
               {isCurrentlyPlaying ? (
-                <Pause size={14} className="text-white" />
+                <Pause size={14} className="text-accent-contrast" />
               ) : (
-                <Play size={14} className="text-white ml-0.5" />
+                <Play size={14} className="text-accent-contrast ml-0.5" />
               )}
             </button>
           )}
@@ -106,28 +104,27 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
               iconSize={48}
             />
             {chanson.youtube_url && (
-              <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
+              <div className="absolute inset-0 bg-scrim bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
                 <button
                   onClick={handlePlayClick}
-                  className="w-12 h-12 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all transform scale-75 group-hover:scale-100 hover:scale-110"
-                  style={{ background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' }}
+                  className="bg-accent w-12 h-12 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all transform scale-75 group-hover:scale-100 hover:scale-110"
                 >
                   {isCurrentlyPlaying ? (
-                    <Pause size={20} className="text-white" />
+                    <Pause size={20} className="text-accent-contrast" />
                   ) : (
-                    <Play size={20} className="text-white ml-1" />
+                    <Play size={20} className="text-accent-contrast ml-1" />
                   )}
                 </button>
               </div>
             )}
           </div>
           <CardContent className="p-3">
-            <h3 className="font-bold text-sm mb-1 truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
+            <h3 className="font-bold text-sm mb-1 truncate theme-text group-hover:text-accent-ink transition-colors"
                >
               {chanson.titre}
             </h3>
             <span
-              className="text-xs theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 transition-colors flex items-center gap-1 cursor-pointer"
+              className="text-xs theme-text-muted hover:text-accent-ink transition-colors flex items-center gap-1 cursor-pointer"
               onClick={(e) => {
                 e.preventDefault()
                 e.stopPropagation()
@@ -154,19 +151,18 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
         <CardContent className="py-4">
           <div className="flex items-center gap-3">
             {/* Icône musicale */}
-            <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110"
-                 style={{ background: 'rgba(13,148,136,0.10)', border: '1px solid rgba(64,224,208,0.2)' }}>
+            <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 bg-accent/10 border border-accent/20">
               <Music2 size={20} style={{ color: 'var(--primary-text)' }} />
             </div>
 
             {/* Texte */}
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-base truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors duration-200"
+              <h3 className="font-semibold text-base truncate theme-text group-hover:text-accent-ink transition-colors duration-200"
                  >
                 {chanson.titre}
               </h3>
               <span
-                className="flex items-center gap-1 text-sm mt-0.5 theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer"
+                className="flex items-center gap-1 text-sm mt-0.5 theme-text-muted hover:text-accent-ink transition-colors cursor-pointer"
                 onClick={(e) => {
                   e.preventDefault()
                   e.stopPropagation()
@@ -182,8 +178,7 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
             {chanson.youtube_url ? (
               <button
                 onClick={handlePlayClick}
-                className="w-10 h-10 rounded-full flex items-center justify-center text-white transition-all hover:scale-110 active:scale-95 shrink-0"
-                style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                className="bg-accent w-10 h-10 rounded-full flex items-center justify-center text-accent-contrast transition-all hover:scale-110 active:scale-95 shrink-0"
               >
                 {isCurrentlyPlaying ? (
                   <Pause size={16} />

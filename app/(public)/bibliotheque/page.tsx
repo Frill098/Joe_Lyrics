@@ -111,9 +111,8 @@ function Bibliotheque() {
             {activeTab === 'playlists' && (
               <button
                 onClick={() => setShowPlaylistModal(true)}
-                className="flex items-center gap-2 px-4 py-2 rounded-full text-white text-sm
+                className="bg-accent flex items-center gap-2 px-4 py-2 rounded-full text-accent-contrast text-sm
                            font-semibold hover:opacity-90 active:scale-95 transition-all flex-1 sm:flex-none justify-center"
-                style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
               >
                 <Plus size={16} /> Nouvelle playlist
               </button>
@@ -121,9 +120,8 @@ function Bibliotheque() {
             {activeTab === 'chansons' && favChansons.length > 0 && (
               <button
                 onClick={playAllFavChansons}
-                className="flex items-center gap-2 px-4 py-2 rounded-full text-white text-sm
+                className="bg-accent flex items-center gap-2 px-4 py-2 rounded-full text-accent-contrast text-sm
                            font-semibold hover:opacity-90 active:scale-95 transition-all flex-1 sm:flex-none justify-center"
-                style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
               >
                 <Play size={16} /> Tout lire
               </button>
@@ -144,16 +142,13 @@ function Bibliotheque() {
               aria-pressed={activeTab === tab.id}
               className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold
                           transition-all whitespace-nowrap flex-shrink-0 ${activeTab === tab.id
-                            ? 'text-white'
+                            ? 'bg-accent text-accent-contrast'
                             : 'theme-text-muted theme-hover'}`}
-              style={activeTab === tab.id
-                ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }
-                : {}}
             >
               <tab.icon size={14} className="flex-shrink-0" />
               <span>{tab.label}</span>
               <span className={`text-xs px-1.5 py-0.5 rounded-full
-                                ${activeTab === tab.id ? 'bg-white/20' : 'bg-[var(--bg-surface-2)]'}`}>
+                                ${activeTab === tab.id ? 'bg-accent-contrast/20' : 'bg-subtle'}`}>
                 {tab.count}
               </span>
             </button>
@@ -260,12 +255,11 @@ function Bibliotheque() {
                 {favArtistes.map(fav => (
                   <div key={fav.id_favori} className="text-center group">
                     <Link href={`/artistes/${fav.artiste?.slug}`}>
-                      <div className="w-24 h-24 rounded-full overflow-hidden mx-auto mb-3
-                                      ring-2 ring-transparent group-hover:ring-teal-500 transition-all"
-                           style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+                      <div className="bg-accent w-24 h-24 rounded-full overflow-hidden mx-auto mb-3
+                                      ring-2 ring-transparent group-hover:ring-accent transition-all">
                         {fav.artiste?.photo
                           ? <img src={fav.artiste.photo} className="w-full h-full object-cover" alt={fav.artiste.nom} />
-                          : <Mic2 size={32} className="text-white m-auto mt-8" />}
+                          : <Mic2 size={32} className="text-accent-contrast m-auto mt-8" />}
                       </div>
                       <p className="font-semibold text-sm theme-text
                                     group-hover:text-[var(--primary-text)] transition truncate">
@@ -275,7 +269,7 @@ function Bibliotheque() {
                     </Link>
                     <button
                       onClick={() => handleRemoveFav(fav.id_cible, 'artiste')}
-                      className="mt-2 text-xs theme-text-faint hover:text-red-400 transition"
+                      className="mt-2 text-xs theme-text-faint hover:text-danger transition"
                     >
                       Se désabonner
                     </button>
@@ -305,13 +299,13 @@ function FavTrackRow({ fav, index, isCurrent, isPlaying, onPlay, onTogglePlay, o
     <div
       className={`group grid items-center gap-2 sm:gap-4 px-3 sm:px-4 py-2 rounded-lg theme-hover
                   transition-colors cursor-pointer select-none
-                  ${isCurrent ? 'bg-teal-500/10' : ''}`}
+                  ${isCurrent ? 'bg-accent/10' : ''}`}
       style={{ gridTemplateColumns: 'auto 1fr auto auto' }}
       onClick={isCurrent ? onTogglePlay : onPlay}
     >
       {/* Numéro / Play — desktop only */}
       <div className="text-center hidden sm:block">
-        <span className={`text-sm ${isCurrent ? 'text-teal-400' : 'theme-text-faint'}
+        <span className={`text-sm ${isCurrent ? 'text-accent-ink' : 'theme-text-faint'}
                           group-hover:hidden`}>
           {isCurrent && isPlaying ? '▶' : index + 1}
         </span>
@@ -319,14 +313,13 @@ function FavTrackRow({ fav, index, isCurrent, isPlaying, onPlay, onTogglePlay, o
       </div>
       {/* Infos */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-lg overflow-hidden flex-shrink-0"
-             style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+        <div className="bg-accent w-10 h-10 sm:w-12 sm:h-12 rounded-lg overflow-hidden flex-shrink-0">
           {fav.chanson?.image_url
             ? <img src={fav.chanson.image_url} className="w-full h-full object-cover" alt="" />
-            : <Music2 size={16} className="text-white m-auto mt-3" />}
+            : <Music2 size={16} className="text-accent-contrast m-auto mt-3" />}
         </div>
         <div className="min-w-0">
-          <p className={`font-semibold text-sm truncate ${isCurrent ? 'text-teal-400' : 'theme-text'}`}>
+          <p className={`font-semibold text-sm truncate ${isCurrent ? 'text-accent-ink' : 'theme-text'}`}>
             {fav.chanson?.titre}
           </p>
           <Link href={`/artistes/${fav.chanson?.artiste?.slug}`}
@@ -354,7 +347,7 @@ function FavTrackRow({ fav, index, isCurrent, isPlaying, onPlay, onTogglePlay, o
             <button
               onClick={() => { onRemove(); setShowMenu(false) }}
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm
-                         text-red-400 hover:bg-red-500/10 transition"
+                         text-danger hover:bg-danger/10 transition"
             >
               <Heart size={14} fill="currentColor" /> Retirer des favoris
             </button>
@@ -374,15 +367,13 @@ function EmptyState({ icon, title, description, action }: any) {
       {action && (
         action.href ? (
           <Link href={action.href}
-                className="inline-block px-6 py-3 rounded-full text-white font-semibold"
-                style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+                className="bg-accent inline-block px-6 py-3 rounded-full text-accent-contrast font-semibold">
             {action.label}
           </Link>
         ) : (
           <button
             onClick={action.onClick}
-            className="inline-block px-6 py-3 rounded-full text-white font-semibold"
-            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+            className="bg-accent inline-block px-6 py-3 rounded-full text-accent-contrast font-semibold"
           >
             {action.label}
           </button>
@@ -452,10 +443,9 @@ function PlaylistCard({ playlist }: { playlist: any }) {
     <Link href={`/playlists/${playlist.id_playlist}`}>
       <div className="theme-card p-4 rounded-xl hover:scale-[1.02] transition-transform cursor-pointer group">
         {/* Grille d'images ou icône */}
-        <div className="w-full aspect-square rounded-lg overflow-hidden mb-3 relative"
-             style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+        <div className="bg-accent w-full aspect-square rounded-lg overflow-hidden mb-3 relative">
           {images.length === 0 ? (
-            <ListMusic size={48} className="text-white absolute inset-0 m-auto" />
+            <ListMusic size={48} className="text-accent-contrast absolute inset-0 m-auto" />
           ) : images.length === 1 ? (
             <img src={images[0]} className="w-full h-full object-cover" alt="" />
           ) : (

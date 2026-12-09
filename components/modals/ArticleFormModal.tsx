@@ -101,7 +101,7 @@ export default function ArticleFormModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-scrim bg-opacity-50 animate-fade-in">
       <div className="theme-card shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto animate-scale-in">
         {/* Header */}
         <div className="p-6 theme-divider border-b sticky top-0"
@@ -126,7 +126,7 @@ export default function ArticleFormModal({
           {/* Titre */}
           <div>
             <label htmlFor="titre" className="block text-sm font-medium theme-text mb-2">
-              Titre de l'article <span className="text-red-500">*</span>
+              Titre de l'article <span className="text-danger">*</span>
             </label>
             <input
               id="titre"
@@ -149,7 +149,7 @@ export default function ArticleFormModal({
           {/* Slug */}
           <div>
             <label htmlFor="slug" className="block text-sm font-medium theme-text mb-2">
-              Slug (URL) <span className="text-red-500">*</span>
+              Slug (URL) <span className="text-danger">*</span>
             </label>
             <input
               id="slug"
@@ -196,7 +196,7 @@ export default function ArticleFormModal({
           {/* Contenu */}
           <div>
             <label htmlFor="contenu" className="block text-sm font-medium theme-text mb-2">
-              Contenu de l'article <span className="text-red-500">*</span>
+              Contenu de l'article <span className="text-danger">*</span>
             </label>
             <textarea
               id="contenu"
@@ -224,8 +224,7 @@ export default function ArticleFormModal({
             <button
               type="submit"
               disabled={loading}
-              className="px-6 py-2 text-white rounded-lg transition-all disabled:opacity-50 font-semibold"
-              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+              className="bg-accent px-6 py-2 text-accent-contrast rounded-lg transition-all disabled:opacity-50 font-semibold"
             >
               {loading ? 'Enregistrement...' : (article ? 'Modifier' : 'Créer')}
             </button>

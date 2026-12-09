@@ -41,19 +41,19 @@ async function fetchAllChansons(): Promise<ChansonAdmin[]> {
 
 function TypeBadge({ isSingle }: { isSingle: boolean }) {
   return isSingle ? (
-    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-violet-500/15 text-violet-700 dark:text-violet-300">Single</span>
+    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-accent/15 text-accent-ink">Single</span>
   ) : (
-    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-teal-500/15 text-teal-700 dark:text-teal-300">Album</span>
+    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-accent/15 text-accent-ink">Album</span>
   )
 }
 
 function LyricsBadge({ ok }: { ok: boolean }) {
   return ok ? (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-success/15 text-success">
       <Check size={12} aria-hidden="true" /> Paroles
     </span>
   ) : (
-    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300">Sans paroles</span>
+    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-warning/15 text-warning">Sans paroles</span>
   )
 }
 
@@ -128,7 +128,7 @@ export default function ChansonsTab() {
         <Pencil size={16} aria-hidden="true" />
       </button>
       <button type="button" onClick={() => { setSelectedChanson(chanson); setShowDeleteModal(true) }}
-              className="btn-ghost !min-h-[40px] !p-2 !text-red-600 dark:!text-red-400" aria-label={`Supprimer ${chanson.titre}`}>
+              className="btn-ghost !min-h-[40px] !p-2 !text-danger dark:!text-danger" aria-label={`Supprimer ${chanson.titre}`}>
         <Trash2 size={16} aria-hidden="true" />
       </button>
     </div>
@@ -199,7 +199,7 @@ export default function ChansonsTab() {
                   <tr key={chanson.id_chanson} className="theme-hover">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <span className="w-9 h-9 rounded-lg flex items-center justify-center bg-teal-500/10 text-teal-700 dark:text-teal-300 shrink-0">
+                        <span className="w-9 h-9 rounded-lg flex items-center justify-center bg-accent/10 text-accent-ink shrink-0">
                           <Music2 size={16} aria-hidden="true" />
                         </span>
                         <span className="font-medium theme-text">{chanson.titre}</span>
@@ -211,7 +211,7 @@ export default function ChansonsTab() {
                     <td className="px-4 py-3"><LyricsBadge ok={chanson.avec_paroles} /></td>
                     <td className="px-4 py-3">
                       {chanson.youtube_url
-                        ? <Check size={16} className="text-emerald-600" aria-label="Vidéo disponible" />
+                        ? <Check size={16} className="text-success" aria-label="Vidéo disponible" />
                         : <span className="theme-text-faint" aria-label="Pas de vidéo">—</span>}
                     </td>
                     <td className="px-4 py-3">{actions(chanson)}</td>

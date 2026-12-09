@@ -77,7 +77,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     <div className="fixed inset-0 z-modal flex items-center justify-center p-4 overflow-y-auto">
       {/* Backdrop */}
       <div 
-        className="fixed inset-0 bg-black/5 backdrop-blur-sm"
+        className="fixed inset-0 bg-scrim/5 backdrop-blur-sm"
         onClick={onClose}
       />
 
@@ -86,22 +86,20 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         {/* Close button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full hover:bg-white/10 transition-colors"
-          style={{ color: '#708090' }}
+          className="absolute top-4 right-4 p-2 rounded-full hover:bg-subtle transition-colors text-fg-faint"
         >
           <X size={20} />
         </button>
 
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center"
-               style={{ background: 'linear-gradient(135deg, #40E0D0, #000080)' }}>
-            <User size={28} className="text-white" />
+          <div className="bg-accent w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center">
+            <User size={28} className="text-accent-contrast" />
           </div>
-          <h2 className="text-2xl font-bold" style={{ color: '#000080' }}>
+          <h2 className="text-2xl font-bold text-fg">
             {mode === 'login' ? 'Connexion' : 'Inscription'}
           </h2>
-          <p className="text-sm mt-2" style={{ color: '#708090' }}>
+          <p className="text-sm mt-2 text-fg-faint">
             {mode === 'login' 
               ? 'Accédez à vos favoris et commentaires' 
               : 'Créez votre compte JoeLyrics'}
@@ -112,20 +110,16 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         <form onSubmit={handleSubmit} className="space-y-4">
           {mode === 'register' && (
             <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: '#000080' }}>
+              <label className="block text-sm font-medium mb-2 text-fg">
                 Nom complet
               </label>
               <div className="relative">
-                <User size={18} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: '#708090' }} />
+                <User size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-faint" />
                 <input
                   type="text"
                   value={nom}
                   onChange={(e) => setNom(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all"
-                  style={{ 
-                    borderColor: 'rgba(64,224,208,0.3)',
-                    background: 'rgba(255,255,255,0.8)'
-                  }}
+                  className="w-full pl-10 pr-4 py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all border-line-strong bg-surface text-fg focus:ring-accent/40"
                   placeholder="Votre nom"
                   required
                 />
@@ -134,20 +128,16 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           )}
 
           <div>
-            <label className="block text-sm font-medium mb-2" style={{ color: '#000080' }}>
+            <label className="block text-sm font-medium mb-2 text-fg">
               Email
             </label>
             <div className="relative">
-              <Mail size={18} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: '#708090' }} />
+              <Mail size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-faint" />
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all"
-                style={{ 
-                  borderColor: 'rgba(64,224,208,0.3)',
-                  background: 'rgba(255,255,255,0.8)'
-                }}
+                className="w-full pl-10 pr-4 py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all border-line-strong bg-surface text-fg focus:ring-accent/40"
                 placeholder="votre@email.com"
                 required
               />
@@ -155,20 +145,16 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2" style={{ color: '#000080' }}>
+            <label className="block text-sm font-medium mb-2 text-fg">
               Mot de passe
             </label>
             <div className="relative">
-              <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: '#708090' }} />
+              <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-faint" />
               <input
                 type={showPassword ? 'text' : 'password'}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-10 pr-12 py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all"
-                style={{ 
-                  borderColor: 'rgba(64,224,208,0.3)',
-                  background: 'rgba(255,255,255,0.8)'
-                }}
+                className="w-full pl-10 pr-12 py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all border-line-strong bg-surface text-fg focus:ring-accent/40"
                 placeholder="••••••••"
                 required
                 minLength={8}
@@ -176,15 +162,14 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 hover:opacity-70 transition-opacity"
-                style={{ color: '#708090' }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 hover:opacity-70 transition-opacity text-fg-faint"
                 aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
             {mode === 'register' && (
-              <p className="text-xs mt-1" style={{ color: '#708090' }}>
+              <p className="text-xs mt-1 text-fg-faint">
                 Minimum 8 caractères
               </p>
             )}
@@ -193,8 +178,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3 rounded-full font-semibold text-white transition-all duration-200 hover:opacity-90 active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
-            style={{ background: 'linear-gradient(135deg, #40E0D0, #30D5C8)' }}
+            className="bg-accent w-full py-3 rounded-full font-semibold text-accent-contrast transition-all duration-200 hover:opacity-90 active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {loading && <Loader2 size={18} className="animate-spin" />}
             {mode === 'login' ? 'Se connecter' : 'Créer mon compte'}
@@ -205,8 +189,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         <div className="mt-6 text-center">
           <button
             onClick={toggleMode}
-            className="text-sm font-medium transition-colors"
-            style={{ color: '#40E0D0' }}
+            className="text-sm font-medium transition-colors text-accent-ink"
           >
             {mode === 'login' 
               ? "Pas encore de compte ? S'inscrire" 
@@ -219,8 +202,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           <div className="mt-4 text-center">
             <button
               onClick={() => router.push('/auth/forgot-password')}
-              className="text-xs transition-colors"
-              style={{ color: '#708090' }}
+              className="text-xs transition-colors text-fg-faint"
             >
               Mot de passe oublié ?
             </button>

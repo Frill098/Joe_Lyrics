@@ -109,7 +109,7 @@ export default function SubscribeButton({ artisteId, artisteNom }: SubscribeButt
     return (
       <button
         disabled
-        className="px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 text-gray-400 cursor-not-allowed"
+        className="px-4 py-2 rounded-lg bg-line text-fg-faint cursor-not-allowed"
       >
         Chargement...
       </button>
@@ -121,7 +121,7 @@ export default function SubscribeButton({ artisteId, artisteNom }: SubscribeButt
       <button
         onClick={handleUnsubscribe}
         disabled={loading}
-        className="px-4 py-2 rounded-lg bg-gray-200 dark:bg-gray-700 theme-text hover:bg-gray-300 dark:hover:bg-gray-600 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        className="px-4 py-2 rounded-lg bg-line theme-text hover:bg-line transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <BellOff className="w-4 h-4" />
         <span>{loading ? 'Chargement...' : 'Abonné'}</span>
@@ -133,7 +133,7 @@ export default function SubscribeButton({ artisteId, artisteNom }: SubscribeButt
     <button
       onClick={handleSubscribe}
       disabled={loading}
-      className="px-4 py-2 rounded-lg bg-teal-600 text-white hover:bg-teal-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      className="px-4 py-2 rounded-lg bg-accent text-accent-contrast hover:bg-accent/90 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
     >
       <Bell className="w-4 h-4" />
       <span>{loading ? 'Chargement...' : 'S\'abonner'}</span>

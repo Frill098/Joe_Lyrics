@@ -29,7 +29,7 @@ export default function ArtisteCard({ artiste, variant = 'default' }: ArtisteCar
             />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-semibold text-sm truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+            <h4 className="font-semibold text-sm truncate theme-text group-hover:text-accent-ink transition-colors">
               {artiste.nom}
             </h4>
             <p className="text-xs theme-text-muted truncate">Artiste</p>
@@ -53,7 +53,7 @@ export default function ArtisteCard({ artiste, variant = 'default' }: ArtisteCar
             />
           </div>
           <CardContent className="p-3 text-center">
-            <h3 className="font-bold text-sm truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
+            <h3 className="font-bold text-sm truncate theme-text group-hover:text-accent-ink transition-colors"
                >
               {artiste.nom}
             </h3>
@@ -79,7 +79,7 @@ export default function ArtisteCard({ artiste, variant = 'default' }: ArtisteCar
               />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-base truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
+              <h3 className="font-semibold text-base truncate theme-text group-hover:text-accent-ink transition-colors"
                  >
                 {artiste.nom}
               </h3>

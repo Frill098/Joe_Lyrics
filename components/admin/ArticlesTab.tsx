@@ -103,8 +103,7 @@ export default function ArticlesTab() {
         <h1 className="text-3xl font-bold theme-text">Gestion des Articles</h1>
         <button
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-6 py-3 rounded-xl text-white font-semibold transition-all hover:scale-105"
-          style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+          className="bg-accent flex items-center gap-2 px-6 py-3 rounded-xl text-accent-contrast font-semibold transition-all hover:scale-105"
         >
           <Plus size={20} />
           Nouvel article
@@ -142,8 +141,7 @@ export default function ArticlesTab() {
           <p className="theme-text-muted mb-4">Aucun article pour le moment</p>
           <button
             onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-white font-semibold"
-            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+            className="bg-accent inline-flex items-center gap-2 px-6 py-3 rounded-xl text-accent-contrast font-semibold"
           >
             <Plus size={20} />
             Créer le premier article
@@ -154,8 +152,7 @@ export default function ArticlesTab() {
           {articles.map((article) => (
             <div key={article.id_article} className="theme-card overflow-hidden group">
               {/* Image */}
-              <div className="aspect-video overflow-hidden"
-                   style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+              <div className="bg-accent aspect-video overflow-hidden">
                 {article.image_url ? (
                   <img
                     src={article.image_url}
@@ -164,7 +161,7 @@ export default function ArticlesTab() {
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
-                    <FileText size={48} className="text-white opacity-50" />
+                    <FileText size={48} className="text-accent-contrast opacity-50" />
                   </div>
                 )}
               </div>
@@ -200,7 +197,7 @@ export default function ArticlesTab() {
                   </button>
                   <button
                     onClick={() => handleDelete(article.slug, article.titre)}
-                    className="px-3 py-2 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20 text-sm"
+                    className="px-3 py-2 rounded-lg bg-danger/10 text-danger hover:bg-danger/20 text-sm"
                   >
                     <Trash2 size={16} />
                   </button>

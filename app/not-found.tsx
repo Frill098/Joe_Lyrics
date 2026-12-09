@@ -10,7 +10,7 @@ export default function NotFound() {
   return (
     <main id="contenu" className="min-h-dvh flex items-center justify-center px-4 py-16">
       <div className="text-center max-w-md page-enter">
-        <div className="w-20 h-20 rounded-3xl mx-auto mb-6 flex items-center justify-center bg-teal-500/10">
+        <div className="w-20 h-20 rounded-3xl mx-auto mb-6 flex items-center justify-center bg-accent/10">
           <Music2 size={36} className="theme-text-accent" aria-hidden="true" />
         </div>
         <p className="text-sm font-semibold theme-text-accent mb-2">Erreur 404</p>

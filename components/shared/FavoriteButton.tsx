@@ -63,9 +63,9 @@ export default function FavoriteButton({
     return (
       <button
         disabled
-        className={`p-2 rounded-full bg-gray-700 ${className}`}
+        className={`p-2 rounded-full bg-subtle ${className}`}
       >
-        <svg className="w-6 h-6 text-gray-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg className="w-6 h-6 text-fg-faint animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
         </svg>
       </button>
@@ -78,14 +78,14 @@ export default function FavoriteButton({
         onClick={handleClick}
         className={`p-2 rounded-full transition-all ${
           isFavorite
-            ? 'bg-red-600 hover:bg-red-700'
-            : 'bg-gray-700 hover:bg-gray-600'
+            ? 'bg-danger hover:bg-danger/90'
+            : 'bg-subtle hover:bg-subtle'
         } ${className}`}
         title={isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
       >
         <svg
           className={`w-6 h-6 transition-all ${
-            isFavorite ? 'text-white fill-current' : 'text-gray-300'
+            isFavorite ? 'text-danger-contrast fill-current' : 'text-fg-faint'
           }`}
           fill={isFavorite ? 'currentColor' : 'none'}
           stroke="currentColor"

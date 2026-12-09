@@ -58,7 +58,14 @@ interface GlobalStats {
   }
 }
 
-const COLORS = ['#40E0D0', '#0D9488', '#14B8A6', '#2DD4BF', '#5EEAD4', '#99F6E4', '#CCFBF1', '#F0FDFA']
+// Couleurs des graphiques : tokens --chart-1…5 (app/globals.css), suivent le mode clair/sombre
+const CHART = {
+  accent: 'var(--chart-1)',
+  info: 'var(--chart-2)',
+  success: 'var(--chart-3)',
+  warning: 'var(--chart-4)',
+  danger: 'var(--chart-5)',
+} as const
 
 export default function StatsTab() {
   const toast = useToast()
@@ -118,15 +125,15 @@ export default function StatsTab() {
 
   // Préparer les données pour les graphiques
   const contentData = [
-    { name: 'Artistes', value: stats.totaux.artistes, color: '#40E0D0' },
-    { name: 'Albums', value: stats.totaux.albums, color: '#0D9488' },
-    { name: 'Chansons', value: stats.totaux.chansons, color: '#14B8A6' },
+    { name: 'Artistes', value: stats.totaux.artistes, color: CHART.accent },
+    { name: 'Albums', value: stats.totaux.albums, color: CHART.info },
+    { name: 'Chansons', value: stats.totaux.chansons, color: CHART.success },
   ]
 
   const engagementData = [
-    { name: 'Utilisateurs', value: stats.totaux.utilisateurs, color: '#2DD4BF' },
-    { name: 'Écoutes', value: stats.totaux.ecoutes, color: '#5EEAD4' },
-    { name: 'Commentaires', value: stats.totaux.commentaires, color: '#99F6E4' },
+    { name: 'Utilisateurs', value: stats.totaux.utilisateurs, color: CHART.accent },
+    { name: 'Écoutes', value: stats.totaux.ecoutes, color: CHART.warning },
+    { name: 'Commentaires', value: stats.totaux.commentaires, color: CHART.info },
   ]
 
   const topChansonsData = stats.topChansons.slice(0, 8).map(c => ({
@@ -166,37 +173,37 @@ export default function StatsTab() {
           icon={Users}
           label="Artistes"
           value={stats.totaux.artistes}
-          color="blue"
+          tone="info"
         />
         <StatCard
           icon={Disc}
           label="Albums"
           value={stats.totaux.albums}
-          color="purple"
+          tone="accent"
         />
         <StatCard
           icon={Music}
           label="Chansons"
           value={stats.totaux.chansons}
-          color="teal"
+          tone="success"
         />
         <StatCard
           icon={Users}
           label="Utilisateurs"
           value={stats.totaux.utilisateurs}
-          color="green"
+          tone="warning"
         />
         <StatCard
           icon={Eye}
           label="Écoutes"
           value={stats.totaux.ecoutes}
-          color="orange"
+          tone="accent"
         />
         <StatCard
           icon={MessageSquare}
           label="Commentaires"
           value={stats.totaux.commentaires}
-          color="pink"
+          tone="info"
         />
       </div>
 
@@ -207,11 +214,8 @@ export default function StatsTab() {
           <Card>
             <CardContent className="p-6">
             <div className="flex items-center gap-3 mb-4">
-              <div
-                className="w-12 h-12 rounded-lg flex items-center justify-center"
-                style={{ backgroundColor: 'rgba(34, 197, 94, 0.15)', border: '1px solid #22C55E40' }}
-              >
-                <Users size={24} style={{ color: '#22C55E' }} />
+              <div className="w-12 h-12 rounded-lg flex items-center justify-center bg-success/15 border border-success/25 text-success">
+                <Users size={24} />
               </div>
               <div>
                 <p className="text-sm theme-text-muted">Utilisateurs actifs</p>
@@ -239,11 +243,8 @@ export default function StatsTab() {
           <Card>
             <CardContent className="p-6">
             <div className="flex items-center gap-3 mb-4">
-              <div
-                className="w-12 h-12 rounded-lg flex items-center justify-center"
-                style={{ backgroundColor: 'rgba(59, 130, 246, 0.15)', border: '1px solid #3B82F640' }}
-              >
-                <Calendar size={24} style={{ color: '#3B82F6' }} />
+              <div className="w-12 h-12 rounded-lg flex items-center justify-center bg-info/15 border border-info/25 text-info">
+                <Calendar size={24} />
               </div>
               <div>
                 <p className="text-sm theme-text-muted">Inscriptions récentes</p>
@@ -269,14 +270,8 @@ export default function StatsTab() {
           <Card>
             <CardContent className="p-6">
             <div className="flex items-center gap-3 mb-4">
-              <div 
-                className="w-12 h-12 rounded-lg flex items-center justify-center"
-                style={{ 
-                  backgroundColor: 'rgba(168, 85, 247, 0.15)',
-                  border: '1px solid #A855F740'
-                }}
-              >
-                <Music size={24} style={{ color: '#A855F7' }} />
+              <div className="w-12 h-12 rounded-lg flex items-center justify-center bg-accent/15 border border-accent/25 text-accent-ink">
+                <Music size={24} />
               </div>
               <div>
                 <p className="text-sm theme-text-muted">Chansons avec lyrics</p>
@@ -292,13 +287,10 @@ export default function StatsTab() {
               <span className="theme-text-muted">chansons</span>
             </div>
             {/* Barre de progression */}
-            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2.5 mb-2">
+            <div className="w-full bg-line rounded-full h-2.5 mb-2">
               <div 
-                className="h-2.5 rounded-full transition-all duration-500"
-                style={{ 
-                  width: `${stats.metriquesAvancees.ratioLyrics}%`,
-                  background: 'linear-gradient(90deg, #A855F7, #EC4899)'
-                }}
+                className="h-2.5 rounded-full transition-all duration-500 bg-accent"
+                style={{ width: `${stats.metriquesAvancees.ratioLyrics}%` }}
               />
             </div>
             <div className="text-xs theme-text-accent text-right">
@@ -342,9 +334,9 @@ export default function StatsTab() {
               <Line 
                 type="monotone" 
                 dataKey="ecoutes" 
-                stroke="#40E0D0" 
+                stroke={CHART.accent}
                 strokeWidth={3}
-                dot={{ fill: '#40E0D0', r: 5 }}
+                dot={{ fill: CHART.accent, r: 5 }}
                 activeDot={{ r: 7 }}
               />
             </LineChart>
@@ -375,7 +367,7 @@ export default function StatsTab() {
                 labelLine={false}
                 label={({ name, percent }: { name?: string; percent?: number }) => `${name ?? ''}: ${((percent ?? 0) * 100).toFixed(0)}%`}
                 outerRadius={100}
-                fill="#8884d8"
+                fill={CHART.accent}
                 dataKey="value"
               >
                 {contentData.map((entry, index) => (
@@ -454,7 +446,7 @@ export default function StatsTab() {
                   props.payload.artiste
                 ]}
               />
-              <Bar dataKey="ecoutes" fill="#40E0D0" radius={[0, 8, 8, 0]} />
+              <Bar dataKey="ecoutes" fill={CHART.accent} radius={[0, 8, 8, 0]} />
             </BarChart>
           </ResponsiveContainer>
           </CardContent>
@@ -487,7 +479,7 @@ export default function StatsTab() {
                 }}
                 formatter={(value: any) => [`${value} abonnés`, 'Abonnés']}
               />
-              <Bar dataKey="abonnes" fill="#F59E0B" radius={[0, 8, 8, 0]} />
+              <Bar dataKey="abonnes" fill={CHART.warning} radius={[0, 8, 8, 0]} />
             </BarChart>
           </ResponsiveContainer>
           </CardContent>
@@ -513,8 +505,8 @@ export default function StatsTab() {
                   dataKey="value"
                   label={({ name, percent }: { name?: string; percent?: number }) => `${name ?? ''}: ${((percent ?? 0) * 100).toFixed(0)}%`}
                 >
-                  <Cell fill="#40E0D0" />
-                  <Cell fill="#F59E0B" />
+                  <Cell fill={CHART.accent} />
+                  <Cell fill={CHART.warning} />
                 </Pie>
                 <Tooltip 
                   contentStyle={{ 
@@ -543,8 +535,7 @@ export default function StatsTab() {
                 key={chanson.id_chanson}
                 className="flex items-center gap-3 p-3 rounded-lg theme-hover"
               >
-                <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-white"
-                     style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+                <div className="bg-accent w-8 h-8 rounded-full flex items-center justify-center font-bold text-accent-contrast">
                   {index + 1}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -571,8 +562,7 @@ export default function StatsTab() {
                 key={artiste.id_artiste}
                 className="flex items-center gap-3 p-3 rounded-lg theme-hover"
               >
-                <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-white"
-                     style={{ background: 'linear-gradient(135deg, #0D9488, #14B8A6)' }}>
+                <div className="bg-accent w-8 h-8 rounded-full flex items-center justify-center font-bold text-accent-contrast">
                   {index + 1}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -598,40 +588,26 @@ interface StatCardProps {
   icon: React.ElementType
   label: string
   value: number
-  color: 'blue' | 'purple' | 'teal' | 'green' | 'orange' | 'pink'
+  tone: StatTone
 }
 
-function StatCard({ icon: Icon, label, value, color }: StatCardProps) {
-  const colorClasses = {
-    blue: 'rgba(59, 130, 246, 0.15)',
-    purple: 'rgba(168, 85, 247, 0.15)',
-    teal: 'rgba(13, 148, 136, 0.15)',
-    green: 'rgba(34, 197, 94, 0.15)',
-    orange: 'rgba(249, 115, 22, 0.15)',
-    pink: 'rgba(236, 72, 153, 0.15)',
-  }
+type StatTone = 'accent' | 'info' | 'success' | 'warning'
 
-  const iconColors = {
-    blue: '#3B82F6',
-    purple: '#A855F7',
-    teal: '#0D9488',
-    green: '#22C55E',
-    orange: '#F97316',
-    pink: '#EC4899',
-  }
+// Classes complètes (lisibles par Tailwind) : fond teinté, bordure et icône du ton
+const TONE_CLASSES: Record<StatTone, string> = {
+  accent: 'bg-accent/15 border-accent/25 text-accent-ink',
+  info: 'bg-info/15 border-info/25 text-info',
+  success: 'bg-success/15 border-success/25 text-success',
+  warning: 'bg-warning/15 border-warning/25 text-warning',
+}
 
+function StatCard({ icon: Icon, label, value, tone }: StatCardProps) {
   return (
     <Card>
       <CardContent className="p-4">
       <div className="flex items-center gap-3 mb-2">
-        <div
-          className="w-10 h-10 rounded-lg flex items-center justify-center"
-          style={{
-            backgroundColor: colorClasses[color],
-            border: `1px solid ${iconColors[color]}40`
-          }}
-        >
-          <Icon size={20} style={{ color: iconColors[color] }} />
+        <div className={`w-10 h-10 rounded-lg flex items-center justify-center border ${TONE_CLASSES[tone]}`}>
+          <Icon size={20} />
         </div>
       </div>
       <p className="text-sm theme-text-muted mb-1">{label}</p>

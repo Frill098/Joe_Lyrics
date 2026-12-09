@@ -14,7 +14,7 @@ interface ImageWithFallbackProps {
 }
 
 const FallbackIcon = ({ type, size = 20 }: { type: ImageType; size?: number }) => {
-  const iconProps = { size, className: 'text-white' }
+  const iconProps = { size, className: 'text-accent-contrast' }
   
   switch (type) {
     case 'chanson':
@@ -67,8 +67,7 @@ export default function ImageWithFallback({
 
   // Sinon, afficher l'icône par défaut
   return (
-    <div className={`${className} flex items-center justify-center`}
-         style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+    <div className={`bg-accent ${className} flex items-center justify-center`}>
       <FallbackIcon type={type} size={iconSize} />
     </div>
   )

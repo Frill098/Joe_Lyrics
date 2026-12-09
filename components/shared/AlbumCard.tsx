@@ -33,7 +33,7 @@ export default function AlbumCard({ album, variant = 'default' }: AlbumCardProps
             />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-semibold text-sm truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+            <h4 className="font-semibold text-sm truncate theme-text group-hover:text-accent-ink transition-colors">
               {album.titre}
             </h4>
             <p className="text-xs theme-text-muted truncate">
@@ -59,7 +59,7 @@ export default function AlbumCard({ album, variant = 'default' }: AlbumCardProps
             />
           </div>
           <CardContent className="p-3">
-            <h3 className="font-bold text-sm mb-1 truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
+            <h3 className="font-bold text-sm mb-1 truncate theme-text group-hover:text-accent-ink transition-colors"
                >
               {album.titre}
             </h3>
@@ -90,7 +90,7 @@ export default function AlbumCard({ album, variant = 'default' }: AlbumCardProps
               />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-base truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
+              <h3 className="font-semibold text-base truncate theme-text group-hover:text-accent-ink transition-colors"
                  >
                 {album.titre}
               </h3>

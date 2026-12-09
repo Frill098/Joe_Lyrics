@@ -216,8 +216,7 @@ export default function ChansonDetailClient({
                         })
                       }
                     }}
-                    className="px-6 sm:px-8 py-2.5 sm:py-3 rounded-full text-sm sm:text-base font-semibold flex items-center gap-2 transition-all text-white hover:scale-105 active:scale-95"
-                    style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                    className="bg-accent px-6 sm:px-8 py-2.5 sm:py-3 rounded-full text-sm sm:text-base font-semibold flex items-center gap-2 transition-all text-accent-contrast hover:scale-105 active:scale-95"
                   >
                     {currentTrack?.id === chanson.id_chanson && isPlaying ? (
                       <>
@@ -323,8 +322,7 @@ export default function ChansonDetailClient({
                     </h2>
                     {/* Badge synchronisé ou non */}
                     {hasTimestamps ? (
-                      <span className="flex items-center gap-1 text-xs px-3 py-1 rounded-full font-medium"
-                            style={{ background: 'rgba(64,224,208,0.12)', color: 'var(--primary-text)' }}>
+                      <span className="flex items-center gap-1 text-xs px-3 py-1 rounded-full font-medium bg-accent/15 text-accent-ink">
                         <Sparkles size={14} />
                         Synchronisées
                       </span>

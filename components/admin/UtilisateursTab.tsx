@@ -125,14 +125,14 @@ export default function UtilisateursTab() {
             return (
               <li key={user.id_utilisateur} className="theme-card p-4 flex flex-col sm:flex-row sm:items-center gap-3">
                 <div className="flex items-center gap-3 flex-1 min-w-0">
-                  <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-gradient-to-br from-teal-600 to-teal-400 text-white font-semibold" aria-hidden="true">
+                  <span className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-accent text-accent-contrast font-semibold" aria-hidden="true">
                     {user.nom.charAt(0).toUpperCase()}
                   </span>
                   <div className="min-w-0">
                     <p className="font-semibold theme-text truncate flex items-center gap-2">
                       {user.nom}
                       <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full ${
-                        isAdmin ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-teal-500/10 text-teal-700 dark:text-teal-300'
+                        isAdmin ? 'bg-warning/15 text-warning' : 'bg-accent/10 text-accent-ink'
                       }`}>
                         {isAdmin ? <Shield size={12} aria-hidden="true" /> : <UserCog size={12} aria-hidden="true" />}
                         {isAdmin ? 'Admin' : 'Utilisateur'}
@@ -158,7 +158,7 @@ export default function UtilisateursTab() {
                     <button
                       type="button"
                       onClick={() => handleDeleteUser(user)}
-                      className="btn-ghost !min-h-[40px] !py-2 !text-red-600 dark:!text-red-400"
+                      className="btn-ghost !min-h-[40px] !py-2 !text-danger dark:!text-danger"
                       aria-label={`Supprimer ${user.nom}`}
                     >
                       <Trash2 size={16} aria-hidden="true" />
@@ -215,7 +215,7 @@ function TransferAdminDialog({ target, onClose }: { target: Utilisateur; onClose
   }
 
   return (
-    <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-0 sm:p-4"
+    <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-scrim/50 backdrop-blur-sm p-0 sm:p-4"
          role="dialog" aria-modal="true" aria-labelledby="transfer-title">
       <form onSubmit={handleSubmit} className="theme-card w-full sm:max-w-md !rounded-b-none sm:!rounded-2xl p-6 pb-safe animate-scale-in">
         <div className="flex items-start justify-between gap-3 mb-3">
@@ -228,7 +228,7 @@ function TransferAdminDialog({ target, onClose }: { target: Utilisateur; onClose
           <strong className="theme-text">{target.nom}</strong> ({target.email}) deviendra l&apos;unique administrateur.
           Vous redeviendrez simple utilisateur et serez déconnecté.
         </p>
-        {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400 mb-3">{error}</p>}
+        {error && <p role="alert" className="text-sm text-danger mb-3">{error}</p>}
         <label htmlFor="transfer-password" className="block text-sm font-medium theme-text mb-1.5">
           Votre mot de passe (confirmation)
         </label>
