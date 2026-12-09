@@ -166,7 +166,8 @@ Reprises de `CLAUDE.md`, adaptées :
 | 1 — Fondations visuelles | [x] fait, couleurs validées sur Vercel | `refonte/lot-1-fondations` |
 | 2 — Performance | [x] fait, déployé en préproduction, **validation sur téléphone à faire** | `refonte/lot-2-performance` |
 | 3 — Navigation & lecteur | [x] fait, déployé en préproduction, **validation sur téléphone à faire** | `refonte/lot-3-navigation` |
-| 4 à 7 | à faire | — |
+| 4 — Nouvel accueil | [x] code fait, **migration à appliquer puis déploiement** | `refonte/lot-4-accueil` |
+| 5 à 7 | à faire | — |
 
 Lot 1 :
 - [x] **UI-01** tokens de couleur (B clair, A sombre), palette de référence `lib/theme-colors.ts`, contrastes AA testés
@@ -186,6 +187,11 @@ Lot 3 :
 - [x] **UI-11** 4 onglets mobiles (Accueil, Rechercher, Bibliothèque, Profil) ; Chansons / Albums / Artistes dans le menu ☰ ; page Recherche avec champ (corrige le squelette infini sans `?q`) ; bouton de thème en double retiré
 - [x] **UI-12** barre latérale gauche sur PC (navigation + Explorer), en-tête PC de 64 px
 - [x] **UI-13** lecteur découpé : mini-lecteur mobile, plein écran Paroles / À suivre (glisser vers le bas pour fermer), barre de lecture PC pleine largeur
+
+Lot 4 :
+- [x] **UI-14** champ `chanson.moments` (enum `Moment`), migration `20261209000000_chanson_moments` (non appliquée), validation, API, cases dans le formulaire admin
+- [x] **UI-15** nouvel accueil : salutation, Reprendre, chant du jour, Tendances, Nouveautés, moments, artistes, albums ; sections marketing retirées
+- [x] **UI-16** pages `/moments/[slug]`, étoile « chant du jour » dans l'admin
 
 ## 8. Journal
 
@@ -228,3 +234,16 @@ Lot 3 :
 - Hors lot, noté (non corrigé) :
   - Favoris du lecteur : requête `/api/favoris?utilisateur_id=…` (identifiant envoyé par le client, contraire à la convention « session.user.id côté serveur ») ; logique reprise telle quelle.
   - Le volume n'est réglable que sur PC (sur mobile, boutons du téléphone).
+
+### 2026-12-09 — Lot 4 (branche refonte/lot-4-accueil)
+- Branche créée depuis `refonte/lot-3-navigation`. Non poussée (droits GitHub).
+- Migration `20261209000000_chanson_moments` générée **hors base** (`prisma migrate diff` entre deux schémas) : création du type `Moment` + colonne `chanson.moments` (liste vide par défaut). Ajout seul, aucune donnée modifiée. **Non appliquée** (ni base locale, ni préproduction) : accord de l'utilisateur requis. Tant qu'elle ne l'est pas, le Lot 4 ne peut pas être déployé (requêtes sur une colonne absente).
+- Chant du jour : paramètre `chant_du_jour` (table `parametre`, sans migration) ; sans choix, tirage stable par jour (minuit heure du Bénin) parmi les chants avec paroles.
+- Vérifié : typecheck, lint (0 erreur), 340 tests, build.
+- Corrigé dans le lot : la liste admin des chansons ne renvoyait pas `moments` (le formulaire les aurait effacés à chaque modification).
+- Erreur de méthode : UI-14 a été commité avec une erreur de typecheck dans un test (commande non enchaînée) ; corrigée au commit suivant, vérifications désormais enchaînées avec `&&`.
+- Hors lot, noté (non corrigé) :
+  - Zod 4 : `chansonUpdateSchema = chansonSchema.partial()` réapplique `est_single: false` quand le champ est absent d'une modification. Sans effet aujourd'hui (le formulaire envoie tout), mais toute modification partielle future remettrait `est_single` à faux. Même risque pour les autres schémas `.partial()` ayant des valeurs par défaut.
+  - `/chansons` ignore `?sort=` dans l'adresse (pas de lien « Tout voir » pour les Tendances).
+  - `ChansonCard` variante compacte : bouton lecture (32 px) imbriqué dans un lien (HTML invalide, cible tactile petite).
+  - Pages `/moments/*` absentes du sitemap.
