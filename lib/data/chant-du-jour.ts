@@ -2,9 +2,9 @@ import 'server-only'
 import { prisma } from '@/lib/prisma'
 import { readStoredLyrics } from '@/lib/lyrics-parser'
 import { chansonListSelect, type ChansonListItem } from '@/lib/data/chanson-list'
+import { CHANT_DU_JOUR_KEY } from '@/lib/parametres-keys'
 
-/** Clé du paramètre (table parametre) qui contient le slug du chant choisi par l'admin */
-export const CHANT_DU_JOUR_KEY = 'chant_du_jour'
+export { CHANT_DU_JOUR_KEY }
 
 const MS_PER_DAY = 86_400_000
 /** Bénin : UTC+1 toute l'année (pas d'heure d'été) */

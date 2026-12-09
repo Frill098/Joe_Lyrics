@@ -11,6 +11,7 @@ import ArtistesLoading from '@/app/(public)/artistes/loading'
 import ArtisteLoading from '@/app/(public)/artistes/[slug]/loading'
 import SearchLoading from '@/app/(public)/search/loading'
 import BibliothequeLoading from '@/app/(public)/bibliotheque/loading'
+import MomentLoading from '@/app/(public)/moments/[slug]/loading'
 
 afterEach(cleanup)
 
@@ -24,6 +25,7 @@ const ROUTES: Array<[string, ComponentType]> = [
   ['artiste', ArtisteLoading],
   ['recherche', SearchLoading],
   ['bibliothèque', BibliothequeLoading],
+  ['moment', MomentLoading],
 ]
 
 describe('squelettes par route (UI-07)', () => {

@@ -1,12 +1,13 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { FileText, Music2, Check, Plus, Pencil, Trash2, Search, Loader2, Video } from 'lucide-react'
+import { FileText, Music2, Check, Plus, Pencil, Trash2, Search, Loader2, Video, Star } from 'lucide-react'
 import { useToast } from '@/lib/toast'
 import ChansonFormModal from '@/components/modals/ChansonFormModal'
 import DeleteConfirmModal from '@/components/modals/DeleteConfirmModal'
 import LyricsEditorDrawer from '@/components/admin/LyricsEditorDrawer'
 import { apiErrorMessage, readJson } from '@/lib/api-client'
+import { CHANT_DU_JOUR_KEY } from '@/lib/parametres-keys'
 
 const PAGE_SIZE = 100
 
@@ -69,6 +70,52 @@ export default function ChansonsTab() {
   const [selectedChanson, setSelectedChanson] = useState<ChansonAdmin | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [editingLyricsId, setEditingLyricsId] = useState<number | null>(null)
+  // Chant du jour choisi (slug) : paramètre « chant_du_jour », lu par l'accueil
+  const [chantDuJour, setChantDuJour] = useState<string | null>(null)
+  const [savingChantDuJour, setSavingChantDuJour] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch(`/api/parametres/${CHANT_DU_JOUR_KEY}`, { signal: controller.signal })
+      .then(async response => {
+        // 404 : aucun choix (l'accueil tire un chant au sort chaque jour)
+        if (!response.ok) return
+        const body = await readJson(response)
+        const valeur = (body as { data?: { valeur?: unknown } } | null)?.data?.valeur
+        setChantDuJour(typeof valeur === 'string' && valeur ? valeur : null)
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) console.error('Lecture du chant du jour impossible:', error)
+      })
+    return () => controller.abort()
+  }, [])
+
+  const toggleChantDuJour = async (chanson: ChansonAdmin) => {
+    const retirer = chantDuJour === chanson.slug
+    setSavingChantDuJour(true)
+    try {
+      const response = retirer
+        ? await fetch(`/api/parametres?cle=${CHANT_DU_JOUR_KEY}`, { method: 'DELETE' })
+        : await fetch('/api/parametres', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              cle: CHANT_DU_JOUR_KEY,
+              valeur: chanson.slug,
+              label: 'Chant du jour',
+              groupe: 'accueil',
+              description: "Slug de la chanson mise en avant sur l'accueil (sinon tirage quotidien)",
+            }),
+          })
+      if (!response.ok) throw new Error(apiErrorMessage(await readJson(response)) || 'Enregistrement impossible')
+      setChantDuJour(retirer ? null : chanson.slug)
+      toast.success(retirer ? 'Chant du jour retiré : tirage automatique chaque jour' : `« ${chanson.titre} » est le chant du jour`)
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Enregistrement impossible')
+    } finally {
+      setSavingChantDuJour(false)
+    }
+  }
 
   const fetchChansons = useCallback(async () => {
     setLoadError(false)
@@ -119,6 +166,13 @@ export default function ChansonsTab() {
 
   const actions = (chanson: ChansonAdmin) => (
     <div className="flex items-center gap-1">
+      <button type="button" onClick={() => toggleChantDuJour(chanson)} disabled={savingChantDuJour}
+              aria-pressed={chantDuJour === chanson.slug}
+              title={chantDuJour === chanson.slug ? 'Chant du jour (cliquer pour retirer)' : 'Définir comme chant du jour'}
+              className={`btn-ghost !min-h-[40px] !p-2 ${chantDuJour === chanson.slug ? '!text-accent-ink' : ''}`}
+              aria-label={chantDuJour === chanson.slug ? `Retirer « ${chanson.titre} » du chant du jour` : `Définir « ${chanson.titre} » comme chant du jour`}>
+        <Star size={16} fill={chantDuJour === chanson.slug ? 'currentColor' : 'none'} aria-hidden="true" />
+      </button>
       <button type="button" onClick={() => setEditingLyricsId(chanson.id_chanson)}
               className="btn-ghost !min-h-[40px] !px-3 !py-2 text-sm" aria-label={`Paroles de ${chanson.titre}`}>
         <FileText size={16} aria-hidden="true" /> <span className="hidden xl:inline">Paroles</span>
