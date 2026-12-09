@@ -166,7 +166,7 @@ Reprises de `CLAUDE.md`, adaptées :
 | 1 — Fondations visuelles | [x] fait, couleurs validées sur Vercel | `refonte/lot-1-fondations` |
 | 2 — Performance | [x] fait, déployé en préproduction, **validation sur téléphone à faire** | `refonte/lot-2-performance` |
 | 3 — Navigation & lecteur | [x] fait, déployé en préproduction, **validation sur téléphone à faire** | `refonte/lot-3-navigation` |
-| 4 — Nouvel accueil | [x] code fait, **migration à appliquer puis déploiement** | `refonte/lot-4-accueil` |
+| 4 — Nouvel accueil | [x] fait, migration appliquée en préproduction, déployé, **validation sur téléphone à faire** | `refonte/lot-4-accueil` |
 | 5 à 7 | à faire | — |
 
 Lot 1 :
@@ -247,3 +247,8 @@ Lot 4 :
   - `/chansons` ignore `?sort=` dans l'adresse (pas de lien « Tout voir » pour les Tendances).
   - `ChansonCard` variante compacte : bouton lecture (32 px) imbriqué dans un lien (HTML invalide, cible tactile petite).
   - Pages `/moments/*` absentes du sitemap.
+- Suite (même jour), accord de l'utilisateur (« migre la préprod ») :
+  - `prisma migrate deploy` sur la **préproduction uniquement** (`gbllrhfesooluocchawi`), après contrôle que `DATABASE_URL` et `DIRECT_URL` visent ce projet ; variables chargées depuis `.env.preprod.local` sans affichage. Migration passée par la connexion directe (port 5432) : le pooler de transactions (6543) bloque le moteur de schéma et le schéma ne déclare pas de `directUrl`. Résultat : 10 migrations sur 10, « Database schema is up to date ».
+  - Base locale et production : **non migrées**.
+  - Déployé ; en ligne : accueil (salutation, chant du jour, tendances, nouveautés, artistes, albums) et `/moments/louange` répondent 200. « Pour chaque moment » absent tant qu'aucune chanson n'a de moment coché (normal).
+  - Constaté : une adresse inexistante (`/moments/inconnu`, et de même chanson / album / artiste depuis les `loading.tsx` du Lot 2) répond **200** avec la page « introuvable » et `<meta name="robots" content="noindex">`, au lieu d'un statut 404 (comportement de Next.js quand l'affichage progressif a commencé). Non corrigé ; à décider si un vrai 404 est exigé (retirer le squelette de ces routes ou vérifier l'existence avant le rendu progressif).
