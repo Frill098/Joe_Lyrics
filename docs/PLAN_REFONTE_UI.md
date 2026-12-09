@@ -167,7 +167,8 @@ Reprises de `CLAUDE.md`, adaptées :
 | 2 — Performance | [x] fait, déployé en préproduction, **validation sur téléphone à faire** | `refonte/lot-2-performance` |
 | 3 — Navigation & lecteur | [x] fait, déployé en préproduction, **validation sur téléphone à faire** | `refonte/lot-3-navigation` |
 | 4 — Nouvel accueil | [x] fait, migration appliquée en préproduction, déployé, **validation sur téléphone à faire** | `refonte/lot-4-accueil` |
-| 5 à 7 | à faire | — |
+| 5 — Expérience paroles | [x] section 2.2 faite et déployée ; **couleur de pochette en attente de décision** (dépendance + migration) | `refonte/lot-5-paroles` |
+| 6 et 7 | à faire | — |
 
 Lot 1 :
 - [x] **UI-01** tokens de couleur (B clair, A sombre), palette de référence `lib/theme-colors.ts`, contrastes AA testés
@@ -192,6 +193,14 @@ Lot 4 :
 - [x] **UI-14** champ `chanson.moments` (enum `Moment`), migration `20261209000000_chanson_moments` (non appliquée), validation, API, cases dans le formulaire admin
 - [x] **UI-15** nouvel accueil : salutation, Reprendre, chant du jour, Tendances, Nouveautés, moments, artistes, albums ; sections marketing retirées
 - [x] **UI-16** pages `/moments/[slug]`, étoile « chant du jour » dans l'admin
+
+Lot 5 :
+- [x] **UI-17** briques : taille du texte mémorisée, suivi de la ligne en cours avec pause, écran allumé (Wake Lock), strophes
+- [x] **UI-18** page chanson : paroles qui défilent avec la page, ligne en cours sans zoom, A− / A+
+- [x] **UI-19** paroles en plein écran
+- [x] **UI-20** mode chorale / projection (plein écran, paysage, ligne en cours ou strophe par strophe)
+- [x] **UI-21** paroles du lecteur plein écran alignées
+- [ ] Couleur dominante de la pochette (calcul à l'envoi, stockage en base) : **accord requis** (dépendance d'analyse d'image + migration)
 
 ## 8. Journal
 
@@ -252,3 +261,11 @@ Lot 4 :
   - Base locale et production : **non migrées**.
   - Déployé ; en ligne : accueil (salutation, chant du jour, tendances, nouveautés, artistes, albums) et `/moments/louange` répondent 200. « Pour chaque moment » absent tant qu'aucune chanson n'a de moment coché (normal).
   - Constaté : une adresse inexistante (`/moments/inconnu`, et de même chanson / album / artiste depuis les `loading.tsx` du Lot 2) répond **200** avec la page « introuvable » et `<meta name="robots" content="noindex">`, au lieu d'un statut 404 (comportement de Next.js quand l'affichage progressif a commencé). Non corrigé ; à décider si un vrai 404 est exigé (retirer le squelette de ces routes ou vérifier l'existence avant le rendu progressif).
+
+### 2026-12-09 — Lot 5 (branche refonte/lot-5-paroles)
+- Branche créée depuis `refonte/lot-4-accueil`. Déployée en préproduction (aucune migration). Non poussée (droits GitHub).
+- Vérifié : typecheck, lint (0 erreur), 359 tests, build ; en ligne, page chanson avec A− / A+, Plein écran, Mode chorale, sans cadre à hauteur fixe ni zoom sur les paroles.
+- Non vérifié : sur téléphone réel (Wake Lock, plein écran et verrou paysage du mode chorale dépendent du navigateur ; sur iPhone, pas de plein écran d'élément : surimpression).
+- Test du lecteur (UI-13) adapté : `aria-current` lu sur la ligne `<li>` de `LyricsLines` (même vérification).
+- Limite connue : la taille choisie en plein écran est mémorisée mais la page ne se met à jour qu'au rechargement (deux instances du réglage).
+- Reste du lot : couleur de la pochette (fond teinté de la page chanson et du lecteur), en attente d'accord sur la dépendance et la migration.
