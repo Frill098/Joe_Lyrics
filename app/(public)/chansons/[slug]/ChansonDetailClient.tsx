@@ -274,31 +274,8 @@ export default function ChansonDetailClient({ chanson }: ChansonDetailClientProp
                     )}
                   </div>
 
-                  {/* Paroles */}
-                  {chanson.youtube_url && hasTimestamps ? (
-                    // Mode synchronisé — utilise le contexte global
-                    <LyricsDisplay lyrics={lyrics} chanson={chanson} />
-                  ) : (
-                    // Mode texte brut (pas de timestamps ou pas d'URL YouTube)
-                    <div className="p-4 sm:p-6">
-                      {!hasTimestamps && hasLyrics && (
-                        <div className="flex items-center gap-2 mb-4 px-3 sm:px-4 py-2 sm:py-3 rounded-xl theme-text-muted text-xs sm:text-sm"
-                             style={{ background: 'var(--bg-surface)' }}>
-                          <AlignLeft size={14} className="flex-shrink-0" />
-                          <span>Synchronisation non disponible pour cette chanson</span>
-                        </div>
-                      )}
-                      <div className="space-y-2 sm:space-y-3 max-h-[50vh] md:max-h-[600px] overflow-y-auto lyrics-scroll">
-                        {lyrics.map((line: any, i: number) => (
-                          <p key={i}
-                             className={`text-base sm:text-lg leading-relaxed transition-colors
-                                         ${line.text === '' ? 'my-2' : 'theme-text'}`}>
-                            {line.text || '\u00A0'}
-                          </p>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  {/* Paroles (synchronisées ou non) : défilent avec la page */}
+                  <LyricsDisplay lyrics={lyrics} chanson={chanson} />
                 </div>
               ) : (
                 // Aucune parole
