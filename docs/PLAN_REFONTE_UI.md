@@ -165,7 +165,8 @@ Reprises de `CLAUDE.md`, adaptées :
 | 0 — Maquettes | [x] fait (canevas de maquettes, décisions §6) | — |
 | 1 — Fondations visuelles | [x] fait, couleurs validées sur Vercel | `refonte/lot-1-fondations` |
 | 2 — Performance | [x] fait, déployé en préproduction, **validation sur téléphone à faire** | `refonte/lot-2-performance` |
-| 3 à 7 | à faire | — |
+| 3 — Navigation & lecteur | [x] fait, déployé en préproduction, **validation sur téléphone à faire** | `refonte/lot-3-navigation` |
+| 4 à 7 | à faire | — |
 
 Lot 1 :
 - [x] **UI-01** tokens de couleur (B clair, A sombre), palette de référence `lib/theme-colors.ts`, contrastes AA testés
@@ -180,6 +181,11 @@ Lot 2 :
 - [x] **UI-08** pas de flou sur mobile (en-tête, verre, modales), plus de transition sur `body`
 - [x] **UI-09** barre de lecture et `react-player` chargés à la première lecture (gain modeste : ~28 kB non compressés)
 - [x] **UI-10** `next/image` (composant `OptimizedImage`, `sizes` par usage) ; sources hors domaines autorisés servies telles quelles
+
+Lot 3 :
+- [x] **UI-11** 4 onglets mobiles (Accueil, Rechercher, Bibliothèque, Profil) ; Chansons / Albums / Artistes dans le menu ☰ ; page Recherche avec champ (corrige le squelette infini sans `?q`) ; bouton de thème en double retiré
+- [x] **UI-12** barre latérale gauche sur PC (navigation + Explorer), en-tête PC de 64 px
+- [x] **UI-13** lecteur découpé : mini-lecteur mobile, plein écran Paroles / À suivre (glisser vers le bas pour fermer), barre de lecture PC pleine largeur
 
 ## 8. Journal
 
@@ -210,3 +216,15 @@ Lot 2 :
   - Modale de connexion : tout échec est affiché « Email ou mot de passe incorrect » (y compris « Trop de tentatives » et les erreurs serveur) ; la page `/auth/login` distingue ces cas.
   - Données : 2 chansons avec une vidéo YouTube supprimée ; pochettes de la préproduction stockées dans un autre projet Supabase que sa base.
   - Spinners restants dans deux modales (ajout à une playlist, historique) : non plein écran.
+
+### 2026-12-09 — Lot 3 (branche refonte/lot-3-navigation)
+- Branche créée depuis `refonte/lot-2-performance`, déployée sur la préproduction (`vercel deploy --prod`). Non poussée sur GitHub (droits).
+- Vérifié : typecheck, lint (0 erreur, 281 avertissements préexistants), 303 tests, build ; en ligne : `/`, `/search`, `/search?q=…`, `/chansons` répondent 200 avec onglets et barre latérale.
+- Non vérifié : rendu et gestes (glissement) sur téléphone réel.
+- Décisions prises dans le lot :
+  - Bibliothèque et Playlists toujours visibles dans la barre latérale ; les pages redirigent vers la connexion si besoin.
+  - L'en-tête admin reçoit un bouton de thème (il n'avait que le bouton non positionné supprimé).
+  - Paroles du lecteur plein écran : version simple (ligne active, défilement automatique). La pause du défilement quand l'utilisateur fait défiler, la taille réglable et le mode chorale relèvent du Lot 5.
+- Hors lot, noté (non corrigé) :
+  - Favoris du lecteur : requête `/api/favoris?utilisateur_id=…` (identifiant envoyé par le client, contraire à la convention « session.user.id côté serveur ») ; logique reprise telle quelle.
+  - Le volume n'est réglable que sur PC (sur mobile, boutons du téléphone).
