@@ -48,7 +48,7 @@ export default function AlbumCard({ album, variant = 'default' }: AlbumCardProps
   if (variant === 'large') {
     return (
       <Link href={`/albums/${album.slug}`}>
-        <Card className="hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group theme-card w-36 sm:w-40">
+        <Card interactive className="cursor-pointer group w-36 sm:w-40">
           <div className="aspect-square relative overflow-hidden">
             <ImageWithFallback
               src={album.couverture}
@@ -77,7 +77,7 @@ export default function AlbumCard({ album, variant = 'default' }: AlbumCardProps
 
   return (
     <Link href={`/albums/${album.slug}`}>
-      <Card className="group hover:scale-[1.02] cursor-pointer theme-card transition-all">
+      <Card interactive className="group cursor-pointer">
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">

@@ -325,6 +325,19 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-ghost:active:not(:disabled),
 .btn-danger:active:not(:disabled) { transform: scale(0.97); }
 
+/* Tailles : compacte, et carrée pour une icône seule (cible tactile de 44 px) */
+.btn-sm   { min-height: 36px; padding: 0.375rem 0.875rem; font-size: 0.875rem; }
+.btn-icon { min-width: 44px; padding: 0; }
+
+/* Retour au toucher des éléments cliquables (cartes…) : léger enfoncement, ombre au survol à la souris */
+.pressable {
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+.pressable:active { transform: scale(0.97); }
+@media (hover: hover) {
+  .pressable:hover { box-shadow: var(--shadow-hover); }
+}
+
 .chip {
   display: inline-flex;
   align-items: center;

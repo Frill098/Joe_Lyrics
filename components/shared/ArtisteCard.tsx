@@ -42,7 +42,7 @@ export default function ArtisteCard({ artiste, variant = 'default' }: ArtisteCar
   if (variant === 'large') {
     return (
       <Link href={`/artistes/${artiste.slug}`}>
-        <Card className="hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group theme-card w-32 sm:w-36">
+        <Card interactive className="cursor-pointer group w-32 sm:w-36">
           <div className="aspect-square relative overflow-hidden rounded-full mx-3 mt-3">
             <ImageWithFallback
               src={artiste.photo}
@@ -66,7 +66,7 @@ export default function ArtisteCard({ artiste, variant = 'default' }: ArtisteCar
 
   return (
     <Link href={`/artistes/${artiste.slug}`}>
-      <Card className="group hover:scale-[1.02] cursor-pointer theme-card transition-all">
+      <Card interactive className="group cursor-pointer">
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <div className="w-16 h-16 rounded-full overflow-hidden flex-shrink-0">

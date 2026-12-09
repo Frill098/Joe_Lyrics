@@ -93,7 +93,7 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
   if (variant === 'large') {
     return (
       <Link href={`/chansons/${chanson.slug}`}>
-        <Card className="hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group theme-card w-36 sm:w-40">
+        <Card interactive className="cursor-pointer group w-36 sm:w-40">
           <div className="aspect-square relative overflow-hidden">
             <ImageWithFallback
               src={chanson.image_url}
@@ -147,7 +147,7 @@ export default function ChansonCard({ chanson, variant = 'default' }: ChansonCar
 
   return (
     <Link href={`/chansons/${chanson.slug}`}>
-      <Card className="group hover:scale-[1.02] cursor-pointer theme-card">
+      <Card interactive className="group cursor-pointer">
         <CardContent className="py-4">
           <div className="flex items-center gap-3">
             {/* Icône musicale */}
