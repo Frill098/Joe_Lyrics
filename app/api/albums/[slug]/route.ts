@@ -7,6 +7,7 @@ import { apiSuccess, apiError } from '@/lib/api-response'
 import { logModification, getChangedFields } from '@/lib/audit-log'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { invalidatesCatalogue } from '@/lib/catalogue-cache'
 
 // GET /api/albums/[slug] - Récupérer un album par slug (PUBLIC)
 export async function GET(
@@ -47,7 +48,7 @@ export async function GET(
 }
 
 // PUT /api/albums/[slug] - Mettre à jour un album (ADMIN ONLY)
-export const PUT = withAdmin(async (
+export const PUT = invalidatesCatalogue(withAdmin(async (
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) => {
@@ -116,10 +117,10 @@ export const PUT = withAdmin(async (
 
     return apiError('Erreur lors de la mise à jour de l\'album', 500)
   }
-})
+}))
 
 // DELETE /api/albums/[slug] - Supprimer un album (ADMIN ONLY)
-export const DELETE = withAdmin(async (
+export const DELETE = invalidatesCatalogue(withAdmin(async (
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) => {
@@ -173,4 +174,4 @@ export const DELETE = withAdmin(async (
 
     return apiError('Erreur lors de la suppression de l\'album', 500)
   }
-})
+}))

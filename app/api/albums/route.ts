@@ -8,6 +8,7 @@ import { logModification } from '@/lib/audit-log'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { notifyNewAlbum } from '@/lib/notifications'
+import { invalidatesCatalogue } from '@/lib/catalogue-cache'
 
 // GET /api/albums - Liste tous les albums (PUBLIC)
 export async function GET(request: NextRequest) {
@@ -55,7 +56,7 @@ export async function GET(request: NextRequest) {
 }
 
 // POST /api/albums - Créer un nouvel album (ADMIN ONLY)
-export const POST = withAdmin(async (request: NextRequest) => {
+export const POST = invalidatesCatalogue(withAdmin(async (request: NextRequest) => {
   try {
     const session = await getServerSession(authOptions)
     
@@ -119,4 +120,4 @@ export const POST = withAdmin(async (request: NextRequest) => {
 
     return apiError('Erreur lors de la création de l\'album', 500)
   }
-})
+}))

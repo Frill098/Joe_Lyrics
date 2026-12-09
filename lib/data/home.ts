@@ -1,9 +1,15 @@
 import 'server-only'
+import { unstable_cache } from 'next/cache'
 import { prisma } from '@/lib/prisma'
 
 const HOME_SONGS_LIMIT = 10
 const HOME_ARTISTS_LIMIT = 10
 const HOME_ALBUMS_LIMIT = 10
+
+/** Étiquette du cache des données du catalogue (vidée à chaque modification admin) */
+export const CATALOGUE_CACHE_TAG = 'catalogue'
+/** Durée de vie maximale des données de l'accueil en cache */
+export const HOME_REVALIDATE_SECONDS = 60
 
 /** Chanson telle qu'affichée dans les listes (artiste garanti par la requête) */
 export interface ChansonListItem {
@@ -92,3 +98,13 @@ export async function getHomeData(): Promise<HomeData> {
     totaux: { chansons: nbChansons, artistes: nbArtistes, albums: nbAlbums },
   }
 }
+
+/**
+ * Données de l'accueil en cache (au plus une lecture en base par minute).
+ * Une erreur n'est jamais mise en cache : la requête suivante réessaie.
+ * Vidé immédiatement par invalidatesCatalogue() après une modification admin.
+ */
+export const getCachedHomeData = unstable_cache(getHomeData, ['home-data'], {
+  revalidate: HOME_REVALIDATE_SECONDS,
+  tags: [CATALOGUE_CACHE_TAG],
+})

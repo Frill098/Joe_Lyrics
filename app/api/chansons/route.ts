@@ -9,6 +9,7 @@ import { logModification } from '@/lib/audit-log'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { notifyNewSong } from '@/lib/notifications'
+import { invalidatesCatalogue } from '@/lib/catalogue-cache'
 
 // GET /api/chansons - Liste paginée des chansons (PUBLIC)
 // ?page=&limit=(≤100)&search=&sort=recent|titre|populaire&singles=true&artiste_id=&album_id=
@@ -85,7 +86,7 @@ export async function GET(request: NextRequest) {
 }
 
 // POST /api/chansons - Créer une nouvelle chanson (ADMIN ONLY)
-export const POST = withAdmin(async (request: NextRequest) => {
+export const POST = invalidatesCatalogue(withAdmin(async (request: NextRequest) => {
   try {
     const session = await getServerSession(authOptions)
     
@@ -152,4 +153,4 @@ export const POST = withAdmin(async (request: NextRequest) => {
 
     return apiError('Erreur lors de la création de la chanson', 500)
   }
-})
+}))

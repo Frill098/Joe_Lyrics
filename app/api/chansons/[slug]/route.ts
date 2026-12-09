@@ -7,6 +7,7 @@ import { apiSuccess, apiError } from '@/lib/api-response'
 import { logModification, getChangedFields } from '@/lib/audit-log'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { invalidatesCatalogue } from '@/lib/catalogue-cache'
 
 // GET /api/chansons/[slug] - Récupérer une chanson par slug (PUBLIC)
 export async function GET(
@@ -56,7 +57,7 @@ export async function GET(
 }
 
 // PUT /api/chansons/[slug] - Mettre à jour une chanson (ADMIN ONLY)
-export const PUT = withAdmin(async (
+export const PUT = invalidatesCatalogue(withAdmin(async (
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) => {
@@ -126,10 +127,10 @@ export const PUT = withAdmin(async (
 
     return apiError('Erreur lors de la mise à jour de la chanson', 500)
   }
-})
+}))
 
 // DELETE /api/chansons/[slug] - Supprimer une chanson (ADMIN ONLY)
-export const DELETE = withAdmin(async (
+export const DELETE = invalidatesCatalogue(withAdmin(async (
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) => {
@@ -183,4 +184,4 @@ export const DELETE = withAdmin(async (
 
     return apiError('Erreur lors de la suppression de la chanson', 500)
   }
-})
+}))

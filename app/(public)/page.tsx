@@ -4,14 +4,15 @@ import PopularSongs from '@/components/home/PopularSongs'
 import FeaturedArtists from '@/components/home/FeaturedArtists'
 import RecentAlbums from '@/components/home/RecentAlbums'
 import { NumberTicker } from '@/components/magicui/number-ticker'
-import { getHomeData, type HomeData } from '@/lib/data/home'
+import { getCachedHomeData, type HomeData } from '@/lib/data/home'
 
-// Toujours lu en base : aucune donnée fictive, pas d'état vide mis en cache
+// Page rendue à chaque visite (pas de lecture en base au build) ; les données, elles,
+// sont en cache 60 s et vidées à chaque modification admin (UI-05). Une erreur n'est pas mise en cache.
 export const dynamic = 'force-dynamic'
 
 async function loadHomeData(): Promise<HomeData | null> {
   try {
-    return await getHomeData()
+    return await getCachedHomeData()
   } catch (error) {
     console.error('[accueil] Chargement des données impossible:', error)
     return null
