@@ -45,7 +45,7 @@ describe('moments des chansons — API (UI-14)', () => {
   it('liste : renvoie les moments (sinon le formulaire admin les effacerait à la modification)', async () => {
     prismaMock.chanson.findMany.mockResolvedValue([])
     prismaMock.chanson.count.mockResolvedValue(0)
-    await listChansons(new NextRequest('http://localhost/api/chansons?limit=10'), ctx)
+    await listChansons(new NextRequest('http://localhost/api/chansons?limit=10'))
     expect(prismaMock.chanson.findMany.mock.calls[0][0].select.moments).toBe(true)
   })
 })
