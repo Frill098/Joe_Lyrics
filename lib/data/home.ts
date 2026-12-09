@@ -1,6 +1,13 @@
 import 'server-only'
 import { unstable_cache } from 'next/cache'
+import type { Moment } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
+import { MOMENTS } from '@/lib/moments'
+import { chansonListSelect, type ChansonListItem } from '@/lib/data/chanson-list'
+import { getChantDuJour, type ChantDuJour } from '@/lib/data/chant-du-jour'
+
+export { chansonListSelect }
+export type { ChansonListItem, ChantDuJour }
 
 const HOME_SONGS_LIMIT = 10
 const HOME_ARTISTS_LIMIT = 10
@@ -10,18 +17,6 @@ const HOME_ALBUMS_LIMIT = 10
 export const CATALOGUE_CACHE_TAG = 'catalogue'
 /** Durée de vie maximale des données de l'accueil en cache */
 export const HOME_REVALIDATE_SECONDS = 60
-
-/** Chanson telle qu'affichée dans les listes (artiste garanti par la requête) */
-export interface ChansonListItem {
-  id_chanson: number
-  slug: string
-  titre: string
-  duree: string | null
-  image_url: string | null
-  youtube_url: string | null
-  artiste: { nom: string; slug: string }
-  album: { titre: string; couverture: string | null } | null
-}
 
 export interface AlbumListItem {
   id_album: number
@@ -40,59 +35,68 @@ export interface ArtisteListItem {
   biographie: string | null
 }
 
+export interface MomentCount {
+  value: Moment
+  count: number
+}
+
 export interface HomeData {
-  chansons: ChansonListItem[]
+  chantDuJour: ChantDuJour | null
+  /** Chansons réellement écoutées, de la plus écoutée à la moins écoutée (vide si aucune écoute) */
+  tendances: ChansonListItem[]
+  /** Derniers ajouts au catalogue */
+  nouveautes: ChansonListItem[]
+  /** Moments ayant au moins un chant, dans l'ordre d'affichage */
+  moments: MomentCount[]
   artistes: ArtisteListItem[]
   albums: AlbumListItem[]
   totaux: { chansons: number; artistes: number; albums: number }
 }
 
-export const chansonListSelect = {
-  id_chanson: true,
-  slug: true,
-  titre: true,
-  duree: true,
-  image_url: true,
-  youtube_url: true,
-  artiste: { select: { nom: true, slug: true } },
-  album: { select: { titre: true, couverture: true } },
-} as const
-
-/**
- * Données de la page d'accueil, lues directement en base.
- * « Populaires » = triées par nombre réel d'écoutes.
- */
+/** Données de la page d'accueil, lues directement en base */
 export async function getHomeData(): Promise<HomeData> {
-  const [chansons, artistes, albums, nbChansons, nbArtistes, nbAlbums] = await Promise.all([
-    prisma.chanson.findMany({
-      select: chansonListSelect,
-      orderBy: [{ ecoutes: { _count: 'desc' } }, { id_chanson: 'desc' }],
-      take: HOME_SONGS_LIMIT,
-    }),
-    prisma.artiste.findMany({
-      select: { id_artiste: true, slug: true, nom: true, photo: true, biographie: true },
-      orderBy: [{ abonnements: { _count: 'desc' } }, { nom: 'asc' }],
-      take: HOME_ARTISTS_LIMIT,
-    }),
-    prisma.album.findMany({
-      select: {
-        id_album: true,
-        slug: true,
-        titre: true,
-        couverture: true,
-        annee_sortie: true,
-        artiste: { select: { nom: true, slug: true } },
-      },
-      orderBy: [{ annee_sortie: 'desc' }, { id_album: 'desc' }],
-      take: HOME_ALBUMS_LIMIT,
-    }),
-    prisma.chanson.count(),
-    prisma.artiste.count(),
-    prisma.album.count(),
-  ])
+  const [chantDuJour, tendances, nouveautes, momentCounts, artistes, albums, nbChansons, nbArtistes, nbAlbums] =
+    await Promise.all([
+      getChantDuJour(),
+      prisma.chanson.findMany({
+        where: { ecoutes: { some: {} } },
+        select: chansonListSelect,
+        orderBy: [{ ecoutes: { _count: 'desc' } }, { id_chanson: 'desc' }],
+        take: HOME_SONGS_LIMIT,
+      }),
+      prisma.chanson.findMany({
+        select: chansonListSelect,
+        orderBy: { id_chanson: 'desc' },
+        take: HOME_SONGS_LIMIT,
+      }),
+      Promise.all(MOMENTS.map(({ value }) => prisma.chanson.count({ where: { moments: { has: value } } }))),
+      prisma.artiste.findMany({
+        select: { id_artiste: true, slug: true, nom: true, photo: true, biographie: true },
+        orderBy: [{ abonnements: { _count: 'desc' } }, { nom: 'asc' }],
+        take: HOME_ARTISTS_LIMIT,
+      }),
+      prisma.album.findMany({
+        select: {
+          id_album: true,
+          slug: true,
+          titre: true,
+          couverture: true,
+          annee_sortie: true,
+          artiste: { select: { nom: true, slug: true } },
+        },
+        orderBy: [{ annee_sortie: 'desc' }, { id_album: 'desc' }],
+        take: HOME_ALBUMS_LIMIT,
+      }),
+      prisma.chanson.count(),
+      prisma.artiste.count(),
+      prisma.album.count(),
+    ])
 
   return {
-    chansons,
+    chantDuJour,
+    tendances,
+    nouveautes,
+    moments: MOMENTS.map(({ value }, i) => ({ value, count: momentCounts[i] })).filter(m => m.count > 0),
     artistes,
     albums,
     totaux: { chansons: nbChansons, artistes: nbArtistes, albums: nbAlbums },

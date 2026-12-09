@@ -60,6 +60,13 @@ describe.each(['light', 'dark'] as const)('tokens de couleur — mode %s', mode 
     expect(contrast(palette['danger-contrast'], palette.danger)).toBeGreaterThanOrEqual(4.5)
   })
 
+  it.each(['info', 'success', 'warning', 'fg'] as const)(
+    'texte « page » posé sur un aplat %s lisible (tuiles des moments, 4,5:1)',
+    token => {
+      expect(contrast(palette.page, palette[token])).toBeGreaterThanOrEqual(4.5)
+    }
+  )
+
   it('accent et bordure forte visibles sur la page (éléments d’interface, 3:1)', () => {
     expect(contrast(palette.accent, palette.page)).toBeGreaterThanOrEqual(3)
     expect(contrast(palette['line-strong'], palette.page)).toBeGreaterThanOrEqual(1.4)

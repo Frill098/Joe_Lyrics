@@ -1,21 +1,44 @@
 import { LoadingRegion, Skeleton, SkeletonScroller } from '@/components/ui/skeleton'
 
-// Squelette de l'accueil : en-tête centré puis sections défilantes (chansons, artistes, albums)
+// Squelette de l'accueil : mêmes blocs et dimensions que la page (salutation, recherche mobile,
+// « Reprendre », chant du jour, rangées défilantes)
 export default function Loading() {
   return (
-    <LoadingRegion>
-      <div className="container mx-auto px-4 pt-12 pb-10 sm:pt-16 lg:pt-24 lg:pb-16 flex flex-col items-center">
-        <Skeleton className="h-9 w-64 rounded-full mb-6 sm:mb-8" />
-        <Skeleton className="h-10 sm:h-12 lg:h-16 w-56 sm:w-72 lg:w-96 mb-5" />
-        <Skeleton className="h-5 lg:h-7 w-64 lg:w-80 mb-3" />
-        <Skeleton className="h-4 w-72 max-w-full mb-8 sm:mb-10" />
-        <div className="flex flex-col sm:flex-row gap-3 w-full max-w-sm sm:max-w-none sm:w-auto">
-          <Skeleton className="h-11 sm:w-56 rounded-full" />
-          <Skeleton className="h-11 sm:w-48 rounded-full" />
+    <LoadingRegion className="pb-6">
+      <div className="container mx-auto px-4 sm:px-6 pt-6 lg:pt-10 pb-2">
+        <Skeleton className="h-4 w-28" />
+        <Skeleton className="mt-2 h-9 sm:h-10 lg:h-12 w-64 sm:w-80" />
+        <Skeleton className="lg:hidden mt-4 h-12 w-full rounded-xl" />
+      </div>
+
+      <div className="container mx-auto px-4 sm:px-6 py-6">
+        <Skeleton className="h-7 w-32 mb-3 sm:mb-4" />
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
+          {Array.from({ length: 4 }, (_, i) => (
+            <Skeleton key={i} className="h-14 sm:h-16 rounded-xl" />
+          ))}
         </div>
       </div>
+
+      <div className="container mx-auto px-4 sm:px-6 py-4">
+        <div className="rounded-3xl border border-line p-4 sm:p-6 flex flex-col lg:flex-row gap-4 lg:gap-8">
+          <div className="flex gap-4 items-center">
+            <Skeleton className="w-24 h-24 sm:w-28 sm:h-28 lg:w-56 lg:h-56 shrink-0 rounded-2xl" />
+            <div className="flex-1 lg:hidden">
+              <Skeleton className="h-3 w-24 mb-2" />
+              <Skeleton className="h-7 w-40 mb-2" />
+              <Skeleton className="h-4 w-28" />
+            </div>
+          </div>
+          <div className="flex-1 flex flex-col gap-3">
+            <Skeleton className="h-5 w-11/12" />
+            <Skeleton className="h-5 w-3/4" />
+            <Skeleton className="mt-1 h-11 w-full sm:w-44 rounded-full" />
+          </div>
+        </div>
+      </div>
+
       <SkeletonScroller announce={false} />
-      <SkeletonScroller announce={false} round />
       <SkeletonScroller announce={false} />
     </LoadingRegion>
   )
