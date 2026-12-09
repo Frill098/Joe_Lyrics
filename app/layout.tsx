@@ -11,6 +11,7 @@ import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import { MusicPlayerProvider } from '@/components/providers/MusicPlayerProvider'
 import GlobalChrome from '@/components/layout/GlobalChrome'
 import { getSiteUrl } from '@/lib/site-url'
+import { THEME_COLORS } from '@/lib/theme-colors'
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -18,8 +19,8 @@ export const viewport: Viewport = {
   // Contenu jusque sous l'encoche / la barre d'accueil iPhone (géré par pt-safe / pb-safe)
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F8FAFC' },
-    { media: '(prefers-color-scheme: dark)', color: '#0A0E27' },
+    { media: '(prefers-color-scheme: light)', color: THEME_COLORS.light.page },
+    { media: '(prefers-color-scheme: dark)', color: THEME_COLORS.dark.page },
   ],
 }
 

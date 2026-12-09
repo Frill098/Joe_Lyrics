@@ -15,97 +15,103 @@ img, svg, video {
 }
 
 /* ═══════════════════════════════════════════════════════
-   VARIABLES — MODE CLAIR (défaut)
+   TOKENS DE COULEUR (refonte UI, Lot 1)
+   Canaux RGB « r g b » : utilisables avec opacité,
+   ex. rgb(var(--c-accent) / 0.15), et par Tailwind (bg-accent/15).
+   Valeurs de référence : lib/theme-colors.ts (vérifié par tests/ui/theme-tokens.test.ts).
+   Mode clair = direction B « Terre & lumière ».
 ═══════════════════════════════════════════════════════ */
 :root {
-  /* Accents */
-  --primary:          #40E0D0;
-  --primary-text:     #0D9488;   /* Turquoise foncé pour textes — contraste 4.5:1 sur blanc */
-  --primary-dark:     #30D5C8;
-  --gold:             #F59E0B;
-  --coral:            #F97316;
+  --c-page:            250 246 239;
+  --c-surface:         255 255 255;
+  --c-subtle:          241 234 223;
+  --c-line:            230 221 207;
+  --c-line-strong:     207 194 174;
+  --c-fg:              30 26 22;
+  --c-fg-muted:        79 71 64;
+  --c-fg-faint:        98 89 80;
+  --c-accent:          194 81 43;
+  --c-accent-ink:      168 67 31;
+  --c-accent-contrast: 255 255 255;
+  --c-danger:          180 35 24;
+  --c-danger-contrast: 255 255 255;
+  --c-success:         31 107 69;
+  --c-warning:         138 83 0;
+  --c-info:            47 93 107;
+  --c-on-media:        255 255 255;
+  --c-scrim:           0 0 0;
 
-  /* Fonds */
-  --bg-page:          #F8FAFC;
-  --bg-card:          #FFFFFF;
-  --bg-surface:       #F1F5F9;
-  --bg-surface-2:     #E2E8F0;
-  --bg-input:         #FFFFFF;
+  --shadow-card:      0 1px 3px rgb(var(--c-fg) / 0.08), 0 1px 2px rgb(var(--c-fg) / 0.04);
+  --shadow-hover:     0 4px 16px rgb(var(--c-fg) / 0.10), 0 2px 8px rgb(var(--c-fg) / 0.06);
+  --shadow-modal:     0 20px 60px rgb(var(--c-fg) / 0.15), 0 8px 24px rgb(var(--c-fg) / 0.08);
+  --header-shadow:    0 1px 0 rgb(var(--c-line));
+}
 
-  /* Texte */
-  --text-primary:     #1E293B;
-  --text-secondary:   #475569;
-  --text-muted:       #64748B;   /* 4.7:1 sur blanc (WCAG AA) */
-  --text-on-accent:   #FFFFFF;
+/* Mode sombre = direction A « Nuit d'adoration » */
+.dark {
+  --c-page:            14 11 20;
+  --c-surface:         26 22 34;
+  --c-subtle:          36 31 46;
+  --c-line:            46 40 57;
+  --c-line-strong:     70 61 85;
+  --c-fg:              244 239 230;
+  --c-fg-muted:        196 188 206;
+  --c-fg-faint:        167 159 179;
+  --c-accent:          242 181 68;
+  --c-accent-ink:      242 181 68;
+  --c-accent-contrast: 26 18 5;
+  --c-danger:          248 113 113;
+  --c-danger-contrast: 26 5 5;
+  --c-success:         111 207 151;
+  --c-warning:         251 191 36;
+  --c-info:            125 185 201;
+  --c-on-media:        255 255 255;
+  --c-scrim:           0 0 0;
 
-  /* Bordures */
-  --border:           #E2E8F0;
-  --border-strong:    #CBD5E1;
-  --border-focus:     #0D9488;
-  --focus-ring:       #0D9488;   /* ≥ 3:1 sur fond clair */
-
-  /* Ombres */
-  --shadow-card:      0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-hover:     0 4px 16px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06);
-  --shadow-modal:     0 20px 60px rgba(0,0,0,0.15), 0 8px 24px rgba(0,0,0,0.08);
-
-  /* Glassmorphism CLAIR */
-  --glass-bg:         rgba(255, 255, 255, 0.80);
-  --glass-border:     rgba(203, 213, 225, 0.6);
-  --glass-blur:       blur(16px);
-
-  /* Header */
-  --header-bg:        rgba(255, 255, 255, 0.95);
-  --header-border:    #E2E8F0;
-  --header-shadow:    0 1px 0 #E2E8F0;
-
-  /* Scrollbar */
-  --scroll-track:     #F1F5F9;
-  --scroll-thumb:     #CBD5E1;
-  --scroll-thumb-hover: #40E0D0;
+  --shadow-card:      0 1px 3px rgb(var(--c-scrim) / 0.4);
+  --shadow-hover:     0 4px 16px rgb(var(--c-scrim) / 0.5);
+  --shadow-modal:     0 20px 60px rgb(var(--c-scrim) / 0.7);
+  --header-shadow:    none;
 }
 
 /* ═══════════════════════════════════════════════════════
-   VARIABLES — MODE SOMBRE
+   ALIAS HISTORIQUES (dérivés des tokens, identiques dans les deux modes)
+   Gardés pour le code existant ; préférer les classes Tailwind sémantiques.
 ═══════════════════════════════════════════════════════ */
-.dark {
-  --primary:          #40E0D0;
-  --primary-text:     #40E0D0;
-  --primary-dark:     #30D5C8;
-  --gold:             #FFD700;
-  --coral:            #FF7F50;
+:root {
+  --primary:          rgb(var(--c-accent));
+  --primary-text:     rgb(var(--c-accent-ink));
+  --primary-dark:     rgb(var(--c-accent-ink));
+  --gold:             rgb(var(--c-accent));
+  --coral:            rgb(var(--c-accent));
 
-  --bg-page:          #0A0E27;
-  --bg-card:          #1F2937;
-  --bg-surface:       #111827;
-  --bg-surface-2:     #374151;
-  --bg-input:         #374151;
+  --bg-page:          rgb(var(--c-page));
+  --bg-card:          rgb(var(--c-surface));
+  --bg-surface:       rgb(var(--c-subtle));
+  --bg-surface-2:     rgb(var(--c-subtle));
+  --bg-input:         rgb(var(--c-surface));
 
-  --text-primary:     #FFFFFF;
-  --text-secondary:   #9CA3AF;
-  --text-muted:       #9CA3AF;   /* ≥ 4.5:1 sur les fonds sombres */
-  --text-on-accent:   #FFFFFF;
+  --text-primary:     rgb(var(--c-fg));
+  --text-secondary:   rgb(var(--c-fg-muted));
+  --text-muted:       rgb(var(--c-fg-faint));
+  --text-on-accent:   rgb(var(--c-accent-contrast));
 
-  --border:           rgba(64, 224, 208, 0.15);
-  --border-strong:    rgba(64, 224, 208, 0.3);
-  --border-focus:     #40E0D0;
-  --focus-ring:       #40E0D0;
+  --border:           rgb(var(--c-line));
+  --border-subtle:    rgb(var(--c-line));
+  --border-strong:    rgb(var(--c-line-strong));
+  --border-focus:     rgb(var(--c-accent-ink));
+  --focus-ring:       rgb(var(--c-accent-ink));
 
-  --shadow-card:      0 1px 3px rgba(0,0,0,0.4);
-  --shadow-hover:     0 4px 16px rgba(0,0,0,0.5);
-  --shadow-modal:     0 20px 60px rgba(0,0,0,0.7);
-
-  --glass-bg:         rgba(31, 41, 55, 0.7);
-  --glass-border:     rgba(64, 224, 208, 0.2);
+  --glass-bg:         rgb(var(--c-surface) / 0.85);
+  --glass-border:     rgb(var(--c-line));
   --glass-blur:       blur(16px);
 
-  --header-bg:        rgba(17, 24, 39, 0.95);
-  --header-border:    rgba(64, 224, 208, 0.1);
-  --header-shadow:    none;
+  --header-bg:        rgb(var(--c-page) / 0.95);
+  --header-border:    rgb(var(--c-line));
 
-  --scroll-track:     #1F2937;
-  --scroll-thumb:     rgba(64, 224, 208, 0.3);
-  --scroll-thumb-hover: rgba(64, 224, 208, 0.7);
+  --scroll-track:     rgb(var(--c-subtle));
+  --scroll-thumb:     rgb(var(--c-line-strong));
+  --scroll-thumb-hover: rgb(var(--c-accent));
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -124,12 +130,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   transition: background-color 0.25s ease, color 0.25s ease;
-}
-
-/* Gradient en mode sombre uniquement */
-.dark body {
-  background: linear-gradient(to bottom, #0A0E27, #111827, #000000);
-  background-attachment: fixed;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -170,7 +170,7 @@ h1, h2, h3, h4, h5, h6 {
 .theme-input:focus {
   outline: none;
   border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(64, 224, 208, 0.12);
+  box-shadow: 0 0 0 3px rgb(var(--c-accent) / 0.18);
 }
 
 .theme-text         { color: var(--text-primary); }
@@ -200,7 +200,7 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Hover interactif neutre dans les deux modes */
 .theme-hover:hover {
-  background-color: rgba(64, 224, 208, 0.08);
+  background-color: rgb(var(--c-accent) / 0.08);
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -238,8 +238,8 @@ h1, h2, h3, h4, h5, h6 {
   to   { opacity: 1; transform: scale(1); }
 }
 @keyframes themeButtonPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(64, 224, 208, 0.4); }
-  50%       { box-shadow: 0 0 0 8px rgba(64, 224, 208, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgb(var(--c-accent) / 0.4); }
+  50%       { box-shadow: 0 0 0 8px rgb(var(--c-accent) / 0); }
 }
 
 .animate-fade-in   { animation: fadeIn 0.5s ease-out; }
@@ -305,12 +305,11 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   user-select: none;
 }
 .btn-primary {
-  background: linear-gradient(135deg, #2DD4BF 0%, #0D9488 100%);
-  color: #FFFFFF;
-  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.30);
-  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.18);
+  background-color: rgb(var(--c-accent));
+  color: rgb(var(--c-accent-contrast));
+  box-shadow: 0 4px 14px rgb(var(--c-accent) / 0.30);
 }
-.btn-primary:hover:not(:disabled)  { box-shadow: 0 6px 20px rgba(13, 148, 136, 0.40); transform: translateY(-1px); }
+.btn-primary:hover:not(:disabled)  { box-shadow: 0 6px 20px rgb(var(--c-accent) / 0.40); transform: translateY(-1px); }
 .btn-secondary {
   background-color: var(--bg-card);
   color: var(--text-primary);
@@ -318,9 +317,9 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 }
 .btn-secondary:hover:not(:disabled) { border-color: var(--primary-text); color: var(--primary-text); }
 .btn-ghost { color: var(--text-secondary); background: transparent; }
-.btn-ghost:hover:not(:disabled) { background-color: rgba(64, 224, 208, 0.10); color: var(--text-primary); }
-.btn-danger { background-color: #DC2626; color: #FFFFFF; }
-.btn-danger:hover:not(:disabled) { background-color: #B91C1C; }
+.btn-ghost:hover:not(:disabled) { background-color: rgb(var(--c-accent) / 0.10); color: var(--text-primary); }
+.btn-danger { background-color: rgb(var(--c-danger)); color: rgb(var(--c-danger-contrast)); }
+.btn-danger:hover:not(:disabled) { background-color: rgb(var(--c-danger) / 0.88); }
 .btn-primary:active:not(:disabled),
 .btn-secondary:active:not(:disabled),
 .btn-ghost:active:not(:disabled),
@@ -344,9 +343,9 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .chip:hover { border-color: var(--primary-text); color: var(--text-primary); }
 .chip[aria-pressed="true"],
 .chip[data-active="true"] {
-  background-color: var(--primary-text);
-  border-color: var(--primary-text);
-  color: #FFFFFF;
+  background-color: rgb(var(--c-accent));
+  border-color: rgb(var(--c-accent));
+  color: rgb(var(--c-accent-contrast));
 }
 
 @keyframes shimmer {
@@ -354,7 +353,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   100% { background-position: 400px 0; }
 }
 .skeleton {
-  background: linear-gradient(90deg, var(--bg-surface) 0%, var(--bg-surface-2) 50%, var(--bg-surface) 100%);
+  background: linear-gradient(90deg, rgb(var(--c-subtle)) 0%, rgb(var(--c-line)) 50%, rgb(var(--c-subtle)) 100%);
   background-size: 800px 100%;
   animation: shimmer 1.4s linear infinite;
   border-radius: 12px;
@@ -388,31 +387,18 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
     /* ShadCN uses these names — point them at our custom vars */
     --muted:            var(--bg-surface-2);
     --muted-foreground: var(--text-muted);
-    --ring:             #40E0D0;
-    --chart-1: #40E0D0;
-    --chart-2: #F59E0B;
-    --chart-3: #F97316;
-    --chart-4: #8B5CF6;
-    --chart-5: #EC4899;
-    /* Destructive stays neutral */
-    --destructive: #ef4444;
-    --destructive-foreground: #ffffff;
-  }
-  .dark {
-    --muted:            var(--bg-surface-2);
-    --muted-foreground: var(--text-muted);
-    --ring:             #40E0D0;
-    --chart-1: #40E0D0;
-    --chart-2: #F59E0B;
-    --chart-3: #F97316;
-    --chart-4: #8B5CF6;
-    --chart-5: #EC4899;
-    --destructive: #ef4444;
-    --destructive-foreground: #ffffff;
+    --ring:             var(--focus-ring);
+    --chart-1: rgb(var(--c-accent));
+    --chart-2: rgb(var(--c-info));
+    --chart-3: rgb(var(--c-success));
+    --chart-4: rgb(var(--c-warning));
+    --chart-5: rgb(var(--c-danger));
+    --destructive: rgb(var(--c-danger));
+    --destructive-foreground: rgb(var(--c-danger-contrast));
   }
   * {
     border-color: var(--border);
-    outline-color: rgba(64, 224, 208, 0.5);
+    outline-color: rgb(var(--c-accent) / 0.5);
   }
   body {
     background-color: var(--bg-page);
