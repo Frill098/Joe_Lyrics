@@ -215,7 +215,7 @@ function TransferAdminDialog({ target, onClose }: { target: Utilisateur; onClose
   }
 
   return (
-    <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-scrim/50 backdrop-blur-sm p-0 sm:p-4"
+    <div className="fixed inset-0 z-modal flex items-end sm:items-center justify-center bg-scrim/50 lg:backdrop-blur-sm p-0 sm:p-4"
          role="dialog" aria-modal="true" aria-labelledby="transfer-title">
       <form onSubmit={handleSubmit} className="theme-card w-full sm:max-w-md !rounded-b-none sm:!rounded-2xl p-6 pb-safe animate-scale-in">
         <div className="flex items-start justify-between gap-3 mb-3">

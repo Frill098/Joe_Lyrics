@@ -129,7 +129,6 @@ body {
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -178,24 +177,33 @@ h1, h2, h3, h4, h5, h6 {
 .theme-text-faint   { color: var(--text-muted); }
 .theme-text-accent  { color: var(--primary-text); }
 
+/* Mobile : fond opaque (le flou fait saccader les Android d'entrée de gamme) ; PC : verre dépoli */
 .theme-header {
-  background: var(--header-bg);
+  background: rgb(var(--c-page));
   border-bottom: 1px solid var(--header-border);
   box-shadow: var(--header-shadow);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition: background 0.25s, border-color 0.25s;
 }
 
 .theme-divider { border-color: var(--border); }
 
 .glass-card {
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
+  background: rgb(var(--c-surface));
   border: 1px solid var(--glass-border);
   border-radius: 16px;
-  transition: background 0.25s;
+}
+
+/* PC (≥ 1024 px, bascule lg:) : verre dépoli pour l'en-tête et les cartes de verre */
+@media (min-width: 1024px) {
+  .theme-header {
+    background: var(--header-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  .glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+  }
 }
 
 /* Hover interactif neutre dans les deux modes */

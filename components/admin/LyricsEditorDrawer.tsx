@@ -168,7 +168,7 @@ export default function LyricsEditorDrawer({ chansonId, onClose }: LyricsEditorD
       <button
         type="button"
         aria-label="Fermer le panneau des paroles"
-        className="hidden sm:block flex-1 bg-scrim/40 backdrop-blur-sm cursor-default"
+        className="hidden sm:block flex-1 bg-scrim/40 lg:backdrop-blur-sm cursor-default"
         onClick={requestClose}
       />
 

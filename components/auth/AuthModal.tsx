@@ -77,7 +77,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     <div className="fixed inset-0 z-modal flex items-center justify-center p-4 overflow-y-auto">
       {/* Backdrop */}
       <div 
-        className="fixed inset-0 bg-scrim/5 backdrop-blur-sm"
+        className="fixed inset-0 bg-scrim/50 lg:backdrop-blur-sm"
         onClick={onClose}
       />
 

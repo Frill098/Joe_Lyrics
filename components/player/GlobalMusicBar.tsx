@@ -401,7 +401,7 @@ export default function GlobalMusicBar() {
 
           {/* Bandeau erreur */}
           {playerError && (
-            <div className="absolute bottom-full left-0 right-0 mb-2 mx-4 px-4 py-2 rounded-xl text-xs text-center font-medium bg-danger/90 text-danger-contrast backdrop-blur-sm">
+            <div className="absolute bottom-full left-0 right-0 mb-2 mx-4 px-4 py-2 rounded-xl text-xs text-center font-medium bg-danger/90 text-danger-contrast lg:backdrop-blur-sm">
               {playerError} — <button onClick={nextTrack} className="underline ml-1">Piste suivante</button>
             </div>
           )}
