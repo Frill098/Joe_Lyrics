@@ -47,6 +47,9 @@ export const metadata: Metadata = {
     'albums',
     'JoeLyrics'
   ],
+  // iPhone : icône de l'écran d'accueil et ouverture sans barre de Safari (le manifeste ne suffit pas sur iOS)
+  icons: { apple: '/pwa-icon/180' },
+  appleWebApp: { capable: true, title: 'JoeLyrics', statusBarStyle: 'default' },
   authors: [{ name: 'JoeLyrics' }],
   creator: 'JoeLyrics',
   publisher: 'JoeLyrics',
