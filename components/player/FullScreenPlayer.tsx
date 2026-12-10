@@ -9,6 +9,7 @@ import PlayerLyrics from '@/components/player/PlayerLyrics'
 import QueueList from '@/components/player/QueueList'
 import { SeekSlider, TransportControls } from '@/components/player/controls'
 import { cn } from '@/lib/utils'
+import { coverStyle } from '@/lib/cover-tint'
 
 /** Distance (px) de glissement vers le bas au-delà de laquelle le lecteur se ferme */
 const SWIPE_CLOSE_DISTANCE = 100
@@ -70,8 +71,12 @@ export default function FullScreenPlayer({ onClose, actions }: FullScreenPlayerP
       role="dialog"
       aria-modal="true"
       aria-label="Lecteur"
-      className="lg:hidden fixed inset-0 z-modal flex flex-col bg-page pt-safe pb-safe animate-fade-in"
-      style={{ transform: dragOffset ? `translateY(${dragOffset}px)` : undefined, transition: dragOffset ? 'none' : 'transform 0.2s ease' }}
+      className={`lg:hidden fixed inset-0 z-modal flex flex-col pt-safe pb-safe animate-fade-in ${coverStyle(currentTrack.couleur) ? 'cover-tint' : 'bg-page'}`}
+      style={{
+        ...coverStyle(currentTrack.couleur),
+        transform: dragOffset ? `translateY(${dragOffset}px)` : undefined,
+        transition: dragOffset ? 'none' : 'transform 0.2s ease',
+      }}
     >
       {/* Zone de glissement : poignée + en-tête */}
       <div

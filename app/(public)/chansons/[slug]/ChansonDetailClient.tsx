@@ -12,6 +12,7 @@ import { readStoredLyrics } from '@/lib/lyrics-parser'
 import { Music2, Mic2, Play, Pause, ListPlus, Sparkles, AlignLeft } from 'lucide-react'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import AddToPlaylistModal from '@/components/modals/AddToPlaylistModal'
+import { coverStyle } from '@/lib/cover-tint'
 
 interface Chanson {
   id_chanson: number
@@ -32,6 +33,7 @@ interface Chanson {
     titre: string
     slug: string
     couverture?: string | null
+    couleur_dominante?: string | null
     annee_sortie: number
   } | null
 }
@@ -69,7 +71,11 @@ export default function ChansonDetailClient({ chanson }: ChansonDetailClientProp
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
       {/* Hero Section */}
-      <div className="relative py-6 lg:py-16" style={{ background: 'linear-gradient(to bottom, var(--bg-surface), var(--bg-page))' }}>
+      {/* Haut de page teinté par la couleur de la pochette (sinon dégradé neutre du thème) */}
+      <div
+        className={`relative py-6 lg:py-16 ${coverStyle(chanson.album?.couleur_dominante) ? 'cover-wash' : 'bg-gradient-to-b from-subtle to-page'}`}
+        style={coverStyle(chanson.album?.couleur_dominante)}
+      >
         <div className="container mx-auto px-4">
           {/* Mobile hero : cover petite + infos côte à côte */}
           <div className="flex lg:hidden gap-4 items-center mb-4">
@@ -152,6 +158,7 @@ export default function ChansonDetailClient({ chanson }: ChansonDetailClientProp
                           slug: chanson.slug,
                           youtube_url: chanson.youtube_url ?? '',
                           image_url: chanson.album?.couverture || null,
+                          couleur: chanson.album?.couleur_dominante ?? null,
                           duree: chanson.duree,
                         })
                       }

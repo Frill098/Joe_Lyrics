@@ -9,6 +9,7 @@ import { useLyricsFontSize } from '@/components/lyrics/useLyricsFontSize'
 import { useLyricsFollow } from '@/components/lyrics/useLyricsFollow'
 import { useWakeLock } from '@/components/lyrics/useWakeLock'
 import { PlayPauseButton, SeekSlider } from '@/components/player/controls'
+import { coverStyle } from '@/lib/cover-tint'
 
 /** Écart de taille entre la page et le plein écran (texte plus grand en mode immersif) */
 const IMMERSIVE_SIZE_BONUS = 8
@@ -23,6 +24,8 @@ interface LyricsImmersiveProps {
   isThisSong: boolean
   isPlaying: boolean
   onSeek?: (timestamp: number) => void
+  /** Couleur dominante de la pochette : fond teinté */
+  coverColor?: string | null
   onClose: () => void
 }
 
@@ -31,8 +34,9 @@ interface LyricsImmersiveProps {
  * suivi automatique avec pause, écran gardé allumé tant que le mode est ouvert.
  */
 export default function LyricsImmersive({
-  title, artist, lines, activeLine, synced, isThisSong, isPlaying, onSeek, onClose,
+  title, artist, lines, activeLine, synced, isThisSong, isPlaying, onSeek, coverColor, onClose,
 }: LyricsImmersiveProps) {
+  const tint = coverStyle(coverColor)
   const scrollRef = useRef<HTMLDivElement>(null)
   const fontSize = useLyricsFontSize()
   const { paused, resume } = useLyricsFollow({
@@ -58,7 +62,7 @@ export default function LyricsImmersive({
   }, [onClose])
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Paroles de ${title}`} className="fixed inset-0 z-modal flex flex-col bg-page pt-safe pb-safe animate-fade-in">
+    <div role="dialog" aria-modal="true" aria-label={`Paroles de ${title}`} className={`fixed inset-0 z-modal flex flex-col pt-safe pb-safe animate-fade-in ${tint ? 'cover-tint' : 'bg-page'}`} style={tint}>
       <div className="shrink-0 flex items-center gap-3 px-3 sm:px-6 py-2 border-b border-line">
         <button type="button" onClick={onClose} aria-label="Quitter le plein écran" className="min-w-[44px] min-h-[44px] flex items-center justify-center text-fg">
           <X size={24} aria-hidden="true" />

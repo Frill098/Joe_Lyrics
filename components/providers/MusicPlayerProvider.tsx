@@ -25,6 +25,8 @@ export interface Track {
   youtube_url: string
   image_url?: string | null
   duree?: string | null
+  /** Couleur dominante de la pochette (#RRGGBB) : fond teinté du lecteur plein écran */
+  couleur?: string | null
 }
 
 interface StoredPlayer {

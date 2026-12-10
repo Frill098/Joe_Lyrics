@@ -19,6 +19,7 @@ interface Album {
   annee_sortie: number
   description?: string | null
   couverture?: string | null
+  couleur_dominante?: string | null
   artiste: {
     id_artiste: number
     nom: string
@@ -90,6 +91,7 @@ export default function AlbumDetailClient({
           slug: c.slug,
           youtube_url: c.youtube_url!,
           image_url: c.image_url || album.couverture,
+          couleur: album.couleur_dominante ?? null,
           duree: c.duree,
         }))
       

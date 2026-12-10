@@ -346,6 +346,19 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   .pressable:hover { box-shadow: var(--shadow-hover); }
 }
 
+/* Fond teinté par la couleur dominante de la pochette (--cover, posé par coverStyle()).
+   Seule la teinte de la pochette est reprise : luminosité et saturation sont fixées par le thème,
+   le texte reste donc lisible (vérifié par tests/ui/cover-tint.test.ts, valeurs de lib/cover-tint.ts).
+   Navigateur sans couleurs relatives : fond du thème. */
+.cover-tint { background-color: rgb(var(--c-page)); }
+.cover-wash { background: rgb(var(--c-page)); }
+@supports (color: oklch(from red l c h)) {
+  .cover-tint { background-color: oklch(from var(--cover) 0.93 min(c, 0.06) h); }
+  .cover-wash { background: linear-gradient(to bottom, oklch(from var(--cover) 0.93 min(c, 0.06) h), rgb(var(--c-page))); }
+  .dark .cover-tint { background-color: oklch(from var(--cover) 0.22 min(c, 0.06) h); }
+  .dark .cover-wash { background: linear-gradient(to bottom, oklch(from var(--cover) 0.22 min(c, 0.06) h), rgb(var(--c-page))); }
+}
+
 .chip {
   display: inline-flex;
   align-items: center;

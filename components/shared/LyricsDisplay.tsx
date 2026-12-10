@@ -24,7 +24,7 @@ export interface LyricsSong {
   youtube_url?: string | null
   image_url?: string | null
   artiste: { nom: string; slug: string }
-  album?: { couverture?: string | null } | null
+  album?: { couverture?: string | null; couleur_dominante?: string | null } | null
 }
 
 interface LyricsDisplayProps {
@@ -76,6 +76,7 @@ export default function LyricsDisplay({ lyrics, chanson }: LyricsDisplayProps) {
       slug: chanson.slug,
       youtube_url: chanson.youtube_url,
       image_url: chanson.album?.couverture || chanson.image_url || null,
+      couleur: chanson.album?.couleur_dominante ?? null,
       duree: chanson.duree,
     })
   }
@@ -118,6 +119,7 @@ export default function LyricsDisplay({ lyrics, chanson }: LyricsDisplayProps) {
           isThisSong={isThisSong}
           isPlaying={isPlaying}
           onSeek={canSeek ? handleSeek : undefined}
+          coverColor={chanson.album?.couleur_dominante}
           onClose={backToPage}
         />
       )}
