@@ -167,7 +167,7 @@ Reprises de `CLAUDE.md`, adaptées :
 | 2 — Performance | [x] fait, déployé en préproduction, **validation sur téléphone à faire** | `refonte/lot-2-performance` |
 | 3 — Navigation & lecteur | [x] fait, déployé en préproduction, **validation sur téléphone à faire** | `refonte/lot-3-navigation` |
 | 4 — Nouvel accueil | [x] fait, migration appliquée en préproduction, déployé, **validation sur téléphone à faire** | `refonte/lot-4-accueil` |
-| 5 — Expérience paroles | [x] section 2.2 faite et déployée ; **couleur de pochette en attente de décision** (dépendance + migration) | `refonte/lot-5-paroles` |
+| 5 — Expérience paroles | [x] fait et déployé (paroles : `refonte/lot-5-paroles` ; couleur de pochette : `refonte/lot-5-couleur`), **validation sur téléphone à faire** | `refonte/lot-5-couleur` |
 | 6 et 7 | à faire | — |
 
 Lot 1 :
@@ -200,7 +200,9 @@ Lot 5 :
 - [x] **UI-19** paroles en plein écran
 - [x] **UI-20** mode chorale / projection (plein écran, paysage, ligne en cours ou strophe par strophe)
 - [x] **UI-21** paroles du lecteur plein écran alignées
-- [ ] Couleur dominante de la pochette (calcul à l'envoi, stockage en base) : **accord requis** (dépendance d'analyse d'image + migration)
+- [x] **UI-22** couleur dominante des couvertures d'album (sharp, migration `20261210000000_couleur_dominante`), calculée à l'enregistrement
+- [x] **UI-23** fond teinté (page chanson, lecteur plein écran, paroles en plein écran), lisibilité garantie en OKLCH
+- [x] **UI-24** script de rattrapage `scripts/backfill-cover-colors.ts` (simulation par défaut, `--apply`)
 
 ## 8. Journal
 
@@ -269,3 +271,15 @@ Lot 5 :
 - Test du lecteur (UI-13) adapté : `aria-current` lu sur la ligne `<li>` de `LyricsLines` (même vérification).
 - Limite connue : la taille choisie en plein écran est mémorisée mais la page ne se met à jour qu'au rechargement (deux instances du réglage).
 - Reste du lot : couleur de la pochette (fond teinté de la page chanson et du lecteur), en attente d'accord sur la dépendance et la migration.
+
+### 2026-12-10 — Lot 5, couleur de pochette (branche refonte/lot-5-couleur)
+- Décision de l'utilisateur : option A (calcul à l'enregistrement, stockage en base), avec la dépendance `sharp` (0.35.6, déjà présente via Next), la migration et le rattrapage en préproduction.
+- Colonne seulement sur `album` : la pochette affichée d'une chanson est toujours celle de son album (voir ci-dessous : `image_url` de chanson ignoré par l'API).
+- Téléchargement côté serveur verrouillé (SSRF) : https, stockage public `*.supabase.co` ou `i.ytimg.com`, sans redirection, 5 s, 5 Mo.
+- Teinte : OKLCH relatif (luminosité fixée par le thème, saturation ≤ 0,06), testée sur 12 pochettes extrêmes × 2 modes × 4 couleurs de texte ; navigateurs sans couleurs relatives : fond du thème.
+- Préproduction (accord : option A) : migration appliquée (11/11) ; rattrapage simulé puis appliqué : 5 albums, 2 couleurs enregistrées (« Rythmes de Foi », « Siyin », même image envoyée deux fois → même couleur, vérifié), 3 échecs.
+- Vérifié : typecheck, lint, 410 tests, build ; déployé. **Non vérifié en ligne** : aucune chanson de la préproduction n'appartient aux deux albums colorés, la teinte n'apparaît donc sur aucune page pour l'instant.
+- Données de préproduction à corriger (hors lot) :
+  - Albums avec chansons sans couverture exploitable : « Hallelujah Challenge » et « Way Maker » (miniatures YouTube de vidéos supprimées), « Toujours Disponible » (image enregistrée en `data:` dans la base). Renvoyer une couverture depuis l'admin calculera la couleur.
+  - « Rythmes de Foi » et « Siyin » n'ont aucune chanson.
+- Bug hors lot, noté : `chansonSchema` ne contient pas `image_url` ; l'image saisie dans le formulaire de chanson est ignorée par l'API (Zod retire le champ).
