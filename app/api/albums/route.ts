@@ -9,6 +9,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { notifyNewAlbum } from '@/lib/notifications'
 import { invalidatesCatalogue } from '@/lib/catalogue-cache'
+import { coverColorUpdate } from '@/lib/cover-color'
 
 // GET /api/albums - Liste tous les albums (PUBLIC)
 export async function GET(request: NextRequest) {
@@ -75,7 +76,9 @@ export const POST = invalidatesCatalogue(withAdmin(async (request: NextRequest) 
         slug,
         annee_sortie,
         couverture,
-        description
+        description,
+        // Couleur dominante de la couverture (fond teinté de la page chanson et du lecteur)
+        ...(await coverColorUpdate(couverture, null))
       },
       include: {
         artiste: true

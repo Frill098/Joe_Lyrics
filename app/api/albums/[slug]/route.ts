@@ -8,6 +8,7 @@ import { logModification, getChangedFields } from '@/lib/audit-log'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { invalidatesCatalogue } from '@/lib/catalogue-cache'
+import { coverColorUpdate } from '@/lib/cover-color'
 
 // GET /api/albums/[slug] - Récupérer un album par slug (PUBLIC)
 export async function GET(
@@ -80,7 +81,11 @@ export const PUT = invalidatesCatalogue(withAdmin(async (
 
     const album = await prisma.album.update({
       where: { slug: paramsValidation.data.slug },
-      data: bodyValidation.data,
+      data: {
+        ...bodyValidation.data,
+        // Couverture changée → couleur dominante recalculée ; retirée → effacée
+        ...(await coverColorUpdate(bodyValidation.data.couverture, albumAvant.couverture))
+      },
       include: {
         artiste: true
       }

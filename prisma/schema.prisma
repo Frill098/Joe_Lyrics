@@ -30,6 +30,8 @@ model Album {
   slug         String    @unique
   annee_sortie Int
   couverture   String?
+  /// Couleur dominante de la couverture (#RRGGBB), calculée à l'enregistrement
+  couleur_dominante String?
   description  String?
   artiste      Artiste   @relation(fields: [id_artiste], references: [id_artiste], onDelete: Cascade)
   chansons     Chanson[]
