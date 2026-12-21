@@ -42,6 +42,11 @@ describe('Content-Security-Policy', () => {
     expect(csp['base-uri']).toEqual(["'self'"])
   })
 
+  it('autorise notre service worker, et lui seul (UI-26)', () => {
+    const csp = directives(false)
+    expect(csp['worker-src']).toEqual(["'self'"])
+  })
+
   it('autorise le lecteur YouTube (iframe + script d’API)', () => {
     const csp = directives(false)
     expect(csp['frame-src']).toEqual(expect.arrayContaining(['https://www.youtube.com', 'https://www.youtube-nocookie.com']))

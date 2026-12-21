@@ -9,6 +9,7 @@ import SessionProvider from '@/components/providers/SessionProvider'
 import ToastProvider from '@/components/ui/ToastProvider'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import { MusicPlayerProvider } from '@/components/providers/MusicPlayerProvider'
+import OfflineProvider from '@/components/providers/OfflineProvider'
 import GlobalChrome from '@/components/layout/GlobalChrome'
 import { getSiteUrl } from '@/lib/site-url'
 import { THEME_COLORS } from '@/lib/theme-colors'
@@ -116,6 +117,7 @@ export default function RootLayout({
               <ToastProvider>
                 {children}
                 <GlobalChrome />
+                <OfflineProvider />
               </ToastProvider>
             </ThemeProvider>
           </MusicPlayerProvider>
