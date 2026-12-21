@@ -214,9 +214,9 @@ Branche : `audit/lot-5-db-perf`
 - [-] **DB-09** (P0) — déjà fait (3 findMany groupés avec `in`) — Favoris N+1 : regrouper par type, 3 `findMany({ where: { id: { in } } })` (sert aussi BUG-09).
 - [x] **Pagination catalogue** (P0, exigence du cahier des charges) — Artistes, albums, chansons : pagination serveur (page ou curseur) + UI « Charger plus » ou pagination numérotée ; supprimer `limit=100` en dur. Tri et filtre (genre, A→Z, récents, populaires) dans l'UI des chansons, l'API les supporte déjà.
 - [ ] **DB-11** (P1) — Recherche : extension `pg_trgm` + index GIN sur titres de chansons/albums et noms d'artistes. **Retirer la recherche dans le texte des paroles** pour la V1 (ou `tsvector` en P2).
-- [ ] **DB-12** (P1) — `prisma.$transaction` pour création + journal d'audit ; notifications aux abonnés via `after()` de Next 15 (ne bloque plus la réponse admin — corrige aussi ERR-06 en partie).
+- [x] **DB-12** (P1) — `prisma.$transaction` pour création + journal d'audit ; notifications aux abonnés via `after()` de Next 15 (ne bloque plus la réponse admin — corrige aussi ERR-06 en partie).
 - [-] **DB-13** (P1) — déjà fait (LISTEN_DEDUP_WINDOW_MS, fenêtre de 30 s) — Écoutes : une seule écoute par (utilisateur, chanson) par fenêtre de 30 s + rate limit (Lot 4).
-- [ ] **DB-06** (P1) — Favoris orphelins : nettoyer les favoris dans les routes `DELETE` de chanson / artiste / album (dans la transaction).
+- [x] **DB-06** (P1) — Favoris orphelins : nettoyer les favoris dans les routes `DELETE` de chanson / artiste / album (dans la transaction).
 - [ ] **PERF-01** (P1) — Pages détail (chanson, album, artiste, événement) : plus de `fetch` vers leur propre API. Fonctions de données dans `lib/data/*.ts` appelant Prisma, enveloppées dans `cache()` de React (partagées entre `generateMetadata` et la page), `export const revalidate = 300`, `revalidateTag`/`revalidatePath` dans les routes admin d'écriture.
 - [-] **PERF-03** (P1) — déjà fait (`revalidate = 3600` dans sitemap.ts) — `sitemap.ts` : `revalidate = 3600`, `select` minimal.
 - [-] **UI-18** (P0) — déjà fait (une erreur n'est jamais mise en cache) — Accueil : si l'API échoue, ne pas mettre en cache un état vide pendant 1 h ; afficher un message. (Résolu naturellement si l'accueil appelle Prisma directement comme PERF-01.)
@@ -507,6 +507,25 @@ de colonnes vérifiés contre le schéma avant d'écrire le SQL.
 `20261221000000_unicite_favoris_abonnements` supprime des lignes en double et
 `20261221000001_index_catalogue` pose 14 index. Accord explicite de Godpeace requis.
 
-**Reste au Lot 5** : DB-02 (👤 réconciliation des migrations), DB-11 (pg_trgm), DB-12
-(transactions + `after()`), DB-06 (favoris orphelins), DB-07, PERF-02/04/05/06/07,
-OPS-08 (👤 sauvegardes Supabase).
+**Reste au Lot 5** : DB-02 (👤 réconciliation des migrations), DB-11 (pg_trgm), DB-07,
+PERF-02/04/05/06/07, OPS-08 (👤 sauvegardes Supabase).
+
+#### Suite de la session — DB-12 et DB-06
+
+**DB-12** — La création d'une chanson et son entrée de journal sont désormais atomiques : une
+panne entre les deux laissait une chanson sans trace d'audit. Les notifications aux abonnés
+passent par `after()` de Next 15, l'admin n'attend plus l'envoi.
+→ Défaut réel trouvé en cours de route : `after` **lève** hors contexte de requête. Tel quel,
+une notification impossible faisait échouer une création pourtant réussie (500). L'appel est
+donc protégé, avec repli sur un envoi direct.
+→ `logModificationDansTransaction` ajoutée : contrairement à `logModification` (qui avale les
+erreurs pour ne pas bloquer l'opération), elle les laisse remonter — dans une transaction, un
+journal manquant doit annuler l'opération.
+
+**DB-06** — Les trois routes DELETE (chanson, artiste, album) retirent les favoris pointant
+vers l'entité supprimée, dans la même transaction. `Favori.id_cible` est polymorphe : la base
+ne peut pas cascader, et les favoris survivaient en provoquant des erreurs d'affichage.
+
+**Effet de bord assumé** : les simulations Prisma de 6 fichiers de test ont dû recevoir
+`$transaction`. La suite complète a signalé la régression ; tous les échecs venaient des mocks,
+sauf le défaut de `after()` ci-dessus. **564 tests**, `typecheck`, `lint` (0 erreur), `build`.
