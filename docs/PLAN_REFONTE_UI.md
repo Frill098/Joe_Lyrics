@@ -314,3 +314,13 @@ Lot 6 :
   - Les domaines Supabase résolvent correctement (ce n'est pas un problème DNS) : `tenant/user not found` indique un projet Supabase **en pause ou supprimé** (mise en veille d'un projet gratuit après inactivité).
   - À faire par Godpeace, dans la console Supabase : réactiver le projet `gbllrhfesooluocchawi` (ou recréer la base et réappliquer les 11 migrations). Hors de ce qu'un agent peut faire sans accès.
 - **La validation sur téléphone des lots 2 à 6 reste donc en attente** : l'installation et les icônes sont vérifiables dès maintenant, mais tout ce qui affiche des données (accueil, chanson, paroles, favoris hors ligne) exige la base.
+
+### 2026-12-21 — Validation sur téléphone et pull requests vers `main`
+- Base de préproduction rétablie ; **Lot 6 validé sur téléphone** par Godpeace (installation sur l'écran d'accueil, hors ligne, paroles des favoris).
+- Les 64 commits du chantier formaient une chaîne **strictement linéaire** depuis `main` (vérifié branche par branche avec `git merge-base --is-ancestor`). Choix retenu : **2 pull requests** plutôt qu'une seule (revue impossible) ou quatorze (trop longues à enchaîner pour un résultat identique).
+  - **#10** — `audit/lot-4-compte-securite` → `main` : chantier d'audit, lots 0 à 4 (24 commits).
+  - **#11** — `fix/image-chanson` → `audit/lot-4-compte-securite` : refonte UI lots 1 à 6 + correction de l'image (40 commits). Cible la branche d'audit et non `main`, pour n'afficher que ses propres changements ; GitHub la rebasera sur `main` après la fusion de #10.
+  - Les deux sont `MERGEABLE` (aucun conflit) et la CI `verify` passe sur les deux. **Ordre de fusion : #10 puis #11.**
+- Vérifié sur chaque branche avant d'ouvrir sa PR : #10 → 210 tests, #11 → 504 tests ; `typecheck`, `lint` (0 erreur) et `build` passent des deux côtés.
+- Piège d'environnement rencontré : après un changement de branche, `node_modules` et `.next/types` restaient ceux de la refonte, ce qui faisait échouer le typecheck de la branche d'audit sur des dépendances et des pages inexistantes. Résolu par `npm ci` + `rm -rf .next` ; **ce n'était pas un défaut du code**.
+- Reste à faire après fusion : le plan d'audit `docs/PLAN_CORRECTION.md` compte encore **87 cases** (lots 5 à 10, dont des P0 : index et unicité en base, pagination du catalogue, BUG-10 du lecteur, SEO et mentions légales, observabilité, recette).
