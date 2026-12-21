@@ -4,7 +4,7 @@ import { withAdmin } from '@/lib/auth-middleware'
 import { albumUpdateSchema, slugParamSchema } from '@/lib/validations'
 import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
-import { logModification, getChangedFields } from '@/lib/audit-log'
+import { logModification, logModificationDansTransaction, getChangedFields } from '@/lib/audit-log'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { invalidatesCatalogue } from '@/lib/catalogue-cache'
@@ -149,25 +149,32 @@ export const DELETE = invalidatesCatalogue(withAdmin(async (
       return apiError('Album non trouvé', 404)
     }
 
-    await prisma.album.delete({
-      where: { slug: validation.data.slug }
-    })
-
-    // Journaliser la suppression
-    if (session?.user?.id) {
-      await logModification({
-        userId: parseInt(session.user.id),
-        action: 'DELETE',
-        entite: 'album',
-        idEntite: album.id_album,
-        nomEntite: album.titre,
-        details: {
-          artiste: album.artiste.nom,
-          annee_sortie: album.annee_sortie,
-          slug: album.slug
-        }
+    // DB-06 : Favori.id_cible est polymorphe (pas de clé étrangère), donc la base ne peut pas
+    // cascader. Sans ce nettoyage, les favoris pointeraient vers un album supprimé.
+    await prisma.$transaction(async tx => {
+      await tx.album.delete({
+        where: { slug: validation.data.slug }
       })
-    }
+
+      await tx.favori.deleteMany({
+        where: { type_cible: 'album', id_cible: album.id_album },
+      })
+
+      if (session?.user?.id) {
+        await logModificationDansTransaction(tx, {
+          userId: parseInt(session.user.id),
+          action: 'DELETE',
+          entite: 'album',
+          idEntite: album.id_album,
+          nomEntite: album.titre,
+          details: {
+            artiste: album.artiste.nom,
+            annee_sortie: album.annee_sortie,
+            slug: album.slug
+          }
+        })
+      }
+    })
 
     return apiSuccess({ message: 'Album supprimé avec succès' })
   } catch (error: any) {

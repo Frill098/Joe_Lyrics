@@ -6,13 +6,19 @@ const { getServerSession, prismaMock } = vi.hoisted(() => ({
   prismaMock: {
     utilisateur: { findUnique: vi.fn() },
     chanson: { create: vi.fn(), findMany: vi.fn(), count: vi.fn() },
+    historiqueModification: { create: vi.fn(async () => ({ id_historique: 1 })) },
+    // DB-12 : la création passe par une transaction ; le callback reçoit le client
+    $transaction: vi.fn(async (cb: (c: unknown) => unknown) => cb(prismaMockRef)),
   },
 }))
+
+// Le mock se référence lui-même dans $transaction (création et journal sur le même client)
+const prismaMockRef = prismaMock
 
 vi.mock('next-auth', () => ({ getServerSession: (...args: unknown[]) => getServerSession(...args) }))
 vi.mock('@/lib/auth', () => ({ authOptions: {} }))
 vi.mock('@/lib/prisma', () => ({ prisma: prismaMock, default: prismaMock }))
-vi.mock('@/lib/audit-log', () => ({ logModification: vi.fn(async () => undefined) }))
+vi.mock('@/lib/audit-log', () => ({ logModification: vi.fn(async () => undefined), logModificationDansTransaction: vi.fn(async () => ({ id_historique: 1 })) }))
 vi.mock('@/lib/notifications', () => ({ notifyNewSong: vi.fn(async () => undefined), notifyArtisteSubscribers: vi.fn() }))
 vi.mock('next/cache', () => ({ revalidateTag: vi.fn(), unstable_cache: (fn: unknown) => fn }))
 

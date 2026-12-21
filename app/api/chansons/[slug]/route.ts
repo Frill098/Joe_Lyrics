@@ -4,7 +4,7 @@ import { withAdmin } from '@/lib/auth-middleware'
 import { chansonUpdateSchema, slugParamSchema } from '@/lib/validations'
 import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
-import { logModification, getChangedFields } from '@/lib/audit-log'
+import { logModification, logModificationDansTransaction, getChangedFields } from '@/lib/audit-log'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { invalidatesCatalogue } from '@/lib/catalogue-cache'
@@ -154,25 +154,33 @@ export const DELETE = invalidatesCatalogue(withAdmin(async (
       return apiError('Chanson non trouvée', 404)
     }
 
-    await prisma.chanson.delete({
-      where: { slug: validation.data.slug }
-    })
-
-    // Journaliser la suppression
-    if (session?.user?.id) {
-      await logModification({
-        userId: parseInt(session.user.id),
-        action: 'DELETE',
-        entite: 'chanson',
-        idEntite: chanson.id_chanson,
-        nomEntite: chanson.titre,
-        details: {
-          artiste: chanson.artiste.nom,
-          album: chanson.album?.titre,
-          slug: chanson.slug
-        }
+    // DB-06 : Favori.id_cible est polymorphe (pas de clé étrangère), donc la base ne peut pas
+    // cascader. Sans ce nettoyage, les favoris pointeraient vers une chanson supprimée.
+    // Le tout dans une transaction : une panne au milieu laisserait des favoris orphelins.
+    await prisma.$transaction(async tx => {
+      await tx.chanson.delete({
+        where: { slug: validation.data.slug }
       })
-    }
+
+      await tx.favori.deleteMany({
+        where: { type_cible: 'chanson', id_cible: chanson.id_chanson },
+      })
+
+      if (session?.user?.id) {
+        await logModificationDansTransaction(tx, {
+          userId: parseInt(session.user.id),
+          action: 'DELETE',
+          entite: 'chanson',
+          idEntite: chanson.id_chanson,
+          nomEntite: chanson.titre,
+          details: {
+            artiste: chanson.artiste.nom,
+            album: chanson.album?.titre,
+            slug: chanson.slug
+          }
+        })
+      }
+    })
 
     return apiSuccess({ message: 'Chanson supprimée avec succès' })
   } catch (error: any) {

@@ -13,7 +13,7 @@ const { getServerSession, prismaMock, coverColorUpdate } = vi.hoisted(() => ({
 vi.mock('next-auth', () => ({ getServerSession: (...args: unknown[]) => getServerSession(...args) }))
 vi.mock('@/lib/auth', () => ({ authOptions: {} }))
 vi.mock('@/lib/prisma', () => ({ prisma: prismaMock, default: prismaMock }))
-vi.mock('@/lib/audit-log', () => ({ logModification: vi.fn(async () => undefined), getChangedFields: vi.fn(() => ({})) }))
+vi.mock('@/lib/audit-log', () => ({ logModification: vi.fn(async () => undefined), logModificationDansTransaction: vi.fn(async () => ({ id_historique: 1 })), getChangedFields: vi.fn(() => ({ avant: {}, apres: {}, champs: [] })) }))
 vi.mock('next/cache', () => ({ revalidateTag: vi.fn(), unstable_cache: (fn: unknown) => fn }))
 vi.mock('@/lib/cover-color', () => ({ coverColorUpdate: (...args: unknown[]) => coverColorUpdate(...args) }))
 

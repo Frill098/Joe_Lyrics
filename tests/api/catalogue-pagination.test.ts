@@ -11,7 +11,7 @@ const { prismaMock } = vi.hoisted(() => ({
 vi.mock('next-auth', () => ({ getServerSession: vi.fn(async () => null) }))
 vi.mock('@/lib/auth', () => ({ authOptions: {} }))
 vi.mock('@/lib/prisma', () => ({ prisma: prismaMock, default: prismaMock }))
-vi.mock('@/lib/audit-log', () => ({ logModification: vi.fn(async () => undefined) }))
+vi.mock('@/lib/audit-log', () => ({ logModification: vi.fn(async () => undefined), logModificationDansTransaction: vi.fn(async () => ({ id_historique: 1 })) }))
 vi.mock('next/cache', () => ({ revalidateTag: vi.fn(), unstable_cache: (fn: unknown) => fn }))
 
 import { GET as listArtistes } from '@/app/api/artistes/route'

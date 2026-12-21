@@ -8,8 +8,15 @@ const { cacheCalls, revalidateTag, getServerSession, prismaMock } = vi.hoisted((
   prismaMock: {
     utilisateur: { findUnique: vi.fn() },
     chanson: { findUnique: vi.fn(), delete: vi.fn() },
+    // DB-06 : la suppression retire aussi les favoris, dans une transaction
+    favori: { deleteMany: vi.fn(async () => ({ count: 0 })) },
+    historiqueModification: { create: vi.fn(async () => ({ id_historique: 1 })) },
+    $transaction: vi.fn(async (cb: (c: unknown) => unknown) => cb(prismaMockRef)),
   },
 }))
+
+// Le mock se référence lui-même : suppression, favoris et journal sur le même client
+const prismaMockRef = prismaMock
 
 vi.mock('next/cache', () => ({
   unstable_cache: (fn: unknown, keys: string[], options: { revalidate?: number; tags?: string[] }) => {
@@ -21,7 +28,7 @@ vi.mock('next/cache', () => ({
 vi.mock('next-auth', () => ({ getServerSession: (...args: unknown[]) => getServerSession(...args) }))
 vi.mock('@/lib/auth', () => ({ authOptions: {} }))
 vi.mock('@/lib/prisma', () => ({ prisma: prismaMock, default: prismaMock }))
-vi.mock('@/lib/audit-log', () => ({ logModification: vi.fn(), getChangedFields: vi.fn() }))
+vi.mock('@/lib/audit-log', () => ({ logModification: vi.fn(), getChangedFields: vi.fn(), logModificationDansTransaction: vi.fn(async () => ({ id_historique: 1 })) }))
 
 import { CATALOGUE_CACHE_TAG, HOME_REVALIDATE_SECONDS } from '@/lib/data/home'
 import { invalidatesCatalogue } from '@/lib/catalogue-cache'
