@@ -168,7 +168,8 @@ Reprises de `CLAUDE.md`, adaptées :
 | 3 — Navigation & lecteur | [x] fait, déployé en préproduction, **validation sur téléphone à faire** | `refonte/lot-3-navigation` |
 | 4 — Nouvel accueil | [x] fait, migration appliquée en préproduction, déployé, **validation sur téléphone à faire** | `refonte/lot-4-accueil` |
 | 5 — Expérience paroles | [x] fait et déployé (paroles : `refonte/lot-5-paroles` ; couleur de pochette : `refonte/lot-5-couleur`), **validation sur téléphone à faire** | `refonte/lot-5-couleur` |
-| 6 et 7 | à faire | — |
+| 6 — PWA & hors ligne | [x] fait, **validation sur téléphone à faire** (manifeste : `refonte/lot-6-pwa` ; hors ligne : `refonte/lot-6-pwa-sw`) | `refonte/lot-6-pwa-sw` |
+| 7 (option) — Traductions | à faire | — |
 
 Lot 1 :
 - [x] **UI-01** tokens de couleur (B clair, A sombre), palette de référence `lib/theme-colors.ts`, contrastes AA testés
@@ -203,6 +204,12 @@ Lot 5 :
 - [x] **UI-22** couleur dominante des couvertures d'album (sharp, migration `20261210000000_couleur_dominante`), calculée à l'enregistrement
 - [x] **UI-23** fond teinté (page chanson, lecteur plein écran, paroles en plein écran), lisibilité garantie en OKLCH
 - [x] **UI-24** script de rattrapage `scripts/backfill-cover-colors.ts` (simulation par défaut, `--apply`)
+
+Lot 6 :
+- [x] **UI-25** manifeste (`standalone`, portée `/`, couleurs de la palette) et icônes `/pwa-icon/[taille]` (180 / 192 / 512, variante maskable), métadonnées iPhone
+- [x] **UI-26** service worker `public/sw.js` : coquille et statiques en cache, page de secours `/hors-ligne`, aucune donnée personnelle enregistrée (13 routes exclues), règles pures dans `lib/offline-cache.ts`
+- [x] **UI-27** paroles des favoris gardées sur l'appareil, enregistrement automatique à chaque ouverture ; pochettes en cache, plafonnées à 120
+- [x] **UI-28** indicateur « Hors ligne » discret (`OfflineProvider`, `role="status"`)
 
 ## 8. Journal
 
@@ -283,3 +290,18 @@ Lot 5 :
   - Albums avec chansons sans couverture exploitable : « Hallelujah Challenge » et « Way Maker » (miniatures YouTube de vidéos supprimées), « Toujours Disponible » (image enregistrée en `data:` dans la base). Renvoyer une couverture depuis l'admin calculera la couleur.
   - « Rythmes de Foi » et « Siyin » n'ont aucune chanson.
 - Bug hors lot, noté : `chansonSchema` ne contient pas `image_url` ; l'image saisie dans le formulaire de chanson est ignorée par l'API (Zod retire le champ).
+
+### 2026-12-21 — Lot 6, PWA et hors ligne (branches refonte/lot-6-pwa, refonte/lot-6-pwa-sw)
+- **UI-25** (commit précédent) : manifeste et icônes générées. Le site s'installe sur l'écran d'accueil et s'ouvre sans barre de navigateur.
+- **UI-26 / UI-27 / UI-28** : service worker écrit à la main (aucune dépendance ajoutée : `next-pwa` / `serwist` n'étaient pas prévus par le plan).
+  - Décisions prises avec l'utilisateur : enregistrement **automatique** des paroles des favoris à chaque ouverture (sans action de sa part) ; étendue = coquille + statiques + favoris, pochettes comprises.
+  - Les pages chanson étant en `force-dynamic`, c'est la **réponse de l'API publique** `/api/chansons/[slug]` qui est gardée, pas le HTML.
+  - Sécurité : les 13 routes personnelles ou authentifiées ne sont jamais mises en cache, et aucune écriture ne l'est. Un test exige une protection **nommée** pour chacune : sans cela, retirer une route de la liste serait passé inaperçu (elle restait couverte par le défaut des routes inconnues) — vérifié en cassant volontairement la règle.
+  - Le service worker recopie les règles de `lib/offline-cache.ts` (il est servi comme fichier statique et ne peut pas importer un module compilé) ; `tests/lib/sw-coherence.test.ts` empêche les deux fichiers de diverger.
+  - `sw.js` servi en `no-cache` : sans cet en-tête, une version corrigée pouvait mettre jusqu'à 24 h à remplacer celle déjà installée.
+- Vérifié : `typecheck`, `lint` (0 erreur, avertissements préexistants), **492 tests**, `build` (avec `NEXT_PUBLIC_SITE_URL` passée en ligne de commande, cf. OPS-06 déjà noté).
+- Au passage : les 4 fichiers d'UI-25 avaient été supprimés dans la copie de travail (le commit, lui, était intact) ; restaurés depuis `5478dcb`.
+- **À valider sur téléphone** : installation sur l'écran d'accueil, puis mode avion → ouvrir un favori et vérifier que les paroles s'affichent.
+- **Non vérifié** : le comportement hors ligne réel. Rien n'a été testé dans un navigateur ni sur un téléphone ; un service worker ne s'exécute pas dans les tests Vitest.
+- Hors lot, noté (non corrigé) :
+  - **Formulaire de chanson : l'image saisie est ignorée.** `ChansonFormModal` envoie bien `image_url` (ligne 138) et la colonne `image_url` existe dans le modèle `Chanson`, mais `chansonSchema` (`lib/validations.ts:100`) ne déclare pas ce champ. Zod étant strict par défaut, `.parse()` **retire silencieusement** la valeur : aucune erreur n'est affichée et l'image est simplement perdue, à la création comme à la modification. Correction attendue : ajouter `image_url` au schéma, avec un test.
