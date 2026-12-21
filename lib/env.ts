@@ -16,10 +16,9 @@ const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
 
-    // Base de données (DIRECT_URL devient obligatoire avec DB-01, Lot 5)
+    // Base de données (DB-01) : DATABASE_URL = pooler (application), DIRECT_URL = direct (migrations)
     DATABASE_URL: required,
-    DIRECT_URL: optionalString,
-    DATABASE_URL_POOLER: optionalString,
+    DIRECT_URL: required,
 
     // Authentification
     NEXTAUTH_SECRET: z.preprocess(v => (v === '' ? undefined : v), z.string({ error: 'requise' }).min(32, 'au moins 32 caractères')),

@@ -28,10 +28,11 @@ async function checkEnvironmentVariables() {
     addResult('DATABASE_URL', 'error', 'Manquante dans .env')
   }
 
-  if (process.env.DATABASE_URL_POOLER) {
-    addResult('DATABASE_URL_POOLER', 'success', 'Configurée')
+  // DB-01 : les migrations Prisma passent par la connexion directe, le pooler ne les supporte pas
+  if (process.env.DIRECT_URL) {
+    addResult('DIRECT_URL', 'success', 'Configurée')
   } else {
-    addResult('DATABASE_URL_POOLER', 'warning', 'Manquante (optionnelle)')
+    addResult('DIRECT_URL', 'error', 'Manquante dans .env (migrations Prisma)')
   }
 }
 

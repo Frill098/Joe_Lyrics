@@ -4,18 +4,17 @@ const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined
 }
 
-// En production, utiliser le pooler (DATABASE_URL_POOLER)
-// En développement, utiliser la connexion directe (DATABASE_URL)
-export const prisma = globalForPrisma.prisma ?? new PrismaClient({
-  datasources: {
-    db: {
-      // Repli sur DATABASE_URL si le pooler n'est pas configuré
-      url: process.env.NODE_ENV === 'production'
-        ? (process.env.DATABASE_URL_POOLER || process.env.DATABASE_URL)
-        : process.env.DATABASE_URL
-    }
-  }
-})
+/**
+ * Client Prisma unique.
+ *
+ * Les URL viennent du schéma (DB-01) : DATABASE_URL pour l'application (pooler) et
+ * DIRECT_URL pour les migrations. Surcharger `datasources` ici contournerait `directUrl`
+ * et casserait les migrations, d'où l'absence de toute sélection d'URL dans ce fichier.
+ *
+ * En développement, le client est conservé sur l'objet global : sans cela, le rechargement
+ * à chaud ouvrirait une connexion de plus à chaque modification de fichier.
+ */
+export const prisma = globalForPrisma.prisma ?? new PrismaClient()
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
 

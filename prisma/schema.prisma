@@ -4,7 +4,10 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  // Application : pooler (port 6543, pgbouncer) — supporte les nombreuses connexions courtes du serverless
+  url       = env("DATABASE_URL")
+  // Migrations et introspection : connexion directe (port 5432), le pooler ne les supporte pas
+  directUrl = env("DIRECT_URL")
 }
 
 model Artiste {

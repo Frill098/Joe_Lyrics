@@ -4,7 +4,9 @@ import { getSiteUrl } from '@/lib/site-url'
 
 const base = {
   NODE_ENV: 'development',
-  DATABASE_URL: 'postgresql://u:p@localhost:5432/db',
+  // DB-01 : les deux sont obligatoires (pooler pour l'app, direct pour les migrations)
+  DATABASE_URL: 'postgresql://u:p@localhost:6543/db?pgbouncer=true',
+  DIRECT_URL: 'postgresql://u:p@localhost:5432/db',
   NEXTAUTH_SECRET: 'x'.repeat(32),
   NEXTAUTH_URL: 'http://localhost:3000',
   NEXT_PUBLIC_SUPABASE_URL: 'https://abc.supabase.co',
@@ -40,6 +42,14 @@ describe('parseEnv (OPS-06)', () => {
       expect(result.missing).toEqual(expect.arrayContaining(['DATABASE_URL', 'NEXTAUTH_SECRET', 'SUPABASE_SERVICE_ROLE_KEY']))
       expect(result.message).not.toContain('secret-tres-court')
     }
+  })
+
+  it('exige DIRECT_URL : sans elle, les migrations Prisma sont impossibles (DB-01)', () => {
+    const sansDirect = { ...base }
+    delete (sansDirect as Record<string, unknown>).DIRECT_URL
+    const result = parseEnv(sansDirect)
+    expect(result.success).toBe(false)
+    if (!result.success) expect(result.missing).toContain('DIRECT_URL')
   })
 
   it('en production, exige l’URL du site', () => {
