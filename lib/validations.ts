@@ -103,6 +103,7 @@ export const chansonSchema = z.object({
   id_artiste: z.number().int().positive("L'ID de l'artiste doit être un entier positif"),
   id_album: z.number().int().positive("L'ID de l'album doit être un entier positif").optional().nullable(),
   youtube_url: z.string().url("URL YouTube invalide").optional().nullable(),
+  image_url: z.string().url("L'URL de l'image doit être valide").optional().nullable(),
   lyrics_synchronises: z.string().optional().nullable(),
   est_single: z.boolean().default(false),
   moments: momentsSchema.default([]),

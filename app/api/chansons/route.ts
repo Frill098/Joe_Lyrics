@@ -98,7 +98,7 @@ export const POST = invalidatesCatalogue(withAdmin(async (request: NextRequest) 
       return validation.response
     }
 
-    const { id_artiste, id_album, titre, slug, youtube_url, lyrics_synchronises, est_single, moments } = validation.data
+    const { id_artiste, id_album, titre, slug, youtube_url, image_url, lyrics_synchronises, est_single, moments } = validation.data
 
     const chanson = await prisma.chanson.create({
       data: {
@@ -107,6 +107,7 @@ export const POST = invalidatesCatalogue(withAdmin(async (request: NextRequest) 
         titre,
         slug,
         youtube_url,
+        image_url,
         lyrics_synchronises,
         est_single,
         moments
