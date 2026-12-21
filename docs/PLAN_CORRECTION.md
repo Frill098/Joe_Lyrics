@@ -213,7 +213,7 @@ Branche : `audit/lot-5-db-perf`
 - [-] **DB-08** (P0) — déjà fait par la refonte (select explicites, sans texte des paroles) — Listes : `select` explicite sans `lyrics_synchronises` ni texte des paroles (`api/chansons`, `ecoutes`, `playlists`, `stats`). Créer des `select` réutilisables dans `lib/prisma-selects.ts`.
 - [-] **DB-09** (P0) — déjà fait (3 findMany groupés avec `in`) — Favoris N+1 : regrouper par type, 3 `findMany({ where: { id: { in } } })` (sert aussi BUG-09).
 - [x] **Pagination catalogue** (P0, exigence du cahier des charges) — Artistes, albums, chansons : pagination serveur (page ou curseur) + UI « Charger plus » ou pagination numérotée ; supprimer `limit=100` en dur. Tri et filtre (genre, A→Z, récents, populaires) dans l'UI des chansons, l'API les supporte déjà.
-- [ ] **DB-11** (P1) — Recherche : extension `pg_trgm` + index GIN sur titres de chansons/albums et noms d'artistes. **Retirer la recherche dans le texte des paroles** pour la V1 (ou `tsvector` en P2).
+- [x] **DB-11** (P1) — Recherche : extension `pg_trgm` + index GIN sur titres de chansons/albums et noms d'artistes. **Retirer la recherche dans le texte des paroles** pour la V1 (ou `tsvector` en P2).
 - [x] **DB-12** (P1) — `prisma.$transaction` pour création + journal d'audit ; notifications aux abonnés via `after()` de Next 15 (ne bloque plus la réponse admin — corrige aussi ERR-06 en partie).
 - [-] **DB-13** (P1) — déjà fait (LISTEN_DEDUP_WINDOW_MS, fenêtre de 30 s) — Écoutes : une seule écoute par (utilisateur, chanson) par fenêtre de 30 s + rate limit (Lot 4).
 - [x] **DB-06** (P1) — Favoris orphelins : nettoyer les favoris dans les routes `DELETE` de chanson / artiste / album (dans la transaction).
@@ -223,7 +223,7 @@ Branche : `audit/lot-5-db-perf`
 - [ ] **PERF-02** (P2) — Première page des listes rendue côté serveur.
 - [-] **PERF-04** (P1) — déjà fait (sizes transmis via ImageWithFallback → OptimizedImage) — `next/image` avec `sizes` au moins pour les pochettes et avatars des listes.
 - [x] **PERF-05 / PERF-06** (P2) — fait ; **PERF-07** partiel (Cache-Control des GET publics restant) — Import dynamique de `recharts` et `framer-motion` ; une seule source de polices (`next/font`) ; `AbortSignal.timeout()` sur les `fetch` serveur (GNews), `Cache-Control` sur les GET publics.
-- [ ] **DB-07** (P2) — `duree` en secondes, `Timestamptz`, `onDelete: SetNull` explicite.
+- [~] **DB-07** (P2) — onDelete explicite fait ; `duree`/Timestamptz non faits (voir journal) — `duree` en secondes, `Timestamptz`, `onDelete: SetNull` explicite.
 - [ ] 👤 **OPS-08** (P0) — Activer les sauvegardes Supabase (PITR si possible) et **tester une restauration** sur la préprod.
 
 ---
@@ -572,3 +572,32 @@ l'incluait dans le bundle de `/admin` pour les dix onglets. `StatsTab` passe par
 sur `/admin/stats` (247 kB), seule page à afficher des graphiques.
 
 **567 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+#### Suite — DB-11 et DB-07
+
+**DB-11** `[x]` — La moitié était déjà faite : la recherche ne fouille plus le texte des
+paroles (vérifié dans `app/api/search/route.ts`). Reste réalisé : extension `pg_trgm`
+(disponibilité vérifiée sur le serveur avant d'écrire) et trois index GIN trigrammes sur
+`chanson.titre`, `album.titre`, `artiste.nom`. `contains` se traduit par `ILIKE '%terme%'`,
+qu'un index B-tree ne peut pas servir — la table était parcourue entièrement.
+Migration `20261221000002_recherche_trigrammes` **appliquée en local et vérifiée en base** :
+extension installée, 3 index présents, la recherche renvoie toujours ses résultats.
+
+**DB-07** `[~]` — Partiel, et volontairement :
+- Fait : `onDelete: SetNull` explicite sur `Chanson.album`. Vérification faite avant d'écrire,
+  la base appliquait **déjà** `ON DELETE SET NULL` depuis la migration initiale (défaut Prisma
+  pour une relation facultative) : aucune migration nécessaire, `migrate status` reste propre.
+  L'expliciter évite seulement que ce comportement change par inadvertance.
+- **Non fait** : `duree` (texte → entier de secondes) et les dates en `Timestamptz`.
+  39 occurrences de `duree` dans le code, avec du parsing de « 3:45 », et une migration
+  destructive si une valeur ne se parse pas. Classé P2 : mérite un chantier dédié, pas une
+  fin de lot.
+
+**571 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+#### État du Lot 5
+Traités : DB-01, DB-04, DB-05, DB-11, DB-12, DB-06, pagination du catalogue, PERF-05 ;
+déjà faits et constatés : DB-08, DB-09, DB-13, PERF-01, PERF-03, PERF-04, PERF-06, UI-18.
+**Restent** : DB-07 (partie `duree`, P2), PERF-02 (P2), `Cache-Control` des GET publics
+(PERF-07, P2 — à traiter route par route : certaines renvoient des données personnelles,
+un cache public y serait une fuite), DB-02 et OPS-08 (👤).
