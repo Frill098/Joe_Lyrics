@@ -529,3 +529,25 @@ ne peut pas cascader, et les favoris survivaient en provoquant des erreurs d'aff
 **Effet de bord assumé** : les simulations Prisma de 6 fichiers de test ont dû recevoir
 `$transaction`. La suite complète a signalé la régression ; tous les échecs venaient des mocks,
 sauf le défaut de `after()` ci-dessus. **564 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+#### Migrations appliquées — base LOCALE uniquement (21 décembre 2026)
+Accord de Godpeace. Avant d'écrire, vérification de la cible : le `.env` pointe vers
+`localhost:5432/joelyrics` (hôte et port lus sans afficher d'identifiant, et sans ouvrir le
+fichier) — **pas la production**. Contrôle fait précisément parce qu'une des deux migrations
+supprime des lignes.
+
+- `prisma migrate status` annonçait **7** migrations en attente, pas 2 : les 5 des lots
+  précédents (single_admin, password_reset_token, email_verification, chanson_moments,
+  couleur_dominante) n'avaient jamais été appliquées en local.
+- État avant : 12 favoris, 7 abonnements, 12 chansons, et **0 doublon** — le dédoublonnage
+  n'a donc supprimé aucune ligne ici.
+- `prisma migrate deploy` : les 7 migrations appliquées. `migrate status` → « Database schema
+  is up to date ».
+- Vérifié **en base**, pas seulement dans le schéma : les 2 contraintes uniques existent
+  (`favori_id_utilisateur_type_cible_id_cible_key`, `abonnement_id_utilisateur_id_artiste_key`),
+  les 14 index de DB-05 sont présents, les données sont intactes (12 / 7 / 12 inchangés).
+  Tentative de doublon de favori → la base la refuse (P2002), que la route traduit en 409.
+
+⚠️ **Préproduction et production : rien n'est appliqué.** À faire après sauvegarde (OPS-08),
+et en vérifiant d'abord le nombre de doublons réels : contrairement au local, le dédoublonnage
+y supprimera des lignes.
