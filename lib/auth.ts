@@ -1,12 +1,52 @@
 import { NextAuthOptions } from 'next-auth'
 import CredentialsProvider from 'next-auth/providers/credentials'
-import { PrismaAdapter } from '@next-auth/prisma-adapter'
 import { compare } from 'bcryptjs'
 import prisma from './prisma'
+import { checkRateLimit, getClientIp, retryMessage, RATE_LIMITS } from './rate-limit'
+
+type CredentialsInput = Record<'email' | 'password', string> | undefined
+type RequestHeaders = Parameters<typeof getClientIp>[0]
+
+const INVALID_CREDENTIALS = 'Email ou mot de passe incorrect'
+
+/**
+ * Vérifie email + mot de passe pour NextAuth.
+ * Limitation de débit par IP puis par email (SEC-07) avant toute lecture en base.
+ */
+export async function authorizeCredentials(credentials: CredentialsInput, headers: RequestHeaders) {
+  if (!credentials?.email || !credentials?.password) {
+    throw new Error('Email et mot de passe requis')
+  }
+  const email = credentials.email.trim().toLowerCase()
+
+  for (const [rule, identifier] of [
+    [RATE_LIMITS.loginIp, getClientIp(headers)],
+    [RATE_LIMITS.loginEmail, email],
+  ] as const) {
+    const limit = await checkRateLimit(rule, identifier)
+    if (!limit.allowed) throw new Error(retryMessage(limit.retryAfterSeconds))
+  }
+
+  // Recherche insensible à la casse : « Jean@X.com » == « jean@x.com »
+  const user = await prisma.utilisateur.findFirst({
+    where: { email: { equals: email, mode: 'insensitive' } }
+  })
+
+  if (!user || !user.mot_de_passe || !(await compare(credentials.password, user.mot_de_passe))) {
+    throw new Error(INVALID_CREDENTIALS)
+  }
+
+  return {
+    id: user.id_utilisateur.toString(),
+    email: user.email,
+    name: user.nom,
+    role: user.role,
+    image: user.photo_profil,
+    emailConfirmed: user.email_verifie_le !== null
+  }
+}
 
 export const authOptions: NextAuthOptions = {
-  adapter: PrismaAdapter(prisma),
-
   providers: [
     CredentialsProvider({
       name: 'Credentials',
@@ -14,32 +54,8 @@ export const authOptions: NextAuthOptions = {
         email: { label: 'Email', type: 'email' },
         password: { label: 'Mot de passe', type: 'password' }
       },
-      async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          throw new Error('Email et mot de passe requis')
-        }
-
-        const user = await prisma.utilisateur.findUnique({
-          where: { email: credentials.email }
-        })
-
-        if (!user || !user.mot_de_passe) {
-          throw new Error('Email ou mot de passe incorrect')
-        }
-
-        const isPasswordValid = await compare(credentials.password, user.mot_de_passe)
-
-        if (!isPasswordValid) {
-          throw new Error('Email ou mot de passe incorrect')
-        }
-
-        return {
-          id: user.id_utilisateur.toString(),
-          email: user.email,
-          name: user.nom,
-          role: user.role,
-          image: user.photo_profil
-        }
+      async authorize(credentials, req) {
+        return authorizeCredentials(credentials, req?.headers ?? {})
       }
     })
   ],
@@ -50,6 +66,7 @@ export const authOptions: NextAuthOptions = {
         token.id = user.id
         token.role = (user as { role?: string }).role ?? ''
         token.image = (user as { image?: string | null }).image ?? null
+        token.emailConfirmed = user.emailConfirmed ?? false
       }
 
       // Rafraîchir les données depuis la DB quand update() est appelé
@@ -62,7 +79,8 @@ export const authOptions: NextAuthOptions = {
               nom: true,
               email: true,
               role: true,
-              photo_profil: true
+              photo_profil: true,
+              email_verifie_le: true
             }
           })
 
@@ -71,6 +89,7 @@ export const authOptions: NextAuthOptions = {
             token.email = updatedUser.email
             token.role = updatedUser.role
             token.image = updatedUser.photo_profil
+            token.emailConfirmed = updatedUser.email_verifie_le !== null
           }
         } catch (error) {
           console.error('Error refreshing user data:', error)
@@ -87,6 +106,7 @@ export const authOptions: NextAuthOptions = {
         session.user.name = token.name as string
         session.user.email = token.email as string
         session.user.image = token.image as string | null
+        session.user.emailConfirmed = token.emailConfirmed ?? false
       }
       return session
     }
@@ -100,7 +120,7 @@ export const authOptions: NextAuthOptions = {
 
   session: {
     strategy: 'jwt',
-    maxAge: 30 * 24 * 60 * 60,   // 30 jours
+    maxAge: 7 * 24 * 60 * 60,    // 7 jours
     updateAge: 24 * 60 * 60,      // régénéré chaque jour d'activité — fenêtre glissante
   },
 

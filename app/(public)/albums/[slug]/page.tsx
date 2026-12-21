@@ -1,26 +1,10 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import AlbumDetailClient from './AlbumDetailClient'
+import { getAlbumBySlug } from '@/lib/data/catalogue'
 
-// Fonction pour récupérer les données de l'album côté serveur
-async function getAlbum(slug: string) {
-  try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'
-    const response = await fetch(`${baseUrl}/api/albums/${slug}`, {
-      cache: 'no-store'
-    })
-    
-    if (!response.ok) {
-      return null
-    }
-    
-    const data = await response.json()
-    return data.data
-  } catch (error) {
-    console.error('Erreur lors de la récupération de l\'album:', error)
-    return null
-  }
-}
+export const dynamic = 'force-dynamic'
+
 
 // Génération des métadonnées SEO
 export async function generateMetadata({
@@ -29,7 +13,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug } = await params
-  const album = await getAlbum(slug)
+  const album = await getAlbumBySlug(slug)
 
   if (!album) {
     return {
@@ -77,7 +61,7 @@ export default async function AlbumDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const album = await getAlbum(slug)
+  const album = await getAlbumBySlug(slug)
 
   if (!album) {
     notFound()

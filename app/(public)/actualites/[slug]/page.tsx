@@ -3,15 +3,10 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Newspaper, ArrowLeft } from 'lucide-react'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
+import { getArticleBySlug } from '@/lib/data/catalogue'
 
-async function getArticle(slug: string) {
-  const res = await fetch(`${process.env.NEXTAUTH_URL}/api/articles/${slug}`, {
-    next: { revalidate: 3600 }
-  })
-  if (!res.ok) return null
-  const data = await res.json()
-  return data.data
-}
+export const dynamic = 'force-dynamic'
+
 
 // Génération des métadonnées SEO
 export async function generateMetadata({
@@ -20,7 +15,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug } = await params
-  const article = await getArticle(slug)
+  const article = await getArticleBySlug(slug)
 
   if (!article) {
     return {
@@ -41,7 +36,7 @@ export async function generateMetadata({
       title,
       description,
       type: 'article',
-      publishedTime: article.date_publication,
+      publishedTime: article.date_publication.toISOString(),
       authors: [article.utilisateur?.nom || 'Rédaction JoeLyrics'],
       images: article.image_url ? [article.image_url] : [],
       siteName: 'JoeLyrics'
@@ -65,7 +60,7 @@ export async function generateMetadata({
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const article = await getArticle(slug)
+  const article = await getArticleBySlug(slug)
   
   if (!article) {
     notFound()

@@ -34,7 +34,7 @@ export default function Toast({ toast, onClose }: ToastProps) {
   const Icon = iconMap[toast.type]
 
   return (
-    <div className="flex items-center gap-3 rounded-xl shadow-xl p-4 min-w-[300px] max-w-md animate-slide-in theme-card">
+    <div role={toast.type === "error" ? "alert" : "status"} className="pointer-events-auto flex items-center gap-3 rounded-xl shadow-xl p-4 w-full sm:w-auto sm:min-w-[300px] max-w-md animate-slide-in theme-card">
       <div
         className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${colors[toast.type]}`}
         style={{ backgroundColor: 'var(--bg-surface)' }}
@@ -43,10 +43,12 @@ export default function Toast({ toast, onClose }: ToastProps) {
       </div>
       <p className="flex-1 theme-text text-sm font-medium">{toast.message}</p>
       <button
+        type="button"
         onClick={onClose}
-        className="theme-text-muted hover:theme-text transition-colors"
+        aria-label="Fermer la notification"
+        className="w-8 h-8 flex items-center justify-center rounded-lg theme-text-muted hover:theme-text transition-colors"
       >
-        <X size={16} />
+        <X size={16} aria-hidden="true" />
       </button>
     </div>
   )

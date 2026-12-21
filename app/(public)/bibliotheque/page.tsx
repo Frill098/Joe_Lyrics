@@ -1,7 +1,7 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useSession } from 'next-auth/react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import {
   Heart, ListMusic, Music2, Mic2, Play, Pause, Plus,
@@ -12,14 +12,27 @@ import { useToast } from '@/lib/toast'
 import PlaylistFormModal from '@/components/modals/PlaylistFormModal'
 
 type LibTab = 'playlists' | 'chansons' | 'artistes'
+const LIB_TABS: readonly LibTab[] = ['playlists', 'chansons', 'artistes']
 
 export default function BibliothequePage() {
+  return (
+    <Suspense fallback={<div className="min-h-dvh" />}>
+      <Bibliotheque />
+    </Suspense>
+  )
+}
+
+function Bibliotheque() {
   const { data: session, status } = useSession()
   const router = useRouter()
+  const tabParam = useSearchParams().get('tab')
   const toast = useToast()
   const { playTrack, playAlbum, currentTrack, isPlaying, togglePlay } = useMusicPlayer()
 
-  const [activeTab, setActiveTab] = useState<LibTab>('playlists')
+  const [activeTab, setActiveTab] = useState<LibTab>(
+    LIB_TABS.includes(tabParam as LibTab) ? (tabParam as LibTab) : 'playlists'
+  )
+  const [loadError, setLoadError] = useState(false)
   const [playlists, setPlaylists] = useState<any[]>([])
   const [favChansons, setFavChansons] = useState<any[]>([])
   const [favArtistes, setFavArtistes] = useState<any[]>([])
@@ -27,39 +40,46 @@ export default function BibliothequePage() {
   const [showPlaylistModal, setShowPlaylistModal] = useState(false)
 
   useEffect(() => {
-    if (status === 'unauthenticated') router.push('/auth/login')
+    if (status === 'unauthenticated') router.push('/auth/login?callbackUrl=/bibliotheque')
     else if (status === 'authenticated') fetchAll()
   }, [status])
 
   const fetchAll = async () => {
     setLoading(true)
-    const uid = session?.user?.id
-    const [pRes, fCRes, fARes] = await Promise.all([
-      fetch('/api/playlists'),
-      fetch(`/api/favoris?utilisateur_id=${uid}&type_cible=chanson`),
-      fetch(`/api/favoris?utilisateur_id=${uid}&type_cible=artiste`),
-    ])
-    const [pData, fCData, fAData] = await Promise.all([
-      pRes.json(), fCRes.json(), fARes.json()
-    ])
-    setPlaylists(pData.data || [])
-    setFavChansons(fCData.data || [])
-    setFavArtistes(fAData.data || [])
-    setLoading(false)
+    setLoadError(false)
+    try {
+      const [pRes, fCRes, fARes] = await Promise.all([
+        fetch('/api/playlists'),
+        fetch('/api/favoris?type_cible=chanson'),
+        fetch('/api/favoris?type_cible=artiste'),
+      ])
+      if (!pRes.ok || !fCRes.ok || !fARes.ok) throw new Error('Chargement impossible')
+      const [pData, fCData, fAData] = await Promise.all([pRes.json(), fCRes.json(), fARes.json()])
+      setPlaylists(pData.data || [])
+      setFavChansons(fCData.data || [])
+      setFavArtistes(fAData.data || [])
+    } catch {
+      setLoadError(true)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const selectTab = (tab: LibTab) => {
+    setActiveTab(tab)
+    router.replace(`/bibliotheque?tab=${tab}`, { scroll: false })
   }
 
   const handleRemoveFav = async (idCible: number, typeCible: 'chanson' | 'artiste') => {
-    const params = new URLSearchParams({
-      utilisateur_id: String(session?.user?.id),
-      id_cible: String(idCible),
-      type_cible: typeCible,
-    })
+    const params = new URLSearchParams({ type_favori: typeCible, id_element: String(idCible) })
     const res = await fetch(`/api/favoris?${params}`, { method: 'DELETE' })
-    if (res.ok) {
-      if (typeCible === 'chanson') setFavChansons(p => p.filter(f => f.id_cible !== idCible))
-      else setFavArtistes(p => p.filter(f => f.id_cible !== idCible))
-      toast.success('Retiré des favoris')
+    if (!res.ok) {
+      toast.error('Impossible de retirer ce favori')
+      return
     }
+    if (typeCible === 'chanson') setFavChansons(p => p.filter(f => f.id_cible !== idCible))
+    else setFavArtistes(p => p.filter(f => f.id_cible !== idCible))
+    toast.success('Retiré des favoris')
   }
 
   const playAllFavChansons = () => {
@@ -79,8 +99,8 @@ export default function BibliothequePage() {
   }
 
   return (
-    <div className="min-h-screen pb-32" style={{ backgroundColor: 'var(--bg-page)' }}>
-      <div className="max-w-6xl mx-auto px-4 py-6 md:py-10">
+    <div className="page-enter">
+      <div className="max-w-6xl mx-auto px-4 py-6 lg:py-10">
 
         {/* Header */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
@@ -120,7 +140,8 @@ export default function BibliothequePage() {
           ] as const).map(tab => (
             <button
               key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
+              onClick={() => selectTab(tab.id)}
+              aria-pressed={activeTab === tab.id}
               className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-semibold
                           transition-all whitespace-nowrap flex-shrink-0 ${activeTab === tab.id
                             ? 'text-white'
@@ -130,8 +151,7 @@ export default function BibliothequePage() {
                 : {}}
             >
               <tab.icon size={14} className="flex-shrink-0" />
-              <span className="hidden xs:inline sm:hidden md:inline">{tab.label}</span>
-              <span className="xs:hidden sm:inline md:hidden">{tab.label.split(' ')[0]}</span>
+              <span>{tab.label}</span>
               <span className={`text-xs px-1.5 py-0.5 rounded-full
                                 ${activeTab === tab.id ? 'bg-white/20' : 'bg-[var(--bg-surface-2)]'}`}>
                 {tab.count}
@@ -139,6 +159,13 @@ export default function BibliothequePage() {
             </button>
           ))}
         </div>
+
+        {loadError && (
+          <div role="alert" className="theme-card p-6 mb-6 text-center">
+            <p className="theme-text mb-3">Impossible de charger votre bibliothèque.</p>
+            <button type="button" onClick={fetchAll} className="btn-secondary">Réessayer</button>
+          </div>
+        )}
 
         {/* ── PLAYLISTS ── */}
         {activeTab === 'playlists' && (

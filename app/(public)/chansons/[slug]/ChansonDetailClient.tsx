@@ -9,7 +9,7 @@ import LyricsDownloader from '@/components/shared/LyricsDownloader'
 import CommentsList from '@/components/comments/CommentsList'
 import FavoriteButton from '@/components/shared/FavoriteButton'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
-import { parseLyrics, lyricsFromJSON } from '@/lib/lyrics-parser'
+import { readStoredLyrics } from '@/lib/lyrics-parser'
 import { Music2, Mic2, Play, Pause, ListPlus, Sparkles, AlignLeft } from 'lucide-react'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import AddToPlaylistModal from '@/components/modals/AddToPlaylistModal'
@@ -120,33 +120,11 @@ export default function ChansonDetailClient({
     )
   }
 
-  const lyrics = (() => {
-    if (!chanson.lyrics_synchronises) return []
-    
-    // Les paroles sont stockées en JSON dans la DB
-    try {
-      const parsed = JSON.parse(chanson.lyrics_synchronises)
-      if (Array.isArray(parsed)) {
-        // Vérifier que les objets ont la bonne structure
-        if (parsed.length > 0 && 'text' in parsed[0]) {
-          return parsed
-        }
-      }
-    } catch (e) {
-      console.error('Erreur parsing JSON lyrics:', e)
-    }
-    
-    // Fallback : parser comme texte brut
-    try {
-      return parseLyrics(chanson.lyrics_synchronises).lines
-    } catch (e) {
-      console.error('Erreur parsing lyrics:', e)
-      return []
-    }
-  })()
+  // JSON (format actuel) ou LRC / texte brut (ancien format)
+  const lyrics = readStoredLyrics(chanson.lyrics_synchronises)
 
   const hasLyrics = lyrics.length > 0
-  const hasTimestamps = lyrics.some((l: any) => l.timestamp !== -1)
+  const hasTimestamps = lyrics.some(l => l.timestamp !== -1)
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
@@ -403,8 +381,7 @@ export default function ChansonDetailClient({
               {hasLyrics && (
                 <LyricsDownloader
                   chansonId={chanson.id_chanson}
-                  chansonTitre={chanson.titre}
-                  hasLyrics={true}
+                  hasTimestamps={hasTimestamps}
                 />
               )}
 

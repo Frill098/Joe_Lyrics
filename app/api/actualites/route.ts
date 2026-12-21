@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { formatZodErrors } from '@/lib/validations'
 import { z } from 'zod'
 
 // Schema de validation pour les paramètres de requête
@@ -158,7 +159,7 @@ export async function GET(request: NextRequest) {
     })
 
     if (!validation.success) {
-      return apiError('Paramètres invalides', 400, validation.error.issues)
+      return apiError('Paramètres invalides', 400, formatZodErrors(validation.error))
     }
 
     const { source, page, limit } = validation.data

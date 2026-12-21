@@ -45,7 +45,7 @@ export default function PlaylistsPage() {
   const [deletingId, setDeletingId] = useState<number | null>(null)
 
   useEffect(() => {
-    if (status === 'unauthenticated') router.push('/auth/login?redirect=/playlists')
+    if (status === 'unauthenticated') router.push('/auth/login?callbackUrl=/playlists')
     else if (status === 'authenticated') fetchPlaylists()
   }, [status])
 

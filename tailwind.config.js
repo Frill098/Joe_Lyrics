@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  darkMode: 'class',   // ← AJOUT CRITIQUE
+  darkMode: 'class',
   content: [
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
     './components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -37,6 +37,14 @@ module.exports = {
           DEFAULT:    '#ef4444',
           foreground: '#ffffff',
         },
+      },
+      // Échelle unique de superposition : lecteur < nav < modale < toast
+      zIndex: {
+        player: '55',
+        nav:    '60',
+        modal:  '80',
+        'modal-top': '85',
+        toast:  '90',
       },
       fontFamily: {
         montserrat: ['Montserrat', 'sans-serif'],

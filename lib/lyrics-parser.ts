@@ -71,43 +71,44 @@ function parseSRT(content: string): LyricLine[] {
   return lines.sort((a, b) => a.timestamp - b.timestamp)
 }
 
-// Parser format texte simple avec timestamps
-// Format: [MM:SS] Texte ou MM:SS Texte
+// Parser format texte simple avec timestamps optionnels
+// Format: [MM:SS] Texte, MM:SS Texte, ou texte brut (une ligne = un vers).
+// Les lignes vides sont conservées (une seule à la suite) pour garder les strophes.
 function parsePlainText(content: string): LyricLine[] {
   const lines: LyricLine[] = []
-  const textLines = content.split('\n')
 
-  for (const line of textLines) {
+  for (const line of content.split(/\r?\n/)) {
     const trimmed = line.trim()
-    if (!trimmed) continue
 
-    // Format [MM:SS] Texte
-    let match = trimmed.match(/\[(\d{1,2}):(\d{2})\]\s*(.+)/)
-    if (!match) {
-      // Format MM:SS Texte
-      match = trimmed.match(/(\d{1,2}):(\d{2})\s+(.+)/)
+    if (!trimmed) {
+      const previous = lines[lines.length - 1]
+      if (previous && previous.text !== '') {
+        lines.push({ timestamp: -1, time: '', text: '' })
+      }
+      continue
     }
+
+    // Timestamp uniquement en DÉBUT de ligne (« Jean 3:16 ... » reste du texte)
+    const match =
+      trimmed.match(/^\[(\d{1,2}):(\d{2})\]\s*(.+)$/) ??
+      trimmed.match(/^(\d{1,2}):(\d{2})\s+(.+)$/)
 
     if (match) {
       const minutes = parseInt(match[1])
       const seconds = parseInt(match[2])
-      const text = match[3].trim()
-
-      const timestamp = minutes * 60 + seconds
-
       lines.push({
-        timestamp,
+        timestamp: minutes * 60 + seconds,
         time: `[${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}]`,
-        text
+        text: match[3].trim(),
       })
-    } else if (trimmed) {
-      // Ligne sans timestamp (on garde quand même)
-      lines.push({
-        timestamp: -1,
-        time: '',
-        text: trimmed
-      })
+    } else {
+      lines.push({ timestamp: -1, time: '', text: trimmed })
     }
+  }
+
+  // Pas de ligne vide finale
+  while (lines.length > 0 && lines[lines.length - 1].text === '') {
+    lines.pop()
   }
 
   return lines
@@ -151,10 +152,40 @@ export function lyricsToJSON(parsed: ParsedLyrics): string {
 // Parser depuis JSON stocké en DB
 export function lyricsFromJSON(json: string): LyricLine[] {
   try {
-    return JSON.parse(json)
+    const parsed: unknown = JSON.parse(json)
+    return Array.isArray(parsed) ? parsed.filter(isLyricLine) : []
   } catch {
     return []
   }
+}
+
+function isLyricLine(value: unknown): value is LyricLine {
+  if (typeof value !== 'object' || value === null) return false
+  const line = value as Record<string, unknown>
+  return typeof line.text === 'string' && typeof line.timestamp === 'number'
+}
+
+/**
+ * Lit les paroles stockées en base, quel que soit leur format historique :
+ * JSON (format actuel) ou texte LRC / brut (ancien format).
+ */
+export function readStoredLyrics(raw: string | null | undefined): LyricLine[] {
+  if (!raw || !raw.trim()) return []
+  const trimmed = raw.trim()
+  if (trimmed.startsWith('[') && !/^\[\d{1,2}:\d{2}/.test(trimmed)) {
+    const fromJson = lyricsFromJSON(trimmed)
+    if (fromJson.length > 0) {
+      return fromJson.map(line => ({ ...line, time: line.time ?? formatLrcTime(line.timestamp) }))
+    }
+  }
+  return parseLyrics(trimmed).lines
+}
+
+/** Formate un timestamp en secondes au format « [MM:SS] » (vide si non synchronisé) */
+export function formatLrcTime(timestamp: number): string {
+  if (timestamp < 0) return ''
+  const total = Math.floor(timestamp)
+  return `[${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}]`
 }
 
 // Trouver la ligne active selon le temps de lecture
@@ -173,10 +204,15 @@ export function getActiveLyricLine(
   return -1
 }
 
-// Générer un fichier LRC depuis les lignes
+// Générer un fichier LRC depuis les lignes (centièmes de seconde inclus)
 export function generateLRCFile(lines: LyricLine[]): string {
   return lines
     .filter(line => line.timestamp !== -1)
-    .map(line => `${line.time} ${line.text}`)
+    .map(line => {
+      const minutes = Math.floor(line.timestamp / 60)
+      const seconds = line.timestamp - minutes * 60
+      const stamp = `${String(minutes).padStart(2, '0')}:${seconds.toFixed(2).padStart(5, '0')}`
+      return `[${stamp}] ${line.text}`
+    })
     .join('\n')
 }

@@ -1,19 +1,20 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { apiSuccess, apiError } from '@/lib/api-response'
+import { withAdmin } from '@/lib/auth-middleware'
 import { z } from 'zod'
 
 const updateParametreSchema = z.object({
-  valeur: z.string(),
-  label: z.string().optional(),
-  description: z.string().optional(),
+  valeur: z.string().max(5000),
+  label: z.string().max(200).optional(),
+  description: z.string().max(1000).optional(),
 })
 
-// GET /api/parametres/[cle] - Lire un paramètre (public)
-export async function GET(
+// GET /api/parametres/[cle] - Lire un paramètre (ADMIN ONLY)
+export const GET = withAdmin<{ cle: string }>(async (
   request: NextRequest,
-  { params }: { params: Promise<{ cle: string }> }
-) {
+  { params }
+) => {
   try {
     const { cle } = await params
 
@@ -30,13 +31,13 @@ export async function GET(
     console.error('Erreur GET /api/parametres/[cle]:', error)
     return apiError('Erreur lors de la récupération du paramètre', 500)
   }
-}
+})
 
-// PATCH /api/parametres/[cle] - Modifier la valeur d'un paramètre (admin only)
-export async function PATCH(
+// PATCH /api/parametres/[cle] - Modifier la valeur d'un paramètre (ADMIN ONLY)
+export const PATCH = withAdmin<{ cle: string }>(async (
   request: NextRequest,
-  { params }: { params: Promise<{ cle: string }> }
-) {
+  { params }
+) => {
   try {
     const { cle } = await params
     const body = await request.json()
@@ -73,4 +74,4 @@ export async function PATCH(
     console.error('Erreur PATCH /api/parametres/[cle]:', error)
     return apiError('Erreur lors de la mise à jour du paramètre', 500)
   }
-}
+})

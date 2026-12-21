@@ -1,26 +1,10 @@
 import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import ChansonDetailClient from './ChansonDetailClient'
+import { getChansonBySlug } from '@/lib/data/catalogue'
 
-// Fonction pour récupérer les données de la chanson côté serveur
-async function getChanson(slug: string) {
-  try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'
-    const response = await fetch(`${baseUrl}/api/chansons/${slug}`, {
-      cache: 'no-store'
-    })
-    
-    if (!response.ok) {
-      return null
-    }
-    
-    const data = await response.json()
-    return data.data
-  } catch (error) {
-    console.error('Erreur lors de la récupération de la chanson:', error)
-    return null
-  }
-}
+export const dynamic = 'force-dynamic'
+
 
 // Génération des métadonnées SEO
 export async function generateMetadata({
@@ -29,7 +13,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>
 }): Promise<Metadata> {
   const { slug } = await params
-  const chanson = await getChanson(slug)
+  const chanson = await getChansonBySlug(slug)
 
   if (!chanson) {
     return {
@@ -77,7 +61,7 @@ export default async function ChansonDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
-  const chanson = await getChanson(slug)
+  const chanson = await getChansonBySlug(slug)
 
   if (!chanson) {
     notFound()

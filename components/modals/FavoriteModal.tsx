@@ -77,7 +77,7 @@ export default function FavoriteModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
       <div className="theme-card shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 border theme-divider rounded-2xl">
         {/* Header */}
         <div className="flex items-center justify-between mb-4 sm:mb-6">

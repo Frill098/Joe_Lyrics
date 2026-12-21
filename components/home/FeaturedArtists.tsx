@@ -1,15 +1,15 @@
-import { Artiste } from '@/types'
+import type { ArtisteListItem } from '@/lib/data/home'
 import HorizontalScroller, { ScrollItem } from '@/components/shared/HorizontalScroller'
 import ArtisteCard from '@/components/shared/ArtisteCard'
 
 interface FeaturedArtistsProps {
-  artistes: Artiste[]
+  artistes: ArtisteListItem[]
 }
 
 export default function FeaturedArtists({ artistes }: FeaturedArtistsProps) {
   return (
-    <section style={{ backgroundColor: 'var(--bg-card)' }}>
-      <HorizontalScroller title="Artistes à la Une" viewAllHref="/artistes">
+    <section aria-label="Artistes à la une" className="theme-surface">
+      <HorizontalScroller title="Artistes à la une" viewAllHref="/artistes">
         {artistes.map(artiste => (
           <ScrollItem key={artiste.id_artiste}>
             <ArtisteCard

@@ -2,12 +2,14 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import { useToast } from '@/lib/toast'
 import ChansonCard from '@/components/shared/ChansonCard'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import { Play, Pause, Disc3, Mic2, ArrowRight } from 'lucide-react'
+import { apiFetch, getApiError } from '@/lib/api-client'
 
 interface Album {
   id_album: number
@@ -47,10 +49,26 @@ export default function AlbumDetailClient({
 }: AlbumDetailClientProps) {
   const router = useRouter()
   const toast = useToast()
+  const { data: session } = useSession()
+  const userId = session?.user?.id
   const { playAlbum, currentTrack, isPlaying, togglePlay } = useMusicPlayer()
   const [album, setAlbum] = useState<Album | null>(initialAlbum)
   const [loading, setLoading] = useState(false)
   const [isFavorite, setIsFavorite] = useState(false)
+  const [favoriteBusy, setFavoriteBusy] = useState(false)
+
+  // État réel du favori côté serveur (utilisateur connecté uniquement)
+  useEffect(() => {
+    if (!userId) {
+      setIsFavorite(false)
+      return
+    }
+    const controller = new AbortController()
+    apiFetch<{ id_cible: number }[]>('/api/favoris?type_cible=album', { signal: controller.signal })
+      .then(({ data }) => setIsFavorite(data.some(f => f.id_cible === initialAlbum.id_album)))
+      .catch(() => { /* état inconnu : le bouton reste à « Ajouter » */ })
+    return () => controller.abort()
+  }, [userId, initialAlbum.id_album])
 
   const isAlbumPlaying = album?.chansons.some(c => c.id_chanson === currentTrack?.id) && isPlaying
 
@@ -111,9 +129,25 @@ export default function AlbumDetailClient({
   }
 
   const handleToggleFavorite = async () => {
-    // TODO: Implémenter l'ajout/retrait des favoris
-    setIsFavorite(!isFavorite)
-    toast.success(isFavorite ? 'Retiré des favoris' : 'Ajouté aux favoris')
+    if (!userId) {
+      router.push(`/auth/login?callbackUrl=${encodeURIComponent(`/albums/${slug}`)}`)
+      return
+    }
+    if (favoriteBusy) return
+
+    const wasFavorite = isFavorite
+    const params = new URLSearchParams({ type_favori: 'album', id_element: String(initialAlbum.id_album) })
+    setFavoriteBusy(true)
+    setIsFavorite(!wasFavorite) // mise à jour optimiste
+    try {
+      await apiFetch(`/api/favoris?${params}`, { method: wasFavorite ? 'DELETE' : 'POST' })
+      toast.success(wasFavorite ? 'Retiré des favoris' : 'Ajouté aux favoris')
+    } catch (error) {
+      setIsFavorite(wasFavorite) // retour arrière
+      toast.error(getApiError(error, 'Action impossible'))
+    } finally {
+      setFavoriteBusy(false)
+    }
   }
 
   const handleShare = () => {
@@ -267,6 +301,8 @@ export default function AlbumDetailClient({
 
                 <button
                   onClick={handleToggleFavorite}
+                  disabled={favoriteBusy}
+                  aria-pressed={isFavorite}
                   className={`px-6 py-3 rounded-full font-semibold flex items-center gap-2 transition-all ${
                     isFavorite
                       ? 'bg-[#F97316] hover:bg-[#EA580C] text-white'

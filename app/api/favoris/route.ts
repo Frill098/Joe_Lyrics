@@ -1,71 +1,100 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
+import { Prisma } from '@prisma/client'
+import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import { withAuth } from '@/lib/auth-middleware'
-import { favoriSchema } from '@/lib/validations'
-import { validateRequestBody } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
-import { getServerSession } from 'next-auth'
-import { authOptions } from '@/lib/auth'
 
-// GET /api/favoris - Liste tous les favoris de l'utilisateur connecté (AUTH REQUIRED)
-export const GET = withAuth(async (request: NextRequest) => {
+const typeCibleSchema = z.enum(['chanson', 'artiste', 'album'])
+
+const favoriInputSchema = z.object({
+  type_favori: typeCibleSchema,
+  id_element: z.coerce.number().int().positive(),
+})
+
+/**
+ * Lit { type_favori, id_element } depuis le corps JSON OU les paramètres d'URL
+ * (un DELETE avec query string est le cas le plus courant côté client).
+ */
+async function readFavoriInput(request: NextRequest) {
+  const { searchParams } = new URL(request.url)
+  const fromQuery = {
+    type_favori: searchParams.get('type_favori') ?? searchParams.get('type_cible') ?? searchParams.get('type'),
+    id_element: searchParams.get('id_element') ?? searchParams.get('id_cible'),
+  }
+
+  let fromBody: unknown = null
+  const contentType = request.headers.get('content-type') ?? ''
+  if (contentType.includes('application/json')) {
+    fromBody = await request.json().catch(() => null)
+  }
+
+  return favoriInputSchema.safeParse(fromBody ?? fromQuery)
+}
+
+// GET /api/favoris - Favoris de l'utilisateur connecté, enrichis (AUTH REQUIRED)
+export const GET = withAuth(async (request: NextRequest, _context, session) => {
   try {
-    const session = await getServerSession(authOptions)
-    if (!session?.user?.id) {
-      return apiError('Non authentifié', 401)
-    }
-
     const { searchParams } = new URL(request.url)
-    // Accepter 'type' ou 'type_cible' pour la rétrocompatibilité
-    const type_cible = (searchParams.get('type_cible') || searchParams.get('type')) as 'chanson' | 'artiste' | 'album' | null
-    const id_cible = searchParams.get('id_cible')
-
-    const where: any = {
-      id_utilisateur: parseInt(session.user.id)
+    const typeParam = searchParams.get('type_cible') ?? searchParams.get('type')
+    const typeCible = typeParam ? typeCibleSchema.safeParse(typeParam) : null
+    if (typeCible && !typeCible.success) {
+      return apiError('Type de favori invalide', 400)
     }
-
-    if (type_cible) where.type_cible = type_cible
-    if (id_cible) where.id_cible = parseInt(id_cible)
+    const idCibleParam = searchParams.get('id_cible')
 
     const favoris = await prisma.favori.findMany({
-      where,
-      orderBy: { date_ajout: 'desc' }
+      where: {
+        id_utilisateur: session.userId,
+        ...(typeCible?.success ? { type_cible: typeCible.data } : {}),
+        ...(idCibleParam && /^\d+$/.test(idCibleParam) ? { id_cible: Number(idCibleParam) } : {}),
+      },
+      orderBy: { date_ajout: 'desc' },
+      take: 500,
     })
 
-    // Enrichir avec les données des cibles
-    const favorisEnrichis = await Promise.all(
-      favoris.map(async (favori) => {
-        if (favori.type_cible === 'chanson') {
-          const chanson = await prisma.chanson.findUnique({
-            where: { id_chanson: favori.id_cible },
-            include: {
-              artiste: {
-                select: { nom: true, slug: true }
-              }
-            }
-          })
-          return {
-            ...favori,
-            id_element: favori.id_cible,
-            chanson,
-            artiste: null
-          }
-        } else if (favori.type_cible === 'artiste') {
-          const artiste = await prisma.artiste.findUnique({
-            where: { id_artiste: favori.id_cible }
-          })
-          return {
-            ...favori,
-            id_element: favori.id_cible,
-            chanson: null,
-            artiste
-          }
-        }
-        return favori
-      })
-    )
+    // Une requête par type (pas de N+1)
+    const idsOf = (type: 'chanson' | 'artiste' | 'album') =>
+      favoris.filter(f => f.type_cible === type).map(f => f.id_cible)
 
-    return apiSuccess(favorisEnrichis)
+    const [chansons, artistes, albums] = await Promise.all([
+      prisma.chanson.findMany({
+        where: { id_chanson: { in: idsOf('chanson') } },
+        select: {
+          id_chanson: true, titre: true, slug: true, image_url: true, youtube_url: true, duree: true,
+          artiste: { select: { nom: true, slug: true } },
+          album: { select: { titre: true, couverture: true } },
+        },
+      }),
+      prisma.artiste.findMany({
+        where: { id_artiste: { in: idsOf('artiste') } },
+        select: { id_artiste: true, nom: true, slug: true, photo: true, biographie: true },
+      }),
+      prisma.album.findMany({
+        where: { id_album: { in: idsOf('album') } },
+        select: {
+          id_album: true, titre: true, slug: true, couverture: true, annee_sortie: true,
+          artiste: { select: { nom: true, slug: true } },
+        },
+      }),
+    ])
+
+    const chansonById = new Map(chansons.map(c => [c.id_chanson, c]))
+    const artisteById = new Map(artistes.map(a => [a.id_artiste, a]))
+    const albumById = new Map(albums.map(a => [a.id_album, a]))
+
+    // Les favoris dont la cible a été supprimée sont ignorés
+    const enrichis = favoris
+      .map(favori => ({
+        ...favori,
+        id_element: favori.id_cible,
+        chanson: favori.type_cible === 'chanson' ? chansonById.get(favori.id_cible) ?? null : null,
+        artiste: favori.type_cible === 'artiste' ? artisteById.get(favori.id_cible) ?? null : null,
+        album: favori.type_cible === 'album' ? albumById.get(favori.id_cible) ?? null : null,
+      }))
+      .filter(f => f.chanson || f.artiste || f.album)
+
+    return apiSuccess(enrichis)
   } catch (error) {
     console.error('Erreur GET /api/favoris:', error)
     return apiError('Erreur lors de la récupération des favoris', 500)
@@ -73,93 +102,56 @@ export const GET = withAuth(async (request: NextRequest) => {
 })
 
 // POST /api/favoris - Ajouter un favori (AUTH REQUIRED)
-export const POST = withAuth(async (request: NextRequest) => {
+export const POST = withAuth(async (request: NextRequest, _context, session) => {
+  const input = await readFavoriInput(request)
+  if (!input.success) {
+    return apiError('type_favori (chanson, artiste ou album) et id_element sont requis', 400)
+  }
+
+  const { type_favori: type_cible, id_element: id_cible } = input.data
+
   try {
-    const session = await getServerSession(authOptions)
-    if (!session?.user?.id) {
-      return apiError('Non authentifié', 401)
-    }
-
-    const body = await request.json()
-    const { type_favori, id_element } = body
-
-    if (!type_favori || !id_element) {
-      return apiError('type_favori et id_element sont requis', 400)
-    }
-
-    const id_utilisateur = parseInt(session.user.id)
-    const id_cible = parseInt(id_element)
-    const type_cible = type_favori as 'chanson' | 'artiste' | 'album'
-
-    // Vérifier si le favori existe déjà
     const existant = await prisma.favori.findFirst({
-      where: {
-        id_utilisateur,
-        id_cible,
-        type_cible
-      }
+      where: { id_utilisateur: session.userId, id_cible, type_cible },
+      select: { id_favori: true },
     })
-
     if (existant) {
       return apiError('Ce favori existe déjà', 409)
     }
 
     const favori = await prisma.favori.create({
-      data: {
-        id_utilisateur,
-        id_cible,
-        type_cible
-      }
+      data: { id_utilisateur: session.userId, id_cible, type_cible },
     })
 
-    return apiSuccess(favori, 'Favori ajouté avec succès', 201)
-  } catch (error: any) {
-    console.error('Erreur POST /api/favoris:', error)
-    
-    if (error.code === 'P2003') {
-      return apiError('L\'utilisateur spécifié n\'existe pas', 404)
+    return apiSuccess(favori, 'Ajouté aux favoris', 201)
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+      return apiError('Ce favori existe déjà', 409)
     }
-
+    console.error('Erreur POST /api/favoris:', error)
     return apiError('Erreur lors de l\'ajout du favori', 500)
   }
 })
 
-// DELETE /api/favoris - Supprimer un favori (AUTH REQUIRED)
-export const DELETE = withAuth(async (request: NextRequest) => {
+// DELETE /api/favoris?type_favori=chanson&id_element=12 (AUTH REQUIRED)
+export const DELETE = withAuth(async (request: NextRequest, _context, session) => {
+  const input = await readFavoriInput(request)
+  if (!input.success) {
+    return apiError('type_favori (chanson, artiste ou album) et id_element sont requis', 400)
+  }
+
+  const { type_favori: type_cible, id_element: id_cible } = input.data
+
   try {
-    const session = await getServerSession(authOptions)
-    if (!session?.user?.id) {
-      return apiError('Non authentifié', 401)
-    }
-
-    const body = await request.json()
-    const { type_favori, id_element } = body
-
-    if (!type_favori || !id_element) {
-      return apiError('type_favori et id_element sont requis', 400)
-    }
-
-    const id_utilisateur = parseInt(session.user.id)
-    const id_cible = parseInt(id_element)
-    const type_cible = type_favori as 'chanson' | 'artiste' | 'album'
-
-    const favori = await prisma.favori.findFirst({
-      where: {
-        id_utilisateur,
-        id_cible,
-        type_cible
-      }
+    const result = await prisma.favori.deleteMany({
+      where: { id_utilisateur: session.userId, id_cible, type_cible },
     })
 
-    if (!favori) {
+    if (result.count === 0) {
       return apiError('Favori non trouvé', 404)
     }
 
-    await prisma.favori.delete({
-      where: { id_favori: favori.id_favori }
-    })
-
-    return apiSuccess({ message: 'Favori supprimé avec succès' })
+    return apiSuccess({ supprime: result.count }, 'Retiré des favoris')
   } catch (error) {
     console.error('Erreur DELETE /api/favoris:', error)
     return apiError('Erreur lors de la suppression du favori', 500)

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { Disc3 } from 'lucide-react'
 
 interface Album {
@@ -21,6 +22,7 @@ interface Album {
 }
 
 export default function AlbumsPage() {
+  const router = useRouter()
   const [albums, setAlbums] = useState<Album[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
@@ -152,7 +154,7 @@ export default function AlbumsPage() {
                         <span 
                           onClick={(e) => {
                             e.stopPropagation()
-                            window.location.href = `/artistes/${album.artiste.slug}`
+                            router.push(`/artistes/${album.artiste.slug}`)
                           }}
                           className="text-sm theme-text-muted hover:theme-text hover:underline block truncate cursor-pointer"
                         >

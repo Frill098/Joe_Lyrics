@@ -5,7 +5,9 @@ import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useToast } from '@/lib/toast'
 import { User, Mail, Eye, EyeOff, Shield, Trash2, Camera, Loader2 } from 'lucide-react'
-import { uploadAvatar } from '@/lib/supabase-storage'
+import { uploadImage, validateImageFile } from '@/lib/upload-client'
+import { apiErrorMessage } from '@/lib/api-client'
+import { passwordProblems } from '@/lib/password-rules'
 
 export default function SettingsPage() {
   const { data: session, update } = useSession()
@@ -30,13 +32,6 @@ export default function SettingsPage() {
   const [showNewPassword, setShowNewPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
-  // Preferences
-  const [prefs, setPrefs] = useState({
-    notifications: false,
-    autoplay: true,
-    showLyrics: true
-  })
-
   // Delete account modal
   const [showDeleteModal, setShowDeleteModal] = useState(false)
 
@@ -47,7 +42,6 @@ export default function SettingsPage() {
     }
 
     loadUserData()
-    loadPreferences()
   }, [session])
 
   const loadUserData = async () => {
@@ -76,10 +70,9 @@ export default function SettingsPage() {
 
     setLoading(true)
     try {
-      const result = await uploadAvatar(file, Number(session.user.id))
-      if (!result) {
-        throw new Error('Échec de l\'upload')
-      }
+      const invalid = validateImageFile(file)
+      if (invalid) throw new Error(invalid)
+      const result = await uploadImage('avatar', file)
 
       // Sauvegarder l'URL en DB
       const response = await fetch(`/api/utilisateurs/${session.user.id}`, {
@@ -102,20 +95,6 @@ export default function SettingsPage() {
     }
   }
 
-  const loadPreferences = () => {
-    const saved = localStorage.getItem('joelyrics_prefs')
-    if (saved) {
-      setPrefs(JSON.parse(saved))
-    }
-  }
-
-  const updatePref = (key: string, value: boolean) => {
-    const updated = { ...prefs, [key]: value }
-    setPrefs(updated)
-    localStorage.setItem('joelyrics_prefs', JSON.stringify(updated))
-    toast.success('Préférence enregistrée')
-  }
-
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!session?.user?.id) return
@@ -131,7 +110,7 @@ export default function SettingsPage() {
 
       if (!response.ok) {
         const data = await response.json()
-        throw new Error(data.message || 'Erreur lors de la mise à jour')
+        throw new Error(apiErrorMessage(data) || 'Erreur lors de la mise à jour')
       }
 
       toast.success('Profil mis à jour avec succès')
@@ -152,8 +131,9 @@ export default function SettingsPage() {
       return
     }
 
-    if (newPassword.length < 8) {
-      toast.error('Le mot de passe doit contenir au moins 8 caractères')
+    const passwordProblem = passwordProblems(newPassword)[0]
+    if (passwordProblem) {
+      toast.error(passwordProblem)
       return
     }
 
@@ -176,7 +156,7 @@ export default function SettingsPage() {
 
       if (!response.ok) {
         const data = await response.json()
-        throw new Error(data.message || 'Erreur lors du changement de mot de passe')
+        throw new Error(apiErrorMessage(data) || 'Erreur lors du changement de mot de passe')
       }
 
       toast.success('Mot de passe modifié avec succès')
@@ -229,16 +209,19 @@ export default function SettingsPage() {
           >
             Mot de passe
           </button>
-          <button
-            onClick={() => setActiveTab('preferences')}
-            className={`px-4 py-3 font-semibold transition-colors ${
-              activeTab === 'preferences'
-                ? 'theme-text-accent border-b-2 border-[var(--primary-text)]'
-                : 'theme-text-muted hover:text-[var(--text-primary)]'
-            }`}
-          >
-            Préférences
-          </button>
+          {/* L'admin ne peut pas supprimer son compte : l'onglet serait vide */}
+          {session?.user?.role !== 'admin' && (
+            <button
+              onClick={() => setActiveTab('preferences')}
+              className={`px-4 py-3 font-semibold transition-colors ${
+                activeTab === 'preferences'
+                  ? 'theme-text-accent border-b-2 border-[var(--primary-text)]'
+                  : 'theme-text-muted hover:text-[var(--text-primary)]'
+              }`}
+            >
+              Compte
+            </button>
+          )}
         </div>
 
         {/* Profile Tab */}
@@ -432,63 +415,10 @@ export default function SettingsPage() {
           </div>
         )}
 
-        {/* Preferences Tab */}
+        {/* Onglet Compte. Les préférences sans effet (notifications email, lecture auto,
+            affichage des paroles) ont été retirées pour la V1 — Lot 4 */}
         {activeTab === 'preferences' && (
           <div className="space-y-6">
-            <div className="theme-card p-6">
-              <h2 className="text-2xl font-bold mb-6 theme-text">Préférences</h2>
-              
-              <div className="space-y-6">
-                <div className="flex items-center justify-between py-4 theme-divider border-b">
-                  <div>
-                    <h3 className="font-semibold theme-text">Notifications par email</h3>
-                    <p className="text-sm theme-text-muted">Recevoir des notifications sur les nouveautés</p>
-                  </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input 
-                      type="checkbox" 
-                      className="sr-only peer"
-                      checked={prefs.notifications}
-                      onChange={(e) => updatePref('notifications', e.target.checked)}
-                    />
-                    <div className="w-11 h-6 bg-[var(--bg-surface-2)] peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[var(--primary)]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--primary)]"></div>
-                  </label>
-                </div>
-
-                <div className="flex items-center justify-between py-4 theme-divider border-b">
-                  <div>
-                    <h3 className="font-semibold theme-text">Lecture automatique</h3>
-                    <p className="text-sm theme-text-muted">Lancer automatiquement la vidéo YouTube</p>
-                  </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input 
-                      type="checkbox" 
-                      className="sr-only peer"
-                      checked={prefs.autoplay}
-                      onChange={(e) => updatePref('autoplay', e.target.checked)}
-                    />
-                    <div className="w-11 h-6 bg-[var(--bg-surface-2)] peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[var(--primary)]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--primary)]"></div>
-                  </label>
-                </div>
-
-                <div className="flex items-center justify-between py-4">
-                  <div>
-                    <h3 className="font-semibold theme-text">Afficher les paroles</h3>
-                    <p className="text-sm theme-text-muted">Afficher automatiquement les paroles synchronisées</p>
-                  </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
-                    <input 
-                      type="checkbox" 
-                      className="sr-only peer"
-                      checked={prefs.showLyrics}
-                      onChange={(e) => updatePref('showLyrics', e.target.checked)}
-                    />
-                    <div className="w-11 h-6 bg-[var(--bg-surface-2)] peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[var(--primary)]/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--primary)]"></div>
-                  </label>
-                </div>
-              </div>
-            </div>
-
             {/* Zone dangereuse — un administrateur ne peut pas supprimer son propre compte */}
             {session?.user?.role !== 'admin' && (
             <div className="rounded-xl p-6 border border-red-500/30"
@@ -516,7 +446,7 @@ export default function SettingsPage() {
 
         {/* Delete Account Modal */}
         {showDeleteModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50">
+          <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-50">
             <div className="theme-card shadow-2xl max-w-md w-full border border-red-500/30 p-6">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">

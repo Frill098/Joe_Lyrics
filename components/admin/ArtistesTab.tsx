@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useToast } from '@/lib/toast'
 import ArtisteFormModal from '@/components/modals/ArtisteFormModal'
 import DeleteConfirmModal from '@/components/modals/DeleteConfirmModal'
+import { apiErrorMessage } from '@/lib/api-client'
 
 export default function ArtistesTab() {
   const toast = useToast()
@@ -62,7 +63,7 @@ export default function ArtistesTab() {
 
       if (!response.ok) {
         const data = await response.json()
-        throw new Error(data.message || 'Erreur lors de la suppression')
+        throw new Error(apiErrorMessage(data) || 'Erreur lors de la suppression')
       }
 
       toast.success('Artiste supprimé avec succès')

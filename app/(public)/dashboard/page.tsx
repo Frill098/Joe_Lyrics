@@ -72,24 +72,33 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (status === 'unauthenticated') {
-      router.push('/auth/login')
+      router.push('/auth/login?callbackUrl=/dashboard')
     } else if (status === 'authenticated') {
       fetchUserData()
+      // /historique redirige ici avec ?historique=1 : ouvrir directement l'historique
+      if (new URLSearchParams(window.location.search).get('historique') === '1') {
+        setHistoriqueModalOpen(true)
+      }
     }
   }, [status, router])
 
   const fetchUserData = async () => {
     try {
-      const [userRes, ecoutesRes, recoRes] = await Promise.all([
+      const [userRes, favorisRes, ecoutesRes, recoRes] = await Promise.all([
         fetch(`/api/utilisateurs/${session?.user?.id}`),
-        fetch(`/api/ecoutes?utilisateur_id=${session?.user?.id}&limit=10`),
+        // Favoris enrichis (titre, slug, artiste) : plus de liens « /chansons/undefined »
+        fetch('/api/favoris'),
+        fetch('/api/ecoutes?limit=10'),
         fetch('/api/recommendations?limit=12')
       ])
 
       if (userRes.ok) {
         const data = await userRes.json()
-        setFavoris(data.data?.favoris || [])
         setCommentaires(data.data?.commentaires || [])
+      }
+      if (favorisRes.ok) {
+        const data = await favorisRes.json()
+        setFavoris(data.data || [])
       }
       if (ecoutesRes.ok) {
         const d = await ecoutesRes.json()
@@ -275,9 +284,10 @@ export default function DashboardPage() {
             <section className="theme-card p-6">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-2xl font-bold theme-text">Récemment écoutés</h2>
-                <Link href="/historique" className="theme-text-accent hover:opacity-80 text-sm font-medium transition">
+                <button type="button" onClick={() => setHistoriqueModalOpen(true)}
+                        className="theme-text-accent hover:opacity-80 text-sm font-medium transition">
                   Voir tout
-                </Link>
+                </button>
               </div>
 
               {ecoutes.length === 0 ? (

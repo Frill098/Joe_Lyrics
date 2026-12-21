@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
       return validation.response
     }
 
-    const { limit, search } = validation.data
+    const { limit, page, search } = validation.data
 
     const where = search
       ? {
@@ -40,6 +40,7 @@ export async function GET(request: NextRequest) {
         }
       },
       take: limit,
+      skip: limit && page ? (page - 1) * limit : undefined,
       orderBy: { nom: 'asc' }
     })
 
@@ -51,7 +52,7 @@ export async function GET(request: NextRequest) {
 }
 
 // POST /api/artistes - Créer un nouvel artiste (ADMIN ONLY)
-export const POST = withAdmin(async (request: NextRequest, session: any) => {
+export const POST = withAdmin(async (request: NextRequest, _context, session) => {
   try {
     const body = await request.json()
     const { nom, slug, photo, bio, liens_sociaux } = body
@@ -80,7 +81,7 @@ export const POST = withAdmin(async (request: NextRequest, session: any) => {
 
     // Journaliser la création
     await logModification({
-      userId: parseInt(session.user.id),
+      userId: session.userId,
       action: 'CREATE',
       entite: 'artiste',
       idEntite: artiste.id_artiste,

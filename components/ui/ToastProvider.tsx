@@ -42,7 +42,7 @@ export default function ToastProvider({ children }: ToastProviderProps) {
       {children}
       
       {/* Toast Container */}
-      <div className="fixed top-4 right-4 z-50 flex flex-col gap-2">
+      <div className="fixed top-4 left-4 right-4 sm:left-auto z-toast flex flex-col items-stretch sm:items-end gap-2 pt-safe pointer-events-none">
         {toasts.map(toast => (
           <ToastComponent
             key={toast.id}
