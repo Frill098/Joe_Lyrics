@@ -94,9 +94,9 @@ export default function HistoriqueTab() {
 
   const getActionBadge = (action: ActionType) => {
     const styles = {
-      CREATE: 'bg-green-500/20 text-green-500 border-green-500/30',
-      UPDATE: 'bg-orange-500/20 text-orange-500 border-orange-500/30',
-      DELETE: 'bg-red-500/20 text-red-500 border-red-500/30'
+      CREATE: 'bg-success/20 text-success border-success/30',
+      UPDATE: 'bg-warning/20 text-warning border-warning/30',
+      DELETE: 'bg-danger/20 text-danger border-danger/30'
     }
     const labels = {
       CREATE: 'Création',
@@ -155,7 +155,7 @@ export default function HistoriqueTab() {
           </button>
           <button
             onClick={handleCleanOld}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-red-500/40 text-red-400 hover:bg-red-500/10 transition"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg border border-danger/40 text-danger hover:bg-danger/10 transition"
           >
             <Trash2 size={18} />
             Nettoyer (&gt;1 an)
@@ -340,7 +340,7 @@ export default function HistoriqueTab() {
 
       {/* Modal Détails */}
       {showDetailsModal && selectedItem && (
-        <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
+        <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-scrim bg-opacity-50 animate-fade-in">
           <div className="theme-card shadow-2xl max-w-2xl w-full max-h-[80vh] overflow-hidden animate-scale-in flex flex-col">
             {/* Header */}
             <div className="p-6 theme-divider border-b">
@@ -445,7 +445,7 @@ export default function HistoriqueTab() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div>
                             <h4 className="text-sm font-semibold theme-text mb-2 flex items-center gap-2">
-                              <span className="w-2 h-2 rounded-full bg-red-500"></span>
+                              <span className="w-2 h-2 rounded-full bg-danger"></span>
                               Avant
                             </h4>
                             <div className="theme-card p-3 rounded space-y-2">
@@ -462,7 +462,7 @@ export default function HistoriqueTab() {
                                     <span className="theme-text-muted font-medium">{key}: </span>
                                     <span className="theme-text">
                                       {typeof value === 'string' && value.startsWith('[') 
-                                        ? <em className="text-orange-500">{value}</em>
+                                        ? <em className="text-warning">{value}</em>
                                         : String(value || '-')
                                       }
                                     </span>
@@ -473,7 +473,7 @@ export default function HistoriqueTab() {
                           </div>
                           <div>
                             <h4 className="text-sm font-semibold theme-text mb-2 flex items-center gap-2">
-                              <span className="w-2 h-2 rounded-full bg-green-500"></span>
+                              <span className="w-2 h-2 rounded-full bg-success"></span>
                               Après
                             </h4>
                             <div className="theme-card p-3 rounded space-y-2">
@@ -490,7 +490,7 @@ export default function HistoriqueTab() {
                                     <span className="theme-text-muted font-medium">{key}: </span>
                                     <span className="theme-text">
                                       {typeof value === 'string' && value.startsWith('[') 
-                                        ? <em className="text-orange-500">{value}</em>
+                                        ? <em className="text-warning">{value}</em>
                                         : String(value || '-')
                                       }
                                     </span>
@@ -565,8 +565,7 @@ export default function HistoriqueTab() {
             <div className="p-6 theme-divider border-t">
               <button
                 onClick={() => setShowDetailsModal(false)}
-                className="w-full px-6 py-2 text-white rounded-lg transition-all font-semibold"
-                style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                className="bg-accent w-full px-6 py-2 text-accent-contrast rounded-lg transition-all font-semibold"
               >
                 Fermer
               </button>

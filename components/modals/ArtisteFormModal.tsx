@@ -136,7 +136,7 @@ export default function ArtisteFormModal({
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-50 animate-fade-in">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-scrim bg-opacity-50 animate-fade-in">
       <div className="theme-card shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto animate-scale-in">
         {/* Header */}
         <div className="p-4 sm:p-6 theme-divider border-b sticky top-0"
@@ -161,7 +161,7 @@ export default function ArtisteFormModal({
           {/* Nom */}
           <div>
             <label htmlFor="nom" className="block text-sm font-medium theme-text mb-2">
-              Nom de l'artiste <span className="text-red-500">*</span>
+              Nom de l'artiste <span className="text-danger">*</span>
             </label>
             <input
               id="nom"
@@ -184,7 +184,7 @@ export default function ArtisteFormModal({
           {/* Slug */}
           <div>
             <label htmlFor="slug" className="block text-sm font-medium theme-text mb-2">
-              Slug (URL) <span className="text-red-500">*</span>
+              Slug (URL) <span className="text-danger">*</span>
             </label>
             <input
               id="slug"
@@ -265,7 +265,7 @@ export default function ArtisteFormModal({
               {/* YouTube */}
               <div>
                 <label htmlFor="youtube" className="block text-sm font-medium theme-text mb-2 flex items-center gap-2">
-                  <span className="text-red-600">▶</span> YouTube
+                  <span className="text-danger">▶</span> YouTube
                 </label>
                 <input
                   id="youtube"
@@ -283,7 +283,7 @@ export default function ArtisteFormModal({
               {/* Facebook */}
               <div>
                 <label htmlFor="facebook" className="block text-sm font-medium theme-text mb-2 flex items-center gap-2">
-                  <span className="text-blue-600">f</span> Facebook
+                  <span className="text-info">f</span> Facebook
                 </label>
                 <input
                   id="facebook"
@@ -301,7 +301,7 @@ export default function ArtisteFormModal({
               {/* Instagram */}
               <div>
                 <label htmlFor="instagram" className="block text-sm font-medium theme-text mb-2 flex items-center gap-2">
-                  <Camera size={14} className="text-pink-600 inline mr-1" />Instagram
+                  <Camera size={14} className="text-accent-ink inline mr-1" />Instagram
                 </label>
                 <input
                   id="instagram"
@@ -337,7 +337,7 @@ export default function ArtisteFormModal({
               {/* Spotify */}
               <div>
                 <label htmlFor="spotify" className="block text-sm font-medium theme-text mb-2 flex items-center gap-2">
-                  <Music2 size={14} className="text-green-600 inline mr-1" />Spotify
+                  <Music2 size={14} className="text-success inline mr-1" />Spotify
                 </label>
                 <input
                   id="spotify"
@@ -355,7 +355,7 @@ export default function ArtisteFormModal({
               {/* Deezer */}
               <div>
                 <label htmlFor="deezer" className="block text-sm font-medium theme-text mb-2 flex items-center gap-2">
-                  <Headphones size={14} className="text-orange-600 inline mr-1" />Deezer
+                  <Headphones size={14} className="text-warning inline mr-1" />Deezer
                 </label>
                 <input
                   id="deezer"
@@ -391,8 +391,7 @@ export default function ArtisteFormModal({
           </div>
 
           {/* Info */}
-          <div className="p-4 rounded-lg"
-               style={{ backgroundColor: 'rgba(13, 148, 136, 0.1)', border: '1px solid rgba(13, 148, 136, 0.2)' }}>
+          <div className="p-4 rounded-lg bg-accent/10 border border-accent/20">
             <p className="text-sm theme-text-accent">
               <Lightbulb size={14} className="inline mr-1" /><span className="font-semibold">Astuce :</span> Le slug est généré automatiquement depuis le nom, mais vous pouvez le personnaliser.
             </p>
@@ -411,8 +410,7 @@ export default function ArtisteFormModal({
             <button
               type="submit"
               disabled={loading}
-              className="px-4 sm:px-6 py-2 text-white rounded-lg text-sm sm:text-base transition-all disabled:opacity-50 font-semibold"
-              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+              className="bg-accent px-4 sm:px-6 py-2 text-accent-contrast rounded-lg text-sm sm:text-base transition-all disabled:opacity-50 font-semibold"
             >
               {loading ? 'Enregistrement...' : (artiste ? 'Modifier' : 'Créer')}
             </button>

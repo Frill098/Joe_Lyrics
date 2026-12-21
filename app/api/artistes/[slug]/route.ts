@@ -4,9 +4,10 @@ import { withAdmin } from '@/lib/auth-middleware'
 import { artisteUpdateSchema, slugParamSchema } from '@/lib/validations'
 import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
-import { logModification, getChangedFields } from '@/lib/audit-log'
+import { logModification, logModificationDansTransaction, getChangedFields } from '@/lib/audit-log'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { invalidatesCatalogue } from '@/lib/catalogue-cache'
 
 // GET /api/artistes/[slug] - Récupérer un artiste par slug (PUBLIC)
 export async function GET(
@@ -62,7 +63,7 @@ export async function GET(
 }
 
 // PUT /api/artistes/[slug] - Mettre à jour un artiste (ADMIN ONLY)
-export const PUT = withAdmin(async (
+export const PUT = invalidatesCatalogue(withAdmin(async (
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) => {
@@ -145,10 +146,10 @@ export const PUT = withAdmin(async (
 
     return apiError('Erreur lors de la mise à jour de l\'artiste', 500)
   }
-})
+}))
 
 // DELETE /api/artistes/[slug] - Supprimer un artiste (ADMIN ONLY)
-export const DELETE = withAdmin(async (
+export const DELETE = invalidatesCatalogue(withAdmin(async (
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) => {
@@ -171,12 +172,18 @@ export const DELETE = withAdmin(async (
       return apiError('Artiste non trouvé', 404)
     }
 
-    await prisma.artiste.delete({
-      where: { slug: validation.data.slug }
-    })
+    // DB-06 : Favori.id_cible est polymorphe (pas de clé étrangère), donc la base ne peut pas
+    // cascader. Sans ce nettoyage, les favoris pointeraient vers un artiste supprimé.
+    await prisma.$transaction(async tx => {
+      await tx.artiste.delete({
+        where: { slug: validation.data.slug }
+      })
 
-    // Journaliser la suppression
-    if (session?.user?.id) await logModification({
+      await tx.favori.deleteMany({
+        where: { type_cible: 'artiste', id_cible: artiste.id_artiste },
+      })
+
+      if (session?.user?.id) await logModificationDansTransaction(tx, {
       userId: parseInt(session.user.id),
       action: 'DELETE',
       entite: 'artiste',
@@ -191,6 +198,7 @@ export const DELETE = withAdmin(async (
           liens_sociaux: artiste.liens_sociaux
         }
       }
+      })
     })
 
     return apiSuccess({ message: 'Artiste supprimé avec succès' })
@@ -203,4 +211,4 @@ export const DELETE = withAdmin(async (
 
     return apiError('Erreur lors de la suppression de l\'artiste', 500)
   }
-})
+}))

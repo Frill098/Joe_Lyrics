@@ -132,8 +132,8 @@ export default async function EvenementDetailPage({
             <span
               className={`inline-block px-4 py-2 text-sm font-medium rounded-full ${
                 isUpcoming
-                  ? 'bg-green-600 text-white'
-                  : 'bg-gray-600 text-white'
+                  ? 'bg-success text-page'
+                  : 'bg-subtle text-page'
               }`}
             >
               <span className="inline-flex items-center gap-1"><Calendar size={14} />{isUpcoming ? 'Événement à venir' : 'Événement passé'}</span>
@@ -141,7 +141,7 @@ export default async function EvenementDetailPage({
           </div>
 
           {/* Titre */}
-          <h1 className="text-4xl font-bold theme-text mb-6" style={{ fontFamily: 'Montserrat' }}>
+          <h1 className="text-4xl font-bold theme-text mb-6">
             {evenement.titre}
           </h1>
 
@@ -171,7 +171,7 @@ export default async function EvenementDetailPage({
               <a
                 href={generateICalUrl()}
                 download={`${evenement.titre.replace(/\s+/g, '-')}.ics`}
-                className="flex items-center gap-2 px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition font-medium"
+                className="flex items-center gap-2 px-4 py-2 bg-accent text-accent-contrast rounded-lg hover:bg-accent/90 transition font-medium"
               >
                 <Download className="w-4 h-4" />
                 Ajouter au calendrier
@@ -186,7 +186,7 @@ export default async function EvenementDetailPage({
           {/* Affiche */}
           {evenement.affiche && (
             <div className="mb-8 rounded-xl overflow-hidden">
-              <ImageWithFallback
+              <ImageWithFallback sizes="(max-width: 1024px) 100vw, 1024px"
                 src={evenement.affiche}
                 alt={evenement.titre}
                 className="w-full h-auto"
@@ -197,7 +197,7 @@ export default async function EvenementDetailPage({
           {/* Description */}
           {evenement.description && (
             <div className="mb-8">
-              <h2 className="text-2xl font-bold theme-text mb-4" style={{ fontFamily: 'Montserrat' }}>
+              <h2 className="text-2xl font-bold theme-text mb-4">
                 À propos
               </h2>
               <div className="prose prose-lg max-w-none">
@@ -215,7 +215,7 @@ export default async function EvenementDetailPage({
           {/* Artistes participants */}
           {evenement.artistes.length > 0 && (
             <div className="mb-8">
-              <h2 className="text-2xl font-bold theme-text mb-4 flex items-center gap-2" style={{ fontFamily: 'Montserrat' }}>
+              <h2 className="text-2xl font-bold theme-text mb-4 flex items-center gap-2">
                 <Users className="w-6 h-6" />
                 Artistes participants
               </h2>
@@ -226,7 +226,7 @@ export default async function EvenementDetailPage({
                     href={`/artistes/${artiste.slug}`}
                     className="theme-card p-4 rounded-lg hover:shadow-lg transition text-center group"
                   >
-                    <p className="font-medium theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition">
+                    <p className="font-medium theme-text group-hover:text-accent-ink transition">
                       {artiste.nom}
                     </p>
                   </Link>

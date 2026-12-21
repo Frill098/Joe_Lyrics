@@ -5,6 +5,7 @@ import { useToast } from '@/lib/toast'
 import ArtisteFormModal from '@/components/modals/ArtisteFormModal'
 import DeleteConfirmModal from '@/components/modals/DeleteConfirmModal'
 import { apiErrorMessage } from '@/lib/api-client'
+import { MAX_PAGE_SIZE } from '@/lib/validations'
 
 export default function ArtistesTab() {
   const toast = useToast()
@@ -24,10 +25,10 @@ export default function ArtistesTab() {
 
   const fetchArtistes = async () => {
     try {
-      const response = await fetch('/api/artistes')
+      const response = await fetch(`/api/artistes?limit=${MAX_PAGE_SIZE}`)
       if (response.ok) {
         const data = await response.json()
-        setArtistes(data.data || [])
+        setArtistes(data.data?.artistes ?? [])
       }
     } catch (error) {
       console.error('Erreur:', error)
@@ -98,8 +99,7 @@ export default function ArtistesTab() {
           </div>
           <button
             onClick={handleAdd}
-            className="px-4 py-2 text-white rounded-lg flex items-center gap-2 font-semibold transition-all"
-            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+            className="bg-accent px-4 py-2 text-accent-contrast rounded-lg flex items-center gap-2 font-semibold transition-all"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -133,8 +133,7 @@ export default function ArtistesTab() {
                   <tr key={artiste.id_artiste} className="theme-hover">
                     <td className="py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold"
-                             style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+                        <div className="bg-accent w-10 h-10 rounded-full flex items-center justify-center text-accent-contrast font-semibold">
                           {artiste.nom.charAt(0)}
                         </div>
                         <span className="font-medium theme-text">{artiste.nom}</span>
@@ -159,7 +158,7 @@ export default function ArtistesTab() {
                         </button>
                         <button
                           onClick={() => handleDeleteClick(artiste)}
-                          className="p-2 hover:bg-red-500/20 rounded text-red-400"
+                          className="p-2 hover:bg-danger/20 rounded text-danger"
                           title="Supprimer"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -180,8 +179,7 @@ export default function ArtistesTab() {
               <div key={artiste.id_artiste} className="theme-card p-4 border theme-divider">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold flex-shrink-0"
-                         style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+                    <div className="bg-accent w-10 h-10 rounded-full flex items-center justify-center text-accent-contrast font-semibold flex-shrink-0">
                       {artiste.nom.charAt(0)}
                     </div>
                     <span className="font-medium theme-text truncate">{artiste.nom}</span>
@@ -198,7 +196,7 @@ export default function ArtistesTab() {
                     </button>
                     <button
                       onClick={() => handleDeleteClick(artiste)}
-                      className="p-2 hover:bg-red-500/20 rounded text-red-400"
+                      className="p-2 hover:bg-danger/20 rounded text-danger"
                       title="Supprimer"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

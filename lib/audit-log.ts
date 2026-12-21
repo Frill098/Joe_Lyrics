@@ -1,4 +1,11 @@
+import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
+
+/** Client Prisma à l'intérieur d'un $transaction (pas de $connect, $transaction imbriqué…) */
+export type PrismaTransactionClient = Omit<
+  Prisma.TransactionClient,
+  '$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'
+>
 
 export type ActionType = 'CREATE' | 'UPDATE' | 'DELETE'
 export type EntiteType = 'artiste' | 'chanson' | 'album' | 'article' | 'utilisateur' | 'evenement'
@@ -39,6 +46,29 @@ interface LogModificationParams {
  * })
  * ```
  */
+/**
+ * Journalise une modification À L'INTÉRIEUR d'une transaction (DB-12).
+ *
+ * Contrairement à logModification, cette variante laisse remonter l'erreur : dans une
+ * transaction, un journal manquant doit annuler l'opération, sinon on obtient une entité
+ * créée sans trace d'audit. Le client transactionnel est passé par l'appelant.
+ */
+export function logModificationDansTransaction(
+  client: PrismaTransactionClient,
+  params: LogModificationParams
+) {
+  return client.historiqueModification.create({
+    data: {
+      id_utilisateur: params.userId,
+      action: params.action,
+      entite: params.entite,
+      id_entite: params.idEntite,
+      nom_entite: params.nomEntite,
+      details: params.details ? JSON.stringify(params.details) : undefined
+    }
+  })
+}
+
 export async function logModification(params: LogModificationParams) {
   try {
     const historique = await prisma.historiqueModification.create({

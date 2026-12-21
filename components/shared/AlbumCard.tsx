@@ -24,7 +24,7 @@ export default function AlbumCard({ album, variant = 'default' }: AlbumCardProps
       <Link href={`/albums/${album.slug}`}>
         <div className="flex items-center gap-3 p-3 rounded-xl theme-hover transition-colors cursor-pointer group">
           <div className="w-14 h-14 rounded-lg overflow-hidden flex-shrink-0">
-            <ImageWithFallback
+            <ImageWithFallback sizes="56px"
               src={album.couverture}
               alt={album.titre}
               type="album"
@@ -33,7 +33,7 @@ export default function AlbumCard({ album, variant = 'default' }: AlbumCardProps
             />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-semibold text-sm truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+            <h4 className="font-semibold text-sm truncate theme-text group-hover:text-accent-ink transition-colors">
               {album.titre}
             </h4>
             <p className="text-xs theme-text-muted truncate">
@@ -48,7 +48,7 @@ export default function AlbumCard({ album, variant = 'default' }: AlbumCardProps
   if (variant === 'large') {
     return (
       <Link href={`/albums/${album.slug}`}>
-        <Card className="hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group theme-card w-36 sm:w-40">
+        <Card interactive className="cursor-pointer group w-36 sm:w-40">
           <div className="aspect-square relative overflow-hidden">
             <ImageWithFallback
               src={album.couverture}
@@ -59,8 +59,8 @@ export default function AlbumCard({ album, variant = 'default' }: AlbumCardProps
             />
           </div>
           <CardContent className="p-3">
-            <h3 className="font-bold text-sm mb-1 truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
-                style={{ fontFamily: 'Montserrat' }}>
+            <h3 className="font-bold text-sm mb-1 truncate theme-text group-hover:text-accent-ink transition-colors"
+               >
               {album.titre}
             </h3>
             <p className="text-xs theme-text-muted truncate">
@@ -77,11 +77,11 @@ export default function AlbumCard({ album, variant = 'default' }: AlbumCardProps
 
   return (
     <Link href={`/albums/${album.slug}`}>
-      <Card className="group hover:scale-[1.02] cursor-pointer theme-card transition-all">
+      <Card interactive className="group cursor-pointer">
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <div className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
-              <ImageWithFallback
+              <ImageWithFallback sizes="64px"
                 src={album.couverture}
                 alt={album.titre}
                 type="album"
@@ -90,8 +90,8 @@ export default function AlbumCard({ album, variant = 'default' }: AlbumCardProps
               />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-base truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
-                  style={{ fontFamily: 'Montserrat' }}>
+              <h3 className="font-semibold text-base truncate theme-text group-hover:text-accent-ink transition-colors"
+                 >
                 {album.titre}
               </h3>
               <p className="text-sm theme-text-muted truncate">

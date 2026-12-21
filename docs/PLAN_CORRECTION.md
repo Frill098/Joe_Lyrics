@@ -201,25 +201,25 @@ Branche : `audit/lot-4-compte-securite`
 Branche : `audit/lot-5-db-perf`
 ⚠️ **Aucune commande Prisma sur la base de production** (`migrate deploy`, `migrate resolve`, `db push`, `migrate reset`) sans validation humaine explicite.
 
-- [ ] **DB-01** (P0) — `schema.prisma` : `url = env("DATABASE_URL")` (pooler port **6543** `?pgbouncer=true&connection_limit=1`), `directUrl = env("DIRECT_URL")` (port 5432). Supprimer la surcharge d'URL dans `lib/prisma.ts` (garder le singleton global en dev). Mettre à jour `.env.example`.
+- [x] **DB-01** (P0) — `schema.prisma` : `url = env("DATABASE_URL")` (pooler port **6543** `?pgbouncer=true&connection_limit=1`), `directUrl = env("DIRECT_URL")` (port 5432). Supprimer la surcharge d'URL dans `lib/prisma.ts` (garder le singleton global en dev). Mettre à jour `.env.example`.
 - [ ] **DB-02** (P0) 👤 — Réconciliation des migrations.
   - Claude Code : rédiger `docs/MIGRATIONS_PROD.md` (procédure : `prisma migrate status` → `migrate diff` → `migrate resolve --applied <nom>` pour les migrations appliquées à la main → correction de la dérive `genres NOT NULL`), puis supprimer `apply-migrations.ps1`.
   - Humain : exécuter la procédure sur la base de prod (après sauvegarde).
   - ✅ `prisma migrate status` propre sur dev, préprod et prod.
-- [ ] **DB-04** (P0) — Unicité `Favori(id_utilisateur, type_cible, id_cible)` et `Abonnement(id_utilisateur, id_artiste)`.
+- [x] **DB-04** (P0) — ⚠️ migration prête, NON appliquée — Unicité `Favori(id_utilisateur, type_cible, id_cible)` et `Abonnement(id_utilisateur, id_artiste)`.
   - Migration en deux temps : SQL de dédoublonnage (garder la ligne la plus ancienne) **puis** `@@unique`.
   - Routes : remplacer `findFirst` + `create` par `create` + capture de `P2002` → 409 (ou `upsert`).
-- [ ] **DB-05** (P0) — Index listés dans la section 10.2 de l'audit (Chanson, Album, Commentaire, Ecoute, Article, Abonnement, Playlist/PlaylistChanson, Evenement). Une seule migration.
-- [ ] **DB-08** (P0) — Listes : `select` explicite sans `lyrics_synchronises` ni texte des paroles (`api/chansons`, `ecoutes`, `playlists`, `stats`). Créer des `select` réutilisables dans `lib/prisma-selects.ts`.
-- [ ] **DB-09** (P0) — Favoris N+1 : regrouper par type, 3 `findMany({ where: { id: { in } } })` (sert aussi BUG-09).
-- [ ] **Pagination catalogue** (P0, exigence du cahier des charges) — Artistes, albums, chansons : pagination serveur (page ou curseur) + UI « Charger plus » ou pagination numérotée ; supprimer `limit=100` en dur. Tri et filtre (genre, A→Z, récents, populaires) dans l'UI des chansons, l'API les supporte déjà.
+- [x] **DB-05** (P0) — ⚠️ migration prête, NON appliquée — Index listés dans la section 10.2 de l'audit (Chanson, Album, Commentaire, Ecoute, Article, Abonnement, Playlist/PlaylistChanson, Evenement). Une seule migration.
+- [-] **DB-08** (P0) — déjà fait par la refonte (select explicites, sans texte des paroles) — Listes : `select` explicite sans `lyrics_synchronises` ni texte des paroles (`api/chansons`, `ecoutes`, `playlists`, `stats`). Créer des `select` réutilisables dans `lib/prisma-selects.ts`.
+- [-] **DB-09** (P0) — déjà fait (3 findMany groupés avec `in`) — Favoris N+1 : regrouper par type, 3 `findMany({ where: { id: { in } } })` (sert aussi BUG-09).
+- [x] **Pagination catalogue** (P0, exigence du cahier des charges) — Artistes, albums, chansons : pagination serveur (page ou curseur) + UI « Charger plus » ou pagination numérotée ; supprimer `limit=100` en dur. Tri et filtre (genre, A→Z, récents, populaires) dans l'UI des chansons, l'API les supporte déjà.
 - [ ] **DB-11** (P1) — Recherche : extension `pg_trgm` + index GIN sur titres de chansons/albums et noms d'artistes. **Retirer la recherche dans le texte des paroles** pour la V1 (ou `tsvector` en P2).
-- [ ] **DB-12** (P1) — `prisma.$transaction` pour création + journal d'audit ; notifications aux abonnés via `after()` de Next 15 (ne bloque plus la réponse admin — corrige aussi ERR-06 en partie).
-- [ ] **DB-13** (P1) — Écoutes : une seule écoute par (utilisateur, chanson) par fenêtre de 30 s + rate limit (Lot 4).
-- [ ] **DB-06** (P1) — Favoris orphelins : nettoyer les favoris dans les routes `DELETE` de chanson / artiste / album (dans la transaction).
+- [x] **DB-12** (P1) — `prisma.$transaction` pour création + journal d'audit ; notifications aux abonnés via `after()` de Next 15 (ne bloque plus la réponse admin — corrige aussi ERR-06 en partie).
+- [-] **DB-13** (P1) — déjà fait (LISTEN_DEDUP_WINDOW_MS, fenêtre de 30 s) — Écoutes : une seule écoute par (utilisateur, chanson) par fenêtre de 30 s + rate limit (Lot 4).
+- [x] **DB-06** (P1) — Favoris orphelins : nettoyer les favoris dans les routes `DELETE` de chanson / artiste / album (dans la transaction).
 - [ ] **PERF-01** (P1) — Pages détail (chanson, album, artiste, événement) : plus de `fetch` vers leur propre API. Fonctions de données dans `lib/data/*.ts` appelant Prisma, enveloppées dans `cache()` de React (partagées entre `generateMetadata` et la page), `export const revalidate = 300`, `revalidateTag`/`revalidatePath` dans les routes admin d'écriture.
-- [ ] **PERF-03** (P1) — `sitemap.ts` : `revalidate = 3600`, `select` minimal.
-- [ ] **UI-18** (P0) — Accueil : si l'API échoue, ne pas mettre en cache un état vide pendant 1 h ; afficher un message. (Résolu naturellement si l'accueil appelle Prisma directement comme PERF-01.)
+- [-] **PERF-03** (P1) — déjà fait (`revalidate = 3600` dans sitemap.ts) — `sitemap.ts` : `revalidate = 3600`, `select` minimal.
+- [-] **UI-18** (P0) — déjà fait (une erreur n'est jamais mise en cache) — Accueil : si l'API échoue, ne pas mettre en cache un état vide pendant 1 h ; afficher un message. (Résolu naturellement si l'accueil appelle Prisma directement comme PERF-01.)
 - [ ] **PERF-02** (P2) — Première page des listes rendue côté serveur.
 - [ ] **PERF-04** (P1) — `next/image` avec `sizes` au moins pour les pochettes et avatars des listes.
 - [ ] **PERF-05 / PERF-06 / PERF-07** (P2) — Import dynamique de `recharts` et `framer-motion` ; une seule source de polices (`next/font`) ; `AbortSignal.timeout()` sur les `fetch` serveur (GNews), `Cache-Control` sur les GET publics.
@@ -461,3 +461,71 @@ Toutes les tâches **P2** ci-dessus, plus : modération des commentaires dans l'
 - État : typecheck ✅ lint ✅ tests ✅ (N tests) build ✅
 - Prochaine étape : …
 ```
+
+### 2026-12-21 — Lot 5, premiers P0 (branche audit/lot-5-db-perf)
+
+**Vérification préalable** (l'audit date du commit 7979b87) : une bonne part du Lot 5 était
+déjà corrigée par la refonte UI. Constaté dans le code, donc marqué `[-]` sans y toucher :
+DB-08 (`select` explicites sans le texte des paroles), DB-09 (favoris : 3 `findMany` groupés
+avec `in`), DB-13 (fenêtre anti-doublon de 30 s sur les écoutes), PERF-03 (`revalidate = 3600`),
+UI-18 (`getCachedHomeData` ne met jamais une erreur en cache), PERF-01 (3 pages détail sur 4
+passent par `lib/data`, plus aucun `fetch` vers leur propre API).
+
+**DB-01** — Le choix de l'URL passe du client au schéma : `url` (pooler, 6543) et `directUrl`
+(direct, 5432). La surcharge `datasources` de `lib/prisma.ts` est retirée : elle contournait
+`directUrl` et aurait cassé les migrations. `DATABASE_URL` change de rôle (pooler et non plus
+direct), signalé en tête de `.env.example` car les deux variables ne sont pas interchangeables.
+`DIRECT_URL` devient obligatoire au démarrage ; `DATABASE_URL_POOLER` disparaît.
+→ Le premier test ne vérifiait que `.env.example` et laissait passer les deux références
+restantes (`lib/env.ts`, `scripts/check-config.ts`) : étendu à tout le code actif.
+
+**Pagination du catalogue** (P0 du cahier des charges) — Les pages artistes et albums
+appelaient leur API **sans aucune limite** et chargeaient tout le catalogue d'un coup.
+`/api/albums` ignorait même complètement `page` (aucun `skip`). Les deux routes renvoient
+désormais `{ artistes | albums, pagination }`, le `count` partageant le `where` de la liste.
+Pages refaites sur le motif de la page chansons (recherche serveur différée, « Afficher plus »,
+`requestId` + `AbortController`). Les filtres genre / « béninois » et le tri par année restent
+locaux : l'API ne sait pas les traiter.
+→ **7 appelants** mis à jour, dont les formulaires d'admin. Ils lisaient `data.data || []` :
+avec un objet, ils auraient affiché une liste vide **sans erreur** — listes déroulantes
+inutilisables. Aucun test de rendu ne couvrait ce cas, d'où `tests/ui/catalogue-consumers.test.ts`.
+
+**DB-04** — `@@unique` sur Favori et Abonnement + migration en deux temps (dédoublonnage en
+gardant la ligne la plus ancienne, **puis** contrainte : l'ordre inverse échouerait sur toute
+base contenant des doublons). La route des abonnements traduit maintenant `P2002` en 409 comme
+celle des favoris ; son `catch (error: any)` est remplacé par un typage sûr.
+
+**DB-05** — 14 index (section 10.2 de l'audit) en une seule migration. `CONCURRENTLY` écarté :
+PostgreSQL l'interdit dans une transaction et Prisma en enveloppe chaque migration — mon premier
+test l'exigeait à tort, ce qui aurait produit une migration vouée à l'échec. Noms de tables et
+de colonnes vérifiés contre le schéma avant d'écrire le SQL.
+
+**Vérifié** : `typecheck`, `lint` (0 erreur, un avertissement `any` en moins), **555 tests**,
+`build`. Chaque garde-fou a été testé en remettant volontairement le défaut qu'il surveille.
+
+⚠️ **Les deux migrations ne sont appliquées NULLE PART** (ni local, ni préprod, ni prod) :
+`20261221000000_unicite_favoris_abonnements` supprime des lignes en double et
+`20261221000001_index_catalogue` pose 14 index. Accord explicite de Godpeace requis.
+
+**Reste au Lot 5** : DB-02 (👤 réconciliation des migrations), DB-11 (pg_trgm), DB-07,
+PERF-02/04/05/06/07, OPS-08 (👤 sauvegardes Supabase).
+
+#### Suite de la session — DB-12 et DB-06
+
+**DB-12** — La création d'une chanson et son entrée de journal sont désormais atomiques : une
+panne entre les deux laissait une chanson sans trace d'audit. Les notifications aux abonnés
+passent par `after()` de Next 15, l'admin n'attend plus l'envoi.
+→ Défaut réel trouvé en cours de route : `after` **lève** hors contexte de requête. Tel quel,
+une notification impossible faisait échouer une création pourtant réussie (500). L'appel est
+donc protégé, avec repli sur un envoi direct.
+→ `logModificationDansTransaction` ajoutée : contrairement à `logModification` (qui avale les
+erreurs pour ne pas bloquer l'opération), elle les laisse remonter — dans une transaction, un
+journal manquant doit annuler l'opération.
+
+**DB-06** — Les trois routes DELETE (chanson, artiste, album) retirent les favoris pointant
+vers l'entité supprimée, dans la même transaction. `Favori.id_cible` est polymorphe : la base
+ne peut pas cascader, et les favoris survivaient en provoquant des erreurs d'affichage.
+
+**Effet de bord assumé** : les simulations Prisma de 6 fichiers de test ont dû recevoir
+`$transaction`. La suite complète a signalé la régression ; tous les échecs venaient des mocks,
+sauf le défaut de `after()` ci-dessus. **564 tests**, `typecheck`, `lint` (0 erreur), `build`.

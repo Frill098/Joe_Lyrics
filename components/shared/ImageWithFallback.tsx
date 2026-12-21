@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { Music2, User, Disc, FileText } from 'lucide-react'
+import OptimizedImage from '@/components/shared/OptimizedImage'
 
 type ImageType = 'chanson' | 'album' | 'artiste' | 'article'
 
@@ -10,11 +11,13 @@ interface ImageWithFallbackProps {
   alt: string
   type?: ImageType
   className?: string
+  /** Largeur affichée selon l'écran (défaut : pochette de carte) */
+  sizes?: string
   iconSize?: number
 }
 
 const FallbackIcon = ({ type, size = 20 }: { type: ImageType; size?: number }) => {
-  const iconProps = { size, className: 'text-white' }
+  const iconProps = { size, className: 'text-accent-contrast' }
   
   switch (type) {
     case 'chanson':
@@ -36,7 +39,8 @@ export default function ImageWithFallback({
   alt,
   type = 'chanson',
   className = '',
-  iconSize = 20
+  iconSize = 20,
+  sizes
 }: ImageWithFallbackProps) {
   const [imgError, setImgError] = useState(false)
   const [fallbackError, setFallbackError] = useState(false)
@@ -44,9 +48,10 @@ export default function ImageWithFallback({
   // Si l'image principale existe et n'a pas d'erreur
   if (src && !imgError) {
     return (
-      <img
+      <OptimizedImage
         src={src}
         alt={alt}
+        sizes={sizes}
         className={className}
         onError={() => setImgError(true)}
       />
@@ -56,9 +61,10 @@ export default function ImageWithFallback({
   // Si l'image de fallback existe et n'a pas d'erreur
   if (fallbackSrc && !fallbackError) {
     return (
-      <img
+      <OptimizedImage
         src={fallbackSrc}
         alt={alt}
+        sizes={sizes}
         className={className}
         onError={() => setFallbackError(true)}
       />
@@ -67,8 +73,7 @@ export default function ImageWithFallback({
 
   // Sinon, afficher l'icône par défaut
   return (
-    <div className={`${className} flex items-center justify-center`}
-         style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+    <div className={`bg-accent ${className} flex items-center justify-center`}>
       <FallbackIcon type={type} size={iconSize} />
     </div>
   )

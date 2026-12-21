@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { apiSuccess, apiError } from '@/lib/api-response'
 import { withAdmin } from '@/lib/auth-middleware'
 import { z } from 'zod'
+import { invalidatesCatalogue } from '@/lib/catalogue-cache'
 
 const parametreSchema = z.object({
   cle: z.string().min(1, 'La clé est requise'),
@@ -48,7 +49,7 @@ export const GET = withAdmin(async (request: NextRequest) => {
 })
 
 // POST /api/parametres - Créer ou mettre à jour un paramètre (upsert)
-export const POST = withAdmin(async (request: NextRequest) => {
+export const POST = invalidatesCatalogue(withAdmin(async (request: NextRequest) => {
   try {
     const body = await request.json()
     
@@ -83,10 +84,10 @@ export const POST = withAdmin(async (request: NextRequest) => {
     console.error('Erreur POST /api/parametres:', error)
     return apiError('Erreur lors de l\'enregistrement du paramètre', 500)
   }
-})
+}))
 
 // DELETE /api/parametres - Supprimer un paramètre
-export const DELETE = withAdmin(async (request: NextRequest) => {
+export const DELETE = invalidatesCatalogue(withAdmin(async (request: NextRequest) => {
   try {
     const { searchParams } = new URL(request.url)
     const cle = searchParams.get('cle')
@@ -104,4 +105,4 @@ export const DELETE = withAdmin(async (request: NextRequest) => {
     console.error('Erreur DELETE /api/parametres:', error)
     return apiError('Erreur lors de la suppression du paramètre', 500)
   }
-})
+}))

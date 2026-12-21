@@ -4,9 +4,11 @@ import { withAdmin } from '@/lib/auth-middleware'
 import { albumUpdateSchema, slugParamSchema } from '@/lib/validations'
 import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
-import { logModification, getChangedFields } from '@/lib/audit-log'
+import { logModification, logModificationDansTransaction, getChangedFields } from '@/lib/audit-log'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { invalidatesCatalogue } from '@/lib/catalogue-cache'
+import { coverColorUpdate } from '@/lib/cover-color'
 
 // GET /api/albums/[slug] - Récupérer un album par slug (PUBLIC)
 export async function GET(
@@ -47,7 +49,7 @@ export async function GET(
 }
 
 // PUT /api/albums/[slug] - Mettre à jour un album (ADMIN ONLY)
-export const PUT = withAdmin(async (
+export const PUT = invalidatesCatalogue(withAdmin(async (
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) => {
@@ -79,7 +81,11 @@ export const PUT = withAdmin(async (
 
     const album = await prisma.album.update({
       where: { slug: paramsValidation.data.slug },
-      data: bodyValidation.data,
+      data: {
+        ...bodyValidation.data,
+        // Couverture changée → couleur dominante recalculée ; retirée → effacée
+        ...(await coverColorUpdate(bodyValidation.data.couverture, albumAvant.couverture))
+      },
       include: {
         artiste: true
       }
@@ -116,10 +122,10 @@ export const PUT = withAdmin(async (
 
     return apiError('Erreur lors de la mise à jour de l\'album', 500)
   }
-})
+}))
 
 // DELETE /api/albums/[slug] - Supprimer un album (ADMIN ONLY)
-export const DELETE = withAdmin(async (
+export const DELETE = invalidatesCatalogue(withAdmin(async (
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) => {
@@ -143,25 +149,32 @@ export const DELETE = withAdmin(async (
       return apiError('Album non trouvé', 404)
     }
 
-    await prisma.album.delete({
-      where: { slug: validation.data.slug }
-    })
-
-    // Journaliser la suppression
-    if (session?.user?.id) {
-      await logModification({
-        userId: parseInt(session.user.id),
-        action: 'DELETE',
-        entite: 'album',
-        idEntite: album.id_album,
-        nomEntite: album.titre,
-        details: {
-          artiste: album.artiste.nom,
-          annee_sortie: album.annee_sortie,
-          slug: album.slug
-        }
+    // DB-06 : Favori.id_cible est polymorphe (pas de clé étrangère), donc la base ne peut pas
+    // cascader. Sans ce nettoyage, les favoris pointeraient vers un album supprimé.
+    await prisma.$transaction(async tx => {
+      await tx.album.delete({
+        where: { slug: validation.data.slug }
       })
-    }
+
+      await tx.favori.deleteMany({
+        where: { type_cible: 'album', id_cible: album.id_album },
+      })
+
+      if (session?.user?.id) {
+        await logModificationDansTransaction(tx, {
+          userId: parseInt(session.user.id),
+          action: 'DELETE',
+          entite: 'album',
+          idEntite: album.id_album,
+          nomEntite: album.titre,
+          details: {
+            artiste: album.artiste.nom,
+            annee_sortie: album.annee_sortie,
+            slug: album.slug
+          }
+        })
+      }
+    })
 
     return apiSuccess({ message: 'Album supprimé avec succès' })
   } catch (error: any) {
@@ -173,4 +186,4 @@ export const DELETE = withAdmin(async (
 
     return apiError('Erreur lors de la suppression de l\'album', 500)
   }
-})
+}))

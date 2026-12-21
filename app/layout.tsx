@@ -1,16 +1,21 @@
 import type { Metadata, Viewport } from 'next'
-import '@fontsource/montserrat/400.css'
-import '@fontsource/montserrat/600.css'
-import '@fontsource/montserrat/700.css'
+import { Fraunces } from 'next/font/google'
 import '@fontsource/inter/400.css'
 import '@fontsource/inter/500.css'
+import '@fontsource/inter/600.css'
+import '@fontsource/inter/700.css'
 import './globals.css'
 import SessionProvider from '@/components/providers/SessionProvider'
 import ToastProvider from '@/components/ui/ToastProvider'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import { MusicPlayerProvider } from '@/components/providers/MusicPlayerProvider'
+import OfflineProvider from '@/components/providers/OfflineProvider'
 import GlobalChrome from '@/components/layout/GlobalChrome'
 import { getSiteUrl } from '@/lib/site-url'
+import { THEME_COLORS } from '@/lib/theme-colors'
+
+// Police des titres (servie par le site lui-même : compatible CSP font-src 'self')
+const fraunces = Fraunces({ subsets: ['latin'], axes: ['opsz'], display: 'swap', variable: '--font-display' })
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -18,8 +23,8 @@ export const viewport: Viewport = {
   // Contenu jusque sous l'encoche / la barre d'accueil iPhone (géré par pt-safe / pb-safe)
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F8FAFC' },
-    { media: '(prefers-color-scheme: dark)', color: '#0A0E27' },
+    { media: '(prefers-color-scheme: light)', color: THEME_COLORS.light.page },
+    { media: '(prefers-color-scheme: dark)', color: THEME_COLORS.dark.page },
   ],
 }
 
@@ -43,6 +48,9 @@ export const metadata: Metadata = {
     'albums',
     'JoeLyrics'
   ],
+  // iPhone : icône de l'écran d'accueil et ouverture sans barre de Safari (le manifeste ne suffit pas sur iOS)
+  icons: { apple: '/pwa-icon/180' },
+  appleWebApp: { capable: true, title: 'JoeLyrics', statusBarStyle: 'default' },
   authors: [{ name: 'JoeLyrics' }],
   creator: 'JoeLyrics',
   publisher: 'JoeLyrics',
@@ -83,7 +91,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="fr" suppressHydrationWarning>
+    <html lang="fr" className={fraunces.variable} suppressHydrationWarning>
       {/* Script anti-flash : s'exécute avant tout rendu */}
       <head>
         <script
@@ -109,6 +117,7 @@ export default function RootLayout({
               <ToastProvider>
                 {children}
                 <GlobalChrome />
+                <OfflineProvider />
               </ToastProvider>
             </ThemeProvider>
           </MusicPlayerProvider>

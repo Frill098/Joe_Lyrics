@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { apiSuccess, apiError } from '@/lib/api-response'
 import { withAdmin } from '@/lib/auth-middleware'
 import { z } from 'zod'
+import { invalidatesCatalogue } from '@/lib/catalogue-cache'
 
 const updateParametreSchema = z.object({
   valeur: z.string().max(5000),
@@ -34,7 +35,7 @@ export const GET = withAdmin<{ cle: string }>(async (
 })
 
 // PATCH /api/parametres/[cle] - Modifier la valeur d'un paramètre (ADMIN ONLY)
-export const PATCH = withAdmin<{ cle: string }>(async (
+export const PATCH = invalidatesCatalogue(withAdmin<{ cle: string }>(async (
   request: NextRequest,
   { params }
 ) => {
@@ -74,4 +75,4 @@ export const PATCH = withAdmin<{ cle: string }>(async (
     console.error('Erreur PATCH /api/parametres/[cle]:', error)
     return apiError('Erreur lors de la mise à jour du paramètre', 500)
   }
-})
+}))

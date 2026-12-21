@@ -20,7 +20,7 @@ export default function ArtisteCard({ artiste, variant = 'default' }: ArtisteCar
       <Link href={`/artistes/${artiste.slug}`}>
         <div className="flex items-center gap-3 p-3 rounded-xl theme-hover transition-colors cursor-pointer group">
           <div className="w-12 h-12 rounded-full overflow-hidden flex-shrink-0">
-            <ImageWithFallback
+            <ImageWithFallback sizes="48px"
               src={artiste.photo}
               alt={artiste.nom}
               type="artiste"
@@ -29,7 +29,7 @@ export default function ArtisteCard({ artiste, variant = 'default' }: ArtisteCar
             />
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="font-semibold text-sm truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+            <h4 className="font-semibold text-sm truncate theme-text group-hover:text-accent-ink transition-colors">
               {artiste.nom}
             </h4>
             <p className="text-xs theme-text-muted truncate">Artiste</p>
@@ -42,7 +42,7 @@ export default function ArtisteCard({ artiste, variant = 'default' }: ArtisteCar
   if (variant === 'large') {
     return (
       <Link href={`/artistes/${artiste.slug}`}>
-        <Card className="hover:shadow-xl transition-all duration-300 cursor-pointer overflow-hidden group theme-card w-32 sm:w-36">
+        <Card interactive className="cursor-pointer group w-32 sm:w-36">
           <div className="aspect-square relative overflow-hidden rounded-full mx-3 mt-3">
             <ImageWithFallback
               src={artiste.photo}
@@ -53,8 +53,8 @@ export default function ArtisteCard({ artiste, variant = 'default' }: ArtisteCar
             />
           </div>
           <CardContent className="p-3 text-center">
-            <h3 className="font-bold text-sm truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
-                style={{ fontFamily: 'Montserrat' }}>
+            <h3 className="font-bold text-sm truncate theme-text group-hover:text-accent-ink transition-colors"
+               >
               {artiste.nom}
             </h3>
             <p className="text-xs theme-text-muted">Artiste</p>
@@ -66,11 +66,11 @@ export default function ArtisteCard({ artiste, variant = 'default' }: ArtisteCar
 
   return (
     <Link href={`/artistes/${artiste.slug}`}>
-      <Card className="group hover:scale-[1.02] cursor-pointer theme-card transition-all">
+      <Card interactive className="group cursor-pointer">
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <div className="w-16 h-16 rounded-full overflow-hidden flex-shrink-0">
-              <ImageWithFallback
+              <ImageWithFallback sizes="64px"
                 src={artiste.photo}
                 alt={artiste.nom}
                 type="artiste"
@@ -79,8 +79,8 @@ export default function ArtisteCard({ artiste, variant = 'default' }: ArtisteCar
               />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-base truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors"
-                  style={{ fontFamily: 'Montserrat' }}>
+              <h3 className="font-semibold text-base truncate theme-text group-hover:text-accent-ink transition-colors"
+                 >
                 {artiste.nom}
               </h3>
               <p className="text-sm theme-text-muted">Artiste Gospel</p>

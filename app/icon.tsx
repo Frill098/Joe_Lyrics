@@ -1,4 +1,7 @@
 import { ImageResponse } from 'next/og'
+import { THEME_COLORS } from '@/lib/theme-colors'
+
+const dark = THEME_COLORS.dark
 
 // Favicon généré (provisoire en attendant le logo définitif)
 export const size = { width: 64, height: 64 }
@@ -14,9 +17,9 @@ export default function Icon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(135deg, #2DD4BF, #0F766E)',
+          background: dark.page,
           borderRadius: 14,
-          color: 'white',
+          color: dark.accent,
           fontSize: 40,
           fontWeight: 800,
         }}

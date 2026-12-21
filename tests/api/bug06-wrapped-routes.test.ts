@@ -13,8 +13,10 @@ const { getServerSession, prismaMock } = vi.hoisted(() => ({
 vi.mock('next-auth', () => ({ getServerSession: (...args: unknown[]) => getServerSession(...args) }))
 vi.mock('@/lib/auth', () => ({ authOptions: {} }))
 vi.mock('@/lib/prisma', () => ({ prisma: prismaMock, default: prismaMock }))
-vi.mock('@/lib/audit-log', () => ({ logModification: vi.fn(async () => undefined) }))
+vi.mock('@/lib/audit-log', () => ({ logModification: vi.fn(async () => undefined), logModificationDansTransaction: vi.fn(async () => ({ id_historique: 1 })) }))
 vi.mock('@/lib/notifications', () => ({ notifyNewArtiste: vi.fn(), notifyArtisteSubscribers: vi.fn() }))
+// Hors serveur Next, revalidateTag exige un contexte de rendu : invalidation du cache simulée (testée dans catalogue-cache.test.ts)
+vi.mock('next/cache', () => ({ revalidateTag: vi.fn(), unstable_cache: (fn: unknown) => fn }))
 
 import { POST as createArtiste } from '@/app/api/artistes/route'
 import { DELETE as clearHistory } from '@/app/api/ecoutes/route'

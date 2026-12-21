@@ -3,8 +3,11 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  // Application : pooler (port 6543, pgbouncer) — supporte les nombreuses connexions courtes du serverless
+  url       = env("DATABASE_URL")
+  // Migrations et introspection : connexion directe (port 5432), le pooler ne les supporte pas
+  directUrl = env("DIRECT_URL")
 }
 
 model Artiste {
@@ -24,16 +27,19 @@ model Artiste {
 }
 
 model Album {
-  id_album     Int       @id @default(autoincrement())
-  id_artiste   Int
-  titre        String
-  slug         String    @unique
-  annee_sortie Int
-  couverture   String?
-  description  String?
-  artiste      Artiste   @relation(fields: [id_artiste], references: [id_artiste], onDelete: Cascade)
-  chansons     Chanson[]
+  id_album          Int       @id @default(autoincrement())
+  id_artiste        Int
+  titre             String
+  slug              String    @unique
+  annee_sortie      Int
+  couverture        String?
+  /// Couleur dominante de la couverture (#RRGGBB), calculée à l'enregistrement
+  couleur_dominante String?
+  description       String?
+  artiste           Artiste   @relation(fields: [id_artiste], references: [id_artiste], onDelete: Cascade)
+  chansons          Chanson[]
 
+  @@index([id_artiste])
   @@map("album")
 }
 
@@ -48,24 +54,29 @@ model Chanson {
   duree               String?
   lyrics_synchronises String?
   est_single          Boolean           @default(false)
+  /// Moments où le chant est chanté (collections de l'accueil)
+  moments             Moment[]          @default([])
   album               Album?            @relation(fields: [id_album], references: [id_album])
   artiste             Artiste           @relation(fields: [id_artiste], references: [id_artiste], onDelete: Cascade)
   commentaires        Commentaire[]
   ecoutes             Ecoute[]
   playlist_chansons   PlaylistChanson[]
 
+  @@index([id_artiste])
+  @@index([id_album])
+  @@index([est_single])
   @@map("chanson")
 }
 
 model Utilisateur {
-  id_utilisateur           Int                       @id @default(autoincrement())
+  id_utilisateur           Int                      @id @default(autoincrement())
   nom                      String
-  email                    String                    @unique
+  email                    String                   @unique
   mot_de_passe             String
-  role                     Role                      @default(user)
+  role                     Role                     @default(user)
   photo_profil             String?
   bio                      String?
-  date_inscription         DateTime                  @default(now())
+  date_inscription         DateTime                 @default(now())
   /// Date de confirmation de l'adresse email (null : pas encore confirmée)
   email_verifie_le         DateTime?
   abonnements              Abonnement[]
@@ -91,6 +102,8 @@ model Commentaire {
   chanson          Chanson     @relation(fields: [id_chanson], references: [id_chanson], onDelete: Cascade)
   utilisateur      Utilisateur @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
 
+  @@index([id_chanson, date_commentaire])
+  @@index([id_utilisateur])
   @@map("commentaire")
 }
 
@@ -102,6 +115,9 @@ model Ecoute {
   chanson        Chanson     @relation(fields: [id_chanson], references: [id_chanson], onDelete: Cascade)
   utilisateur    Utilisateur @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
 
+  @@index([id_chanson])
+  @@index([id_utilisateur, date_ecoute])
+  @@index([date_ecoute])
   @@map("ecoute")
 }
 
@@ -115,6 +131,7 @@ model Article {
   date_publication DateTime    @default(now())
   utilisateur      Utilisateur @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
 
+  @@index([date_publication])
   @@map("article")
 }
 
@@ -126,6 +143,8 @@ model Favori {
   date_ajout     DateTime    @default(now())
   utilisateur    Utilisateur @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
 
+  // DB-04 : empêche le doublon que « findFirst puis create » laissait passer (deux clics rapides)
+  @@unique([id_utilisateur, type_cible, id_cible])
   @@map("favori")
 }
 
@@ -137,6 +156,9 @@ model Abonnement {
   artiste         Artiste     @relation(fields: [id_artiste], references: [id_artiste], onDelete: Cascade)
   utilisateur     Utilisateur @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
 
+  // DB-04 : un seul abonnement par (utilisateur, artiste)
+  @@unique([id_utilisateur, id_artiste])
+  @@index([id_artiste])
   @@map("abonnement")
 }
 
@@ -149,6 +171,7 @@ model Evenement {
   affiche        String?
   artistes       Artiste[] @relation("ArtisteToEvenement")
 
+  @@index([date_evenement])
   @@map("evenement")
 }
 
@@ -162,6 +185,7 @@ model Playlist {
   utilisateur    Utilisateur       @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
   chansons       PlaylistChanson[]
 
+  @@index([id_utilisateur])
   @@map("playlist")
 }
 
@@ -175,6 +199,7 @@ model PlaylistChanson {
   chanson     Chanson  @relation(fields: [id_chanson], references: [id_chanson], onDelete: Cascade)
 
   @@unique([id_playlist, id_chanson])
+  @@index([id_chanson])
   @@map("playlist_chanson")
 }
 
@@ -193,6 +218,16 @@ model HistoriqueModification {
   @@index([id_utilisateur])
   @@index([date_action])
   @@map("historique_modification")
+}
+
+/// Occasions de chant (liste validée le 2026-12-09, révisable)
+enum Moment {
+  louange
+  adoration
+  culte_dimanche
+  mariage
+  veillee
+  obseques
 }
 
 enum Role {
@@ -234,15 +269,15 @@ model Parametre {
 }
 
 model Notification {
-  id_notification  Int              @id @default(autoincrement())
-  id_utilisateur   Int
-  type             TypeNotification
-  titre            String
-  message          String
-  lien             String?
-  lu               Boolean          @default(false)
-  date_creation    DateTime         @default(now())
-  utilisateur      Utilisateur      @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
+  id_notification Int              @id @default(autoincrement())
+  id_utilisateur  Int
+  type            TypeNotification
+  titre           String
+  message         String
+  lien            String?
+  lu              Boolean          @default(false)
+  date_creation   DateTime         @default(now())
+  utilisateur     Utilisateur      @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
 
   @@index([id_utilisateur])
   @@index([lu])

@@ -10,6 +10,7 @@ import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import PlaylistFormModal from '@/components/modals/PlaylistFormModal'
 import ConfirmDialog from '@/components/modals/ConfirmDialog'
 import type { Track } from '@/components/providers/MusicPlayerProvider'
+import OptimizedImage from '@/components/shared/OptimizedImage'
 
 interface Playlist {
   id_playlist: number
@@ -108,21 +109,20 @@ export default function PlaylistsPage() {
 
     if (covers.length === 0) {
       return (
-        <div className="w-full h-full flex items-center justify-center"
-             style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-          <Music2 className="w-12 h-12 text-white opacity-80" />
+        <div className="bg-accent w-full h-full flex items-center justify-center">
+          <Music2 className="w-12 h-12 text-accent-contrast opacity-80" />
         </div>
       )
     }
     if (covers.length < 4) {
       return (
-        <img src={covers[0]} alt="" className="w-full h-full object-cover" />
+        <OptimizedImage src={covers[0]} alt="" className="w-full h-full object-cover" />
       )
     }
     return (
       <div className="w-full h-full grid grid-cols-2 gap-0.5">
         {covers.map((src, i) => (
-          <img key={i} src={src} alt="" className="w-full h-full object-cover" />
+          <OptimizedImage sizes="(max-width: 640px) 25vw, 120px" key={i} src={src} alt="" className="w-full h-full object-cover" />
         ))}
       </div>
     )
@@ -156,7 +156,7 @@ export default function PlaylistsPage() {
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold theme-text" style={{ fontFamily: 'Montserrat' }}>
+            <h1 className="text-3xl font-bold theme-text">
               Mes Playlists
             </h1>
             <p className="theme-text-muted mt-1">
@@ -165,8 +165,7 @@ export default function PlaylistsPage() {
           </div>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-white transition-all hover:opacity-90 hover:scale-105 active:scale-95"
-            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+            className="bg-accent flex items-center gap-2 px-5 py-2.5 rounded-full font-semibold text-accent-contrast transition-all hover:opacity-90 hover:scale-105 active:scale-95"
           >
             <Plus size={18} />
             Nouvelle playlist
@@ -186,8 +185,7 @@ export default function PlaylistsPage() {
             </p>
             <button
               onClick={() => setShowCreateModal(true)}
-              className="flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-white transition-all hover:opacity-90"
-              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+              className="bg-accent flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-accent-contrast transition-all hover:opacity-90"
             >
               <Plus size={18} />
               Créer une playlist
@@ -202,14 +200,13 @@ export default function PlaylistsPage() {
                     <PlaylistCover playlist={playlist} />
 
                     {/* Overlay play */}
-                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-center justify-center">
+                    <div className="absolute inset-0 bg-scrim bg-opacity-0 group-hover:bg-opacity-40 transition-all flex items-center justify-center">
                       <button
                         onClick={(e) => handlePlay(playlist, e)}
                         disabled={playlist._count.chansons === 0}
-                        className="w-12 h-12 rounded-full flex items-center justify-center text-white shadow-lg
+                        className="bg-accent w-12 h-12 rounded-full flex items-center justify-center text-accent-contrast shadow-lg
                                    opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100 transition-all
                                    disabled:cursor-not-allowed"
-                        style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
                         title="Écouter"
                       >
                         <Play size={20} className="ml-0.5" />
@@ -219,18 +216,18 @@ export default function PlaylistsPage() {
                     {/* Badge public/privé */}
                     <div className="absolute top-2 left-2">
                       {playlist.est_publique ? (
-                        <span className="p-1 rounded-full bg-black bg-opacity-50">
-                          <Globe size={12} className="text-white" />
+                        <span className="p-1 rounded-full bg-scrim bg-opacity-50">
+                          <Globe size={12} className="text-on-media" />
                         </span>
                       ) : (
-                        <span className="p-1 rounded-full bg-black bg-opacity-50">
-                          <Lock size={12} className="text-white" />
+                        <span className="p-1 rounded-full bg-scrim bg-opacity-50">
+                          <Lock size={12} className="text-on-media" />
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <h3 className="font-semibold theme-text truncate group-hover:text-teal-500 transition-colors">
+                  <h3 className="font-semibold theme-text truncate group-hover:text-accent-ink transition-colors">
                     {playlist.nom}
                   </h3>
                   <p className="text-sm theme-text-muted">
@@ -242,7 +239,7 @@ export default function PlaylistsPage() {
                 <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button
                     onClick={(e) => { e.preventDefault(); setEditingPlaylist(playlist) }}
-                    className="p-1.5 rounded-full bg-black bg-opacity-60 text-white hover:bg-opacity-80 transition"
+                    className="p-1.5 rounded-full bg-scrim bg-opacity-60 text-on-media hover:bg-opacity-80 transition"
                     title="Modifier"
                   >
                     <Pencil size={12} />
@@ -250,7 +247,7 @@ export default function PlaylistsPage() {
                   <button
                     onClick={(e) => { e.preventDefault(); setDeletingPlaylist(playlist) }}
                     disabled={deletingId === playlist.id_playlist}
-                    className="p-1.5 rounded-full bg-black bg-opacity-60 text-red-400 hover:bg-opacity-80 transition disabled:opacity-50"
+                    className="p-1.5 rounded-full bg-scrim bg-opacity-60 text-danger hover:bg-opacity-80 transition disabled:opacity-50"
                     title="Supprimer"
                   >
                     <Trash2 size={12} />

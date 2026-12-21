@@ -172,7 +172,7 @@ export default function LyricsSyncEditor({
   const allTimestamped = lyrics.every(line => line.timestamp !== -1)
 
   return (
-    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-black bg-opacity-75 animate-fade-in overflow-y-auto">
+    <div className="fixed inset-0 z-modal flex items-center justify-center p-4 bg-scrim bg-opacity-75 animate-fade-in overflow-y-auto">
       <div className="theme-card shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden animate-scale-in flex flex-col">
         {/* Header */}
         <div className="p-6 theme-divider border-b">
@@ -202,7 +202,7 @@ export default function LyricsSyncEditor({
               </span>
             </div>
             {!allTimestamped && hasTimestamps && (
-              <div className="flex items-center gap-2 text-sm text-orange-500">
+              <div className="flex items-center gap-2 text-sm text-warning">
                 <AlertCircle size={16} />
                 <span>Synchronisation incomplète</span>
               </div>
@@ -218,7 +218,7 @@ export default function LyricsSyncEditor({
             
             {youtubeUrl ? (
               <div className="space-y-4">
-                <div className="aspect-video rounded-lg overflow-hidden bg-black">
+                <div className="aspect-video rounded-lg overflow-hidden bg-scrim">
                   <ReactPlayer
                     ref={playerRef}
                     url={youtubeUrl}
@@ -241,8 +241,7 @@ export default function LyricsSyncEditor({
                   <div className="flex items-center gap-3">
                     <button
                       onClick={() => setIsPlaying(!isPlaying)}
-                      className="w-12 h-12 rounded-full flex items-center justify-center text-white transition hover:scale-105"
-                      style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                      className="bg-accent w-12 h-12 rounded-full flex items-center justify-center text-accent-contrast transition hover:scale-105"
                     >
                       {isPlaying ? <Pause size={20} /> : <Play size={20} className="ml-0.5" />}
                     </button>
@@ -252,11 +251,8 @@ export default function LyricsSyncEditor({
                       </div>
                       <div className="h-2 rounded-full theme-card overflow-hidden">
                         <div
-                          className="h-full transition-all"
-                          style={{
-                            width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%`,
-                            background: 'linear-gradient(90deg, #40E0D0, #0D9488)',
-                          }}
+                          className="h-full transition-all bg-accent"
+                          style={{ width: `${duration > 0 ? (currentTime / duration) * 100 : 0}%` }}
                         />
                       </div>
                     </div>
@@ -279,8 +275,7 @@ export default function LyricsSyncEditor({
                       <button
                         onClick={applyOffset}
                         disabled={offsetSeconds === 0}
-                        className="px-4 py-2 text-white rounded-lg transition-all disabled:opacity-50 font-semibold"
-                        style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                        className="bg-accent px-4 py-2 text-accent-contrast rounded-lg transition-all disabled:opacity-50 font-semibold"
                       >
                         <RotateCcw size={16} />
                       </button>
@@ -339,7 +334,7 @@ export default function LyricsSyncEditor({
                 <div
                   key={index}
                   className={`theme-card p-3 rounded-lg transition-all ${
-                    activeLineIndex === index ? 'ring-2 ring-teal-500 bg-teal-500 bg-opacity-10' : ''
+                    activeLineIndex === index ? 'ring-2 ring-accent bg-accent bg-opacity-10' : ''
                   }`}
                 >
                   <div className="flex items-start gap-2">
@@ -357,8 +352,7 @@ export default function LyricsSyncEditor({
                           <button
                             onClick={() => markTimestamp(index)}
                             disabled={!youtubeUrl}
-                            className="flex items-center gap-1 px-3 py-1 rounded text-xs font-semibold text-white transition-all disabled:opacity-50"
-                            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                            className="bg-accent flex items-center gap-1 px-3 py-1 rounded text-xs font-semibold text-accent-contrast transition-all disabled:opacity-50"
                           >
                             <Clock size={12} />
                             Marquer ({formatTime(currentTime)})
@@ -374,7 +368,7 @@ export default function LyricsSyncEditor({
                             </button>
                             <button
                               onClick={() => clearTimestamp(index)}
-                              className="p-1 rounded theme-hover transition-colors text-red-500"
+                              className="p-1 rounded theme-hover transition-colors text-danger"
                               title="Effacer le timestamp"
                             >
                               <RotateCcw size={12} />
@@ -383,7 +377,7 @@ export default function LyricsSyncEditor({
                         )}
                         <button
                           onClick={() => removeLine(index)}
-                          className="ml-auto p-1 rounded theme-hover transition-colors text-red-500"
+                          className="ml-auto p-1 rounded theme-hover transition-colors text-danger"
                           title="Supprimer la ligne"
                         >
                           <Trash2 size={14} />
@@ -410,8 +404,7 @@ export default function LyricsSyncEditor({
             <button
               onClick={handleSave}
               disabled={saving || lyrics.some(l => !l.text.trim())}
-              className="flex items-center gap-2 px-6 py-2 text-white rounded-lg transition-all disabled:opacity-50 font-semibold"
-              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+              className="bg-accent flex items-center gap-2 px-6 py-2 text-accent-contrast rounded-lg transition-all disabled:opacity-50 font-semibold"
             >
               <Save size={18} />
               {saving ? 'Sauvegarde...' : 'Sauvegarder'}

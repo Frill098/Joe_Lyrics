@@ -1,4 +1,7 @@
 import { ImageResponse } from 'next/og'
+import { THEME_COLORS } from '@/lib/theme-colors'
+
+const dark = THEME_COLORS.dark
 
 // Image de partage (Facebook, WhatsApp, X…) générée — provisoire en attendant le visuel définitif
 export const alt = 'JoeLyrics — Paroles des chants gospel béninois'
@@ -16,13 +19,15 @@ export default function OpengraphImage() {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(135deg, #14B8A6 0%, #0F766E 55%, #134E4A 100%)',
-          color: 'white',
+          background: dark.page,
+          color: dark.fg,
         }}
       >
-        <div style={{ fontSize: 96, fontWeight: 800, letterSpacing: -2 }}>JoeLyrics</div>
-        <div style={{ fontSize: 40, marginTop: 16, opacity: 0.9 }}>Paroles des chants gospel béninois</div>
-        <div style={{ fontSize: 28, marginTop: 40, opacity: 0.8, fontStyle: 'italic' }}>
+        <div style={{ display: 'flex', fontSize: 96, fontWeight: 800, letterSpacing: -2 }}>
+          Joe<span style={{ color: dark.accent }}>Lyrics</span>
+        </div>
+        <div style={{ fontSize: 40, marginTop: 16, color: dark['fg-muted'] }}>Paroles des chants gospel béninois</div>
+        <div style={{ fontSize: 28, marginTop: 40, color: dark['fg-faint'], fontStyle: 'italic' }}>
           « Au commencement était la Parole »
         </div>
       </div>

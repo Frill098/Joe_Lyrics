@@ -4,9 +4,10 @@ import { withAdmin } from '@/lib/auth-middleware'
 import { chansonUpdateSchema, slugParamSchema } from '@/lib/validations'
 import { validateRequestBody, validateRouteParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
-import { logModification, getChangedFields } from '@/lib/audit-log'
+import { logModification, logModificationDansTransaction, getChangedFields } from '@/lib/audit-log'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { invalidatesCatalogue } from '@/lib/catalogue-cache'
 
 // GET /api/chansons/[slug] - Récupérer une chanson par slug (PUBLIC)
 export async function GET(
@@ -56,7 +57,7 @@ export async function GET(
 }
 
 // PUT /api/chansons/[slug] - Mettre à jour une chanson (ADMIN ONLY)
-export const PUT = withAdmin(async (
+export const PUT = invalidatesCatalogue(withAdmin(async (
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) => {
@@ -126,10 +127,10 @@ export const PUT = withAdmin(async (
 
     return apiError('Erreur lors de la mise à jour de la chanson', 500)
   }
-})
+}))
 
 // DELETE /api/chansons/[slug] - Supprimer une chanson (ADMIN ONLY)
-export const DELETE = withAdmin(async (
+export const DELETE = invalidatesCatalogue(withAdmin(async (
   request: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) => {
@@ -153,25 +154,33 @@ export const DELETE = withAdmin(async (
       return apiError('Chanson non trouvée', 404)
     }
 
-    await prisma.chanson.delete({
-      where: { slug: validation.data.slug }
-    })
-
-    // Journaliser la suppression
-    if (session?.user?.id) {
-      await logModification({
-        userId: parseInt(session.user.id),
-        action: 'DELETE',
-        entite: 'chanson',
-        idEntite: chanson.id_chanson,
-        nomEntite: chanson.titre,
-        details: {
-          artiste: chanson.artiste.nom,
-          album: chanson.album?.titre,
-          slug: chanson.slug
-        }
+    // DB-06 : Favori.id_cible est polymorphe (pas de clé étrangère), donc la base ne peut pas
+    // cascader. Sans ce nettoyage, les favoris pointeraient vers une chanson supprimée.
+    // Le tout dans une transaction : une panne au milieu laisserait des favoris orphelins.
+    await prisma.$transaction(async tx => {
+      await tx.chanson.delete({
+        where: { slug: validation.data.slug }
       })
-    }
+
+      await tx.favori.deleteMany({
+        where: { type_cible: 'chanson', id_cible: chanson.id_chanson },
+      })
+
+      if (session?.user?.id) {
+        await logModificationDansTransaction(tx, {
+          userId: parseInt(session.user.id),
+          action: 'DELETE',
+          entite: 'chanson',
+          idEntite: chanson.id_chanson,
+          nomEntite: chanson.titre,
+          details: {
+            artiste: chanson.artiste.nom,
+            album: chanson.album?.titre,
+            slug: chanson.slug
+          }
+        })
+      }
+    })
 
     return apiSuccess({ message: 'Chanson supprimée avec succès' })
   } catch (error: any) {
@@ -183,4 +192,4 @@ export const DELETE = withAdmin(async (
 
     return apiError('Erreur lors de la suppression de la chanson', 500)
   }
-})
+}))

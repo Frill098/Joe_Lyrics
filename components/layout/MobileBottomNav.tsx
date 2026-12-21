@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Search, Music2, Library, User } from 'lucide-react';
+import { Home, Search, Library, User } from 'lucide-react';
 
 const navItems = [
   { href: '/', label: 'Accueil', icon: Home },
   { href: '/search', label: 'Rechercher', icon: Search },
-  { href: '/chansons', label: 'Chansons', icon: Music2 },
   { href: '/bibliotheque', label: 'Bibliothèque', icon: Library },
   { href: '/dashboard', label: 'Profil', icon: User },
 ];
@@ -31,7 +30,7 @@ export default function MobileBottomNav() {
                   active ? 'theme-text-accent' : 'theme-text-muted'
                 }`}
               >
-                {active && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-teal-500" aria-hidden="true" />}
+                {active && <span className="absolute top-0 h-0.5 w-8 rounded-full bg-accent" aria-hidden="true" />}
                 <Icon size={22} strokeWidth={active ? 2.4 : 2} aria-hidden="true" />
                 <span className="text-[11px] mt-0.5 font-medium leading-tight">{label}</span>
               </Link>

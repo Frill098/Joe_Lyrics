@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Bell, Check, CheckCheck, Trash2, Filter, Disc3, Music2, Calendar, MessageSquare } from 'lucide-react'
 import { useToast } from '@/lib/toast'
+import { LoadingRegion, Skeleton, SkeletonTrackList } from '@/components/ui/skeleton'
 
 interface Notification {
   id_notification: number
@@ -168,13 +169,10 @@ export default function NotificationsPage() {
 
   if (status === 'loading' || loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 mx-auto mb-4"
-               style={{ borderColor: 'var(--primary)' }}></div>
-          <p className="theme-text-muted">Chargement...</p>
-        </div>
-      </div>
+      <LoadingRegion className="container mx-auto px-4 py-8 max-w-4xl">
+        <Skeleton className="h-8 sm:h-10 w-56 mb-6" />
+        <SkeletonTrackList count={6} />
+      </LoadingRegion>
     )
   }
 
@@ -185,7 +183,7 @@ export default function NotificationsPage() {
       <div className="container mx-auto px-4 max-w-4xl">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2 theme-text" style={{ fontFamily: 'Montserrat' }}>
+          <h1 className="text-4xl font-bold mb-2 theme-text">
             Notifications
           </h1>
           <p className="theme-text-muted">
@@ -205,8 +203,8 @@ export default function NotificationsPage() {
               onClick={() => setFilter('all')}
               className={`px-4 py-2 rounded-lg transition ${
                 filter === 'all'
-                  ? 'bg-teal-600 text-white'
-                  : 'theme-text-muted hover:bg-gray-100 dark:hover:bg-gray-800'
+                  ? 'bg-accent text-accent-contrast'
+                  : 'theme-text-muted hover:bg-subtle'
               }`}
             >
               Toutes
@@ -215,8 +213,8 @@ export default function NotificationsPage() {
               onClick={() => setFilter('unread')}
               className={`px-4 py-2 rounded-lg transition ${
                 filter === 'unread'
-                  ? 'bg-teal-600 text-white'
-                  : 'theme-text-muted hover:bg-gray-100 dark:hover:bg-gray-800'
+                  ? 'bg-accent text-accent-contrast'
+                  : 'theme-text-muted hover:bg-subtle'
               }`}
             >
               Non lues ({unreadCount})
@@ -228,7 +226,7 @@ export default function NotificationsPage() {
             {unreadCount > 0 && (
               <button
                 onClick={markAllAsRead}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg theme-text-muted hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg theme-text-muted hover:bg-subtle transition"
               >
                 <CheckCheck className="w-4 h-4" />
                 <span className="hidden sm:inline">Tout marquer comme lu</span>
@@ -237,7 +235,7 @@ export default function NotificationsPage() {
             {notifications.some(n => n.lu) && (
               <button
                 onClick={deleteAllRead}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg text-danger hover:bg-danger/10 transition"
               >
                 <Trash2 className="w-4 h-4" />
                 <span className="hidden sm:inline">Supprimer les lues</span>
@@ -266,7 +264,7 @@ export default function NotificationsPage() {
               <div
                 key={notif.id_notification}
                 className={`theme-card p-4 transition-all ${
-                  !notif.lu ? 'border-l-4 border-teal-600' : ''
+                  !notif.lu ? 'border-l-4 border-accent' : ''
                 }`}
               >
                 <div className="flex items-start gap-4">
@@ -287,7 +285,7 @@ export default function NotificationsPage() {
                         }}
                         className="block"
                       >
-                        <h3 className="font-semibold theme-text mb-1 hover:text-teal-600 dark:hover:text-teal-400 transition">
+                        <h3 className="font-semibold theme-text mb-1 hover:text-accent-ink transition">
                           {notif.titre}
                         </h3>
                         <p className="theme-text-muted mb-2">
@@ -317,7 +315,7 @@ export default function NotificationsPage() {
                     {!notif.lu && (
                       <button
                         onClick={() => markAsRead([notif.id_notification])}
-                        className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition"
+                        className="p-2 rounded-lg hover:bg-subtle transition"
                         title="Marquer comme lu"
                       >
                         <Check className="w-5 h-5 theme-text-muted" />
@@ -325,10 +323,10 @@ export default function NotificationsPage() {
                     )}
                     <button
                       onClick={() => deleteNotification(notif.id_notification)}
-                      className="p-2 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition"
+                      className="p-2 rounded-lg hover:bg-danger/10 transition"
                       title="Supprimer"
                     >
-                      <Trash2 className="w-5 h-5 text-red-600" />
+                      <Trash2 className="w-5 h-5 text-danger" />
                     </button>
                   </div>
                 </div>
