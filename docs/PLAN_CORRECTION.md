@@ -221,8 +221,8 @@ Branche : `audit/lot-5-db-perf`
 - [-] **PERF-03** (P1) — déjà fait (`revalidate = 3600` dans sitemap.ts) — `sitemap.ts` : `revalidate = 3600`, `select` minimal.
 - [-] **UI-18** (P0) — déjà fait (une erreur n'est jamais mise en cache) — Accueil : si l'API échoue, ne pas mettre en cache un état vide pendant 1 h ; afficher un message. (Résolu naturellement si l'accueil appelle Prisma directement comme PERF-01.)
 - [ ] **PERF-02** (P2) — Première page des listes rendue côté serveur.
-- [ ] **PERF-04** (P1) — `next/image` avec `sizes` au moins pour les pochettes et avatars des listes.
-- [ ] **PERF-05 / PERF-06 / PERF-07** (P2) — Import dynamique de `recharts` et `framer-motion` ; une seule source de polices (`next/font`) ; `AbortSignal.timeout()` sur les `fetch` serveur (GNews), `Cache-Control` sur les GET publics.
+- [-] **PERF-04** (P1) — déjà fait (sizes transmis via ImageWithFallback → OptimizedImage) — `next/image` avec `sizes` au moins pour les pochettes et avatars des listes.
+- [x] **PERF-05 / PERF-06** (P2) — fait ; **PERF-07** partiel (Cache-Control des GET publics restant) — Import dynamique de `recharts` et `framer-motion` ; une seule source de polices (`next/font`) ; `AbortSignal.timeout()` sur les `fetch` serveur (GNews), `Cache-Control` sur les GET publics.
 - [ ] **DB-07** (P2) — `duree` en secondes, `Timestamptz`, `onDelete: SetNull` explicite.
 - [ ] 👤 **OPS-08** (P0) — Activer les sauvegardes Supabase (PITR si possible) et **tester une restauration** sur la préprod.
 
@@ -551,3 +551,24 @@ supprime des lignes.
 ⚠️ **Préproduction et production : rien n'est appliqué.** À faire après sauvegarde (OPS-08),
 et en vérifiant d'abord le nombre de doublons réels : contrairement au local, le dédoublonnage
 y supprimera des lignes.
+
+#### Suite — PERF-04 à PERF-07
+
+**Vérifié avant de toucher au code** (plusieurs points déjà réglés) :
+- **PERF-04** `[-]` — les cartes passent par `ImageWithFallback`, qui enveloppe `OptimizedImage`
+  et lui transmet `sizes` ; quand il vaut `undefined`, la valeur par défaut `CARD_IMAGE_SIZES`
+  s'applique. J'ai d'abord cru le contraire (les cartes n'importent pas `OptimizedImage`
+  directement) : vérification faite, c'était infondé.
+- **PERF-06** `[x]` — une seule source de polices (`next/font`), déjà en place depuis UI-02.
+- **PERF-07** partiel — `AbortSignal.timeout()` est déjà utilisé (`lib/cover-color.ts`,
+  `lib/email.ts`) et GNews a disparu du code. **Reste** : `Cache-Control` sur les GET publics,
+  à traiter avec prudence (certaines routes renvoient des données propres à l'utilisateur,
+  un cache public y serait une fuite).
+- **framer-motion** n'est plus importé nulle part.
+
+**PERF-05** `[x]` — `recharts` ne sert que sur l'onglet Statistiques mais son import statique
+l'incluait dans le bundle de `/admin` pour les dix onglets. `StatsTab` passe par `next/dynamic`.
+→ **Gain mesuré au build : /admin de 330 kB à 207 kB de JS (−123 kB)**, le poids se reportant
+sur `/admin/stats` (247 kB), seule page à afficher des graphiques.
+
+**567 tests**, `typecheck`, `lint` (0 erreur), `build`.
