@@ -9,6 +9,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { notifyNewAlbum } from '@/lib/notifications'
 import { invalidatesCatalogue } from '@/lib/catalogue-cache'
+import { DEFAULT_PAGE_SIZE, paginationMeta } from '@/lib/pagination'
 import { coverColorUpdate } from '@/lib/cover-color'
 
 // GET /api/albums - Liste tous les albums (PUBLIC)
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest) {
       return validation.response
     }
 
-    const { limit, artiste_id, search } = validation.data
+    const { limit, page, artiste_id, search } = validation.data
 
     const where: any = {}
     
@@ -37,19 +38,31 @@ export async function GET(request: NextRequest) {
       ]
     }
 
-    const albums = await prisma.album.findMany({
-      where,
-      include: {
-        artiste: true,
-        _count: {
-          select: { chansons: true }
-        }
-      },
-      take: limit,
-      orderBy: { annee_sortie: 'desc' }
-    })
+    // Pagination toujours active ; `page` était ignoré jusqu'ici (pas de skip)
+    const limitEffectif = limit ?? DEFAULT_PAGE_SIZE
+    const pageEffective = page ?? 1
 
-    return apiSuccess(albums)
+    const [albums, total] = await Promise.all([
+      prisma.album.findMany({
+        where,
+        include: {
+          artiste: true,
+          _count: {
+            select: { chansons: true }
+          }
+        },
+        take: limitEffectif,
+        skip: (pageEffective - 1) * limitEffectif,
+        orderBy: { annee_sortie: 'desc' }
+      }),
+      // Même `where` que la liste : un filtre différent donnerait un total faux
+      prisma.album.count({ where }),
+    ])
+
+    return apiSuccess({
+      albums,
+      pagination: paginationMeta(total, pageEffective, limitEffectif),
+    })
   } catch (error) {
     console.error('Erreur GET /api/albums:', error)
     return apiError('Erreur lors de la récupération des albums', 500)

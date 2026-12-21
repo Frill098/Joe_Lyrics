@@ -6,6 +6,7 @@ import { useToast } from '@/lib/toast'
 import AlbumFormModal from '@/components/modals/AlbumFormModal'
 import DeleteConfirmModal from '@/components/modals/DeleteConfirmModal'
 import { apiErrorMessage } from '@/lib/api-client'
+import { MAX_PAGE_SIZE } from '@/lib/validations'
 
 export default function AlbumsTab() {
   const toast = useToast()
@@ -25,10 +26,10 @@ export default function AlbumsTab() {
 
   const fetchAlbums = async () => {
     try {
-      const response = await fetch('/api/albums')
+      const response = await fetch(`/api/albums?limit=${MAX_PAGE_SIZE}`)
       if (response.ok) {
         const data = await response.json()
-        setAlbums(data.data || [])
+        setAlbums(data.data?.albums ?? [])
       }
     } catch (error) {
       console.error('Erreur:', error)

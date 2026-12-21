@@ -1,10 +1,20 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { Disc3 } from 'lucide-react'
+import { Disc3, Loader2 } from 'lucide-react'
 import OptimizedImage from '@/components/shared/OptimizedImage'
+
+const PAGE_SIZE = 24
+const SEARCH_DEBOUNCE_MS = 300
+
+interface Pagination {
+  total: number
+  page: number
+  limit: number
+  totalPages: number
+}
 
 interface Album {
   id_album: number
@@ -25,38 +35,63 @@ interface Album {
 export default function AlbumsPage() {
   const router = useRouter()
   const [albums, setAlbums] = useState<Album[]>([])
-  const [loading, setLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState('')
+  const [pagination, setPagination] = useState<Pagination | null>(null)
+  const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
   const [sortBy, setSortBy] = useState<'recent' | 'oldest' | 'name'>('recent')
+  const [page, setPage] = useState(1)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
+  const requestId = useRef(0)
+
+  // Recherche différée pour ne pas interroger l'API à chaque frappe
+  useEffect(() => {
+    const id = window.setTimeout(() => setDebouncedSearch(search.trim()), SEARCH_DEBOUNCE_MS)
+    return () => window.clearTimeout(id)
+  }, [search])
+
+  // Un changement de recherche repart de la première page
+  useEffect(() => {
+    setPage(1)
+  }, [debouncedSearch])
 
   useEffect(() => {
-    fetchAlbums()
-  }, [])
+    const current = ++requestId.current
+    const controller = new AbortController()
+    setLoading(true)
+    setError(false)
 
-  const fetchAlbums = async () => {
-    try {
-      const response = await fetch('/api/albums')
-      if (response.ok) {
+    const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) })
+    if (debouncedSearch) params.set('search', debouncedSearch)
+
+    fetch(`/api/albums?${params}`, { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error()
         const data = await response.json()
-        setAlbums(data.data || [])
-      }
-    } catch (error) {
-      console.error('Erreur lors du chargement des albums:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
+        if (current !== requestId.current) return
+        const items: Album[] = data.data?.albums ?? []
+        setAlbums(prev => (page === 1 ? items : [...prev, ...items]))
+        setPagination(data.data?.pagination ?? null)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError(true)
+      })
+      .finally(() => {
+        if (current === requestId.current) setLoading(false)
+      })
 
-  const filteredAlbums = albums
-    .filter(album => 
-      album.titre.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      album.artiste.nom.toLowerCase().includes(searchQuery.toLowerCase())
-    )
-    .sort((a, b) => {
-      if (sortBy === 'recent') return b.annee_sortie - a.annee_sortie
-      if (sortBy === 'oldest') return a.annee_sortie - b.annee_sortie
-      return a.titre.localeCompare(b.titre)
-    })
+    return () => controller.abort()
+  }, [page, debouncedSearch])
+
+  // Le tri s'applique aux albums déjà chargés (l'API renvoie les plus récents d'abord)
+  const filteredAlbums = [...albums].sort((a, b) => {
+    if (sortBy === 'recent') return b.annee_sortie - a.annee_sortie
+    if (sortBy === 'oldest') return a.annee_sortie - b.annee_sortie
+    return a.titre.localeCompare(b.titre)
+  })
+
+  const hasMore = pagination !== null && page < pagination.totalPages
+  const isFirstLoad = loading && page === 1
 
   const albumsByYear = filteredAlbums.reduce((acc, album) => {
     const year = album.annee_sortie
@@ -83,8 +118,8 @@ export default function AlbumsPage() {
               <input
                 type="text"
                 placeholder="Rechercher un album ou un artiste..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
                 className="theme-input"
               />
             </div>
@@ -102,14 +137,19 @@ export default function AlbumsPage() {
 
           {/* Stats */}
           <div className="flex gap-6 text-sm theme-text-muted">
-            <span>{filteredAlbums.length} albums</span>
+            <span>{pagination ? `${pagination.total.toLocaleString('fr-FR')} albums` : `${filteredAlbums.length} albums`}</span>
             <span>{years.length} années</span>
           </div>
         </div>
 
-        {loading ? (
+        {isFirstLoad ? (
           <div className="text-center py-12">
             <p className="theme-text-muted">Chargement des albums...</p>
+          </div>
+        ) : error ? (
+          <div className="text-center py-12">
+            <p className="theme-text-muted mb-3">Les albums n&apos;ont pas pu être chargés.</p>
+            <button type="button" onClick={() => setPage(1)} className="btn-secondary">Réessayer</button>
           </div>
         ) : filteredAlbums.length === 0 ? (
           <div className="text-center py-12">
@@ -171,6 +211,19 @@ export default function AlbumsPage() {
                 </div>
               </section>
             ))}
+
+            <div className="flex justify-center">
+              {hasMore ? (
+                <button type="button" onClick={() => setPage(p => p + 1)} disabled={loading} className="btn-secondary">
+                  {loading && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+                  {loading ? 'Chargement…' : 'Afficher plus'}
+                </button>
+              ) : (
+                pagination && pagination.total > PAGE_SIZE && (
+                  <p className="text-sm theme-text-faint">Vous avez tout vu !</p>
+                )
+              )}
+            </div>
           </div>
         )}
       </div>

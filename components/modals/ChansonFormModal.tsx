@@ -7,6 +7,7 @@ import ImageUploadButton from '@/components/admin/ImageUploadButton'
 import { apiErrorMessage } from '@/lib/api-client'
 import { MOMENTS } from '@/lib/moments'
 import type { Moment } from '@prisma/client'
+import { MAX_PAGE_SIZE } from '@/lib/validations'
 
 interface ChansonFormModalProps {
   isOpen: boolean
@@ -102,19 +103,20 @@ export default function ChansonFormModal({
 
   const fetchData = async () => {
     try {
+      // Listes déroulantes : il faut tout le catalogue, pas une page
       const [artistesRes, albumsRes] = await Promise.all([
-        fetch('/api/artistes'),
-        fetch('/api/albums')
+        fetch(`/api/artistes?limit=${MAX_PAGE_SIZE}`),
+        fetch(`/api/albums?limit=${MAX_PAGE_SIZE}`)
       ])
 
       if (artistesRes.ok) {
         const data = await artistesRes.json()
-        setArtistes(data.data || [])
+        setArtistes(data.data?.artistes ?? [])
       }
 
       if (albumsRes.ok) {
         const data = await albumsRes.json()
-        setAlbums(data.data || [])
+        setAlbums(data.data?.albums ?? [])
       }
     } catch (error) {
       console.error('Erreur chargement données:', error)

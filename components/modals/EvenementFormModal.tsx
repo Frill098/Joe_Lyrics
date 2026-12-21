@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useToast } from '@/lib/toast'
 import ImageUploadButton from '@/components/admin/ImageUploadButton'
 import { apiErrorMessage } from '@/lib/api-client'
+import { MAX_PAGE_SIZE } from '@/lib/validations'
 
 interface EvenementFormModalProps {
   isOpen: boolean
@@ -72,10 +73,10 @@ export default function EvenementFormModal({
 
   const fetchArtistes = async () => {
     try {
-      const response = await fetch('/api/artistes')
+      const response = await fetch(`/api/artistes?limit=${MAX_PAGE_SIZE}`)
       if (response.ok) {
         const data = await response.json()
-        setArtistes(data.data || [])
+        setArtistes(data.data?.artistes ?? [])
       }
     } catch (error) {
       console.error('Erreur chargement artistes:', error)

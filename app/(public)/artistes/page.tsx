@@ -1,8 +1,11 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import ArtisteCard from '@/components/shared/ArtisteCard'
-import { Mic2 } from 'lucide-react'
+import { Mic2, Loader2 } from 'lucide-react'
+
+const PAGE_SIZE = 24
+const SEARCH_DEBOUNCE_MS = 300
 
 interface Artiste {
   id_artiste: number
@@ -13,60 +16,93 @@ interface Artiste {
   genres: string[]
 }
 
-// Fonction pour détecter si l'artiste est béninois
-const isBeninois = (bio?: string | null, nom?: string): boolean => {
+interface Pagination {
+  total: number
+  page: number
+  limit: number
+  totalPages: number
+}
+
+// Détecte si l'artiste est béninois d'après sa biographie
+const isBeninois = (bio?: string | null): boolean => {
   if (!bio) return false
   const lowerBio = bio.toLowerCase()
-  return lowerBio.includes('bénin') || lowerBio.includes('béninois') || 
+  return lowerBio.includes('bénin') || lowerBio.includes('béninois') ||
          lowerBio.includes('cotonou') || lowerBio.includes('porto-novo') ||
          lowerBio.includes('afrique de l\'ouest')
 }
 
 export default function ArtistesPage() {
   const [artistes, setArtistes] = useState<Artiste[]>([])
-  const [loading, setLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState('')
+  const [pagination, setPagination] = useState<Pagination | null>(null)
+  const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
   const [selectedGenre, setSelectedGenre] = useState<string>('')
   const [beninoisOnly, setBeninoisOnly] = useState(false)
+  const [page, setPage] = useState(1)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
+  const requestId = useRef(0)
+
+  // Recherche différée pour ne pas interroger l'API à chaque frappe
+  useEffect(() => {
+    const id = window.setTimeout(() => setDebouncedSearch(search.trim()), SEARCH_DEBOUNCE_MS)
+    return () => window.clearTimeout(id)
+  }, [search])
+
+  // Un changement de recherche repart de la première page
+  useEffect(() => {
+    setPage(1)
+  }, [debouncedSearch])
 
   useEffect(() => {
-    fetchArtistes()
-  }, [])
+    const current = ++requestId.current
+    const controller = new AbortController()
+    setLoading(true)
+    setError(false)
 
-  const fetchArtistes = async () => {
-    try {
-      const response = await fetch('/api/artistes')
-      if (response.ok) {
+    const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) })
+    if (debouncedSearch) params.set('search', debouncedSearch)
+
+    fetch(`/api/artistes?${params}`, { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error()
         const data = await response.json()
-        setArtistes(data.data || [])
-      }
-    } catch (error) {
-      console.error('Erreur lors du chargement des artistes:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
+        if (current !== requestId.current) return
+        const items: Artiste[] = data.data?.artistes ?? []
+        setArtistes(prev => (page === 1 ? items : [...prev, ...items]))
+        setPagination(data.data?.pagination ?? null)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError(true)
+      })
+      .finally(() => {
+        if (current === requestId.current) setLoading(false)
+      })
 
-  const artistesWithMetadata = artistes.map(artiste => ({
-    ...artiste,
-    estBeninois: isBeninois(artiste.biographie, artiste.nom)
-  }))
+    return () => controller.abort()
+  }, [page, debouncedSearch])
 
-  const filteredArtistes = artistesWithMetadata.filter(artiste => {
-    const matchesSearch = artiste.nom.toLowerCase().includes(searchQuery.toLowerCase())
+  // Genre et « béninois » ne sont pas filtrables par l'API : ils s'appliquent donc aux
+  // artistes déjà chargés. Le libellé du bouton le rappelle pour éviter toute confusion.
+  const visibles = artistes.filter(artiste => {
     const matchesGenre = !selectedGenre || artiste.genres.includes(selectedGenre)
-    const matchesBeninois = !beninoisOnly || artiste.estBeninois
-    
-    return matchesSearch && matchesGenre && matchesBeninois
+    const matchesBeninois = !beninoisOnly || isBeninois(artiste.biographie)
+    return matchesGenre && matchesBeninois
   })
 
-  const allGenres = Array.from(new Set(artistesWithMetadata.flatMap(a => a.genres)))
+  const allGenres = Array.from(new Set(artistes.flatMap(a => a.genres)))
+  const hasMore = pagination !== null && page < pagination.totalPages
+  const isFirstLoad = loading && page === 1
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold mb-6 theme-text">Explorer les artistes</h1>
-        
+        <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold mb-2 theme-text">Explorer les artistes</h1>
+        <p className="theme-text-muted mb-6">
+          {pagination ? `${pagination.total.toLocaleString('fr-FR')} artiste(s) au catalogue` : 'Tout le catalogue'}
+        </p>
+
         {/* Barre de recherche et filtres */}
         <div className="mb-8 space-y-4">
           <div className="flex flex-col sm:flex-row gap-3">
@@ -74,8 +110,8 @@ export default function ArtistesPage() {
               <input
                 type="text"
                 placeholder="Rechercher des artistes..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
                 className="theme-input"
               />
             </div>
@@ -107,30 +143,50 @@ export default function ArtistesPage() {
           </div>
         </div>
 
-        {/* Grille d'artistes - 5x4 (mobile: 2, tablette: 3, desktop: 4, large: 5) */}
-        {loading ? (
+        {/* Grille d'artistes (mobile: 2, tablette: 3, desktop: 4, large: 5) */}
+        {isFirstLoad ? (
           <div className="text-center py-12">
             <p className="theme-text-muted">Chargement des artistes...</p>
           </div>
-        ) : filteredArtistes.length === 0 ? (
+        ) : error ? (
+          <div className="text-center py-12">
+            <p className="theme-text-muted mb-3">Les artistes n&apos;ont pas pu être chargés.</p>
+            <button type="button" onClick={() => setPage(1)} className="btn-secondary">Réessayer</button>
+          </div>
+        ) : visibles.length === 0 ? (
           <div className="text-center py-12">
             <p className="theme-text-muted">Aucun artiste trouvé.</p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
-            {filteredArtistes.map(artiste => (
-              <ArtisteCard 
-                key={artiste.id_artiste} 
-                artiste={{
-                  id_artiste: artiste.id_artiste,
-                  slug: artiste.slug,
-                  nom: artiste.nom,
-                  bio: artiste.biographie,
-                  photo: artiste.photo
-                }} 
-              />
-            ))}
-          </div>
+          <>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
+              {visibles.map(artiste => (
+                <ArtisteCard
+                  key={artiste.id_artiste}
+                  artiste={{
+                    id_artiste: artiste.id_artiste,
+                    slug: artiste.slug,
+                    nom: artiste.nom,
+                    bio: artiste.biographie,
+                    photo: artiste.photo
+                  }}
+                />
+              ))}
+            </div>
+
+            <div className="flex justify-center mt-8">
+              {hasMore ? (
+                <button type="button" onClick={() => setPage(p => p + 1)} disabled={loading} className="btn-secondary">
+                  {loading && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
+                  {loading ? 'Chargement…' : 'Afficher plus'}
+                </button>
+              ) : (
+                pagination && pagination.total > PAGE_SIZE && (
+                  <p className="text-sm theme-text-faint">Vous avez tout vu !</p>
+                )
+              )}
+            </div>
+          </>
         )}
       </div>
     </div>

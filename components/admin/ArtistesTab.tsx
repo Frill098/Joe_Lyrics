@@ -5,6 +5,7 @@ import { useToast } from '@/lib/toast'
 import ArtisteFormModal from '@/components/modals/ArtisteFormModal'
 import DeleteConfirmModal from '@/components/modals/DeleteConfirmModal'
 import { apiErrorMessage } from '@/lib/api-client'
+import { MAX_PAGE_SIZE } from '@/lib/validations'
 
 export default function ArtistesTab() {
   const toast = useToast()
@@ -24,10 +25,10 @@ export default function ArtistesTab() {
 
   const fetchArtistes = async () => {
     try {
-      const response = await fetch('/api/artistes')
+      const response = await fetch(`/api/artistes?limit=${MAX_PAGE_SIZE}`)
       if (response.ok) {
         const data = await response.json()
-        setArtistes(data.data || [])
+        setArtistes(data.data?.artistes ?? [])
       }
     } catch (error) {
       console.error('Erreur:', error)
