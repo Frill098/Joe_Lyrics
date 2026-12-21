@@ -9,6 +9,8 @@ import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import { Play, Pause, MoreVertical, Trash2, Edit, Music2, ArrowLeft, Shuffle, Lock, Globe } from 'lucide-react'
 import PlaylistFormModal from '@/components/modals/PlaylistFormModal'
 import ConfirmDialog from '@/components/modals/ConfirmDialog'
+import { LoadingRegion, Skeleton, SkeletonTrackList } from '@/components/ui/skeleton'
+import OptimizedImage from '@/components/shared/OptimizedImage'
 
 interface PlaylistDetail {
   id_playlist: number
@@ -180,13 +182,17 @@ export default function PlaylistDetailPage() {
 
   if (status === 'loading' || loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 mx-auto mb-4"
-               style={{ borderColor: 'var(--primary)' }}></div>
-          <p className="theme-text-muted">Chargement...</p>
+      <LoadingRegion className="container mx-auto px-4 py-6 lg:py-10">
+        <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-end mb-8">
+          <Skeleton className="w-40 sm:w-48 aspect-square shrink-0 rounded-2xl" />
+          <div className="flex-1 w-full">
+            <Skeleton className="h-4 w-20 mb-3" />
+            <Skeleton className="h-9 w-2/3 mb-3" />
+            <Skeleton className="h-4 w-32" />
+          </div>
         </div>
-      </div>
+        <SkeletonTrackList count={8} />
+      </LoadingRegion>
     )
   }
 
@@ -200,8 +206,7 @@ export default function PlaylistDetailPage() {
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
       {/* Header */}
       <div className="relative h-80 overflow-hidden">
-        <div className="absolute inset-0"
-             style={{ background: 'linear-gradient(to bottom, rgba(64,224,208,0.12), var(--bg-page))' }}></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-accent/10 to-page"></div>
         
         <div className="container mx-auto px-4 h-full flex items-end pb-8 relative">
           <div className="flex items-end gap-6 w-full">
@@ -211,7 +216,7 @@ export default function PlaylistDetailPage() {
                 <div className="w-full h-full grid grid-cols-2 gap-0.5">
                   {playlist.chansons.slice(0, 4).map((pc, idx) => (
                     pc.chanson.album?.couverture ? (
-                      <img
+                      <OptimizedImage sizes="96px"
                         key={idx}
                         src={pc.chanson.album.couverture}
                         alt=""
@@ -220,18 +225,16 @@ export default function PlaylistDetailPage() {
                     ) : (
                       <div
                         key={idx}
-                        className="w-full h-full flex items-center justify-center"
-                        style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}
+                        className="bg-accent w-full h-full flex items-center justify-center"
                       >
-                        <Music2 className="w-8 h-8 text-white" />
+                        <Music2 className="w-8 h-8 text-accent-contrast" />
                       </div>
                     )
                   ))}
                 </div>
               ) : (
-                <div className="w-full h-full flex items-center justify-center"
-                     style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-                  <Music2 className="w-16 h-16 text-white" />
+                <div className="bg-accent w-full h-full flex items-center justify-center">
+                  <Music2 className="w-16 h-16 text-accent-contrast" />
                 </div>
               )}
             </div>
@@ -246,7 +249,7 @@ export default function PlaylistDetailPage() {
                   <Lock size={14} className="theme-text-muted" />
                 )}
               </div>
-              <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold mb-4 theme-text" style={{ fontFamily: 'Montserrat' }}>
+              <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold mb-4 theme-text">
                 {playlist.nom}
               </h1>
               {playlist.description && (
@@ -277,8 +280,7 @@ export default function PlaylistDetailPage() {
             <button 
               onClick={handlePlay}
               disabled={playlist.chansons.length === 0}
-              className="px-8 py-3 rounded-full font-semibold flex items-center gap-2 transition-all text-white hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+              className="bg-accent px-8 py-3 rounded-full font-semibold flex items-center gap-2 transition-all text-accent-contrast hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isPlaylistPlaying ? (
                 <>
@@ -314,7 +316,7 @@ export default function PlaylistDetailPage() {
 
             <button
               onClick={() => setIsDeleteDialogOpen(true)}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg theme-hover transition-colors text-red-500"
+              className="flex items-center gap-2 px-4 py-2 rounded-lg theme-hover transition-colors text-danger"
             >
               <Trash2 size={18} />
               <span>Supprimer</span>
@@ -343,22 +345,21 @@ export default function PlaylistDetailPage() {
                 <span className="theme-text-muted w-8 text-center">{index + 1}</span>
                 
                 {pc.chanson.album?.couverture ? (
-                  <img
+                  <OptimizedImage sizes="48px"
                     src={pc.chanson.album.couverture}
                     alt={pc.chanson.titre}
                     className="w-12 h-12 rounded object-cover"
                   />
                 ) : (
-                  <div className="w-12 h-12 rounded flex items-center justify-center"
-                       style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-                    <Music2 className="w-6 h-6 text-white" />
+                  <div className="bg-accent w-12 h-12 rounded flex items-center justify-center">
+                    <Music2 className="w-6 h-6 text-accent-contrast" />
                   </div>
                 )}
 
                 <div className="flex-1 min-w-0">
                   <Link
                     href={`/chansons/${pc.chanson.slug}`}
-                    className="font-semibold theme-text hover:text-teal-600 dark:hover:text-teal-400 transition-colors truncate block"
+                    className="font-semibold theme-text hover:text-accent-ink transition-colors truncate block"
                   >
                     {pc.chanson.titre}
                   </Link>
@@ -378,7 +379,7 @@ export default function PlaylistDetailPage() {
 
                 <button
                   onClick={() => handleRemoveSong(pc.chanson.id_chanson)}
-                  className="opacity-0 group-hover:opacity-100 p-2 rounded-lg theme-hover transition-all text-red-500"
+                  className="opacity-0 group-hover:opacity-100 p-2 rounded-lg theme-hover transition-all text-danger"
                   title="Retirer de la playlist"
                 >
                   <Trash2 size={18} />

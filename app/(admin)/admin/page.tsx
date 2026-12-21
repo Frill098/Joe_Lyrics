@@ -57,7 +57,7 @@ export default function AdminPage() {
               onClick={() => setActiveTab(id)}
               aria-current={activeTab === id ? 'page' : undefined}
               className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                activeTab === id ? 'bg-teal-600 text-white shadow-sm' : 'theme-text-muted theme-hover'
+                activeTab === id ? 'bg-accent text-accent-contrast shadow-sm' : 'theme-text-muted theme-hover'
               }`}
             >
               <Icon size={18} aria-hidden="true" />
@@ -123,7 +123,7 @@ function DashboardTab({ onNavigate }: { onNavigate: (tab: TabType) => void }) {
   if (error) {
     return (
       <div role="alert" className="theme-card p-8 text-center">
-        <AlertTriangle className="mx-auto mb-3 text-amber-500" size={28} aria-hidden="true" />
+        <AlertTriangle className="mx-auto mb-3 text-warning" size={28} aria-hidden="true" />
         <p className="theme-text mb-4">{error}</p>
         <button type="button" onClick={load} className="btn-secondary">Réessayer</button>
       </div>
@@ -176,7 +176,7 @@ function DashboardTab({ onNavigate }: { onNavigate: (tab: TabType) => void }) {
             onClick={() => onNavigate(tab)}
             className="theme-card card-lift p-4 sm:p-5 text-left"
           >
-            <span className="w-10 h-10 rounded-xl flex items-center justify-center mb-3 bg-teal-500/10 text-teal-700 dark:text-teal-300">
+            <span className="w-10 h-10 rounded-xl flex items-center justify-center mb-3 bg-accent/10 text-accent-ink">
               <Icon size={20} aria-hidden="true" />
             </span>
             <span className="block text-2xl sm:text-3xl font-bold theme-text">{value.toLocaleString('fr-FR')}</span>

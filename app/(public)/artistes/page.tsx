@@ -65,7 +65,7 @@ export default function ArtistesPage() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold mb-6 theme-text" style={{ fontFamily: 'Montserrat' }}>Explorer les artistes</h1>
+        <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold mb-6 theme-text">Explorer les artistes</h1>
         
         {/* Barre de recherche et filtres */}
         <div className="mb-8 space-y-4">
@@ -96,10 +96,9 @@ export default function ArtistesPage() {
                 onClick={() => setBeninoisOnly(!beninoisOnly)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${
                   beninoisOnly
-                    ? 'text-white border-teal-500'
-                    : 'theme-text-muted border-gray-300 dark:border-gray-700 theme-hover'
+                    ? 'bg-accent text-accent-contrast border-accent'
+                    : 'theme-text-muted border-line-strong theme-hover'
                 }`}
-                style={beninoisOnly ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)' } : {}}
               >
                 <Mic2 size={15} />
                 Artistes Béninois

@@ -1,42 +1,59 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
-import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 
-export interface LyricLine {
-  timestamp: number
-  time: string
-  text: string
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Maximize2, Presentation } from 'lucide-react'
+import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
+import type { LyricLine } from '@/lib/lyrics-parser'
+import { findActiveLine, isSynchronized } from '@/lib/lyrics-sync'
+import LyricsLines from '@/components/lyrics/LyricsLines'
+import { FontSizeButtons, ResumeFollowButton } from '@/components/lyrics/LyricsControls'
+import { useLyricsFontSize } from '@/components/lyrics/useLyricsFontSize'
+import { useLyricsFollow } from '@/components/lyrics/useLyricsFollow'
+import { useWakeLock } from '@/components/lyrics/useWakeLock'
+import LyricsImmersive from '@/components/lyrics/LyricsImmersive'
+import ChoirMode from '@/components/lyrics/ChoirMode'
+
+type LyricsMode = 'page' | 'immersive' | 'choir'
+
+/** Chanson telle que la page la fournit (lecture depuis une ligne) */
+export interface LyricsSong {
+  id_chanson: number
+  slug: string
+  titre: string
+  duree?: string | null
+  youtube_url?: string | null
+  image_url?: string | null
+  artiste: { nom: string; slug: string }
+  album?: { couverture?: string | null; couleur_dominante?: string | null } | null
 }
 
 interface LyricsDisplayProps {
   lyrics: LyricLine[]
-  chanson: any
+  chanson: LyricsSong
 }
 
+/**
+ * Paroles de la page chanson : elles défilent avec la page (pas de cadre à hauteur fixe).
+ * Synchronisées et en lecture : ligne en cours suivie, pause si l'utilisateur fait défiler,
+ * écran gardé allumé. Taille du texte réglable (A− / A+).
+ */
 export default function LyricsDisplay({ lyrics, chanson }: LyricsDisplayProps) {
-  const { currentTrack, currentTime, duration, playTrack, seekTo } = useMusicPlayer()
-  const containerRef = useRef<HTMLDivElement>(null)
-  const [activeLine, setActiveLine] = useState(-1)
+  const { currentTrack, currentTime, duration, isPlaying, playTrack, seekTo } = useMusicPlayer()
+  const listRef = useRef<HTMLOListElement>(null)
   const pendingSeekRef = useRef<number | null>(null)
+  const fontSize = useLyricsFontSize()
+  const [mode, setMode] = useState<LyricsMode>('page')
+  const backToPage = useCallback(() => setMode('page'), [])
+
+  const synced = isSynchronized(lyrics)
   const isThisSong = currentTrack?.id === chanson.id_chanson
+  const activeLine = synced && isThisSong ? findActiveLine(lyrics, currentTime) : -1
+  const following = synced && isThisSong && isPlaying
 
-  // Synchroniser avec le lecteur global SI c'est la bonne chanson
-  const time = isThisSong ? currentTime : 0
+  const { paused, resume } = useLyricsFollow({ activeLine, enabled: following && mode === 'page', containerRef: listRef })
+  useWakeLock(isThisSong && isPlaying)
 
-  // Calculer la ligne active à chaque tick du lecteur
-  useEffect(() => {
-    if (!lyrics.length) return
-    let idx = -1
-    for (let i = lyrics.length - 1; i >= 0; i--) {
-      if (lyrics[i].timestamp !== -1 && time >= lyrics[i].timestamp) {
-        idx = i
-        break
-      }
-    }
-    setActiveLine(idx)
-  }, [time, lyrics])
-
-  // Appliquer le seek en attente quand la piste devient active et que la durée est connue
+  // Seek demandé avant que la piste soit prête : appliqué dès que sa durée est connue
   useEffect(() => {
     if (isThisSong && duration > 0 && pendingSeekRef.current !== null) {
       seekTo(pendingSeekRef.current)
@@ -44,79 +61,76 @@ export default function LyricsDisplay({ lyrics, chanson }: LyricsDisplayProps) {
     }
   }, [isThisSong, duration, seekTo])
 
-  // Auto-scroll : ne se déclenche que quand isThisSong et que la ligne active change
-  useEffect(() => {
-    if (!isThisSong || activeLine === -1) return
-    const container = containerRef.current
-    if (!container) return
-    const el = container.querySelector<HTMLElement>(`[data-line="${activeLine}"]`)
-    if (!el) return
-    const containerRect = container.getBoundingClientRect()
-    const elRect = el.getBoundingClientRect()
-    const offsetInContainer = (elRect.top - containerRect.top) + container.scrollTop
-    const target = offsetInContainer - container.clientHeight / 2 + el.clientHeight / 2
-    container.scrollTo({ top: Math.max(0, target), behavior: 'smooth' })
-  }, [activeLine, isThisSong])
-
-  const handleLineClick = (timestamp: number) => {
-    if (!chanson.youtube_url || timestamp === -1) return
-    if (!isThisSong) {
-      // Stocker le seek en attente, puis lancer la piste
-      pendingSeekRef.current = timestamp
-      playTrack({
-        id: chanson.id_chanson,
-        titre: chanson.titre,
-        artiste: chanson.artiste.nom,
-        artisteSlug: chanson.artiste.slug,
-        slug: chanson.slug,
-        youtube_url: chanson.youtube_url,
-        image_url: chanson.album?.couverture || chanson.image_url,
-        duree: chanson.duree,
-      })
-    } else {
+  const handleSeek = (timestamp: number) => {
+    if (isThisSong) {
       seekTo(timestamp)
+      return
     }
+    if (!chanson.youtube_url) return
+    pendingSeekRef.current = timestamp
+    playTrack({
+      id: chanson.id_chanson,
+      titre: chanson.titre,
+      artiste: chanson.artiste.nom,
+      artisteSlug: chanson.artiste.slug,
+      slug: chanson.slug,
+      youtube_url: chanson.youtube_url,
+      image_url: chanson.album?.couverture || chanson.image_url || null,
+      couleur: chanson.album?.couleur_dominante ?? null,
+      duree: chanson.duree,
+    })
   }
 
+  const canSeek = synced && Boolean(chanson.youtube_url)
+
   return (
-    <div
-      ref={containerRef}
-      className="lyrics-scroll p-6 max-h-[560px] overflow-y-auto"
-    >
-      <div className="space-y-1">
-        {lyrics.map((line, index) => (
-          <div
-            key={index}
-            data-line={index}
-            onClick={() => handleLineClick(line.timestamp)}
-            className={`
-              px-4 py-3 rounded-xl transition-all duration-300
-              ${line.timestamp !== -1 ? 'cursor-pointer' : ''}
-              ${index === activeLine
-                ? 'scale-105'
-                : line.text === ''
-                  ? 'my-1'
-                  : 'theme-text-muted hover:theme-text theme-hover'}
-            `}
-            style={index === activeLine
-              ? { background: 'linear-gradient(135deg, #40E0D0, #0D9488)',
-                  color: '#ffffff', fontWeight: 700 }
-              : {}}
-          >
-            {line.text !== '' ? (
-              <span className="text-lg leading-relaxed">{line.text}</span>
-            ) : (
-              <span className="block h-2" />
-            )}
-          </div>
-        ))}
+    <div className="p-4 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <FontSizeButtons {...fontSize} />
+          <button type="button" onClick={() => setMode('immersive')} className="btn-secondary btn-sm">
+            <Maximize2 size={16} aria-hidden="true" /> Plein écran
+          </button>
+          <button type="button" onClick={() => setMode('choir')} className="btn-secondary btn-sm">
+            <Presentation size={16} aria-hidden="true" /> Mode chorale
+          </button>
+        </div>
+        {canSeek && !isThisSong && (
+          <p className="text-xs text-fg-faint">Touchez une ligne pour écouter à partir de ce passage</p>
+        )}
       </div>
 
-      {/* Indication si non synchronisé avec ce player */}
-      {!isThisSong && chanson.youtube_url && (
-        <p className="text-center text-xs theme-text-faint mt-4">
-          Cliquez sur une ligne pour démarrer la chanson à ce moment
-        </p>
+      <LyricsLines
+        ref={listRef}
+        lines={lyrics}
+        activeLine={activeLine}
+        synced={synced}
+        size={fontSize.size}
+        onSeek={canSeek ? handleSeek : undefined}
+      />
+
+      {mode === 'immersive' && (
+        <LyricsImmersive
+          title={chanson.titre}
+          artist={chanson.artiste.nom}
+          lines={lyrics}
+          activeLine={activeLine}
+          synced={synced}
+          isThisSong={isThisSong}
+          isPlaying={isPlaying}
+          onSeek={canSeek ? handleSeek : undefined}
+          coverColor={chanson.album?.couleur_dominante}
+          onClose={backToPage}
+        />
+      )}
+      {mode === 'choir' && (
+        <ChoirMode title={chanson.titre} lines={lyrics} activeLine={following ? activeLine : -1} onClose={backToPage} />
+      )}
+
+      {paused && mode === 'page' && (
+        <div className="fixed inset-x-0 bottom-[calc(56px+72px+12px+env(safe-area-inset-bottom))] lg:bottom-24 flex justify-center pointer-events-none">
+          <ResumeFollowButton onClick={resume} className="pointer-events-auto" />
+        </div>
       )}
     </div>
   )

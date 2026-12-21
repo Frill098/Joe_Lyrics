@@ -106,8 +106,7 @@ export default function EvenementsTab() {
         <h1 className="text-3xl font-bold theme-text">Gestion des Événements</h1>
         <button
           onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-6 py-3 rounded-xl text-white font-semibold transition-all hover:scale-105"
-          style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+          className="bg-accent flex items-center gap-2 px-6 py-3 rounded-xl text-accent-contrast font-semibold transition-all hover:scale-105"
         >
           <Plus size={20} />
           Nouvel événement
@@ -122,7 +121,7 @@ export default function EvenementsTab() {
         </div>
         <div className="theme-card p-4">
           <p className="text-sm theme-text-muted mb-1">À venir</p>
-          <p className="text-2xl font-bold text-green-500">{upcomingEvents.length}</p>
+          <p className="text-2xl font-bold text-success">{upcomingEvents.length}</p>
         </div>
         <div className="theme-card p-4">
           <p className="text-sm theme-text-muted mb-1">Passés</p>
@@ -138,13 +137,12 @@ export default function EvenementsTab() {
             {upcomingEvents.map((event) => (
               <div key={event.id_evenement} className="theme-card p-6 group">
                 <div className="flex gap-4">
-                  <div className="w-24 h-24 rounded-xl overflow-hidden flex-shrink-0"
-                       style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+                  <div className="bg-accent w-24 h-24 rounded-xl overflow-hidden flex-shrink-0">
                     {event.affiche ? (
                       <img src={event.affiche} alt={event.titre} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        <Calendar size={32} className="text-white" />
+                        <Calendar size={32} className="text-accent-contrast" />
                       </div>
                     )}
                   </div>
@@ -175,7 +173,7 @@ export default function EvenementsTab() {
                   </button>
                   <button
                     onClick={() => handleDelete(event.id_evenement, event.titre)}
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-red-500/10 text-red-500 hover:bg-red-500/20"
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-danger/10 text-danger hover:bg-danger/20"
                   >
                     <Trash2 size={16} />
                     Supprimer
@@ -219,7 +217,7 @@ export default function EvenementsTab() {
                           onClick={() => handleDelete(event.id_evenement, event.titre)}
                           className="p-2 rounded-lg theme-hover"
                         >
-                          <Trash2 size={18} className="text-red-500" />
+                          <Trash2 size={18} className="text-danger" />
                         </button>
                       </div>
                     </td>
@@ -250,7 +248,7 @@ export default function EvenementsTab() {
                       onClick={() => handleDelete(event.id_evenement, event.titre)}
                       className="p-2 rounded-lg theme-hover"
                     >
-                      <Trash2 size={18} className="text-red-500" />
+                      <Trash2 size={18} className="text-danger" />
                     </button>
                   </div>
                 </div>
@@ -266,8 +264,7 @@ export default function EvenementsTab() {
           <p className="theme-text-muted mb-4">Aucun événement pour le moment</p>
           <button
             onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-white font-semibold"
-            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+            className="bg-accent inline-flex items-center gap-2 px-6 py-3 rounded-xl text-accent-contrast font-semibold"
           >
             <Plus size={20} />
             Créer le premier événement

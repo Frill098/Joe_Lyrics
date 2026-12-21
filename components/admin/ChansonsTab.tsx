@@ -1,12 +1,13 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { FileText, Music2, Check, Plus, Pencil, Trash2, Search, Loader2, Video } from 'lucide-react'
+import { FileText, Music2, Check, Plus, Pencil, Trash2, Search, Loader2, Video, Star } from 'lucide-react'
 import { useToast } from '@/lib/toast'
 import ChansonFormModal from '@/components/modals/ChansonFormModal'
 import DeleteConfirmModal from '@/components/modals/DeleteConfirmModal'
 import LyricsEditorDrawer from '@/components/admin/LyricsEditorDrawer'
 import { apiErrorMessage, readJson } from '@/lib/api-client'
+import { CHANT_DU_JOUR_KEY } from '@/lib/parametres-keys'
 
 const PAGE_SIZE = 100
 
@@ -41,19 +42,19 @@ async function fetchAllChansons(): Promise<ChansonAdmin[]> {
 
 function TypeBadge({ isSingle }: { isSingle: boolean }) {
   return isSingle ? (
-    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-violet-500/15 text-violet-700 dark:text-violet-300">Single</span>
+    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-accent/15 text-accent-ink">Single</span>
   ) : (
-    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-teal-500/15 text-teal-700 dark:text-teal-300">Album</span>
+    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-accent/15 text-accent-ink">Album</span>
   )
 }
 
 function LyricsBadge({ ok }: { ok: boolean }) {
   return ok ? (
-    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-success/15 text-success">
       <Check size={12} aria-hidden="true" /> Paroles
     </span>
   ) : (
-    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300">Sans paroles</span>
+    <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-warning/15 text-warning">Sans paroles</span>
   )
 }
 
@@ -69,6 +70,52 @@ export default function ChansonsTab() {
   const [selectedChanson, setSelectedChanson] = useState<ChansonAdmin | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [editingLyricsId, setEditingLyricsId] = useState<number | null>(null)
+  // Chant du jour choisi (slug) : paramètre « chant_du_jour », lu par l'accueil
+  const [chantDuJour, setChantDuJour] = useState<string | null>(null)
+  const [savingChantDuJour, setSavingChantDuJour] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch(`/api/parametres/${CHANT_DU_JOUR_KEY}`, { signal: controller.signal })
+      .then(async response => {
+        // 404 : aucun choix (l'accueil tire un chant au sort chaque jour)
+        if (!response.ok) return
+        const body = await readJson(response)
+        const valeur = (body as { data?: { valeur?: unknown } } | null)?.data?.valeur
+        setChantDuJour(typeof valeur === 'string' && valeur ? valeur : null)
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) console.error('Lecture du chant du jour impossible:', error)
+      })
+    return () => controller.abort()
+  }, [])
+
+  const toggleChantDuJour = async (chanson: ChansonAdmin) => {
+    const retirer = chantDuJour === chanson.slug
+    setSavingChantDuJour(true)
+    try {
+      const response = retirer
+        ? await fetch(`/api/parametres?cle=${CHANT_DU_JOUR_KEY}`, { method: 'DELETE' })
+        : await fetch('/api/parametres', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              cle: CHANT_DU_JOUR_KEY,
+              valeur: chanson.slug,
+              label: 'Chant du jour',
+              groupe: 'accueil',
+              description: "Slug de la chanson mise en avant sur l'accueil (sinon tirage quotidien)",
+            }),
+          })
+      if (!response.ok) throw new Error(apiErrorMessage(await readJson(response)) || 'Enregistrement impossible')
+      setChantDuJour(retirer ? null : chanson.slug)
+      toast.success(retirer ? 'Chant du jour retiré : tirage automatique chaque jour' : `« ${chanson.titre} » est le chant du jour`)
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Enregistrement impossible')
+    } finally {
+      setSavingChantDuJour(false)
+    }
+  }
 
   const fetchChansons = useCallback(async () => {
     setLoadError(false)
@@ -119,6 +166,13 @@ export default function ChansonsTab() {
 
   const actions = (chanson: ChansonAdmin) => (
     <div className="flex items-center gap-1">
+      <button type="button" onClick={() => toggleChantDuJour(chanson)} disabled={savingChantDuJour}
+              aria-pressed={chantDuJour === chanson.slug}
+              title={chantDuJour === chanson.slug ? 'Chant du jour (cliquer pour retirer)' : 'Définir comme chant du jour'}
+              className={`btn-ghost !min-h-[40px] !p-2 ${chantDuJour === chanson.slug ? '!text-accent-ink' : ''}`}
+              aria-label={chantDuJour === chanson.slug ? `Retirer « ${chanson.titre} » du chant du jour` : `Définir « ${chanson.titre} » comme chant du jour`}>
+        <Star size={16} fill={chantDuJour === chanson.slug ? 'currentColor' : 'none'} aria-hidden="true" />
+      </button>
       <button type="button" onClick={() => setEditingLyricsId(chanson.id_chanson)}
               className="btn-ghost !min-h-[40px] !px-3 !py-2 text-sm" aria-label={`Paroles de ${chanson.titre}`}>
         <FileText size={16} aria-hidden="true" /> <span className="hidden xl:inline">Paroles</span>
@@ -128,7 +182,7 @@ export default function ChansonsTab() {
         <Pencil size={16} aria-hidden="true" />
       </button>
       <button type="button" onClick={() => { setSelectedChanson(chanson); setShowDeleteModal(true) }}
-              className="btn-ghost !min-h-[40px] !p-2 !text-red-600 dark:!text-red-400" aria-label={`Supprimer ${chanson.titre}`}>
+              className="btn-ghost !min-h-[40px] !p-2 !text-danger dark:!text-danger" aria-label={`Supprimer ${chanson.titre}`}>
         <Trash2 size={16} aria-hidden="true" />
       </button>
     </div>
@@ -199,7 +253,7 @@ export default function ChansonsTab() {
                   <tr key={chanson.id_chanson} className="theme-hover">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <span className="w-9 h-9 rounded-lg flex items-center justify-center bg-teal-500/10 text-teal-700 dark:text-teal-300 shrink-0">
+                        <span className="w-9 h-9 rounded-lg flex items-center justify-center bg-accent/10 text-accent-ink shrink-0">
                           <Music2 size={16} aria-hidden="true" />
                         </span>
                         <span className="font-medium theme-text">{chanson.titre}</span>
@@ -211,7 +265,7 @@ export default function ChansonsTab() {
                     <td className="px-4 py-3"><LyricsBadge ok={chanson.avec_paroles} /></td>
                     <td className="px-4 py-3">
                       {chanson.youtube_url
-                        ? <Check size={16} className="text-emerald-600" aria-label="Vidéo disponible" />
+                        ? <Check size={16} className="text-success" aria-label="Vidéo disponible" />
                         : <span className="theme-text-faint" aria-label="Pas de vidéo">—</span>}
                     </td>
                     <td className="px-4 py-3">{actions(chanson)}</td>

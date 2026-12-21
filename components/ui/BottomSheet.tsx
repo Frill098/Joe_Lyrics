@@ -37,7 +37,7 @@ export default function BottomSheet({
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 z-modal lg:hidden"
+        className="fixed inset-0 bg-scrim/50 z-modal lg:hidden"
         onClick={onClose}
       />
       
@@ -48,7 +48,7 @@ export default function BottomSheet({
       >
         {/* Handle bar */}
         <div className="flex justify-center py-2">
-          <div className="w-12 h-1 bg-gray-300 dark:bg-gray-600 rounded-full" />
+          <div className="w-12 h-1 bg-line rounded-full" />
         </div>
 
         {/* Header */}

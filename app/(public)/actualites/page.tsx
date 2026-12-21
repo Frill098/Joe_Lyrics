@@ -57,7 +57,7 @@ export default function ActualitesPage() {
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-2 theme-text flex items-center gap-3" style={{ fontFamily: 'Montserrat' }}>
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold mb-2 theme-text flex items-center gap-3">
             <Newspaper size={32} className="theme-text-accent" />
             Actualités Gospel
           </h1>
@@ -70,7 +70,7 @@ export default function ActualitesPage() {
             onClick={() => setSourceFilter('all')}
             className={`px-3 sm:px-4 py-2 rounded-lg text-sm sm:text-base font-medium transition-all flex items-center gap-2 ${
               sourceFilter === 'all'
-                ? 'bg-teal-600 text-white shadow-md'
+                ? 'bg-accent text-accent-contrast shadow-md'
                 : 'theme-card theme-text hover:shadow-md'
             }`}
           >
@@ -81,7 +81,7 @@ export default function ActualitesPage() {
             onClick={() => setSourceFilter('interne')}
             className={`px-3 sm:px-4 py-2 rounded-lg text-sm sm:text-base font-medium transition-all flex items-center gap-2 ${
               sourceFilter === 'interne'
-                ? 'bg-teal-600 text-white shadow-md'
+                ? 'bg-accent text-accent-contrast shadow-md'
                 : 'theme-card theme-text hover:shadow-md'
             }`}
           >
@@ -93,7 +93,7 @@ export default function ActualitesPage() {
             onClick={() => setSourceFilter('externe')}
             className={`px-3 sm:px-4 py-2 rounded-lg text-sm sm:text-base font-medium transition-all flex items-center gap-2 ${
               sourceFilter === 'externe'
-                ? 'bg-teal-600 text-white shadow-md'
+                ? 'bg-accent text-accent-contrast shadow-md'
                 : 'theme-card theme-text hover:shadow-md'
             }`}
           >
@@ -111,7 +111,7 @@ export default function ActualitesPage() {
             <div className="mb-4 flex justify-center">
               <Newspaper className="w-16 h-16 theme-text-muted" />
             </div>
-            <h2 className="text-2xl font-bold mb-2 theme-text" style={{ fontFamily: 'Montserrat' }}>Aucun article pour le moment</h2>
+            <h2 className="text-2xl font-bold mb-2 theme-text">Aucun article pour le moment</h2>
             <p className="theme-text-muted">Les actualités seront bientôt disponibles ici.</p>
           </div>
         ) : (
@@ -129,12 +129,12 @@ export default function ActualitesPage() {
                     {/* Badge source */}
                     <div className="absolute top-2 right-2 z-10">
                       {isExternal ? (
-                        <span className="px-3 py-1 bg-blue-600 text-white text-xs font-medium rounded-full flex items-center gap-1">
+                        <span className="px-3 py-1 bg-info text-page text-xs font-medium rounded-full flex items-center gap-1">
                           <ExternalLink className="w-3 h-3" />
                           Presse
                         </span>
                       ) : (
-                        <span className="px-3 py-1 bg-teal-600 text-white text-xs font-medium rounded-full flex items-center gap-1">
+                        <span className="px-3 py-1 bg-accent text-accent-contrast text-xs font-medium rounded-full flex items-center gap-1">
                           <Newspaper className="w-3 h-3" />
                           Rédaction
                         </span>
@@ -158,8 +158,8 @@ export default function ActualitesPage() {
                         <span className="truncate">Par {article.auteur}</span>
                       </div>
                       
-                      <h2 className="text-base sm:text-xl font-bold mb-3 theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors line-clamp-2"
-                          style={{ fontFamily: 'Montserrat' }}>
+                      <h2 className="text-base sm:text-xl font-bold mb-3 theme-text group-hover:text-accent-ink transition-colors line-clamp-2"
+                         >
                         {article.titre}
                       </h2>
                       

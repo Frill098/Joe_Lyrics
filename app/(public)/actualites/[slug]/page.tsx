@@ -80,7 +80,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
         {/* Header article */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold theme-text mb-4" style={{ fontFamily: 'Montserrat' }}>
+          <h1 className="text-4xl font-bold theme-text mb-4">
             {article.titre}
           </h1>
           <div className="flex items-center gap-3 text-sm theme-text-muted">
@@ -98,7 +98,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
         {/* Image de l'article */}
         <div className="aspect-video rounded-xl mb-8 overflow-hidden">
-          <ImageWithFallback
+          <ImageWithFallback sizes="(max-width: 1024px) 100vw, 1024px"
             src={article.image_url}
             alt={article.titre}
             type="article"

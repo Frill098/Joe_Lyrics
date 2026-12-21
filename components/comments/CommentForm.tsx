@@ -62,10 +62,10 @@ export default function CommentForm({ chansonId, onCommentAdded }: CommentFormPr
     <form onSubmit={handleSubmit} className="theme-card p-4 sm:p-6">
       <div className="flex gap-3 sm:gap-4">
         <div
-          className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-gradient-to-br from-teal-600 to-teal-400"
+          className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-accent"
           aria-hidden="true"
         >
-          <span className="text-white font-semibold">{session.user?.name?.charAt(0).toUpperCase() || 'U'}</span>
+          <span className="text-accent-contrast font-semibold">{session.user?.name?.charAt(0).toUpperCase() || 'U'}</span>
         </div>
 
         <div className="flex-1 min-w-0">

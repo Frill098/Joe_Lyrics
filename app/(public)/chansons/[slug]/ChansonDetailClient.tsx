@@ -1,7 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
+import { useState } from 'react'
 import Link from 'next/link'
 import { useToast } from '@/lib/toast'
 import LyricsDisplay from '@/components/shared/LyricsDisplay'
@@ -13,6 +12,7 @@ import { readStoredLyrics } from '@/lib/lyrics-parser'
 import { Music2, Mic2, Play, Pause, ListPlus, Sparkles, AlignLeft } from 'lucide-react'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import AddToPlaylistModal from '@/components/modals/AddToPlaylistModal'
+import { coverStyle } from '@/lib/cover-tint'
 
 interface Chanson {
   id_chanson: number
@@ -33,91 +33,33 @@ interface Chanson {
     titre: string
     slug: string
     couverture?: string | null
+    couleur_dominante?: string | null
     annee_sortie: number
   } | null
 }
 
 interface ChansonDetailClientProps {
-  initialChanson: Chanson
-  slug: string
+  /** Chanson chargée côté serveur (page.tsx renvoie 404 si elle n'existe pas) */
+  chanson: Chanson
 }
 
-export default function ChansonDetailClient({
-  initialChanson,
-  slug
-}: ChansonDetailClientProps) {
-  const router = useRouter()
+export default function ChansonDetailClient({ chanson }: ChansonDetailClientProps) {
   const toast = useToast()
   const { playTrack, currentTrack, isPlaying, togglePlay } = useMusicPlayer()
-  const [chanson, setChanson] = useState<Chanson | null>(initialChanson)
-  const [loading, setLoading] = useState(false)
   const [activeTab, setActiveTab] = useState<'lyrics' | 'about' | 'comments'>('lyrics')
   const [isPlaylistModalOpen, setIsPlaylistModalOpen] = useState(false)
-
-  useEffect(() => {
-    if (!initialChanson) {
-      fetchChanson()
-    }
-  }, [slug])
-
-  const fetchChanson = async () => {
-    setLoading(true)
-    try {
-      const response = await fetch(`/api/chansons/${slug}`)
-      if (!response.ok) {
-        if (response.status === 404) {
-          toast.error('Chanson non trouvée')
-          router.push('/chansons')
-          return
-        }
-        throw new Error('Erreur lors du chargement')
-      }
-      const data = await response.json()
-      setChanson(data.data)
-    } catch (error) {
-      console.error('Erreur:', error)
-      toast.error('Erreur lors du chargement de la chanson')
-    } finally {
-      setLoading(false)
-    }
-  }
 
   const handleShare = () => {
     if (navigator.share) {
       navigator.share({
-        title: chanson?.titre,
-        text: `Écoutez "${chanson?.titre}" de ${chanson?.artiste.nom}`,
+        title: chanson.titre,
+        text: `Écoutez "${chanson.titre}" de ${chanson.artiste.nom}`,
         url: window.location.href
       })
     } else {
       navigator.clipboard.writeText(window.location.href)
       toast.success('Lien copié dans le presse-papier')
     }
-  }
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 mx-auto mb-4"
-               style={{ borderColor: 'var(--primary)' }}></div>
-          <p className="theme-text-muted">Chargement...</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (!chanson) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
-        <div className="text-center">
-          <p className="text-2xl mb-4 theme-text">Chanson non trouvée</p>
-          <Link href="/chansons" className="theme-text-accent hover:underline">
-            Retour aux chansons
-          </Link>
-        </div>
-      </div>
-    )
   }
 
   // JSON (format actuel) ou LRC / texte brut (ancien format)
@@ -129,12 +71,16 @@ export default function ChansonDetailClient({
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
       {/* Hero Section */}
-      <div className="relative py-6 lg:py-16" style={{ background: 'linear-gradient(to bottom, var(--bg-surface), var(--bg-page))' }}>
+      {/* Haut de page teinté par la couleur de la pochette (sinon dégradé neutre du thème) */}
+      <div
+        className={`relative py-6 lg:py-16 ${coverStyle(chanson.album?.couleur_dominante) ? 'cover-wash' : 'bg-gradient-to-b from-subtle to-page'}`}
+        style={coverStyle(chanson.album?.couleur_dominante)}
+      >
         <div className="container mx-auto px-4">
           {/* Mobile hero : cover petite + infos côte à côte */}
           <div className="flex lg:hidden gap-4 items-center mb-4">
             <div className="w-24 h-24 flex-shrink-0 rounded-xl shadow-xl overflow-hidden">
-              <ImageWithFallback
+              <ImageWithFallback sizes="96px"
                 src={chanson.album?.couverture}
                 alt={chanson.titre}
                 type="chanson"
@@ -144,7 +90,7 @@ export default function ChansonDetailClient({
             </div>
             <div className="min-w-0 flex-1">
               <span className="text-xs theme-text-muted uppercase tracking-wider">{chanson.est_single ? 'Single' : 'Chanson'}</span>
-              <h1 className="text-xl font-bold theme-text leading-tight" style={{ fontFamily: 'Montserrat' }}>{chanson.titre}</h1>
+              <h1 className="text-xl font-bold theme-text leading-tight">{chanson.titre}</h1>
               <Link href={`/artistes/${chanson.artiste.slug}`} className="text-sm theme-text-accent hover:opacity-80 transition">{chanson.artiste.nom}</Link>
               {chanson.album && <p className="text-xs theme-text-muted truncate">{chanson.album.titre} ({chanson.album.annee_sortie})</p>}
             </div>
@@ -155,7 +101,7 @@ export default function ChansonDetailClient({
             {/* Cover Art */}
             <div className="w-80 flex-shrink-0">
               <div className="aspect-square rounded-2xl shadow-2xl overflow-hidden">
-                <ImageWithFallback
+                <ImageWithFallback sizes="320px"
                   src={chanson.album?.couverture}
                   alt={chanson.titre}
                   type="chanson"
@@ -172,14 +118,14 @@ export default function ChansonDetailClient({
                   {chanson.est_single ? 'Single' : 'Chanson'}
                 </span>
               </div>
-              <h1 className="text-5xl lg:text-6xl font-bold mb-4 theme-text" style={{ fontFamily: 'Montserrat' }}>
+              <h1 className="text-5xl lg:text-6xl font-bold mb-4 theme-text">
                 {chanson.titre}
               </h1>
               <div className="flex items-center gap-4 mb-6">
                 <Link href={`/artistes/${chanson.artiste.slug}`}>
                   <div className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                     <div className="w-12 h-12 rounded-full overflow-hidden">
-                      <ImageWithFallback src={chanson.artiste.photo} alt={chanson.artiste.nom} type="artiste" className="w-full h-full object-cover" iconSize={24} />
+                      <ImageWithFallback sizes="48px" src={chanson.artiste.photo} alt={chanson.artiste.nom} type="artiste" className="w-full h-full object-cover" iconSize={24} />
                     </div>
                     <span className="text-xl font-semibold theme-text">{chanson.artiste.nom}</span>
                   </div>
@@ -212,12 +158,12 @@ export default function ChansonDetailClient({
                           slug: chanson.slug,
                           youtube_url: chanson.youtube_url ?? '',
                           image_url: chanson.album?.couverture || null,
+                          couleur: chanson.album?.couleur_dominante ?? null,
                           duree: chanson.duree,
                         })
                       }
                     }}
-                    className="px-6 sm:px-8 py-2.5 sm:py-3 rounded-full text-sm sm:text-base font-semibold flex items-center gap-2 transition-all text-white hover:scale-105 active:scale-95"
-                    style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                    className="bg-accent px-6 sm:px-8 py-2.5 sm:py-3 rounded-full text-sm sm:text-base font-semibold flex items-center gap-2 transition-all text-accent-contrast hover:scale-105 active:scale-95"
                   >
                     {currentTrack?.id === chanson.id_chanson && isPlaying ? (
                       <>
@@ -318,13 +264,12 @@ export default function ChansonDetailClient({
                 <div className="theme-card rounded-2xl overflow-hidden">
                   {/* En-tête de la section paroles */}
                   <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b theme-divider">
-                    <h2 className="font-bold text-base sm:text-lg theme-text" style={{ fontFamily: 'Montserrat' }}>
+                    <h2 className="font-bold text-base sm:text-lg theme-text">
                       Paroles
                     </h2>
                     {/* Badge synchronisé ou non */}
                     {hasTimestamps ? (
-                      <span className="flex items-center gap-1 text-xs px-3 py-1 rounded-full font-medium"
-                            style={{ background: 'rgba(64,224,208,0.12)', color: 'var(--primary-text)' }}>
+                      <span className="flex items-center gap-1 text-xs px-3 py-1 rounded-full font-medium bg-accent/15 text-accent-ink">
                         <Sparkles size={14} />
                         Synchronisées
                       </span>
@@ -336,31 +281,8 @@ export default function ChansonDetailClient({
                     )}
                   </div>
 
-                  {/* Paroles */}
-                  {chanson.youtube_url && hasTimestamps ? (
-                    // Mode synchronisé — utilise le contexte global
-                    <LyricsDisplay lyrics={lyrics} chanson={chanson} />
-                  ) : (
-                    // Mode texte brut (pas de timestamps ou pas d'URL YouTube)
-                    <div className="p-4 sm:p-6">
-                      {!hasTimestamps && hasLyrics && (
-                        <div className="flex items-center gap-2 mb-4 px-3 sm:px-4 py-2 sm:py-3 rounded-xl theme-text-muted text-xs sm:text-sm"
-                             style={{ background: 'var(--bg-surface)' }}>
-                          <AlignLeft size={14} className="flex-shrink-0" />
-                          <span>Synchronisation non disponible pour cette chanson</span>
-                        </div>
-                      )}
-                      <div className="space-y-2 sm:space-y-3 max-h-[50vh] md:max-h-[600px] overflow-y-auto lyrics-scroll">
-                        {lyrics.map((line: any, i: number) => (
-                          <p key={i}
-                             className={`text-base sm:text-lg leading-relaxed transition-colors
-                                         ${line.text === '' ? 'my-2' : 'theme-text'}`}>
-                            {line.text || '\u00A0'}
-                          </p>
-                        ))}
-                      </div>
-                    </div>
-                  )}
+                  {/* Paroles (synchronisées ou non) : défilent avec la page */}
+                  <LyricsDisplay lyrics={lyrics} chanson={chanson} />
                 </div>
               ) : (
                 // Aucune parole

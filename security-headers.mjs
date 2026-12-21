@@ -23,6 +23,8 @@ export function buildContentSecurityPolicy({ isDev }) {
     'frame-src': YOUTUBE_ORIGINS,
     'connect-src': ["'self'", ...(isDev ? ['ws:'] : [])],
     'media-src': ["'self'"],
+    // Service worker du mode hors ligne (public/sw.js), servi par notre domaine
+    'worker-src': ["'self'"],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],

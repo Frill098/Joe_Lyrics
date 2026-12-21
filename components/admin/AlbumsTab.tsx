@@ -100,8 +100,7 @@ export default function AlbumsTab() {
           </div>
           <button
             onClick={handleAdd}
-            className="px-4 py-2 text-white rounded-lg flex items-center gap-2 font-semibold transition-all"
-            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+            className="bg-accent px-4 py-2 text-accent-contrast rounded-lg flex items-center gap-2 font-semibold transition-all"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -136,8 +135,7 @@ export default function AlbumsTab() {
                   <tr key={album.id_album} className="theme-hover">
                     <td className="py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded flex items-center justify-center text-white"
-                             style={{ background: 'linear-gradient(135deg, #A855F7, #EC4899)' }}>
+                        <div className="w-10 h-10 rounded flex items-center justify-center bg-accent text-accent-contrast">
                           <Disc3 size={18} />
                         </div>
                         <span className="font-medium theme-text">{album.titre}</span>
@@ -159,7 +157,7 @@ export default function AlbumsTab() {
                         </button>
                         <button
                           onClick={() => handleDeleteClick(album)}
-                          className="p-2 hover:bg-red-500/20 rounded text-red-400"
+                          className="p-2 hover:bg-danger/20 rounded text-danger"
                           title="Supprimer"
                         >
                           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -180,8 +178,7 @@ export default function AlbumsTab() {
               <div key={album.id_album} className="theme-card p-4 border theme-divider">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded flex items-center justify-center text-white flex-shrink-0"
-                         style={{ background: 'linear-gradient(135deg, #A855F7, #EC4899)' }}>
+                    <div className="w-10 h-10 rounded flex items-center justify-center bg-accent text-accent-contrast flex-shrink-0">
                       <Disc3 size={18} />
                     </div>
                     <div className="min-w-0">
@@ -201,7 +198,7 @@ export default function AlbumsTab() {
                     </button>
                     <button
                       onClick={() => handleDeleteClick(album)}
-                      className="p-2 hover:bg-red-500/20 rounded text-red-400"
+                      className="p-2 hover:bg-danger/20 rounded text-danger"
                       title="Supprimer"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

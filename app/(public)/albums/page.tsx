@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Disc3 } from 'lucide-react'
+import OptimizedImage from '@/components/shared/OptimizedImage'
 
 interface Album {
   id_album: number
@@ -71,7 +72,7 @@ export default function AlbumsPage() {
       <div className="container mx-auto px-4 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold mb-6 theme-text flex items-center gap-3" style={{ fontFamily: 'Montserrat' }}>
+          <h1 className="text-2xl sm:text-3xl lg:text-5xl font-bold mb-6 theme-text flex items-center gap-3">
             <Disc3 size={32} className="theme-text-accent" />
             Albums Gospel
           </h1>
@@ -118,7 +119,7 @@ export default function AlbumsPage() {
           <div className="space-y-12">
             {years.map(year => (
               <section key={year}>
-                <h2 className="text-2xl sm:text-3xl font-bold mb-6 flex items-center gap-3" style={{ fontFamily: 'Montserrat' }}>
+                <h2 className="text-2xl sm:text-3xl font-bold mb-6 flex items-center gap-3">
                   <span className="theme-text-accent">{year}</span>
                   <span className="text-xs sm:text-sm theme-text-faint font-normal">
                     ({albumsByYear[year].length} {albumsByYear[year].length > 1 ? 'albums' : 'album'})
@@ -129,17 +130,16 @@ export default function AlbumsPage() {
                   {albumsByYear[year].map(album => (
                     <div key={album.id_album} className="group cursor-pointer">
                       <Link href={`/albums/${album.slug}`}>
-                        <div className="aspect-square rounded-lg mb-3 overflow-hidden relative shadow-lg"
-                             style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
+                        <div className="bg-accent aspect-square rounded-lg mb-3 overflow-hidden relative shadow-lg">
                           {album.couverture ? (
-                            <img 
+                            <OptimizedImage 
                               src={album.couverture} 
                               alt={album.titre} 
                               className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" 
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center">
-                              <Disc3 className="w-16 sm:w-20 h-16 sm:h-20 text-white" />
+                              <Disc3 className="w-16 sm:w-20 h-16 sm:h-20 text-accent-contrast" />
                             </div>
                           )}
                         </div>
@@ -147,7 +147,7 @@ export default function AlbumsPage() {
                       
                       <div>
                         <Link href={`/albums/${album.slug}`}>
-                          <h3 className="font-bold text-sm mb-1 truncate theme-text group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+                          <h3 className="font-bold text-sm mb-1 truncate theme-text group-hover:text-accent-ink transition-colors">
                             {album.titre}
                           </h3>
                         </Link>

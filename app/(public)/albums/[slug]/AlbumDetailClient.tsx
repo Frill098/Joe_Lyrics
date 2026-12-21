@@ -10,6 +10,7 @@ import ImageWithFallback from '@/components/shared/ImageWithFallback'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
 import { Play, Pause, Disc3, Mic2, ArrowRight } from 'lucide-react'
 import { apiFetch, getApiError } from '@/lib/api-client'
+import OptimizedImage from '@/components/shared/OptimizedImage'
 
 interface Album {
   id_album: number
@@ -18,6 +19,7 @@ interface Album {
   annee_sortie: number
   description?: string | null
   couverture?: string | null
+  couleur_dominante?: string | null
   artiste: {
     id_artiste: number
     nom: string
@@ -52,8 +54,8 @@ export default function AlbumDetailClient({
   const { data: session } = useSession()
   const userId = session?.user?.id
   const { playAlbum, currentTrack, isPlaying, togglePlay } = useMusicPlayer()
-  const [album, setAlbum] = useState<Album | null>(initialAlbum)
-  const [loading, setLoading] = useState(false)
+  // Album chargé côté serveur (page.tsx renvoie 404 s'il n'existe pas)
+  const album = initialAlbum
   const [isFavorite, setIsFavorite] = useState(false)
   const [favoriteBusy, setFavoriteBusy] = useState(false)
 
@@ -89,6 +91,7 @@ export default function AlbumDetailClient({
           slug: c.slug,
           youtube_url: c.youtube_url!,
           image_url: c.image_url || album.couverture,
+          couleur: album.couleur_dominante ?? null,
           duree: c.duree,
         }))
       
@@ -97,34 +100,6 @@ export default function AlbumDetailClient({
       } else {
         toast.error('Aucune chanson disponible pour la lecture')
       }
-    }
-  }
-
-  useEffect(() => {
-    if (!initialAlbum) {
-      fetchAlbum()
-    }
-  }, [slug])
-
-  const fetchAlbum = async () => {
-    setLoading(true)
-    try {
-      const response = await fetch(`/api/albums/${slug}`)
-      if (!response.ok) {
-        if (response.status === 404) {
-          toast.error('Album non trouvé')
-          router.push('/albums')
-          return
-        }
-        throw new Error('Erreur lors du chargement')
-      }
-      const data = await response.json()
-      setAlbum(data.data)
-    } catch (error) {
-      console.error('Erreur:', error)
-      toast.error('Erreur lors du chargement de l\'album')
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -188,36 +163,12 @@ export default function AlbumDetailClient({
     return `${minutes}:${seconds.toString().padStart(2, '0')}`
   }
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-[var(--primary)] mx-auto mb-4"></div>
-          <p className="theme-text-muted">Chargement...</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (!album) {
-    return (
-      <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: 'var(--bg-page)' }}>
-        <div className="text-center">
-          <p className="text-2xl mb-4 theme-text">Album non trouvé</p>
-          <Link href="/albums" className="theme-text-accent hover:opacity-80">
-            Retour aux albums
-          </Link>
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-page)' }}>
       {/* Hero Section */}
       <div className="relative">
         {/* Background blur effect - mode sombre uniquement */}
-        <div className="absolute inset-0 dark:bg-gradient-to-b dark:from-purple-900/20 dark:to-transparent h-96"></div>
+        <div className="absolute inset-0 dark:bg-gradient-to-b dark:to-transparent h-96"></div>
         
         <div className="container mx-auto px-4 py-6 md:py-12 relative">
           <div className="flex flex-col md:flex-row gap-6 items-start">
@@ -225,7 +176,7 @@ export default function AlbumDetailClient({
             <div className="w-32 md:w-72 lg:w-80 flex-shrink-0 mx-auto md:mx-0">
               <div className="aspect-square rounded-2xl overflow-hidden group"
                    style={{ boxShadow: 'var(--shadow-card)' }}>
-                <ImageWithFallback
+                <ImageWithFallback sizes="(max-width: 768px) 128px, 320px"
                   src={album.couverture}
                   alt={album.titre}
                   type="album"
@@ -249,15 +200,14 @@ export default function AlbumDetailClient({
                 <Link href={`/artistes/${album.artiste.slug}`}>
                   <div className="flex items-center gap-3 hover:opacity-80 transition-opacity">
                     {album.artiste.photo ? (
-                      <img
+                      <OptimizedImage sizes="48px"
                         src={album.artiste.photo}
                         alt={album.artiste.nom}
                         className="w-12 h-12 rounded-full object-cover"
                       />
                     ) : (
-                      <div className="w-12 h-12 rounded-full flex items-center justify-center"
-                           style={{ background: 'linear-gradient(135deg, #0D9488, #40E0D0)' }}>
-                        <Mic2 className="w-6 h-6 text-white" />
+                      <div className="bg-accent w-12 h-12 rounded-full flex items-center justify-center">
+                        <Mic2 className="w-6 h-6 text-accent-contrast" />
                       </div>
                     )}
                     <span className="text-xl font-semibold theme-text">{album.artiste.nom}</span>
@@ -283,8 +233,7 @@ export default function AlbumDetailClient({
               <div className="flex flex-wrap gap-4">
                 <button 
                   onClick={handlePlayAlbum}
-                  className="px-8 py-3 rounded-full font-semibold flex items-center gap-2 transition-all text-white hover:scale-105 active:scale-95"
-                  style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}
+                  className="bg-accent px-8 py-3 rounded-full font-semibold flex items-center gap-2 transition-all text-accent-contrast hover:scale-105 active:scale-95"
                 >
                   {isAlbumPlaying ? (
                     <>
@@ -305,7 +254,7 @@ export default function AlbumDetailClient({
                   aria-pressed={isFavorite}
                   className={`px-6 py-3 rounded-full font-semibold flex items-center gap-2 transition-all ${
                     isFavorite
-                      ? 'bg-[#F97316] hover:bg-[#EA580C] text-white'
+                      ? 'bg-accent hover:bg-accent/90 text-accent-contrast'
                       : 'theme-card theme-hover'
                   }`}
                 >

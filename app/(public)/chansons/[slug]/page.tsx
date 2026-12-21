@@ -67,5 +67,5 @@ export default async function ChansonDetailPage({
     notFound()
   }
 
-  return <ChansonDetailClient initialChanson={chanson} slug={slug} />
+  return <ChansonDetailClient chanson={chanson} />
 }

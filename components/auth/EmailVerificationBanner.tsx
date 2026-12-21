@@ -67,7 +67,7 @@ export default function EmailVerificationBanner() {
           <X size={16} className="theme-text-muted" aria-hidden="true" />
         </button>
         {feedback && (
-          <p role="status" aria-live="polite" className={`w-full text-xs ${feedback.tone === 'ok' ? 'theme-text-accent' : 'text-red-600 dark:text-red-400'}`}>
+          <p role="status" aria-live="polite" className={`w-full text-xs ${feedback.tone === 'ok' ? 'theme-text-accent' : 'text-danger'}`}>
             {feedback.text}
           </p>
         )}

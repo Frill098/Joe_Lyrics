@@ -5,6 +5,7 @@ import { artisteSchema, artisteQuerySchema } from '@/lib/validations'
 import { validateRequestBody, validateSearchParams } from '@/lib/validation-utils'
 import { apiSuccess, apiError } from '@/lib/api-response'
 import { logModification } from '@/lib/audit-log'
+import { invalidatesCatalogue } from '@/lib/catalogue-cache'
 
 // GET /api/artistes - Liste tous les artistes (PUBLIC)
 export async function GET(request: NextRequest) {
@@ -52,7 +53,7 @@ export async function GET(request: NextRequest) {
 }
 
 // POST /api/artistes - Créer un nouvel artiste (ADMIN ONLY)
-export const POST = withAdmin(async (request: NextRequest, _context, session) => {
+export const POST = invalidatesCatalogue(withAdmin(async (request: NextRequest, _context, session) => {
   try {
     const body = await request.json()
     const { nom, slug, photo, bio, liens_sociaux } = body
@@ -107,4 +108,4 @@ export const POST = withAdmin(async (request: NextRequest, _context, session) =>
 
     return apiError('Erreur lors de la création de l\'artiste', 500);
   }
-})
+}))

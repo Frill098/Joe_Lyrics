@@ -21,7 +21,15 @@ const nextConfig = {
     },
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }]
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // Le service worker doit être revalidé à chaque fois : sans cela, une version corrigée
+      // peut mettre jusqu'à 24 h à remplacer la précédente sur les appareils déjà installés.
+      {
+        source: '/sw.js',
+        headers: [{ key: 'Cache-Control', value: 'no-cache, must-revalidate' }],
+      },
+    ]
   },
 }
 

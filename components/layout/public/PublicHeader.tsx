@@ -13,6 +13,7 @@ import {
   LayoutDashboard, Settings, ShieldCheck, LogOut, Menu, X,
   ChevronDown, Home, Calendar
 } from 'lucide-react'
+import OptimizedImage from '@/components/shared/OptimizedImage'
 
 export default function PublicHeader() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -39,15 +40,14 @@ export default function PublicHeader() {
 
   return (
     <header className="theme-header sticky top-0 z-50">
-      <nav className="container mx-auto px-3 sm:px-4 py-3">
-        <div className="flex items-center justify-between gap-2">
+      <nav className="container mx-auto px-3 sm:px-4 py-3 lg:py-0 lg:max-w-none lg:px-6">
+        <div className="flex items-center justify-between gap-2 lg:h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group flex-shrink-0">
             <div
-              className="w-8 h-8 rounded-full flex items-center justify-center group-hover:scale-105 transition-transform"
-              style={{ background: 'linear-gradient(135deg, #40E0D0, #000080)' }}
+              className="bg-accent w-8 h-8 rounded-full flex items-center justify-center group-hover:scale-105 transition-transform"
             >
-              <Music2 size={16} className="text-white" />
+              <Music2 size={16} className="text-accent-contrast" />
             </div>
             <div className="hidden sm:block">
               <span className="text-lg font-bold theme-text">
@@ -61,26 +61,7 @@ export default function PublicHeader() {
             <GlobalSearch />
           </div>
 
-          {/* Desktop nav links */}
-          <div className="hidden lg:flex items-center gap-1">
-            <Link href="/artistes" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 theme-hover transition text-sm whitespace-nowrap">
-              <Users size={15} /> Artistes
-            </Link>
-            <Link href="/chansons" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 theme-hover transition text-sm whitespace-nowrap">
-              <Music2 size={15} /> Chansons
-            </Link>
-            <Link href="/albums" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 theme-hover transition text-sm whitespace-nowrap">
-              <Disc3 size={15} /> Albums
-            </Link>
-            <Link href="/actualites" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 theme-hover transition text-sm whitespace-nowrap">
-              <Newspaper size={15} /> Actualités
-            </Link>
-            {status === 'authenticated' && !isAdmin && (
-              <Link href="/bibliotheque" className="flex items-center gap-1.5 px-3 py-2 rounded-full theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 theme-hover transition text-sm whitespace-nowrap">
-                <Library size={15} /> Bibliothèque
-              </Link>
-            )}
-          </div>
+          {/* Liens de navigation PC : dans la barre latérale (DesktopSidebar) */}
 
           {/* Actions */}
           <div className="flex items-center gap-1 sm:gap-2">
@@ -97,7 +78,7 @@ export default function PublicHeader() {
                 className="hidden lg:flex items-center justify-center w-9 h-9 rounded-full theme-hover transition"
                 title="Mon tableau de bord"
               >
-                <Home size={18} className="theme-text-muted hover:text-teal-600 dark:hover:text-teal-400 transition" />
+                <Home size={18} className="theme-text-muted hover:text-accent-ink transition" />
               </Link>
             )}
 
@@ -109,9 +90,9 @@ export default function PublicHeader() {
                   className="flex items-center gap-2 theme-hover rounded-full p-1 pr-3 transition"
                 >
                   {session?.user?.image ? (
-                    <img src={session.user.image} alt={session?.user?.name || 'User'} className="w-9 h-9 rounded-full object-cover" />
+                    <OptimizedImage sizes="36px" src={session.user.image} alt={session?.user?.name || 'User'} className="w-9 h-9 rounded-full object-cover" />
                   ) : (
-                    <div className="w-9 h-9 bg-gradient-to-br from-teal-500 to-cyan-500 rounded-full flex items-center justify-center text-white font-semibold text-sm">
+                    <div className="w-9 h-9 bg-accent rounded-full flex items-center justify-center text-accent-contrast font-semibold text-sm">
                       {getInitials(session?.user?.name || 'U')}
                     </div>
                   )}
@@ -125,8 +106,7 @@ export default function PublicHeader() {
                       <p className="text-sm font-semibold theme-text">{session?.user?.name}</p>
                       <p className="text-xs theme-text-muted truncate">{session?.user?.email}</p>
                       {isAdmin && (
-                        <span className="inline-block mt-1 px-2 py-0.5 text-xs font-medium rounded"
-                              style={{ background: 'rgba(13,148,136,0.12)', color: 'var(--primary-text)' }}>
+                        <span className="inline-block mt-1 px-2 py-0.5 text-xs font-medium rounded bg-accent/15 text-accent-ink">
                           Administrateur
                         </span>
                       )}
@@ -159,7 +139,7 @@ export default function PublicHeader() {
                     <div className="border-t theme-divider my-2" />
                     <button
                       onClick={() => { setUserMenuOpen(false); signOut({ callbackUrl: '/' }) }}
-                      className="flex items-center gap-3 px-4 py-2 text-sm text-red-400 hover:bg-red-500/10 transition w-full"
+                      className="flex items-center gap-3 px-4 py-2 text-sm text-danger hover:bg-danger/10 transition w-full"
                     >
                       <LogOut size={16} /> Déconnexion
                     </button>
@@ -171,8 +151,7 @@ export default function PublicHeader() {
                 <button onClick={() => setAuthModalOpen(true)} className="hidden lg:block text-sm theme-text-muted hover:theme-text transition font-medium">
                   Se connecter
                 </button>
-                <Link href="/auth/register" className="hidden lg:block text-white px-4 py-2 rounded-full text-sm font-semibold transition"
-                      style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+                <Link href="/auth/register" className="bg-accent hidden lg:block text-accent-contrast px-4 py-2 rounded-full text-sm font-semibold transition">
                   S'inscrire
                 </Link>
               </>
@@ -181,6 +160,8 @@ export default function PublicHeader() {
             {/* Mobile hamburger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+              aria-expanded={mobileMenuOpen}
               className="lg:hidden p-2 theme-hover rounded-lg transition theme-text-muted min-h-[44px] min-w-[44px] flex items-center justify-center"
             >
               {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
@@ -197,7 +178,16 @@ export default function PublicHeader() {
                 <GlobalSearch />
               </div>
 
-              {/* Secondary nav */}
+              {/* Explorer le catalogue (les onglets du bas couvrent Accueil / Recherche / Bibliothèque / Profil) */}
+              <Link href="/chansons" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-4 py-3 theme-text-muted theme-hover rounded-lg transition min-h-[44px]">
+                <Music2 size={16} /> Chansons
+              </Link>
+              <Link href="/albums" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-4 py-3 theme-text-muted theme-hover rounded-lg transition min-h-[44px]">
+                <Disc3 size={16} /> Albums
+              </Link>
+              <Link href="/artistes" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-4 py-3 theme-text-muted theme-hover rounded-lg transition min-h-[44px]">
+                <Users size={16} /> Artistes
+              </Link>
               <Link href="/actualites" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2 px-4 py-3 theme-text-muted theme-hover rounded-lg transition min-h-[44px]">
                 <Newspaper size={16} /> Actualités
               </Link>
@@ -218,8 +208,7 @@ export default function PublicHeader() {
                 {status === 'authenticated' ? (
                   <>
                     {isAdmin && (
-                      <Link href="/admin" className="px-4 py-2 text-white rounded-lg text-center font-semibold"
-                            style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+                      <Link href="/admin" className="bg-accent px-4 py-2 text-accent-contrast rounded-lg text-center font-semibold">
                         Administration
                       </Link>
                     )}
@@ -228,7 +217,7 @@ export default function PublicHeader() {
                     </Link>
                     <button
                       onClick={() => signOut({ callbackUrl: '/' })}
-                      className="px-4 py-2 text-red-400 hover:bg-red-500/10 rounded-lg text-center font-medium transition"
+                      className="px-4 py-2 text-danger hover:bg-danger/10 rounded-lg text-center font-medium transition"
                     >
                       Déconnexion
                     </button>
@@ -238,8 +227,7 @@ export default function PublicHeader() {
                     <Link href="/auth/login" className="px-4 py-2 theme-text-muted theme-hover rounded-lg text-center font-medium transition">
                       Se connecter
                     </Link>
-                    <Link href="/auth/register" className="px-4 py-2 text-white rounded-lg text-center font-semibold"
-                          style={{ background: 'linear-gradient(135deg, #40E0D0, #0D9488)' }}>
+                    <Link href="/auth/register" className="bg-accent px-4 py-2 text-accent-contrast rounded-lg text-center font-semibold">
                       S'inscrire
                     </Link>
                   </>

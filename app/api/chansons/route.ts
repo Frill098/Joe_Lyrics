@@ -9,6 +9,7 @@ import { logModification } from '@/lib/audit-log'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { notifyNewSong } from '@/lib/notifications'
+import { invalidatesCatalogue } from '@/lib/catalogue-cache'
 
 // GET /api/chansons - Liste paginée des chansons (PUBLIC)
 // ?page=&limit=(≤100)&search=&sort=recent|titre|populaire&singles=true&artiste_id=&album_id=
@@ -55,6 +56,8 @@ export async function GET(request: NextRequest) {
           image_url: true,
           duree: true,
           est_single: true,
+          // Indispensable au formulaire admin : sans lui, une modification effacerait les moments
+          moments: true,
           artiste: { select: { id_artiste: true, nom: true, slug: true, photo: true } },
           album: { select: { id_album: true, titre: true, slug: true, couverture: true, annee_sortie: true } },
           _count: { select: { commentaires: true, ecoutes: true } },
@@ -85,7 +88,7 @@ export async function GET(request: NextRequest) {
 }
 
 // POST /api/chansons - Créer une nouvelle chanson (ADMIN ONLY)
-export const POST = withAdmin(async (request: NextRequest) => {
+export const POST = invalidatesCatalogue(withAdmin(async (request: NextRequest) => {
   try {
     const session = await getServerSession(authOptions)
     
@@ -95,7 +98,7 @@ export const POST = withAdmin(async (request: NextRequest) => {
       return validation.response
     }
 
-    const { id_artiste, id_album, titre, slug, youtube_url, lyrics_synchronises, est_single } = validation.data
+    const { id_artiste, id_album, titre, slug, youtube_url, image_url, lyrics_synchronises, est_single, moments } = validation.data
 
     const chanson = await prisma.chanson.create({
       data: {
@@ -104,8 +107,10 @@ export const POST = withAdmin(async (request: NextRequest) => {
         titre,
         slug,
         youtube_url,
+        image_url,
         lyrics_synchronises,
-        est_single
+        est_single,
+        moments
       },
       include: {
         artiste: true,
@@ -152,4 +157,4 @@ export const POST = withAdmin(async (request: NextRequest) => {
 
     return apiError('Erreur lors de la création de la chanson', 500)
   }
-})
+}))

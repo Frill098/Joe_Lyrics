@@ -18,8 +18,8 @@ export default function ErrorPage({
   return (
     <main id="contenu" className="min-h-[70dvh] flex items-center justify-center px-4 py-16">
       <div className="text-center max-w-md page-enter" role="alert">
-        <div className="w-20 h-20 rounded-3xl mx-auto mb-6 flex items-center justify-center bg-amber-500/10">
-          <AlertTriangle size={36} className="text-amber-500" aria-hidden="true" />
+        <div className="w-20 h-20 rounded-3xl mx-auto mb-6 flex items-center justify-center bg-warning/10">
+          <AlertTriangle size={36} className="text-warning" aria-hidden="true" />
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold theme-text mb-3">Une erreur est survenue</h1>
         <p className="theme-text-muted mb-8">
