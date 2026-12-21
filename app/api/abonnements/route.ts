@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
+import { Prisma } from '@prisma/client'
 import { prisma } from '@/lib/prisma'
 import { apiSuccess, apiError } from '@/lib/api-response'
 import { formatZodErrors } from '@/lib/validations'
@@ -120,11 +121,17 @@ export async function POST(request: NextRequest) {
     })
 
     return apiSuccess(abonnement, 'Abonnement créé avec succès', 201)
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Erreur POST /api/abonnements:', error)
-    
-    if (error.code === 'P2003') {
-      return apiError('Artiste non trouvé', 404)
+
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      // DB-04 : la contrainte d'unicité a refusé le doublon (deux requêtes simultanées)
+      if (error.code === 'P2002') {
+        return apiError('Vous êtes déjà abonné à cet artiste', 409)
+      }
+      if (error.code === 'P2003') {
+        return apiError('Artiste non trouvé', 404)
+      }
     }
 
     return apiError('Erreur lors de la création de l\'abonnement', 500)

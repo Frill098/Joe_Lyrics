@@ -133,6 +133,8 @@ model Favori {
   date_ajout     DateTime    @default(now())
   utilisateur    Utilisateur @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
 
+  // DB-04 : empêche le doublon que « findFirst puis create » laissait passer (deux clics rapides)
+  @@unique([id_utilisateur, type_cible, id_cible])
   @@map("favori")
 }
 
@@ -144,6 +146,8 @@ model Abonnement {
   artiste         Artiste     @relation(fields: [id_artiste], references: [id_artiste], onDelete: Cascade)
   utilisateur     Utilisateur @relation(fields: [id_utilisateur], references: [id_utilisateur], onDelete: Cascade)
 
+  // DB-04 : un seul abonnement par (utilisateur, artiste)
+  @@unique([id_utilisateur, id_artiste])
   @@map("abonnement")
 }
 
