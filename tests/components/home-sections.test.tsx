@@ -8,7 +8,7 @@ const { player } = vi.hoisted(() => ({
 vi.mock('@/components/providers/MusicPlayerProvider', () => ({
   useMusicPlayer: () => player,
   // BUG-14 : la progression vient désormais d'un contexte séparé
-  usePlayerProgress: () => player.currentTime ?? 0,
+  usePlayerProgress: () => 0,
 }))
 
 import HomeGreeting from '@/components/home/HomeGreeting'

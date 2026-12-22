@@ -10,6 +10,7 @@ import ToastProvider from '@/components/ui/ToastProvider'
 import { ThemeProvider } from '@/components/providers/ThemeProvider'
 import { MusicPlayerProvider } from '@/components/providers/MusicPlayerProvider'
 import OfflineProvider from '@/components/providers/OfflineProvider'
+import { FavoritesProvider } from '@/components/providers/FavoritesProvider'
 import GlobalChrome from '@/components/layout/GlobalChrome'
 import { getSiteUrl } from '@/lib/site-url'
 import { THEME_COLORS } from '@/lib/theme-colors'
@@ -112,15 +113,17 @@ export default function RootLayout({
       </head>
       <body className="flex flex-col min-h-dvh" suppressHydrationWarning>
         <SessionProvider>
-          <MusicPlayerProvider>
-            <ThemeProvider>
-              <ToastProvider>
-                {children}
-                <GlobalChrome />
-                <OfflineProvider />
-              </ToastProvider>
-            </ThemeProvider>
-          </MusicPlayerProvider>
+          <FavoritesProvider>
+            <MusicPlayerProvider>
+              <ThemeProvider>
+                <ToastProvider>
+                  {children}
+                  <GlobalChrome />
+                  <OfflineProvider />
+                </ToastProvider>
+              </ThemeProvider>
+            </MusicPlayerProvider>
+          </FavoritesProvider>
         </SessionProvider>
       </body>
     </html>

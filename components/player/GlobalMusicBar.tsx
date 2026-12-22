@@ -1,10 +1,11 @@
 'use client'
 import ReactPlayer from 'react-player/youtube'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { Heart, ListPlus, Loader2 } from 'lucide-react'
 import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
+import { useFavorites } from '@/components/providers/FavoritesProvider'
 import { useToast } from '@/lib/toast'
 import AddToPlaylistModal from '@/components/modals/AddToPlaylistModal'
 import MiniPlayer from '@/components/player/MiniPlayer'
@@ -25,30 +26,11 @@ export default function GlobalMusicBar() {
   const { data: session } = useSession()
   const router = useRouter()
   const toast = useToast()
-  const [isFavorite, setIsFavorite] = useState(false)
+  // BUG-18 : état partagé, plus de requête à chaque changement de piste
+  const { isFavorite: estFavori, toggleFavorite: basculerFavori } = useFavorites()
   const [loadingFavorite, setLoadingFavorite] = useState(false)
   const [showPlaylistModal, setShowPlaylistModal] = useState(false)
   const [showFullScreen, setShowFullScreen] = useState(false)
-
-  const refetchFavoriteStatus = useCallback(async (trackId: number) => {
-    if (!session?.user?.id) return
-    try {
-      const res = await fetch(`/api/favoris?utilisateur_id=${session.user.id}&type_cible=chanson&id_cible=${trackId}`)
-      if (!res.ok) return
-      const data = await res.json()
-      setIsFavorite((data.data || []).length > 0)
-    } catch {
-      // État inconnu : le cœur reste tel quel, sans bloquer la lecture
-    }
-  }, [session?.user?.id])
-
-  useEffect(() => {
-    if (!currentTrack || !session?.user?.id) {
-      setIsFavorite(false)
-      return
-    }
-    refetchFavoriteStatus(currentTrack.id)
-  }, [currentTrack, session?.user?.id, refetchFavoriteStatus])
 
   const closeFullScreen = useCallback(() => setShowFullScreen(false), [])
 
@@ -61,24 +43,19 @@ export default function GlobalMusicBar() {
     return false
   }
 
+  const isFavorite = estFavori('chanson', currentTrack.id)
+
   const toggleFavorite = async () => {
     if (!requireSession('Connectez-vous pour ajouter des favoris')) return
     setLoadingFavorite(true)
-    try {
-      const response = await fetch('/api/favoris', {
-        method: isFavorite ? 'DELETE' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type_favori: 'chanson', id_element: currentTrack.id })
-      })
-      if (response.status === 409) { setIsFavorite(true); return }
-      if (!response.ok) throw new Error('Erreur')
-      toast.success(isFavorite ? 'Retiré des favoris' : 'Ajouté aux favoris')
-      await refetchFavoriteStatus(currentTrack.id)
-    } catch {
+    // Le provider met à jour l'état tout de suite et revient en arrière si le serveur refuse
+    const resultat = await basculerFavori('chanson', currentTrack.id)
+    setLoadingFavorite(false)
+    if (resultat === null) {
       toast.error('Erreur lors de la mise à jour')
-    } finally {
-      setLoadingFavorite(false)
+      return
     }
+    toast.success(resultat ? 'Ajouté aux favoris' : 'Retiré des favoris')
   }
 
   const actions = (
