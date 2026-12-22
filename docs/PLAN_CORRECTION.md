@@ -233,13 +233,13 @@ Branche : `audit/lot-5-db-perf`
 Branche : `audit/lot-6-lecteur`
 Conseil : extraire la logique de file d'attente de `MusicPlayerProvider.tsx` dans un module pur `lib/player/queue.ts` (fonctions sans React) **testé unitairement**, puis brancher le provider dessus.
 
-- [ ] **BUG-10** (P0) — Lancer une chanson seule doit remplacer la file (ou l'insérer comme courante) ; « Suivant » cohérent ; état restauré cohérent au rechargement.
-- [ ] **BUG-11** (P0) — Titre seul en « répéter tout » / shuffle sur le même titre : relancer la lecture (seek 0 + play) au lieu de rester bloqué.
-- [ ] **BUG-12** (P0) — Shuffle : ordre mélangé une fois (Fisher-Yates) au moment de l'activation, fin de file respectée, pas de répétition.
+- [-] **BUG-10** (P0) — déjà fait (`startTrack` de lib/player/queue.ts) — Lancer une chanson seule doit remplacer la file (ou l'insérer comme courante) ; « Suivant » cohérent ; état restauré cohérent au rechargement.
+- [-] **BUG-11** (P0) — déjà fait (`goTo` relance via seekTo(0) si même piste) — Titre seul en « répéter tout » / shuffle sur le même titre : relancer la lecture (seek 0 + play) au lieu de rester bloqué.
+- [-] **BUG-12** (P0) — déjà fait (`shuffledOrder`, Fisher-Yates à l'activation) — Shuffle : ordre mélangé une fois (Fisher-Yates) au moment de l'activation, fin de file respectée, pas de répétition.
 - [ ] **BUG-13** (P1) — Retrait d'un titre avant le courant : ajuster l'index. Doublons : identifiant d'entrée de file unique (`queueItemId`) pour les clés React.
-- [ ] **BUG-14** (P0) — Séparer le contexte : `PlayerStateContext` (piste, file, mode) mémoïsé et `PlayerProgressContext` (temps courant) consommé seulement par la barre de progression. ✅ Plus de re-rendu global toutes les 500 ms (vérifier avec React DevTools Profiler).
+- [x] **BUG-14** (P0) — Séparer le contexte : `PlayerStateContext` (piste, file, mode) mémoïsé et `PlayerProgressContext` (temps courant) consommé seulement par la barre de progression. ✅ Plus de re-rendu global toutes les 500 ms (vérifier avec React DevTools Profiler).
 - [ ] **BUG-14b / BUG-25** (P1) — Lecture du stockage navigateur via un helper `safeJsonParse` + validation Zod ; repli sur l'état par défaut.
-- [ ] **BUG-17** (P0) — Remplacer tous les `window.location.href` internes par `<Link>` ou `router.push` (`albums/page.tsx`, `chansons/page.tsx`, `ChansonCard.tsx`, `settings/page.tsx`…). ✅ La musique continue en naviguant vers un artiste.
+- [x] **BUG-17** (P0) — voir journal (le dernier cas est volontaire) — Remplacer tous les `window.location.href` internes par `<Link>` ou `router.push` (`albums/page.tsx`, `chansons/page.tsx`, `ChansonCard.tsx`, `settings/page.tsx`…). ✅ La musique continue en naviguant vers un artiste.
 - [ ] **BUG-18** (P1) — Favoris : un seul état partagé (contexte `FavoritesProvider` chargé une fois, mise à jour optimiste) utilisé par `GlobalMusicBar` et `FavoriteButton`. Supprime aussi la requête « tous les favoris » par carte.
 - [ ] **BUG-15** (P1) — `LyricsSyncEditor` : copie locale des lignes (immutabilité), « Annuler » restaure l'original, clés stables (id de ligne).
 - [ ] **BUG-16** (P1) — Bouton lecture de l'éditeur dérivé de l'état réel du player ; mettre en pause le lecteur global quand l'éditeur joue. Supprimer `LyricsPlayer.tsx` (code mort).
@@ -249,7 +249,7 @@ Conseil : extraire la logique de file d'attente de `MusicPlayerProvider.tsx` dan
 - [ ] **BUG-22** (P1) — `AbortController` dans les effets de chargement (commentaires, notifications, historique) pour ignorer les réponses obsolètes.
 - [ ] **BUG-23** (P1) — Formulaires admin : bouton désactivé pendant l'envoi (bloque aussi Entrée), validation titre/slug non vides, changer d'artiste réinitialise l'album.
 - [ ] **BUG-24** (P1) — Un seul système de toasts (garder celui le plus utilisé ; supprimer les autres et la dépendance `react-hot-toast` si inutilisée) ; durée indépendante par toast ; `role="status"` / `aria-live` (A11Y-07).
-- [ ] **BUG-26** (P2) — Partage : `try/catch` sur `navigator.share` (annulation = pas d'erreur) et sur le presse-papiers.
+- [-] **BUG-26** (P2) — déjà fait (try/catch + AbortError dans ShareButton) — Partage : `try/catch` sur `navigator.share` (annulation = pas d'erreur) et sur le presse-papiers.
 - [ ] **ERR-03 / ERR-04 / ERR-05** (P1) — Plus d'erreurs transformées en `null` muet ni de `catch {}` vide : retour d'erreur typé, rollback des mises à jour optimistes, toast d'erreur.
 - [ ] **ERR-06 / ERR-07 / ERR-09** (P2) — Logs des échecs d'audit/notifications ; actualités : distinguer panne et absence ; paroles JSON corrompues → log + message.
 
@@ -601,3 +601,35 @@ déjà faits et constatés : DB-08, DB-09, DB-13, PERF-01, PERF-03, PERF-04, PER
 **Restent** : DB-07 (partie `duree`, P2), PERF-02 (P2), `Cache-Control` des GET publics
 (PERF-07, P2 — à traiter route par route : certaines renvoient des données personnelles,
 un cache public y serait une fuite), DB-02 et OPS-08 (👤).
+
+### 2026-12-22 — Lot 6, lecteur (branche audit/lot-6-lecteur)
+
+**Vérification préalable : le conseil du lot était déjà appliqué.** Le plan recommandait
+d'extraire la file dans un module pur `lib/player/queue.ts` testé unitairement — c'est
+exactement ce que le Lot 3 de la refonte a fait (14 tests). D'où plusieurs bugs déjà réglés,
+constatés dans le code et marqués `[-]` :
+- **BUG-10** — `startTrack` remplace la file ou insère la piste comme courante.
+- **BUG-11** — `goTo` relance explicitement (`seekTo(0)`) quand la cible est la piste courante
+  (cas du titre seul en « répéter tout »).
+- **BUG-12** — `shuffledOrder` mélange une seule fois (Fisher-Yates) à l'activation.
+- **BUG-26** — `ShareButton` gère déjà `try/catch` et l'annulation (`AbortError`).
+
+**BUG-14** `[x]` — Vrai défaut, corrigé. `currentTime` avançait plusieurs fois par seconde dans
+le contexte unique, re-rendant les **21** composants consommateurs alors que **6** seulement
+utilisent le temps courant. Nouveau `PlayerProgressContext` + `usePlayerProgress`, imbriqué dans
+le provider ; `currentTime` sort du contrat d'état et de sa valeur mémoïsée. Les 4 composants à
+adapter ont été désignés par le typecheck (aucun oubli possible) ; `useMusicPlayer` reste
+disponible pour les 17 autres.
+→ Effet de bord : les mocks de 5 fichiers de test ont dû exporter le nouveau hook. La suite
+complète a signalé les 15 régressions.
+
+**BUG-17** `[x]` — Les `window.location.href` restants sont des **lectures** d'URL pour le
+partage, parfaitement légitimes. La seule vraie navigation (suppression de compte) garde
+volontairement un rechargement complet : le compte n'existe plus, il faut vider la session et
+tout l'état client (file de lecture, favoris en mémoire) ; un `router.push` les conserverait.
+L'intention est maintenant écrite dans le code pour éviter une « correction » à contresens.
+
+**576 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+**Reste au Lot 6** : BUG-13, BUG-14b/BUG-25 (safeJsonParse + Zod), BUG-15, BUG-16, BUG-18
+(FavoritesProvider), BUG-19/ERR-02, BUG-20 à BUG-24, ERR-03/04/05, ERR-06/07/09.
