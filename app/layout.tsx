@@ -101,6 +101,9 @@ export default function RootLayout({
               (function() {
                 var saved = null;
                 try { saved = localStorage.getItem('joelyrics-theme'); } catch (e) {}
+                // BUG-25 : même validation que ThemeProvider, sinon une valeur inconnue
+                // ferait diverger ce script du thème appliqué ensuite par React.
+                if (saved !== 'dark' && saved !== 'light') { saved = null; }
                 const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
                 const theme = saved || (systemDark ? 'dark' : 'light');
                 if (theme === 'dark') {
