@@ -250,8 +250,8 @@ Conseil : extraire la logique de file d'attente de `MusicPlayerProvider.tsx` dan
 - [x] **BUG-23** (P1) — Formulaires admin : bouton désactivé pendant l'envoi (bloque aussi Entrée), validation titre/slug non vides, changer d'artiste réinitialise l'album.
 - [x] **BUG-24** (P1) — Un seul système de toasts (garder celui le plus utilisé ; supprimer les autres et la dépendance `react-hot-toast` si inutilisée) ; durée indépendante par toast ; `role="status"` / `aria-live` (A11Y-07).
 - [-] **BUG-26** (P2) — déjà fait (try/catch + AbortError dans ShareButton) — Partage : `try/catch` sur `navigator.share` (annulation = pas d'erreur) et sur le presse-papiers.
-- [ ] **ERR-03 / ERR-04 / ERR-05** (P1) — Plus d'erreurs transformées en `null` muet ni de `catch {}` vide : retour d'erreur typé, rollback des mises à jour optimistes, toast d'erreur.
-- [ ] **ERR-06 / ERR-07 / ERR-09** (P2) — Logs des échecs d'audit/notifications ; actualités : distinguer panne et absence ; paroles JSON corrompues → log + message.
+- [-] **ERR-03 / ERR-04 / ERR-05** (P1) — vérifiés, rien à corriger (voir journal) — Plus d'erreurs transformées en `null` muet ni de `catch {}` vide : retour d'erreur typé, rollback des mises à jour optimistes, toast d'erreur.
+- [x] **ERR-06 / ERR-09** (P2) — faits ; **ERR-07** sans objet (GNews retiré) — Logs des échecs d'audit/notifications ; actualités : distinguer panne et absence ; paroles JSON corrompues → log + message.
 
 ---
 
@@ -698,4 +698,27 @@ sources de vérité qui pouvaient diverger.
 
 **627 tests**, `typecheck`, `lint` (0 erreur), `build`.
 
-**Reste au Lot 6** : BUG-13, BUG-15, BUG-16, BUG-19/ERR-02, ERR-03/04/05, ERR-06/07/09.
+**ERR-03 / ERR-04 / ERR-05** `[-]` — **Vérifiés, rien à corriger.** Recherche systématique des
+`catch` silencieux : sur les 5 du projet, 4 portent un commentaire justifiant le silence
+(stockage indisponible, requête annulée) et le dernier — le script anti-flash du layout — a son
+repli géré juste après. Les `catch` des composants gèrent tous leur erreur (`setLoadError`,
+`handleApiError`, remontée au parent) ; ceux de `lib/` qui renvoient `null` sont des validations
+tolérantes par conception (`origin-check`, `safe-storage`, `safeHttpUrl`). `site-settings`
+journalise déjà sa panne — constaté dans les logs Vercel lors de la panne Supabase du 21/12.
+Le rollback optimiste existe déjà dans `FavoritesProvider` (BUG-18).
+
+**ERR-06** `[x]` — Déjà fait : `audit-log` et `notifications` journalisent leurs échecs.
+**ERR-07** — Sans objet : GNews a été retiré du code.
+
+**ERR-09** `[x]` — Un contenu de paroles **syntaxiquement cassé** repartait en « texte brut » :
+le JSON s'affichait alors comme une parole, sans aucune trace serveur. `readStoredLyrics`
+distingue maintenant deux cas :
+- JSON cassé → signalé (`console.warn`) et paroles vides, plutôt que d'afficher du JSON ;
+- JSON valide mais de forme inattendue (`[{"foo":1}]`) → le repli texte brut s'applique toujours.
+→ Ma première version renvoyait `[]` dans les deux cas et **cassait un test existant** qui
+documentait précisément ce comportement historique. La suite complète l'a signalé.
+Le texte n'est pas journalisé en entier (volume) : taille et extrait de 40 caractères.
+
+**631 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+**Reste au Lot 6** : BUG-13, BUG-15, BUG-16, BUG-19/ERR-02.
