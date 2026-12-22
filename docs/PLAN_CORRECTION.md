@@ -247,8 +247,8 @@ Conseil : extraire la logique de file d'attente de `MusicPlayerProvider.tsx` dan
 - [x] **BUG-20** (P1) — Notifications : intervalle stable (dépendance sur `session?.user?.id`), suspendu quand l'onglet est caché (`visibilitychange`), 60 s.
 - [x] **BUG-21** (P1) — Dépendances d'effets sur `session?.user?.id` et non sur l'objet `session` ; abonnements chargés en lot sur les pages listes.
 - [x] **BUG-22** (P1) — `AbortController` dans les effets de chargement (commentaires, notifications, historique) pour ignorer les réponses obsolètes.
-- [ ] **BUG-23** (P1) — Formulaires admin : bouton désactivé pendant l'envoi (bloque aussi Entrée), validation titre/slug non vides, changer d'artiste réinitialise l'album.
-- [ ] **BUG-24** (P1) — Un seul système de toasts (garder celui le plus utilisé ; supprimer les autres et la dépendance `react-hot-toast` si inutilisée) ; durée indépendante par toast ; `role="status"` / `aria-live` (A11Y-07).
+- [x] **BUG-23** (P1) — Formulaires admin : bouton désactivé pendant l'envoi (bloque aussi Entrée), validation titre/slug non vides, changer d'artiste réinitialise l'album.
+- [x] **BUG-24** (P1) — Un seul système de toasts (garder celui le plus utilisé ; supprimer les autres et la dépendance `react-hot-toast` si inutilisée) ; durée indépendante par toast ; `role="status"` / `aria-live` (A11Y-07).
 - [-] **BUG-26** (P2) — déjà fait (try/catch + AbortError dans ShareButton) — Partage : `try/catch` sur `navigator.share` (annulation = pas d'erreur) et sur le presse-papiers.
 - [ ] **ERR-03 / ERR-04 / ERR-05** (P1) — Plus d'erreurs transformées en `null` muet ni de `catch {}` vide : retour d'erreur typé, rollback des mises à jour optimistes, toast d'erreur.
 - [ ] **ERR-06 / ERR-07 / ERR-09** (P2) — Logs des échecs d'audit/notifications ; actualités : distinguer panne et absence ; paroles JSON corrompues → log + message.
@@ -681,5 +681,21 @@ sources de vérité qui pouvaient diverger.
 
 **617 tests**, `typecheck`, `lint` (0 erreur, 273 avertissements au lieu de 275), `build`.
 
-**Reste au Lot 6** : BUG-13, BUG-15, BUG-16, BUG-19/ERR-02, BUG-23, BUG-24,
-ERR-03/04/05, ERR-06/07/09.
+**BUG-23 / BUG-24** `[x]` (branche `audit/lot-6-toasts`, après la fusion de #14) :
+- **BUG-24** était déjà fait pour l'essentiel : un **seul** système de toasts (37 fichiers via
+  `@/lib/toast`, aucune dépendance `react-hot-toast` ni `sonner`), durée réglable par toast,
+  `role="alert"` pour les erreurs et `"status"` pour le reste. **Manquait** la région live :
+  les toasts sont insérés après le chargement, et sans `aria-live` déclaré à l'avance sur le
+  conteneur un lecteur d'écran peut ne pas les annoncer (le rôle d'un élément ajouté après coup
+  ne suffit pas toujours). Ajout de `aria-live="polite"` + `aria-atomic` (A11Y-07).
+- **BUG-23** : `required` du navigateur bloque un champ vide **mais pas un titre fait uniquement
+  d'espaces** — «&nbsp;&nbsp;&nbsp; » le satisfait, et `min(1)` l'acceptait côté serveur. Une
+  chanson pouvait donc être créée avec un titre invisible. `.trim()` avant `.min(1)` sur les
+  4 schémas concernés, plus une vérification dans le formulaire pour un message immédiat. Le
+  slug était déjà protégé par sa regex, qui exclut les espaces.
+  Déjà faits et constatés : bouton désactivé pendant l'envoi, et changer d'artiste réinitialise
+  l'album (le sélecteur est même désactivé tant qu'aucun artiste n'est choisi).
+
+**627 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+**Reste au Lot 6** : BUG-13, BUG-15, BUG-16, BUG-19/ERR-02, ERR-03/04/05, ERR-06/07/09.
