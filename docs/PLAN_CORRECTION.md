@@ -244,9 +244,9 @@ Conseil : extraire la logique de file d'attente de `MusicPlayerProvider.tsx` dan
 - [ ] **BUG-15** (P1) — `LyricsSyncEditor` : copie locale des lignes (immutabilité), « Annuler » restaure l'original, clés stables (id de ligne).
 - [ ] **BUG-16** (P1) — Bouton lecture de l'éditeur dérivé de l'état réel du player ; mettre en pause le lecteur global quand l'éditeur joue. Supprimer `LyricsPlayer.tsx` (code mort).
 - [ ] **BUG-19 / ERR-02** (P1) — « Ajouter à une playlist » : une route qui renvoie les playlists avec un booléen `contientChanson` (1 requête) ; réinitialiser l'état à l'ouverture ; un seul rendu ; si tout échoue → message d'erreur, la modale reste ouverte.
-- [ ] **BUG-20** (P1) — Notifications : intervalle stable (dépendance sur `session?.user?.id`), suspendu quand l'onglet est caché (`visibilitychange`), 60 s.
-- [ ] **BUG-21** (P1) — Dépendances d'effets sur `session?.user?.id` et non sur l'objet `session` ; abonnements chargés en lot sur les pages listes.
-- [ ] **BUG-22** (P1) — `AbortController` dans les effets de chargement (commentaires, notifications, historique) pour ignorer les réponses obsolètes.
+- [x] **BUG-20** (P1) — Notifications : intervalle stable (dépendance sur `session?.user?.id`), suspendu quand l'onglet est caché (`visibilitychange`), 60 s.
+- [x] **BUG-21** (P1) — Dépendances d'effets sur `session?.user?.id` et non sur l'objet `session` ; abonnements chargés en lot sur les pages listes.
+- [x] **BUG-22** (P1) — `AbortController` dans les effets de chargement (commentaires, notifications, historique) pour ignorer les réponses obsolètes.
 - [ ] **BUG-23** (P1) — Formulaires admin : bouton désactivé pendant l'envoi (bloque aussi Entrée), validation titre/slug non vides, changer d'artiste réinitialise l'album.
 - [ ] **BUG-24** (P1) — Un seul système de toasts (garder celui le plus utilisé ; supprimer les autres et la dépendance `react-hot-toast` si inutilisée) ; durée indépendante par toast ; `role="status"` / `aria-live` (A11Y-07).
 - [-] **BUG-26** (P2) — déjà fait (try/catch + AbortError dans ShareButton) — Partage : `try/catch` sur `navigator.share` (annulation = pas d'erreur) et sur le presse-papiers.
@@ -666,5 +666,20 @@ sources de vérité qui pouvaient diverger.
 
 **604 tests**, `typecheck`, `lint` (0 erreur), `build`.
 
-**Reste au Lot 6** : BUG-13, BUG-15, BUG-16, BUG-19/ERR-02, BUG-20 à BUG-24,
+**BUG-20 / BUG-21 / BUG-22** `[x]` (branche `audit/lot-6-effets`, après la fusion de #13) :
+- `NotificationBell` dépendait de l'objet `session`, dont la **référence** change à chaque
+  rafraîchissement : l'intervalle était détruit, recréé, et une requête partait à chaque fois.
+  Dépend désormais de `session?.user?.id`. Intervalle porté de 30 s à 60 s et **suspendu quand
+  l'onglet est caché** (`visibilitychange`), avec rattrapage immédiat au retour.
+- `settings` : effet basé sur l'identifiant, requête annulée si l'utilisateur change.
+- Page notifications : `AbortController` au changement de filtre — sans lui, la réponse lente
+  du filtre précédent pouvait arriver après et **écraser la liste affichée**.
+- Les annulations ne sont plus journalisées comme des erreurs (`AbortError`).
+- Vérifiés sans y toucher : `CommentsList` avait déjà son `AbortController` ;
+  `historique/page.tsx` est une **simple redirection de 6 lignes** — mon test exigeait à tort
+  une annulation là où il n'y a aucun chargement, corrigé.
+
+**617 tests**, `typecheck`, `lint` (0 erreur, 273 avertissements au lieu de 275), `build`.
+
+**Reste au Lot 6** : BUG-13, BUG-15, BUG-16, BUG-19/ERR-02, BUG-23, BUG-24,
 ERR-03/04/05, ERR-06/07/09.
