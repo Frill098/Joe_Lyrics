@@ -1,10 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
 import { Bell, Check, Trash2, X, Disc3, Music2, Calendar, MessageSquare } from 'lucide-react'
 import BottomSheet from '@/components/ui/BottomSheet'
+
+/** Rafraîchissement des notifications : 60 s, suspendu quand l'onglet est caché (BUG-20) */
+const NOTIFICATIONS_INTERVAL_MS = 60_000
 
 interface Notification {
   id_notification: number
@@ -18,31 +21,73 @@ interface Notification {
 
 export default function NotificationBell() {
   const { data: session } = useSession()
+  const userId = session?.user?.id
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [countNonLues, setCountNonLues] = useState(0)
   const [isOpen, setIsOpen] = useState(false)
   const [loading, setLoading] = useState(false)
 
-  useEffect(() => {
-    if (session?.user) {
-      fetchNotifications()
-      const interval = setInterval(fetchNotifications, 30000)
-      return () => clearInterval(interval)
-    }
-  }, [session])
-
-  const fetchNotifications = async () => {
+  /**
+   * Charge les notifications. `signal` permet d'ignorer une réponse devenue obsolète
+   * (changement de session, démontage) — BUG-22.
+   */
+  const fetchNotifications = useCallback(async (signal?: AbortSignal) => {
     try {
-      const response = await fetch('/api/notifications?limit=10')
-      if (response.ok) {
-        const data = await response.json()
-        setNotifications(data.data.notifications || [])
-        setCountNonLues(data.data.count_non_lues || 0)
-      }
+      const response = await fetch('/api/notifications?limit=10', { signal })
+      if (!response.ok) return
+      const data = await response.json()
+      setNotifications(data.data?.notifications ?? [])
+      setCountNonLues(data.data?.count_non_lues ?? 0)
     } catch (error) {
+      // Requête annulée : ce n'est pas une erreur, la suivante prendra le relais
+      if (error instanceof DOMException && error.name === 'AbortError') return
       console.error('Erreur lors du chargement des notifications:', error)
     }
-  }
+  }, [])
+
+  /**
+   * BUG-20 : l'effet dépend de l'identifiant et non de l'objet `session`, dont la référence
+   * change à chaque rafraîchissement — l'intervalle était détruit, recréé, et une requête
+   * partait à chaque fois. Le rafraîchissement est aussi suspendu sur un onglet caché.
+   */
+  useEffect(() => {
+    if (!userId) return
+
+    const controller = new AbortController()
+    let interval: ReturnType<typeof setInterval> | null = null
+
+    const stop = () => {
+      if (interval !== null) {
+        clearInterval(interval)
+        interval = null
+      }
+    }
+
+    const start = () => {
+      if (interval !== null) return
+      interval = setInterval(() => fetchNotifications(controller.signal), NOTIFICATIONS_INTERVAL_MS)
+    }
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stop()
+        return
+      }
+      // De retour sur l'onglet : on rattrape tout de suite, puis on reprend le rythme
+      fetchNotifications(controller.signal)
+      start()
+    }
+
+    fetchNotifications(controller.signal)
+    if (!document.hidden) start()
+    document.addEventListener('visibilitychange', onVisibilityChange)
+
+    return () => {
+      stop()
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      controller.abort()
+    }
+  }, [userId, fetchNotifications])
 
   const markAsRead = async (ids: number[]) => {
     try {
