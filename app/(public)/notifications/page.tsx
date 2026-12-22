@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -26,33 +26,40 @@ export default function NotificationsPage() {
   const [loading, setLoading] = useState(true)
   const [filter, setFilter] = useState<'all' | 'unread'>('all')
 
-  useEffect(() => {
-    if (status === 'unauthenticated') {
-      router.push('/auth/login')
-    } else if (status === 'authenticated') {
-      fetchNotifications()
-    }
-  }, [status, filter])
-
-  const fetchNotifications = async () => {
+  // BUG-22 : la requête est annulée au changement de filtre. Sans cela, la réponse lente
+  // du filtre précédent pouvait arriver après et écraser la liste affichée.
+  const fetchNotifications = useCallback(async (signal?: AbortSignal) => {
     setLoading(true)
     try {
-      const url = filter === 'unread' 
+      const url = filter === 'unread'
         ? '/api/notifications?limit=50&non_lues=true'
         : '/api/notifications?limit=50'
-      
-      const response = await fetch(url)
+
+      const response = await fetch(url, { signal })
       if (response.ok) {
         const data = await response.json()
-        setNotifications(data.data.notifications || [])
+        setNotifications(data.data?.notifications ?? [])
       }
     } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return
       console.error('Erreur lors du chargement des notifications:', error)
       toast.error('Erreur lors du chargement des notifications')
     } finally {
-      setLoading(false)
+      if (!signal?.aborted) setLoading(false)
     }
-  }
+  }, [filter, toast])
+
+  useEffect(() => {
+    if (status === 'unauthenticated') {
+      router.push('/auth/login')
+      return
+    }
+    if (status !== 'authenticated') return
+
+    const controller = new AbortController()
+    fetchNotifications(controller.signal)
+    return () => controller.abort()
+  }, [status, fetchNotifications, router])
 
   const markAsRead = async (ids: number[]) => {
     try {

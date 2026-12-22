@@ -11,7 +11,8 @@ import { passwordProblems } from '@/lib/password-rules'
 import { LoadingRegion, Skeleton } from '@/components/ui/skeleton'
 
 export default function SettingsPage() {
-  const { data: session, update } = useSession()
+  const { data: session, status, update } = useSession()
+  const userId = session?.user?.id
   const router = useRouter()
   const toast = useToast()
   const [loading, setLoading] = useState(false)
@@ -36,34 +37,39 @@ export default function SettingsPage() {
   // Delete account modal
   const [showDeleteModal, setShowDeleteModal] = useState(false)
 
+  // BUG-21 : dépend de l'identifiant, pas de l'objet session dont la référence change à
+  // chaque rafraîchissement. BUG-22 : la requête est annulée si l'utilisateur change.
   useEffect(() => {
-    if (!session) {
+    if (status === 'loading') return
+
+    if (!userId) {
       router.push('/auth/login')
       return
     }
 
-    loadUserData()
-  }, [session])
-
-  const loadUserData = async () => {
-    if (!session?.user?.id) return
+    const controller = new AbortController()
     setDataLoading(true)
-    try {
-      const response = await fetch(`/api/utilisateurs/${session.user.id}`)
-      if (response.ok) {
+
+    fetch(`/api/utilisateurs/${userId}`, { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) return
         const data = await response.json()
         const user = data.data
         setNom(user.nom || '')
         setEmail(user.email || '')
         setBio(user.bio || '')
         setProfilePhoto(user.photo_profil || null)
-      }
-    } catch (error) {
-      console.error('Erreur chargement données:', error)
-    } finally {
-      setDataLoading(false)
-    }
-  }
+      })
+      .catch(error => {
+        if (error instanceof DOMException && error.name === 'AbortError') return
+        console.error('Erreur chargement données:', error)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setDataLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [userId, status, router])
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
