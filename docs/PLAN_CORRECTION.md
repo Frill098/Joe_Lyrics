@@ -238,7 +238,7 @@ Conseil : extraire la logique de file d'attente de `MusicPlayerProvider.tsx` dan
 - [-] **BUG-12** (P0) — déjà fait (`shuffledOrder`, Fisher-Yates à l'activation) — Shuffle : ordre mélangé une fois (Fisher-Yates) au moment de l'activation, fin de file respectée, pas de répétition.
 - [ ] **BUG-13** (P1) — Retrait d'un titre avant le courant : ajuster l'index. Doublons : identifiant d'entrée de file unique (`queueItemId`) pour les clés React.
 - [x] **BUG-14** (P0) — Séparer le contexte : `PlayerStateContext` (piste, file, mode) mémoïsé et `PlayerProgressContext` (temps courant) consommé seulement par la barre de progression. ✅ Plus de re-rendu global toutes les 500 ms (vérifier avec React DevTools Profiler).
-- [ ] **BUG-14b / BUG-25** (P1) — Lecture du stockage navigateur via un helper `safeJsonParse` + validation Zod ; repli sur l'état par défaut.
+- [x] **BUG-14b / BUG-25** (P1) — Lecture du stockage navigateur via un helper `safeJsonParse` + validation Zod ; repli sur l'état par défaut.
 - [x] **BUG-17** (P0) — voir journal (le dernier cas est volontaire) — Remplacer tous les `window.location.href` internes par `<Link>` ou `router.push` (`albums/page.tsx`, `chansons/page.tsx`, `ChansonCard.tsx`, `settings/page.tsx`…). ✅ La musique continue en naviguant vers un artiste.
 - [x] **BUG-18** (P1) — Favoris : un seul état partagé (contexte `FavoritesProvider` chargé une fois, mise à jour optimiste) utilisé par `GlobalMusicBar` et `FavoriteButton`. Supprime aussi la requête « tous les favoris » par carte.
 - [ ] **BUG-15** (P1) — `LyricsSyncEditor` : copie locale des lignes (immutabilité), « Annuler » restaure l'original, clés stables (id de ligne).
@@ -649,5 +649,22 @@ sources de vérité qui pouvaient diverger.
 
 **591 tests**, `typecheck`, `lint` (0 erreur), `build`.
 
-**Reste au Lot 6** : BUG-13, BUG-14b/BUG-25 (safeJsonParse + Zod), BUG-15, BUG-16,
-BUG-19/ERR-02, BUG-20 à BUG-24, ERR-03/04/05, ERR-06/07/09.
+**BUG-14b / BUG-25** `[x]` — Deux vrais défauts dans `ThemeProvider` :
+- `localStorage.getItem(...) as Theme` acceptait **n'importe quelle** valeur. Un « bleu »
+  stocké passait dans l'état : le thème s'affichait en clair alors que l'interface se croyait
+  dans un thème inconnu.
+- Ni la lecture ni l'écriture n'étaient protégées : en navigation privée stricte, le simple
+  accès à `localStorage` lève — le bouton de thème cassait à chaque bascule.
+- `lib/safe-storage.ts` : `safeJsonParse`, `readStoredTheme` (validation par liste),
+  `readStorageKey` / `writeStorageKey`. Le script anti-flash du layout valide désormais la
+  **même** chose que `ThemeProvider` : sans cela, une valeur inconnue les ferait diverger
+  (script en sombre, React en clair).
+- Vérifiés et laissés tels quels car déjà robustes : `MusicPlayerProvider` (try/catch,
+  validation piste par piste via `isTrack`, index et volume bornés), `useLyricsFontSize`,
+  `EmailVerificationBanner`. Le lecteur ne pouvait donc pas planter sur une file corrompue,
+  contrairement à ce que laissait craindre l'intitulé du bug.
+
+**604 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+**Reste au Lot 6** : BUG-13, BUG-15, BUG-16, BUG-19/ERR-02, BUG-20 à BUG-24,
+ERR-03/04/05, ERR-06/07/09.
