@@ -240,7 +240,7 @@ Conseil : extraire la logique de file d'attente de `MusicPlayerProvider.tsx` dan
 - [x] **BUG-14** (P0) — Séparer le contexte : `PlayerStateContext` (piste, file, mode) mémoïsé et `PlayerProgressContext` (temps courant) consommé seulement par la barre de progression. ✅ Plus de re-rendu global toutes les 500 ms (vérifier avec React DevTools Profiler).
 - [ ] **BUG-14b / BUG-25** (P1) — Lecture du stockage navigateur via un helper `safeJsonParse` + validation Zod ; repli sur l'état par défaut.
 - [x] **BUG-17** (P0) — voir journal (le dernier cas est volontaire) — Remplacer tous les `window.location.href` internes par `<Link>` ou `router.push` (`albums/page.tsx`, `chansons/page.tsx`, `ChansonCard.tsx`, `settings/page.tsx`…). ✅ La musique continue en naviguant vers un artiste.
-- [ ] **BUG-18** (P1) — Favoris : un seul état partagé (contexte `FavoritesProvider` chargé une fois, mise à jour optimiste) utilisé par `GlobalMusicBar` et `FavoriteButton`. Supprime aussi la requête « tous les favoris » par carte.
+- [x] **BUG-18** (P1) — Favoris : un seul état partagé (contexte `FavoritesProvider` chargé une fois, mise à jour optimiste) utilisé par `GlobalMusicBar` et `FavoriteButton`. Supprime aussi la requête « tous les favoris » par carte.
 - [ ] **BUG-15** (P1) — `LyricsSyncEditor` : copie locale des lignes (immutabilité), « Annuler » restaure l'original, clés stables (id de ligne).
 - [ ] **BUG-16** (P1) — Bouton lecture de l'éditeur dérivé de l'état réel du player ; mettre en pause le lecteur global quand l'éditeur joue. Supprimer `LyricsPlayer.tsx` (code mort).
 - [ ] **BUG-19 / ERR-02** (P1) — « Ajouter à une playlist » : une route qui renvoie les playlists avec un booléen `contientChanson` (1 requête) ; réinitialiser l'état à l'ouverture ; un seul rendu ; si tout échoue → message d'erreur, la modale reste ouverte.
@@ -631,5 +631,23 @@ L'intention est maintenant écrite dans le code pour éviter une « correction �
 
 **576 tests**, `typecheck`, `lint` (0 erreur), `build`.
 
-**Reste au Lot 6** : BUG-13, BUG-14b/BUG-25 (safeJsonParse + Zod), BUG-15, BUG-16, BUG-18
-(FavoritesProvider), BUG-19/ERR-02, BUG-20 à BUG-24, ERR-03/04/05, ERR-06/07/09.
+**BUG-18** `[x]` — Chaque `FavoriteButton` chargeait la liste **complète** des favoris de
+l'utilisateur pour savoir si un seul élément s'y trouvait : autant de requêtes identiques que de
+boutons affichés. `GlobalMusicBar` refaisait la sienne à chaque changement de piste → deux
+sources de vérité qui pouvaient diverger.
+- `lib/favoris-state.ts` : logique pure (clé `type:id`, lecture de la réponse, ajout/retrait
+  immuables), testée sans React — 9 tests, y compris réponses vides, en erreur, entrées invalides.
+- `FavoritesProvider` : chargement **unique** par session, `AbortController` contre les réponses
+  obsolètes, mises à jour optimistes avec retour en arrière si le serveur refuse. Un 409 à
+  l'ajout (déjà en favori) **confirme** l'état optimiste au lieu de le défaire.
+- `FavoriteModal` garde l'écriture (elle possède déjà les toasts et le 409) et le provider
+  reflète le résultat : pas de double appel réseau.
+- La clé distingue le type : la chanson 5 et l'artiste 5 sont deux favoris différents, ce que
+  l'ancien `id_cible === itemId` ne garantissait pas.
+- Au passage : `any` retiré de `FavoriteButton`, `useEffect` inutilisé retiré de `GlobalMusicBar`
+  (275 avertissements de lint au lieu de 277).
+
+**591 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+**Reste au Lot 6** : BUG-13, BUG-14b/BUG-25 (safeJsonParse + Zod), BUG-15, BUG-16,
+BUG-19/ERR-02, BUG-20 à BUG-24, ERR-03/04/05, ERR-06/07/09.
