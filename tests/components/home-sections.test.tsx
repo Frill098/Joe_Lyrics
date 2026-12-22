@@ -5,7 +5,11 @@ import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 const { player } = vi.hoisted(() => ({
   player: { currentTrack: null, isPlaying: false, playTrack: vi.fn(), togglePlay: vi.fn() },
 }))
-vi.mock('@/components/providers/MusicPlayerProvider', () => ({ useMusicPlayer: () => player }))
+vi.mock('@/components/providers/MusicPlayerProvider', () => ({
+  useMusicPlayer: () => player,
+  // BUG-14 : la progression vient désormais d'un contexte séparé
+  usePlayerProgress: () => 0,
+}))
 
 import HomeGreeting from '@/components/home/HomeGreeting'
 import ResumeGrid from '@/components/home/ResumeGrid'

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Maximize2, Presentation } from 'lucide-react'
-import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
+import { useMusicPlayer, usePlayerProgress } from '@/components/providers/MusicPlayerProvider'
 import type { LyricLine } from '@/lib/lyrics-parser'
 import { findActiveLine, isSynchronized } from '@/lib/lyrics-sync'
 import LyricsLines from '@/components/lyrics/LyricsLines'
@@ -38,7 +38,8 @@ interface LyricsDisplayProps {
  * écran gardé allumé. Taille du texte réglable (A− / A+).
  */
 export default function LyricsDisplay({ lyrics, chanson }: LyricsDisplayProps) {
-  const { currentTrack, currentTime, duration, isPlaying, playTrack, seekTo } = useMusicPlayer()
+  const { currentTrack, duration, isPlaying, playTrack, seekTo } = useMusicPlayer()
+  const currentTime = usePlayerProgress()
   const listRef = useRef<HTMLOListElement>(null)
   const pendingSeekRef = useRef<number | null>(null)
   const fontSize = useLyricsFontSize()

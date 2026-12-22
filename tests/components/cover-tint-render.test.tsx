@@ -11,7 +11,11 @@ const { player } = vi.hoisted(() => ({
     toggleShuffle: vi.fn(), toggleRepeat: vi.fn(), stopPlayer: vi.fn(),
   },
 }))
-vi.mock('@/components/providers/MusicPlayerProvider', () => ({ useMusicPlayer: () => player }))
+vi.mock('@/components/providers/MusicPlayerProvider', () => ({
+  useMusicPlayer: () => player,
+  // BUG-14 : la progression vient désormais d'un contexte séparé
+  usePlayerProgress: () => player.currentTime ?? 0,
+}))
 
 import FullScreenPlayer from '@/components/player/FullScreenPlayer'
 

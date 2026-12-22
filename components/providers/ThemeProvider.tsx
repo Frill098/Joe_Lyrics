@@ -1,8 +1,9 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState } from 'react'
+import { readStoredTheme, readStorageKey, writeStorageKey, type Theme } from '@/lib/safe-storage'
 
-type Theme = 'light' | 'dark'
+const THEME_STORAGE_KEY = 'joelyrics-theme'
 
 interface ThemeContextType {
   theme: Theme
@@ -20,7 +21,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('dark')
 
   useEffect(() => {
-    const saved = localStorage.getItem('joelyrics-theme') as Theme | null
+    // BUG-25 : le stockage peut être bloqué (navigation privée) ou contenir une valeur
+    // inconnue d'une version précédente ; dans les deux cas on suit la préférence système.
+    const saved = readStoredTheme(readStorageKey(THEME_STORAGE_KEY))
     const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
     const initial = saved ?? (systemDark ? 'dark' : 'light')
     setTheme(initial)
@@ -39,7 +42,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const toggleTheme = () => {
     setTheme(prev => {
       const next = prev === 'dark' ? 'light' : 'dark'
-      localStorage.setItem('joelyrics-theme', next)
+      writeStorageKey(THEME_STORAGE_KEY, next)
       applyTheme(next)
       return next
     })

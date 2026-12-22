@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from 'react'
 import Link from 'next/link'
 import { ChevronDown, X } from 'lucide-react'
-import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
+import { useMusicPlayer, usePlayerProgress } from '@/components/providers/MusicPlayerProvider'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
 import PlayerLyrics from '@/components/player/PlayerLyrics'
 import QueueList from '@/components/player/QueueList'
@@ -27,7 +27,8 @@ interface FullScreenPlayerProps {
  * Se ferme par le bouton, la touche Échap ou en glissant l'en-tête vers le bas.
  */
 export default function FullScreenPlayer({ onClose, actions }: FullScreenPlayerProps) {
-  const { currentTrack, currentTime, playerError, nextTrack, stopPlayer } = useMusicPlayer()
+  const { currentTrack, playerError, nextTrack, stopPlayer } = useMusicPlayer()
+  const currentTime = usePlayerProgress()
   const [tab, setTab] = useState<Tab>('paroles')
   const [dragOffset, setDragOffset] = useState(0)
   const dragStart = useRef<number | null>(null)

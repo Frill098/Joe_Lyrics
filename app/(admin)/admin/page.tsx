@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
+import dynamic from 'next/dynamic'
 import {
   Users, Disc3, Music2, LayoutDashboard, Calendar, Newspaper, Users2, BarChart2, History, Settings,
   FileText, Headphones, MessageCircle, UserPlus, Loader2, AlertTriangle,
@@ -11,9 +12,15 @@ import ChansonsTab from '@/components/admin/ChansonsTab'
 import UtilisateursTab from '@/components/admin/UtilisateursTab'
 import EvenementsTab from '@/components/admin/EvenementsTab'
 import ArticlesTab from '@/components/admin/ArticlesTab'
-import StatsTab from '@/components/admin/StatsTab'
 import HistoriqueTab from '@/components/admin/HistoriqueTab'
 import ParametresTab from '@/components/admin/ParametresTab'
+import { Skeleton } from '@/components/ui/skeleton'
+
+// PERF-05 : recharts ne sert qu'ici. Chargé à l'ouverture de l'onglet Statistiques,
+// il n'alourdit plus la page admin pour les neuf autres onglets.
+const StatsTab = dynamic(() => import('@/components/admin/StatsTab'), {
+  loading: () => <Skeleton className="h-64 w-full" />,
+})
 
 type TabType = 'dashboard' | 'artistes' | 'albums' | 'chansons' | 'evenements' | 'articles' | 'utilisateurs' | 'stats' | 'historique' | 'parametres'
 

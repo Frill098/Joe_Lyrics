@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { useSession } from 'next-auth/react'
+import { useState } from 'react'
 import FavoriteModal from '@/components/modals/FavoriteModal'
+import { useFavorites } from '@/components/providers/FavoritesProvider'
 
 interface FavoriteButtonProps {
   type: 'chanson' | 'artiste'
@@ -17,46 +17,19 @@ export default function FavoriteButton({
   itemName,
   className = ''
 }: FavoriteButtonProps) {
-  const { data: session } = useSession()
-  const [isFavorite, setIsFavorite] = useState(false)
+  // BUG-18 : l'état vient du contexte partagé, chargé une seule fois pour toute la session.
+  // Avant, chaque bouton chargeait la liste complète des favoris de l'utilisateur.
+  const { isLoading: loading, isFavorite: estFavori, setFavoriteLocally } = useFavorites()
   const [showModal, setShowModal] = useState(false)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    if (session) {
-      checkFavoriteStatus()
-    } else {
-      setLoading(false)
-    }
-  }, [session, itemId, type])
-
-  const checkFavoriteStatus = async () => {
-    if (!session?.user?.id) return
-    
-    try {
-      const response = await fetch(
-        `/api/favoris?utilisateur_id=${session.user.id}&type_cible=${type}`
-      )
-      if (response.ok) {
-        const data = await response.json()
-        const favorites = data.data || []
-        const exists = favorites.some((fav: any) => fav.id_cible === itemId)
-        setIsFavorite(exists)
-      }
-    } catch (error) {
-      console.error('Erreur vérification favoris:', error)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const isFavorite = estFavori(type, itemId)
 
   const handleClick = () => {
     setShowModal(true)
   }
 
+  // La modale a déjà écrit côté serveur (toasts et 409 compris) : on reflète le résultat.
   const handleToggle = () => {
-    // Re-fetch l'état réel depuis le serveur plutôt que d'inverser localement
-    checkFavoriteStatus()
+    setFavoriteLocally(type, itemId, !isFavorite)
   }
 
   if (loading) {

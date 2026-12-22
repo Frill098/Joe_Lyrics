@@ -56,7 +56,9 @@ model Chanson {
   est_single          Boolean           @default(false)
   /// Moments où le chant est chanté (collections de l'accueil)
   moments             Moment[]          @default([])
-  album               Album?            @relation(fields: [id_album], references: [id_album])
+  // DB-07 : SetNull explicite — c'est déjà le comportement en base (défaut Prisma pour une
+  // relation facultative), rendu visible pour qu'il ne change pas par inadvertance.
+  album               Album?            @relation(fields: [id_album], references: [id_album], onDelete: SetNull)
   artiste             Artiste           @relation(fields: [id_artiste], references: [id_artiste], onDelete: Cascade)
   commentaires        Commentaire[]
   ecoutes             Ecoute[]

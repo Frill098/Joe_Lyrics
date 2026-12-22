@@ -213,7 +213,7 @@ Branche : `audit/lot-5-db-perf`
 - [-] **DB-08** (P0) — déjà fait par la refonte (select explicites, sans texte des paroles) — Listes : `select` explicite sans `lyrics_synchronises` ni texte des paroles (`api/chansons`, `ecoutes`, `playlists`, `stats`). Créer des `select` réutilisables dans `lib/prisma-selects.ts`.
 - [-] **DB-09** (P0) — déjà fait (3 findMany groupés avec `in`) — Favoris N+1 : regrouper par type, 3 `findMany({ where: { id: { in } } })` (sert aussi BUG-09).
 - [x] **Pagination catalogue** (P0, exigence du cahier des charges) — Artistes, albums, chansons : pagination serveur (page ou curseur) + UI « Charger plus » ou pagination numérotée ; supprimer `limit=100` en dur. Tri et filtre (genre, A→Z, récents, populaires) dans l'UI des chansons, l'API les supporte déjà.
-- [ ] **DB-11** (P1) — Recherche : extension `pg_trgm` + index GIN sur titres de chansons/albums et noms d'artistes. **Retirer la recherche dans le texte des paroles** pour la V1 (ou `tsvector` en P2).
+- [x] **DB-11** (P1) — Recherche : extension `pg_trgm` + index GIN sur titres de chansons/albums et noms d'artistes. **Retirer la recherche dans le texte des paroles** pour la V1 (ou `tsvector` en P2).
 - [x] **DB-12** (P1) — `prisma.$transaction` pour création + journal d'audit ; notifications aux abonnés via `after()` de Next 15 (ne bloque plus la réponse admin — corrige aussi ERR-06 en partie).
 - [-] **DB-13** (P1) — déjà fait (LISTEN_DEDUP_WINDOW_MS, fenêtre de 30 s) — Écoutes : une seule écoute par (utilisateur, chanson) par fenêtre de 30 s + rate limit (Lot 4).
 - [x] **DB-06** (P1) — Favoris orphelins : nettoyer les favoris dans les routes `DELETE` de chanson / artiste / album (dans la transaction).
@@ -221,9 +221,9 @@ Branche : `audit/lot-5-db-perf`
 - [-] **PERF-03** (P1) — déjà fait (`revalidate = 3600` dans sitemap.ts) — `sitemap.ts` : `revalidate = 3600`, `select` minimal.
 - [-] **UI-18** (P0) — déjà fait (une erreur n'est jamais mise en cache) — Accueil : si l'API échoue, ne pas mettre en cache un état vide pendant 1 h ; afficher un message. (Résolu naturellement si l'accueil appelle Prisma directement comme PERF-01.)
 - [ ] **PERF-02** (P2) — Première page des listes rendue côté serveur.
-- [ ] **PERF-04** (P1) — `next/image` avec `sizes` au moins pour les pochettes et avatars des listes.
-- [ ] **PERF-05 / PERF-06 / PERF-07** (P2) — Import dynamique de `recharts` et `framer-motion` ; une seule source de polices (`next/font`) ; `AbortSignal.timeout()` sur les `fetch` serveur (GNews), `Cache-Control` sur les GET publics.
-- [ ] **DB-07** (P2) — `duree` en secondes, `Timestamptz`, `onDelete: SetNull` explicite.
+- [-] **PERF-04** (P1) — déjà fait (sizes transmis via ImageWithFallback → OptimizedImage) — `next/image` avec `sizes` au moins pour les pochettes et avatars des listes.
+- [x] **PERF-05 / PERF-06** (P2) — fait ; **PERF-07** partiel (Cache-Control des GET publics restant) — Import dynamique de `recharts` et `framer-motion` ; une seule source de polices (`next/font`) ; `AbortSignal.timeout()` sur les `fetch` serveur (GNews), `Cache-Control` sur les GET publics.
+- [~] **DB-07** (P2) — onDelete explicite fait ; `duree`/Timestamptz non faits (voir journal) — `duree` en secondes, `Timestamptz`, `onDelete: SetNull` explicite.
 - [ ] 👤 **OPS-08** (P0) — Activer les sauvegardes Supabase (PITR si possible) et **tester une restauration** sur la préprod.
 
 ---
@@ -233,14 +233,14 @@ Branche : `audit/lot-5-db-perf`
 Branche : `audit/lot-6-lecteur`
 Conseil : extraire la logique de file d'attente de `MusicPlayerProvider.tsx` dans un module pur `lib/player/queue.ts` (fonctions sans React) **testé unitairement**, puis brancher le provider dessus.
 
-- [ ] **BUG-10** (P0) — Lancer une chanson seule doit remplacer la file (ou l'insérer comme courante) ; « Suivant » cohérent ; état restauré cohérent au rechargement.
-- [ ] **BUG-11** (P0) — Titre seul en « répéter tout » / shuffle sur le même titre : relancer la lecture (seek 0 + play) au lieu de rester bloqué.
-- [ ] **BUG-12** (P0) — Shuffle : ordre mélangé une fois (Fisher-Yates) au moment de l'activation, fin de file respectée, pas de répétition.
+- [-] **BUG-10** (P0) — déjà fait (`startTrack` de lib/player/queue.ts) — Lancer une chanson seule doit remplacer la file (ou l'insérer comme courante) ; « Suivant » cohérent ; état restauré cohérent au rechargement.
+- [-] **BUG-11** (P0) — déjà fait (`goTo` relance via seekTo(0) si même piste) — Titre seul en « répéter tout » / shuffle sur le même titre : relancer la lecture (seek 0 + play) au lieu de rester bloqué.
+- [-] **BUG-12** (P0) — déjà fait (`shuffledOrder`, Fisher-Yates à l'activation) — Shuffle : ordre mélangé une fois (Fisher-Yates) au moment de l'activation, fin de file respectée, pas de répétition.
 - [ ] **BUG-13** (P1) — Retrait d'un titre avant le courant : ajuster l'index. Doublons : identifiant d'entrée de file unique (`queueItemId`) pour les clés React.
-- [ ] **BUG-14** (P0) — Séparer le contexte : `PlayerStateContext` (piste, file, mode) mémoïsé et `PlayerProgressContext` (temps courant) consommé seulement par la barre de progression. ✅ Plus de re-rendu global toutes les 500 ms (vérifier avec React DevTools Profiler).
-- [ ] **BUG-14b / BUG-25** (P1) — Lecture du stockage navigateur via un helper `safeJsonParse` + validation Zod ; repli sur l'état par défaut.
-- [ ] **BUG-17** (P0) — Remplacer tous les `window.location.href` internes par `<Link>` ou `router.push` (`albums/page.tsx`, `chansons/page.tsx`, `ChansonCard.tsx`, `settings/page.tsx`…). ✅ La musique continue en naviguant vers un artiste.
-- [ ] **BUG-18** (P1) — Favoris : un seul état partagé (contexte `FavoritesProvider` chargé une fois, mise à jour optimiste) utilisé par `GlobalMusicBar` et `FavoriteButton`. Supprime aussi la requête « tous les favoris » par carte.
+- [x] **BUG-14** (P0) — Séparer le contexte : `PlayerStateContext` (piste, file, mode) mémoïsé et `PlayerProgressContext` (temps courant) consommé seulement par la barre de progression. ✅ Plus de re-rendu global toutes les 500 ms (vérifier avec React DevTools Profiler).
+- [x] **BUG-14b / BUG-25** (P1) — Lecture du stockage navigateur via un helper `safeJsonParse` + validation Zod ; repli sur l'état par défaut.
+- [x] **BUG-17** (P0) — voir journal (le dernier cas est volontaire) — Remplacer tous les `window.location.href` internes par `<Link>` ou `router.push` (`albums/page.tsx`, `chansons/page.tsx`, `ChansonCard.tsx`, `settings/page.tsx`…). ✅ La musique continue en naviguant vers un artiste.
+- [x] **BUG-18** (P1) — Favoris : un seul état partagé (contexte `FavoritesProvider` chargé une fois, mise à jour optimiste) utilisé par `GlobalMusicBar` et `FavoriteButton`. Supprime aussi la requête « tous les favoris » par carte.
 - [ ] **BUG-15** (P1) — `LyricsSyncEditor` : copie locale des lignes (immutabilité), « Annuler » restaure l'original, clés stables (id de ligne).
 - [ ] **BUG-16** (P1) — Bouton lecture de l'éditeur dérivé de l'état réel du player ; mettre en pause le lecteur global quand l'éditeur joue. Supprimer `LyricsPlayer.tsx` (code mort).
 - [ ] **BUG-19 / ERR-02** (P1) — « Ajouter à une playlist » : une route qui renvoie les playlists avec un booléen `contientChanson` (1 requête) ; réinitialiser l'état à l'ouverture ; un seul rendu ; si tout échoue → message d'erreur, la modale reste ouverte.
@@ -249,7 +249,7 @@ Conseil : extraire la logique de file d'attente de `MusicPlayerProvider.tsx` dan
 - [ ] **BUG-22** (P1) — `AbortController` dans les effets de chargement (commentaires, notifications, historique) pour ignorer les réponses obsolètes.
 - [ ] **BUG-23** (P1) — Formulaires admin : bouton désactivé pendant l'envoi (bloque aussi Entrée), validation titre/slug non vides, changer d'artiste réinitialise l'album.
 - [ ] **BUG-24** (P1) — Un seul système de toasts (garder celui le plus utilisé ; supprimer les autres et la dépendance `react-hot-toast` si inutilisée) ; durée indépendante par toast ; `role="status"` / `aria-live` (A11Y-07).
-- [ ] **BUG-26** (P2) — Partage : `try/catch` sur `navigator.share` (annulation = pas d'erreur) et sur le presse-papiers.
+- [-] **BUG-26** (P2) — déjà fait (try/catch + AbortError dans ShareButton) — Partage : `try/catch` sur `navigator.share` (annulation = pas d'erreur) et sur le presse-papiers.
 - [ ] **ERR-03 / ERR-04 / ERR-05** (P1) — Plus d'erreurs transformées en `null` muet ni de `catch {}` vide : retour d'erreur typé, rollback des mises à jour optimistes, toast d'erreur.
 - [ ] **ERR-06 / ERR-07 / ERR-09** (P2) — Logs des échecs d'audit/notifications ; actualités : distinguer panne et absence ; paroles JSON corrompues → log + message.
 
@@ -529,3 +529,142 @@ ne peut pas cascader, et les favoris survivaient en provoquant des erreurs d'aff
 **Effet de bord assumé** : les simulations Prisma de 6 fichiers de test ont dû recevoir
 `$transaction`. La suite complète a signalé la régression ; tous les échecs venaient des mocks,
 sauf le défaut de `after()` ci-dessus. **564 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+#### Migrations appliquées — base LOCALE uniquement (21 décembre 2026)
+Accord de Godpeace. Avant d'écrire, vérification de la cible : le `.env` pointe vers
+`localhost:5432/joelyrics` (hôte et port lus sans afficher d'identifiant, et sans ouvrir le
+fichier) — **pas la production**. Contrôle fait précisément parce qu'une des deux migrations
+supprime des lignes.
+
+- `prisma migrate status` annonçait **7** migrations en attente, pas 2 : les 5 des lots
+  précédents (single_admin, password_reset_token, email_verification, chanson_moments,
+  couleur_dominante) n'avaient jamais été appliquées en local.
+- État avant : 12 favoris, 7 abonnements, 12 chansons, et **0 doublon** — le dédoublonnage
+  n'a donc supprimé aucune ligne ici.
+- `prisma migrate deploy` : les 7 migrations appliquées. `migrate status` → « Database schema
+  is up to date ».
+- Vérifié **en base**, pas seulement dans le schéma : les 2 contraintes uniques existent
+  (`favori_id_utilisateur_type_cible_id_cible_key`, `abonnement_id_utilisateur_id_artiste_key`),
+  les 14 index de DB-05 sont présents, les données sont intactes (12 / 7 / 12 inchangés).
+  Tentative de doublon de favori → la base la refuse (P2002), que la route traduit en 409.
+
+⚠️ **Préproduction et production : rien n'est appliqué.** À faire après sauvegarde (OPS-08),
+et en vérifiant d'abord le nombre de doublons réels : contrairement au local, le dédoublonnage
+y supprimera des lignes.
+
+#### Suite — PERF-04 à PERF-07
+
+**Vérifié avant de toucher au code** (plusieurs points déjà réglés) :
+- **PERF-04** `[-]` — les cartes passent par `ImageWithFallback`, qui enveloppe `OptimizedImage`
+  et lui transmet `sizes` ; quand il vaut `undefined`, la valeur par défaut `CARD_IMAGE_SIZES`
+  s'applique. J'ai d'abord cru le contraire (les cartes n'importent pas `OptimizedImage`
+  directement) : vérification faite, c'était infondé.
+- **PERF-06** `[x]` — une seule source de polices (`next/font`), déjà en place depuis UI-02.
+- **PERF-07** partiel — `AbortSignal.timeout()` est déjà utilisé (`lib/cover-color.ts`,
+  `lib/email.ts`) et GNews a disparu du code. **Reste** : `Cache-Control` sur les GET publics,
+  à traiter avec prudence (certaines routes renvoient des données propres à l'utilisateur,
+  un cache public y serait une fuite).
+- **framer-motion** n'est plus importé nulle part.
+
+**PERF-05** `[x]` — `recharts` ne sert que sur l'onglet Statistiques mais son import statique
+l'incluait dans le bundle de `/admin` pour les dix onglets. `StatsTab` passe par `next/dynamic`.
+→ **Gain mesuré au build : /admin de 330 kB à 207 kB de JS (−123 kB)**, le poids se reportant
+sur `/admin/stats` (247 kB), seule page à afficher des graphiques.
+
+**567 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+#### Suite — DB-11 et DB-07
+
+**DB-11** `[x]` — La moitié était déjà faite : la recherche ne fouille plus le texte des
+paroles (vérifié dans `app/api/search/route.ts`). Reste réalisé : extension `pg_trgm`
+(disponibilité vérifiée sur le serveur avant d'écrire) et trois index GIN trigrammes sur
+`chanson.titre`, `album.titre`, `artiste.nom`. `contains` se traduit par `ILIKE '%terme%'`,
+qu'un index B-tree ne peut pas servir — la table était parcourue entièrement.
+Migration `20261221000002_recherche_trigrammes` **appliquée en local et vérifiée en base** :
+extension installée, 3 index présents, la recherche renvoie toujours ses résultats.
+
+**DB-07** `[~]` — Partiel, et volontairement :
+- Fait : `onDelete: SetNull` explicite sur `Chanson.album`. Vérification faite avant d'écrire,
+  la base appliquait **déjà** `ON DELETE SET NULL` depuis la migration initiale (défaut Prisma
+  pour une relation facultative) : aucune migration nécessaire, `migrate status` reste propre.
+  L'expliciter évite seulement que ce comportement change par inadvertance.
+- **Non fait** : `duree` (texte → entier de secondes) et les dates en `Timestamptz`.
+  39 occurrences de `duree` dans le code, avec du parsing de « 3:45 », et une migration
+  destructive si une valeur ne se parse pas. Classé P2 : mérite un chantier dédié, pas une
+  fin de lot.
+
+**571 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+#### État du Lot 5
+Traités : DB-01, DB-04, DB-05, DB-11, DB-12, DB-06, pagination du catalogue, PERF-05 ;
+déjà faits et constatés : DB-08, DB-09, DB-13, PERF-01, PERF-03, PERF-04, PERF-06, UI-18.
+**Restent** : DB-07 (partie `duree`, P2), PERF-02 (P2), `Cache-Control` des GET publics
+(PERF-07, P2 — à traiter route par route : certaines renvoient des données personnelles,
+un cache public y serait une fuite), DB-02 et OPS-08 (👤).
+
+### 2026-12-22 — Lot 6, lecteur (branche audit/lot-6-lecteur)
+
+**Vérification préalable : le conseil du lot était déjà appliqué.** Le plan recommandait
+d'extraire la file dans un module pur `lib/player/queue.ts` testé unitairement — c'est
+exactement ce que le Lot 3 de la refonte a fait (14 tests). D'où plusieurs bugs déjà réglés,
+constatés dans le code et marqués `[-]` :
+- **BUG-10** — `startTrack` remplace la file ou insère la piste comme courante.
+- **BUG-11** — `goTo` relance explicitement (`seekTo(0)`) quand la cible est la piste courante
+  (cas du titre seul en « répéter tout »).
+- **BUG-12** — `shuffledOrder` mélange une seule fois (Fisher-Yates) à l'activation.
+- **BUG-26** — `ShareButton` gère déjà `try/catch` et l'annulation (`AbortError`).
+
+**BUG-14** `[x]` — Vrai défaut, corrigé. `currentTime` avançait plusieurs fois par seconde dans
+le contexte unique, re-rendant les **21** composants consommateurs alors que **6** seulement
+utilisent le temps courant. Nouveau `PlayerProgressContext` + `usePlayerProgress`, imbriqué dans
+le provider ; `currentTime` sort du contrat d'état et de sa valeur mémoïsée. Les 4 composants à
+adapter ont été désignés par le typecheck (aucun oubli possible) ; `useMusicPlayer` reste
+disponible pour les 17 autres.
+→ Effet de bord : les mocks de 5 fichiers de test ont dû exporter le nouveau hook. La suite
+complète a signalé les 15 régressions.
+
+**BUG-17** `[x]` — Les `window.location.href` restants sont des **lectures** d'URL pour le
+partage, parfaitement légitimes. La seule vraie navigation (suppression de compte) garde
+volontairement un rechargement complet : le compte n'existe plus, il faut vider la session et
+tout l'état client (file de lecture, favoris en mémoire) ; un `router.push` les conserverait.
+L'intention est maintenant écrite dans le code pour éviter une « correction » à contresens.
+
+**576 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+**BUG-18** `[x]` — Chaque `FavoriteButton` chargeait la liste **complète** des favoris de
+l'utilisateur pour savoir si un seul élément s'y trouvait : autant de requêtes identiques que de
+boutons affichés. `GlobalMusicBar` refaisait la sienne à chaque changement de piste → deux
+sources de vérité qui pouvaient diverger.
+- `lib/favoris-state.ts` : logique pure (clé `type:id`, lecture de la réponse, ajout/retrait
+  immuables), testée sans React — 9 tests, y compris réponses vides, en erreur, entrées invalides.
+- `FavoritesProvider` : chargement **unique** par session, `AbortController` contre les réponses
+  obsolètes, mises à jour optimistes avec retour en arrière si le serveur refuse. Un 409 à
+  l'ajout (déjà en favori) **confirme** l'état optimiste au lieu de le défaire.
+- `FavoriteModal` garde l'écriture (elle possède déjà les toasts et le 409) et le provider
+  reflète le résultat : pas de double appel réseau.
+- La clé distingue le type : la chanson 5 et l'artiste 5 sont deux favoris différents, ce que
+  l'ancien `id_cible === itemId` ne garantissait pas.
+- Au passage : `any` retiré de `FavoriteButton`, `useEffect` inutilisé retiré de `GlobalMusicBar`
+  (275 avertissements de lint au lieu de 277).
+
+**591 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+**BUG-14b / BUG-25** `[x]` — Deux vrais défauts dans `ThemeProvider` :
+- `localStorage.getItem(...) as Theme` acceptait **n'importe quelle** valeur. Un « bleu »
+  stocké passait dans l'état : le thème s'affichait en clair alors que l'interface se croyait
+  dans un thème inconnu.
+- Ni la lecture ni l'écriture n'étaient protégées : en navigation privée stricte, le simple
+  accès à `localStorage` lève — le bouton de thème cassait à chaque bascule.
+- `lib/safe-storage.ts` : `safeJsonParse`, `readStoredTheme` (validation par liste),
+  `readStorageKey` / `writeStorageKey`. Le script anti-flash du layout valide désormais la
+  **même** chose que `ThemeProvider` : sans cela, une valeur inconnue les ferait diverger
+  (script en sombre, React en clair).
+- Vérifiés et laissés tels quels car déjà robustes : `MusicPlayerProvider` (try/catch,
+  validation piste par piste via `isTrack`, index et volume bornés), `useLyricsFontSize`,
+  `EmailVerificationBanner`. Le lecteur ne pouvait donc pas planter sur une file corrompue,
+  contrairement à ce que laissait craindre l'intitulé du bug.
+
+**604 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+**Reste au Lot 6** : BUG-13, BUG-15, BUG-16, BUG-19/ERR-02, BUG-20 à BUG-24,
+ERR-03/04/05, ERR-06/07/09.
