@@ -1,3 +1,4 @@
+import { safeJsonParse } from '@/lib/safe-storage'
 // Parser pour extraire les timestamps des fichiers lyrics
 
 export interface LyricLine {
@@ -177,8 +178,33 @@ export function readStoredLyrics(raw: string | null | undefined): LyricLine[] {
     if (fromJson.length > 0) {
       return fromJson.map(line => ({ ...line, time: line.time ?? formatLrcTime(line.timestamp) }))
     }
+
+    // ERR-09 : distinguer deux cas.
+    // - JSON *syntaxiquement cassé* : rien n'est récupérable, on le signale et on s'arrête,
+    //   sinon le texte brut du JSON s'afficherait comme une parole.
+    // - JSON valide mais de forme inattendue (ex. [{"foo":1}]) : on laisse le repli texte
+    //   brut opérer, comportement historique d'un contenu écrit à la main.
+    if (safeJsonParse(trimmed) === null) {
+      // Le texte n'est pas journalisé en entier (volume) : juste un extrait pour le retrouver.
+      console.warn(
+        `[paroles] JSON illisible (${trimmed.length} caractères), début : ${JSON.stringify(trimmed.slice(0, 40))}`
+      )
+      return []
+    }
   }
-  return parseLyrics(trimmed).lines
+
+  const lines = parseLyrics(trimmed).lines
+
+  // ERR-09 : du contenu était stocké mais rien n'a pu en être tiré, ni en JSON ni en LRC.
+  // La page afficherait des paroles vides sans que personne ne sache que la donnée est cassée.
+  // Le texte lui-même n'est pas journalisé (volume), seulement un extrait pour la retrouver.
+  if (lines.length === 0) {
+    console.warn(
+      `[paroles] Contenu stocké illisible (${trimmed.length} caractères), début : ${JSON.stringify(trimmed.slice(0, 40))}`
+    )
+  }
+
+  return lines
 }
 
 /** Formate un timestamp en secondes au format « [MM:SS] » (vide si non synchronisé) */
