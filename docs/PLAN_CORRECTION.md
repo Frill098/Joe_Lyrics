@@ -243,7 +243,7 @@ Conseil : extraire la logique de file d'attente de `MusicPlayerProvider.tsx` dan
 - [x] **BUG-18** (P1) — Favoris : un seul état partagé (contexte `FavoritesProvider` chargé une fois, mise à jour optimiste) utilisé par `GlobalMusicBar` et `FavoriteButton`. Supprime aussi la requête « tous les favoris » par carte.
 - [ ] **BUG-15** (P1) — `LyricsSyncEditor` : copie locale des lignes (immutabilité), « Annuler » restaure l'original, clés stables (id de ligne).
 - [ ] **BUG-16** (P1) — Bouton lecture de l'éditeur dérivé de l'état réel du player ; mettre en pause le lecteur global quand l'éditeur joue. Supprimer `LyricsPlayer.tsx` (code mort).
-- [ ] **BUG-19 / ERR-02** (P1) — « Ajouter à une playlist » : une route qui renvoie les playlists avec un booléen `contientChanson` (1 requête) ; réinitialiser l'état à l'ouverture ; un seul rendu ; si tout échoue → message d'erreur, la modale reste ouverte.
+- [x] **BUG-19 / ERR-02** (P1) — « Ajouter à une playlist » : une route qui renvoie les playlists avec un booléen `contientChanson` (1 requête) ; réinitialiser l'état à l'ouverture ; un seul rendu ; si tout échoue → message d'erreur, la modale reste ouverte.
 - [x] **BUG-20** (P1) — Notifications : intervalle stable (dépendance sur `session?.user?.id`), suspendu quand l'onglet est caché (`visibilitychange`), 60 s.
 - [x] **BUG-21** (P1) — Dépendances d'effets sur `session?.user?.id` et non sur l'objet `session` ; abonnements chargés en lot sur les pages listes.
 - [x] **BUG-22** (P1) — `AbortController` dans les effets de chargement (commentaires, notifications, historique) pour ignorer les réponses obsolètes.
@@ -721,4 +721,20 @@ Le texte n'est pas journalisé en entier (volume) : taille et extrait de 40 cara
 
 **631 tests**, `typecheck`, `lint` (0 erreur), `build`.
 
-**Reste au Lot 6** : BUG-13, BUG-15, BUG-16, BUG-19/ERR-02.
+**BUG-19 / ERR-02** `[x]` — La modale « Ajouter à une playlist » lisait `/api/playlists/{id}`
+une fois par playlist, **en série** (`for` + `await`) : 10 playlists = 11 allers-retours à
+l'ouverture, et autant à l'enregistrement.
+- `GET /api/playlists?chanson_id=N` renvoie `contientChanson`, en une requête supplémentaire
+  limitée aux playlists de l'utilisateur ; un `chanson_id` invalide est ignoré.
+- L'état initial est mémorisé au chargement ; l'enregistrement s'y compare et n'émet plus que
+  les écritures nécessaires.
+- **Bug trouvé au passage** : l'ancien code déclarait `wasSelected` et `isNowSelected` avec la
+  **même** expression — la comparaison ne servait à rien, d'où la requête de vérification par
+  playlist.
+- ERR-02 : état réinitialisé à chaque ouverture, message + « Réessayer » en cas d'échec (une
+  liste vide laissait croire à l'absence de playlist), playlist créée ajoutée localement.
+- `any` retirés : 269 avertissements de lint au lieu de 274.
+
+**636 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+**Reste au Lot 6** : BUG-13, BUG-15, BUG-16.
