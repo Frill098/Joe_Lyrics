@@ -1,6 +1,6 @@
 'use client'
 
-import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
+import { useMusicPlayer, usePlayerProgress } from '@/components/providers/MusicPlayerProvider'
 import ImageWithFallback from '@/components/shared/ImageWithFallback'
 import { PlayPauseButton } from '@/components/player/controls'
 
@@ -9,7 +9,8 @@ import { PlayPauseButton } from '@/components/player/controls'
  * Toucher la pochette ou le titre ouvre le lecteur plein écran.
  */
 export default function MiniPlayer({ onOpen }: { onOpen: () => void }) {
-  const { currentTrack, currentTime, duration, playerError, nextTrack } = useMusicPlayer()
+  const { currentTrack, duration, playerError, nextTrack } = useMusicPlayer()
+  const currentTime = usePlayerProgress()
   if (!currentTrack) return null
   const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0
 

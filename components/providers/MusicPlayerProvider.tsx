@@ -77,7 +77,6 @@ interface MusicPlayerContextType {
   currentTrack: Track | null
   queue: Track[]
   isPlaying: boolean
-  currentTime: number
   duration: number
   volume: number
   isMuted: boolean
@@ -106,6 +105,13 @@ interface MusicPlayerContextType {
 }
 
 const MusicPlayerContext = createContext<MusicPlayerContextType | null>(null)
+
+/**
+ * BUG-14 : la progression avance plusieurs fois par seconde. Isolée dans son propre contexte,
+ * elle ne re-rend que les composants qui l'utilisent (barre de progression, paroles
+ * synchronisées), et non les 21 consommateurs de l'état du lecteur.
+ */
+const PlayerProgressContext = createContext<number>(0)
 
 export function MusicPlayerProvider({ children }: { children: React.ReactNode }) {
   const { data: session } = useSession()
@@ -253,19 +259,23 @@ export function MusicPlayerProvider({ children }: { children: React.ReactNode })
   }, [])
 
   const value = useMemo<MusicPlayerContextType>(() => ({
-    currentTrack, queue: qs.queue, isPlaying, currentTime, duration,
+    currentTrack, queue: qs.queue, isPlaying, duration,
     volume, isMuted, isShuffled, repeatMode, playerError,
     playTrack, playAlbum, togglePlay, nextTrack, prevTrack,
     seekTo, setVolume, toggleMute, toggleShuffle, toggleRepeat,
     addToQueue, removeFromQueue, onProgress, onDuration, onEnded, onError,
     stopPlayer, playerRef,
   }), [
-    currentTrack, qs.queue, isPlaying, currentTime, duration, volume, isMuted, isShuffled, repeatMode,
+    currentTrack, qs.queue, isPlaying, duration, volume, isMuted, isShuffled, repeatMode,
     playerError, playTrack, playAlbum, togglePlay, nextTrack, prevTrack, seekTo, setVolume, toggleMute,
     toggleShuffle, toggleRepeat, addToQueue, removeFromQueue, onProgress, onDuration, onEnded, onError, stopPlayer,
   ])
 
-  return <MusicPlayerContext.Provider value={value}>{children}</MusicPlayerContext.Provider>
+  return (
+    <MusicPlayerContext.Provider value={value}>
+      <PlayerProgressContext.Provider value={currentTime}>{children}</PlayerProgressContext.Provider>
+    </MusicPlayerContext.Provider>
+  )
 }
 
 export const useMusicPlayer = () => {
@@ -273,3 +283,6 @@ export const useMusicPlayer = () => {
   if (!ctx) throw new Error('useMusicPlayer doit être utilisé dans MusicPlayerProvider')
   return ctx
 }
+
+/** Temps de lecture courant, en secondes (BUG-14 : séparé de l'état pour éviter les re-rendus) */
+export const usePlayerProgress = () => useContext(PlayerProgressContext)

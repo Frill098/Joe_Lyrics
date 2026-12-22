@@ -484,7 +484,9 @@ export default function SettingsPage() {
 
                       if (response.ok) {
                         toast.success('Compte supprimé')
-                        // Déconnexion et redirection
+                        // Rechargement complet volontaire (BUG-17) : le compte n'existe plus,
+                        // il faut vider la session et tout l'état client (file de lecture,
+                        // favoris en mémoire). Un router.push les conserverait.
                         window.location.href = '/auth/login'
                       } else {
                         toast.error('Erreur lors de la suppression')

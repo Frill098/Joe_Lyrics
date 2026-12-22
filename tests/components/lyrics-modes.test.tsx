@@ -9,7 +9,11 @@ const { player } = vi.hoisted(() => ({
     playTrack: vi.fn(), seekTo: vi.fn(), togglePlay: vi.fn(),
   },
 }))
-vi.mock('@/components/providers/MusicPlayerProvider', () => ({ useMusicPlayer: () => player }))
+vi.mock('@/components/providers/MusicPlayerProvider', () => ({
+  useMusicPlayer: () => player,
+  // BUG-14 : la progression vient désormais d'un contexte séparé
+  usePlayerProgress: () => player.currentTime ?? 0,
+}))
 
 import LyricsDisplay from '@/components/shared/LyricsDisplay'
 import ChoirMode from '@/components/lyrics/ChoirMode'

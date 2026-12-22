@@ -1,7 +1,7 @@
 'use client'
 
 import { Play, Pause, SkipBack, SkipForward, Shuffle, Repeat, Repeat1 } from 'lucide-react'
-import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
+import { useMusicPlayer, usePlayerProgress } from '@/components/providers/MusicPlayerProvider'
 import { cn } from '@/lib/utils'
 
 export function formatTime(seconds: number): string {
@@ -71,7 +71,8 @@ export function TransportControls({ size }: { size: 'md' | 'lg' }) {
 
 /** Curseur de position (clavier et toucher) avec temps écoulé / durée */
 export function SeekSlider({ className }: { className?: string }) {
-  const { currentTime, duration, seekTo } = useMusicPlayer()
+  const { duration, seekTo } = useMusicPlayer()
+  const currentTime = usePlayerProgress()
   return (
     <div className={cn('flex items-center gap-3 text-xs tabular-nums text-fg-faint', className)}>
       <span className="w-10 text-right">{formatTime(currentTime)}</span>
