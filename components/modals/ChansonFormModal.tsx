@@ -126,6 +126,18 @@ export default function ChansonFormModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     
+    // BUG-23 : `required` du navigateur laisse passer un titre fait uniquement d'espaces.
+    // Vérifié ici pour un message immédiat (le schéma Zod le refuse aussi côté serveur).
+    if (!formData.titre.trim()) {
+      toast.error('Le titre est requis')
+      return
+    }
+
+    if (!formData.slug.trim()) {
+      toast.error('Le slug est requis')
+      return
+    }
+
     if (formData.id_artiste === 0) {
       toast.error('Veuillez sélectionner un artiste')
       return
