@@ -23,6 +23,12 @@ model Artiste {
   chansons      Chanson[]
   evenements    Evenement[]  @relation("ArtisteToEvenement")
 
+  // DB-11 : index trigramme (recherche contains/ILIKE). Déclaré ici, sinon
+
+  // `prisma migrate dev` le prendrait pour une dérive et le supprimerait.
+
+  @@index([nom(ops: raw("gin_trgm_ops"))], type: Gin, map: "artiste_nom_trgm_idx")
+
   @@map("artiste")
 }
 
@@ -40,6 +46,9 @@ model Album {
   chansons          Chanson[]
 
   @@index([id_artiste])
+  // DB-11 : index trigramme (recherche contains/ILIKE). Déclaré ici, sinon
+  // `prisma migrate dev` le prendrait pour une dérive et le supprimerait.
+  @@index([titre(ops: raw("gin_trgm_ops"))], type: Gin, map: "album_titre_trgm_idx")
   @@map("album")
 }
 
@@ -67,6 +76,9 @@ model Chanson {
   @@index([id_artiste])
   @@index([id_album])
   @@index([est_single])
+  // DB-11 : index trigramme (recherche contains/ILIKE). Déclaré ici, sinon
+  // `prisma migrate dev` le prendrait pour une dérive et le supprimerait.
+  @@index([titre(ops: raw("gin_trgm_ops"))], type: Gin, map: "chanson_titre_trgm_idx")
   @@map("chanson")
 }
 

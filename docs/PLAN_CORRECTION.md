@@ -202,7 +202,7 @@ Branche : `audit/lot-5-db-perf`
 ⚠️ **Aucune commande Prisma sur la base de production** (`migrate deploy`, `migrate resolve`, `db push`, `migrate reset`) sans validation humaine explicite.
 
 - [x] **DB-01** (P0) — `schema.prisma` : `url = env("DATABASE_URL")` (pooler port **6543** `?pgbouncer=true&connection_limit=1`), `directUrl = env("DIRECT_URL")` (port 5432). Supprimer la surcharge d'URL dans `lib/prisma.ts` (garder le singleton global en dev). Mettre à jour `.env.example`.
-- [ ] **DB-02** (P0) 👤 — Réconciliation des migrations.
+- [~] **DB-02** (P0) 👤 — Réconciliation des migrations. **Partie Claude faite** (procédure `docs/MIGRATIONS_PROD.md`, `apply-migrations.ps1` supprimé) ; exécution sur la prod en attente.
   - Claude Code : rédiger `docs/MIGRATIONS_PROD.md` (procédure : `prisma migrate status` → `migrate diff` → `migrate resolve --applied <nom>` pour les migrations appliquées à la main → correction de la dérive `genres NOT NULL`), puis supprimer `apply-migrations.ps1`.
   - Humain : exécuter la procédure sur la base de prod (après sauvegarde).
   - ✅ `prisma migrate status` propre sur dev, préprod et prod.
@@ -769,3 +769,49 @@ un test empêche son retour.
 Corrigés : BUG-13 (clé de file), BUG-14, BUG-14b/25, BUG-15, BUG-16, BUG-17, BUG-18, BUG-19/ERR-02,
 BUG-20, BUG-21, BUG-22, BUG-23, BUG-24, ERR-09. Constatés déjà faits : BUG-10, BUG-11, BUG-12,
 BUG-26, ERR-03/04/05, ERR-06 ; ERR-07 sans objet (GNews retiré).
+
+### 2026-12-23 — Migrations en préproduction, incident de sécurité, préparation de la production
+
+**Préproduction (`gbllrhfesooluocchawi`) — migrée.** Accord de Godpeace. Variables chargées depuis
+`.env.preprod.local` dans un sous-shell, sans affichage ; cible vérifiée avant toute écriture
+(hôte et référence du projet seulement).
+- `migrate status` : exactement les 3 migrations du Lot 5 en attente, aucune autre dérive.
+- Doublons comptés avant : **0** favori, **0** abonnement → aucune ligne supprimée.
+- `migrate deploy` : 3/3. Vérifié **en base** : 2 contraintes uniques, 14 index, 3 index
+  trigrammes, `pg_trgm` installée, données intactes (13 favoris, 7 abonnements, 12 chansons),
+  recherche fonctionnelle, « Database schema is up to date », `/api/chansons` → 200.
+- Le site de préproduction tourne encore sur le déploiement du 21/12 (antérieur aux Lots 5–6) ;
+  il fonctionne avec la nouvelle base, un redéploiement depuis `main` reste à faire.
+
+**🚨 Incident de sécurité (CRITIQUE) — hors lot, constaté en préparant la production.**
+`apply-migrations.ps1` contenait en clair l'URL complète, **mot de passe compris**, de la base du
+projet `erzyxlywfahzjemeovdq` (production). Fichier suivi par git et publié sur le dépôt GitHub
+**public** depuis le commit `41a9856` du **5 mai 2026**.
+- **Mot de passe réinitialisé par Godpeace le 23/12**, variables de la production mises à jour.
+  La fuite est neutralisée ; le mot de passe exposé n'a jamais été utilisé par Claude.
+- **Reste à faire (👤)** : contrôler dans Supabase (*Logs* → *Postgres*) qu'aucune connexion
+  inconnue n'a eu lieu entre mai et décembre.
+- Fichier supprimé. L'historique git n'a pas été réécrit (`push --force` interdit sans accord, et
+  inutile maintenant que le mot de passe a changé).
+- Recherche d'autres secrets dans les fichiers suivis et l'historique : aucun. `QUICK_START.md`
+  (supprimé) ne contenait qu'un exemple `user:…@localhost` ; les correspondances de
+  `package-lock.json` sont des empreintes d'intégrité.
+- Les commits décrivant la fuite n'ont été poussés **qu'après** la rotation : publier ces détails
+  sur un dépôt public avant aurait désigné un mot de passe encore valide.
+
+**Production — NON migrée.** Obstacles restants :
+1. Pas encore de `.env.prod.local` (avec le nouveau mot de passe) sur ce poste.
+2. **DB-02 non exécuté** : les migrations de mai 2026 y ont été posées à la main, avec une dérive
+   connue sur `genres`. Un `migrate deploy` direct rejouerait des migrations déjà présentes et
+   pourrait échouer à mi-chemin.
+3. **OPS-08** : pas de sauvegarde confirmée, alors que la migration DB-04 supprime des doublons.
+→ `docs/MIGRATIONS_PROD.md` décrit la procédure complète.
+
+**DB-11 — défaut corrigé, trouvé grâce à cette préparation.** `prisma migrate diff` (base →
+schéma) sur la préproduction proposait de **supprimer** les 3 index trigrammes : créés par du SQL
+brut, ils n'étaient pas déclarés dans `schema.prisma`. La prochaine migration générée par
+`prisma migrate dev` les aurait effacés. Déclarés avec
+`@@index([...(ops: raw("gin_trgm_ops"))], type: Gin, map: ...)` ; la différence est désormais vide
+en préproduction et en local, sans nouvelle migration.
+
+**660 tests**, `typecheck`, `lint` (0 erreur), `build`.

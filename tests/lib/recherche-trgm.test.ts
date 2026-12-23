@@ -40,3 +40,19 @@ describe('recherche du catalogue (DB-11)', () => {
     expect(migrationTrgm()).not.toMatch(/\bDELETE\b|\bDROP TABLE\b|\bUPDATE\b/i)
   })
 })
+
+/**
+ * Index créés par du SQL brut mais absents de schema.prisma : Prisma les prend pour une
+ * dérive, et la prochaine migration générée par `prisma migrate dev` les supprimerait.
+ * Constaté le 23/12 avec `prisma migrate diff` sur la préproduction.
+ */
+describe('index trigrammes déclarés dans le schéma (DB-11)', () => {
+  const schema = lire('prisma/schema.prisma')
+  it.each([
+    ['titre', 'chanson_titre_trgm_idx'],
+    ['titre', 'album_titre_trgm_idx'],
+    ['nom', 'artiste_nom_trgm_idx'],
+  ])('%s → %s', (champ, nom) => {
+    expect(schema).toContain(`@@index([${champ}(ops: raw("gin_trgm_ops"))], type: Gin, map: "${nom}")`)
+  })
+})
