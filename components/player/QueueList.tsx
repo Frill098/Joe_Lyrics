@@ -16,7 +16,9 @@ export default function QueueList({ className }: { className?: string }) {
       {queue.map((track, index) => {
         const current = track.id === currentTrack?.id
         return (
-          <li key={`${track.id}-${index}`}>
+          // Identifiant seul : la file garantit son unicité (BUG-13). Y ajouter la position
+          // changerait la clé de tous les titres suivants à chaque retrait.
+          <li key={track.id}>
             <button
               type="button"
               onClick={() => playTrack(track, queue)}

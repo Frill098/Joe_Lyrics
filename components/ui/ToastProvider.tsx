@@ -41,8 +41,19 @@ export default function ToastProvider({ children }: ToastProviderProps) {
     <ToastContext.Provider value={{ toasts, addToast, removeToast, success, error, warning, info }}>
       {children}
       
-      {/* Toast Container */}
-      <div className="fixed top-4 left-4 right-4 sm:left-auto z-toast flex flex-col items-stretch sm:items-end gap-2 pt-safe pointer-events-none">
+      {/*
+        Conteneur des toasts.
+        A11Y-07 : la région « live » est déclarée ici, avant toute insertion. Un lecteur
+        d'écran surveille le conteneur et annonce les toasts ajoutés ensuite ; le rôle porté
+        par un élément inséré après coup ne suffit pas toujours.
+        « polite » : l'annonce attend une pause, elle n'interrompt pas la lecture en cours.
+        « atomic » : le toast est lu en entier, pas seulement la partie qui a changé.
+      */}
+      <div
+        aria-live="polite"
+        aria-atomic="true"
+        className="fixed top-4 left-4 right-4 sm:left-auto z-toast flex flex-col items-stretch sm:items-end gap-2 pt-safe pointer-events-none"
+      >
         {toasts.map(toast => (
           <ToastComponent
             key={toast.id}

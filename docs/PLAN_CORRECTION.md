@@ -236,22 +236,22 @@ Conseil : extraire la logique de file d'attente de `MusicPlayerProvider.tsx` dan
 - [-] **BUG-10** (P0) — déjà fait (`startTrack` de lib/player/queue.ts) — Lancer une chanson seule doit remplacer la file (ou l'insérer comme courante) ; « Suivant » cohérent ; état restauré cohérent au rechargement.
 - [-] **BUG-11** (P0) — déjà fait (`goTo` relance via seekTo(0) si même piste) — Titre seul en « répéter tout » / shuffle sur le même titre : relancer la lecture (seek 0 + play) au lieu de rester bloqué.
 - [-] **BUG-12** (P0) — déjà fait (`shuffledOrder`, Fisher-Yates à l'activation) — Shuffle : ordre mélangé une fois (Fisher-Yates) au moment de l'activation, fin de file respectée, pas de répétition.
-- [ ] **BUG-13** (P1) — Retrait d'un titre avant le courant : ajuster l'index. Doublons : identifiant d'entrée de file unique (`queueItemId`) pour les clés React.
+- [x] **BUG-13** (P1) — Retrait d'un titre avant le courant : ajuster l'index. Doublons : identifiant d'entrée de file unique (`queueItemId`) pour les clés React.
 - [x] **BUG-14** (P0) — Séparer le contexte : `PlayerStateContext` (piste, file, mode) mémoïsé et `PlayerProgressContext` (temps courant) consommé seulement par la barre de progression. ✅ Plus de re-rendu global toutes les 500 ms (vérifier avec React DevTools Profiler).
 - [x] **BUG-14b / BUG-25** (P1) — Lecture du stockage navigateur via un helper `safeJsonParse` + validation Zod ; repli sur l'état par défaut.
 - [x] **BUG-17** (P0) — voir journal (le dernier cas est volontaire) — Remplacer tous les `window.location.href` internes par `<Link>` ou `router.push` (`albums/page.tsx`, `chansons/page.tsx`, `ChansonCard.tsx`, `settings/page.tsx`…). ✅ La musique continue en naviguant vers un artiste.
 - [x] **BUG-18** (P1) — Favoris : un seul état partagé (contexte `FavoritesProvider` chargé une fois, mise à jour optimiste) utilisé par `GlobalMusicBar` et `FavoriteButton`. Supprime aussi la requête « tous les favoris » par carte.
-- [ ] **BUG-15** (P1) — `LyricsSyncEditor` : copie locale des lignes (immutabilité), « Annuler » restaure l'original, clés stables (id de ligne).
-- [ ] **BUG-16** (P1) — Bouton lecture de l'éditeur dérivé de l'état réel du player ; mettre en pause le lecteur global quand l'éditeur joue. Supprimer `LyricsPlayer.tsx` (code mort).
-- [ ] **BUG-19 / ERR-02** (P1) — « Ajouter à une playlist » : une route qui renvoie les playlists avec un booléen `contientChanson` (1 requête) ; réinitialiser l'état à l'ouverture ; un seul rendu ; si tout échoue → message d'erreur, la modale reste ouverte.
+- [x] **BUG-15** (P1) — `LyricsSyncEditor` : copie locale des lignes (immutabilité), « Annuler » restaure l'original, clés stables (id de ligne).
+- [x] **BUG-16** (P1) — Bouton lecture de l'éditeur dérivé de l'état réel du player ; mettre en pause le lecteur global quand l'éditeur joue. Supprimer `LyricsPlayer.tsx` (code mort).
+- [x] **BUG-19 / ERR-02** (P1) — « Ajouter à une playlist » : une route qui renvoie les playlists avec un booléen `contientChanson` (1 requête) ; réinitialiser l'état à l'ouverture ; un seul rendu ; si tout échoue → message d'erreur, la modale reste ouverte.
 - [x] **BUG-20** (P1) — Notifications : intervalle stable (dépendance sur `session?.user?.id`), suspendu quand l'onglet est caché (`visibilitychange`), 60 s.
 - [x] **BUG-21** (P1) — Dépendances d'effets sur `session?.user?.id` et non sur l'objet `session` ; abonnements chargés en lot sur les pages listes.
 - [x] **BUG-22** (P1) — `AbortController` dans les effets de chargement (commentaires, notifications, historique) pour ignorer les réponses obsolètes.
-- [ ] **BUG-23** (P1) — Formulaires admin : bouton désactivé pendant l'envoi (bloque aussi Entrée), validation titre/slug non vides, changer d'artiste réinitialise l'album.
-- [ ] **BUG-24** (P1) — Un seul système de toasts (garder celui le plus utilisé ; supprimer les autres et la dépendance `react-hot-toast` si inutilisée) ; durée indépendante par toast ; `role="status"` / `aria-live` (A11Y-07).
+- [x] **BUG-23** (P1) — Formulaires admin : bouton désactivé pendant l'envoi (bloque aussi Entrée), validation titre/slug non vides, changer d'artiste réinitialise l'album.
+- [x] **BUG-24** (P1) — Un seul système de toasts (garder celui le plus utilisé ; supprimer les autres et la dépendance `react-hot-toast` si inutilisée) ; durée indépendante par toast ; `role="status"` / `aria-live` (A11Y-07).
 - [-] **BUG-26** (P2) — déjà fait (try/catch + AbortError dans ShareButton) — Partage : `try/catch` sur `navigator.share` (annulation = pas d'erreur) et sur le presse-papiers.
-- [ ] **ERR-03 / ERR-04 / ERR-05** (P1) — Plus d'erreurs transformées en `null` muet ni de `catch {}` vide : retour d'erreur typé, rollback des mises à jour optimistes, toast d'erreur.
-- [ ] **ERR-06 / ERR-07 / ERR-09** (P2) — Logs des échecs d'audit/notifications ; actualités : distinguer panne et absence ; paroles JSON corrompues → log + message.
+- [-] **ERR-03 / ERR-04 / ERR-05** (P1) — vérifiés, rien à corriger (voir journal) — Plus d'erreurs transformées en `null` muet ni de `catch {}` vide : retour d'erreur typé, rollback des mises à jour optimistes, toast d'erreur.
+- [x] **ERR-06 / ERR-09** (P2) — faits ; **ERR-07** sans objet (GNews retiré) — Logs des échecs d'audit/notifications ; actualités : distinguer panne et absence ; paroles JSON corrompues → log + message.
 
 ---
 
@@ -681,5 +681,91 @@ sources de vérité qui pouvaient diverger.
 
 **617 tests**, `typecheck`, `lint` (0 erreur, 273 avertissements au lieu de 275), `build`.
 
-**Reste au Lot 6** : BUG-13, BUG-15, BUG-16, BUG-19/ERR-02, BUG-23, BUG-24,
-ERR-03/04/05, ERR-06/07/09.
+**BUG-23 / BUG-24** `[x]` (branche `audit/lot-6-toasts`, après la fusion de #14) :
+- **BUG-24** était déjà fait pour l'essentiel : un **seul** système de toasts (37 fichiers via
+  `@/lib/toast`, aucune dépendance `react-hot-toast` ni `sonner`), durée réglable par toast,
+  `role="alert"` pour les erreurs et `"status"` pour le reste. **Manquait** la région live :
+  les toasts sont insérés après le chargement, et sans `aria-live` déclaré à l'avance sur le
+  conteneur un lecteur d'écran peut ne pas les annoncer (le rôle d'un élément ajouté après coup
+  ne suffit pas toujours). Ajout de `aria-live="polite"` + `aria-atomic` (A11Y-07).
+- **BUG-23** : `required` du navigateur bloque un champ vide **mais pas un titre fait uniquement
+  d'espaces** — «&nbsp;&nbsp;&nbsp; » le satisfait, et `min(1)` l'acceptait côté serveur. Une
+  chanson pouvait donc être créée avec un titre invisible. `.trim()` avant `.min(1)` sur les
+  4 schémas concernés, plus une vérification dans le formulaire pour un message immédiat. Le
+  slug était déjà protégé par sa regex, qui exclut les espaces.
+  Déjà faits et constatés : bouton désactivé pendant l'envoi, et changer d'artiste réinitialise
+  l'album (le sélecteur est même désactivé tant qu'aucun artiste n'est choisi).
+
+**627 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+**ERR-03 / ERR-04 / ERR-05** `[-]` — **Vérifiés, rien à corriger.** Recherche systématique des
+`catch` silencieux : sur les 5 du projet, 4 portent un commentaire justifiant le silence
+(stockage indisponible, requête annulée) et le dernier — le script anti-flash du layout — a son
+repli géré juste après. Les `catch` des composants gèrent tous leur erreur (`setLoadError`,
+`handleApiError`, remontée au parent) ; ceux de `lib/` qui renvoient `null` sont des validations
+tolérantes par conception (`origin-check`, `safe-storage`, `safeHttpUrl`). `site-settings`
+journalise déjà sa panne — constaté dans les logs Vercel lors de la panne Supabase du 21/12.
+Le rollback optimiste existe déjà dans `FavoritesProvider` (BUG-18).
+
+**ERR-06** `[x]` — Déjà fait : `audit-log` et `notifications` journalisent leurs échecs.
+**ERR-07** — Sans objet : GNews a été retiré du code.
+
+**ERR-09** `[x]` — Un contenu de paroles **syntaxiquement cassé** repartait en « texte brut » :
+le JSON s'affichait alors comme une parole, sans aucune trace serveur. `readStoredLyrics`
+distingue maintenant deux cas :
+- JSON cassé → signalé (`console.warn`) et paroles vides, plutôt que d'afficher du JSON ;
+- JSON valide mais de forme inattendue (`[{"foo":1}]`) → le repli texte brut s'applique toujours.
+→ Ma première version renvoyait `[]` dans les deux cas et **cassait un test existant** qui
+documentait précisément ce comportement historique. La suite complète l'a signalé.
+Le texte n'est pas journalisé en entier (volume) : taille et extrait de 40 caractères.
+
+**631 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+**BUG-19 / ERR-02** `[x]` — La modale « Ajouter à une playlist » lisait `/api/playlists/{id}`
+une fois par playlist, **en série** (`for` + `await`) : 10 playlists = 11 allers-retours à
+l'ouverture, et autant à l'enregistrement.
+- `GET /api/playlists?chanson_id=N` renvoie `contientChanson`, en une requête supplémentaire
+  limitée aux playlists de l'utilisateur ; un `chanson_id` invalide est ignoré.
+- L'état initial est mémorisé au chargement ; l'enregistrement s'y compare et n'émet plus que
+  les écritures nécessaires.
+- **Bug trouvé au passage** : l'ancien code déclarait `wasSelected` et `isNowSelected` avec la
+  **même** expression — la comparaison ne servait à rien, d'où la requête de vérification par
+  playlist.
+- ERR-02 : état réinitialisé à chaque ouverture, message + « Réessayer » en cas d'échec (une
+  liste vide laissait croire à l'absence de playlist), playlist créée ajoutée localement.
+- `any` retirés : 269 avertissements de lint au lieu de 274.
+
+**636 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+**BUG-13** `[x]` — Presque entièrement déjà fait dans `lib/player/queue.ts`, avec des tests
+portant ce nom : retrait d'un titre avant le courant (index décalé), retrait du dernier titre
+(index borné), ordre aléatoire réajusté. Les doublons sont impossibles (`addToQueue` refuse un
+titre présent, `startTrack` passe par `dedupe`), donc un `queueItemId` n'est pas nécessaire.
+Seul reste corrigé : `QueueList` utilisait `${track.id}-${index}` comme clé React. La position
+dans la clé change pour tous les titres suivants à chaque retrait, et React les recrée au lieu
+de les déplacer. Clé ramenée à `track.id`.
+
+**643 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+**BUG-15** `[x]` — L'éditeur de paroles synchronisées modifiait les lignes **en place**
+(`newLyrics[index].text = …` après une simple copie du tableau) et utilisait `key={index}`.
+- La mutation n'atteignait pas les données du parent, qui passe `previewLines.map(...)`, donc
+  des copies neuves : défaut **latent**, contraire à la règle d'immutabilité, prêt à fuir dès
+  qu'un parent passerait son propre état. « Annuler » rendait donc déjà l'original.
+- La clé par position, elle, avait un effet réel : insérer une ligne au milieu décalait la clé
+  de toutes les suivantes, et le focus pouvait passer sur la mauvaise ligne.
+- `lib/lyrics-editing.ts` (8 tests) : copie éditable sans objet partagé, identifiant stable par
+  ligne, mises à jour immuables, identifiants retirés avant l'envoi au serveur.
+
+**BUG-16** `[x]` — Le bouton lecture reposait sur un état local que le lecteur YouTube ne mettait
+jamais à jour : il restait sur « Pause » après un arrêt depuis les contrôles de la vidéo ou à la
+fin. Il suit maintenant `onPlay` / `onPause` / `onEnded`. La musique du site est mise en pause
+quand l'éditeur démarre, sinon les deux jouent ensemble. `LyricsPlayer.tsx` était déjà supprimé ;
+un test empêche son retour.
+
+**657 tests**, `typecheck`, `lint` (0 erreur, 268 avertissements), `build`.
+
+#### Lot 6 terminé
+Corrigés : BUG-13 (clé de file), BUG-14, BUG-14b/25, BUG-15, BUG-16, BUG-17, BUG-18, BUG-19/ERR-02,
+BUG-20, BUG-21, BUG-22, BUG-23, BUG-24, ERR-09. Constatés déjà faits : BUG-10, BUG-11, BUG-12,
+BUG-26, ERR-03/04/05, ERR-06 ; ERR-07 sans objet (GNews retiré).

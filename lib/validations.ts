@@ -70,7 +70,7 @@ export const artisteUpdateSchema = artisteSchema.partial();
 // ============================================================================
 
 export const albumSchema = z.object({
-  titre: z.string().min(1, "Le titre est requis").max(200),
+  titre: z.string().trim().min(1, "Le titre est requis").max(200),
   slug: z.string().min(1, "Le slug est requis").max(200).regex(/^[a-z0-9-]+$/, "Le slug doit contenir uniquement des lettres minuscules, chiffres et tirets"),
   id_artiste: z.number().int().positive("L'ID de l'artiste doit être un entier positif"),
   annee_sortie: z.number().int().min(1900).max(new Date().getFullYear() + 5),
@@ -98,7 +98,7 @@ const momentsSchema = z
   .transform(list => [...new Set(list)])
 
 export const chansonSchema = z.object({
-  titre: z.string().min(1, "Le titre est requis").max(200),
+  titre: z.string().trim().min(1, "Le titre est requis").max(200),
   slug: z.string().min(1, "Le slug est requis").max(200).regex(/^[a-z0-9-]+$/, "Le slug doit contenir uniquement des lettres minuscules, chiffres et tirets"),
   id_artiste: z.number().int().positive("L'ID de l'artiste doit être un entier positif"),
   id_album: z.number().int().positive("L'ID de l'album doit être un entier positif").optional().nullable(),
@@ -127,7 +127,7 @@ export const chansonQuerySchema = z.object({
 // ============================================================================
 
 export const articleSchema = z.object({
-  titre: z.string().min(1, "Le titre est requis").max(200),
+  titre: z.string().trim().min(1, "Le titre est requis").max(200),
   slug: z.string().min(1, "Le slug est requis").max(200).regex(/^[a-z0-9-]+$/, "Le slug doit contenir uniquement des lettres minuscules, chiffres et tirets"),
   contenu: z.string().min(1, "Le contenu est requis"),
   id_utilisateur: z.number().int().positive("L'ID de l'utilisateur doit être un entier positif"),
@@ -146,7 +146,7 @@ export const articleQuerySchema = z.object({
 // ============================================================================
 
 export const evenementSchema = z.object({
-  titre: z.string().min(1, "Le titre est requis").max(200),
+  titre: z.string().trim().min(1, "Le titre est requis").max(200),
   description: z.string().optional().nullable(),
   date_evenement: z.string().datetime(),
   lieu: z.string().min(1, "Le lieu est requis").max(200),

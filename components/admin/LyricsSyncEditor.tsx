@@ -5,11 +5,16 @@ import { useToast } from '@/lib/toast'
 import { Play, Pause, Plus, Trash2, Save, RotateCcw, Clock, AlertCircle } from 'lucide-react'
 import ReactPlayer from 'react-player/youtube'
 import { apiErrorMessage } from '@/lib/api-client'
-
-interface LyricLine {
-  text: string
-  timestamp: number // en secondes, -1 si pas de timestamp
-}
+import { useMusicPlayer } from '@/components/providers/MusicPlayerProvider'
+import {
+  toEditable,
+  fromEditable,
+  updateLine,
+  insertLineAfter,
+  removeLine as removeLineFrom,
+  type LyricLine,
+  type EditableLine,
+} from '@/lib/lyrics-editing'
 
 interface LyricsSyncEditorProps {
   chansonId: number
@@ -33,15 +38,27 @@ export default function LyricsSyncEditor({
   const toast = useToast()
   const playerRef = useRef<ReactPlayer>(null)
   
-  const [lyrics, setLyrics] = useState<LyricLine[]>(
-    initialLyrics.length > 0 ? initialLyrics : [{ text: '', timestamp: -1 }]
-  )
+  // BUG-15 : copie éditable avec identifiants stables. Aucun objet n'est partagé avec
+  // `initialLyrics`, les modifications ne peuvent donc pas remonter vers le parent.
+  const [lyrics, setLyrics] = useState<EditableLine[]>(() => toEditable(initialLyrics))
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
   const [activeLineIndex, setActiveLineIndex] = useState<number | null>(null)
   const [saving, setSaving] = useState(false)
   const [offsetSeconds, setOffsetSeconds] = useState(0)
+  const { isPlaying: lecteurGlobalJoue, togglePlay: basculerLecteurGlobal } = useMusicPlayer()
+
+  /**
+   * BUG-16 : l'état du bouton suit les événements réels du lecteur YouTube. Avant, il
+   * restait sur « Pause » si l'on arrêtait la vidéo depuis ses propres contrôles ou à la fin.
+   * Quand l'éditeur démarre, la musique du site est mise en pause : sinon les deux jouent
+   * en même temps et il devient impossible de caler les paroles à l'oreille.
+   */
+  const handlePlay = () => {
+    setIsPlaying(true)
+    if (lecteurGlobalJoue) basculerLecteurGlobal()
+  }
 
   // Mettre à jour la ligne active en fonction du temps
   useEffect(() => {
@@ -73,38 +90,31 @@ export default function LyricsSyncEditor({
     return `${mins}:${secs.toString().padStart(2, '0')}.${ms.toString().padStart(2, '0')}`
   }
 
-  const addLine = (index: number) => {
-    const newLyrics = [...lyrics]
-    newLyrics.splice(index + 1, 0, { text: '', timestamp: -1 })
-    setLyrics(newLyrics)
+  // BUG-15 : chaque modification produit une nouvelle liste ; les lignes sont visées par
+  // leur identifiant, qui ne change pas quand on en insère ou en retire une autre.
+  const addLine = (id: number) => {
+    setLyrics(prev => insertLineAfter(prev, id))
   }
 
-  const removeLine = (index: number) => {
+  const removeLine = (id: number) => {
     if (lyrics.length === 1) {
       toast.error('Vous devez avoir au moins une ligne')
       return
     }
-    const newLyrics = lyrics.filter((_, i) => i !== index)
-    setLyrics(newLyrics)
+    setLyrics(prev => removeLineFrom(prev, id))
   }
 
-  const updateLineText = (index: number, text: string) => {
-    const newLyrics = [...lyrics]
-    newLyrics[index].text = text
-    setLyrics(newLyrics)
+  const updateLineText = (id: number, text: string) => {
+    setLyrics(prev => updateLine(prev, id, { text }))
   }
 
-  const markTimestamp = (index: number) => {
-    const newLyrics = [...lyrics]
-    newLyrics[index].timestamp = currentTime
-    setLyrics(newLyrics)
+  const markTimestamp = (id: number) => {
+    setLyrics(prev => updateLine(prev, id, { timestamp: currentTime }))
     toast.success(`Timestamp marqué : ${formatTime(currentTime)}`)
   }
 
-  const clearTimestamp = (index: number) => {
-    const newLyrics = [...lyrics]
-    newLyrics[index].timestamp = -1
-    setLyrics(newLyrics)
+  const clearTimestamp = (id: number) => {
+    setLyrics(prev => updateLine(prev, id, { timestamp: -1 }))
   }
 
   const seekToLine = (timestamp: number) => {
@@ -142,7 +152,7 @@ export default function LyricsSyncEditor({
       const response = await fetch(`/api/lyrics/${chansonId}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lyrics })
+        body: JSON.stringify({ lyrics: fromEditable(lyrics) })
       })
 
       if (!response.ok) {
@@ -153,9 +163,9 @@ export default function LyricsSyncEditor({
       toast.success('Lyrics synchronisées sauvegardées avec succès')
       onSave?.()
       onClose()
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Erreur sauvegarde lyrics:', error)
-      toast.error(error.message || 'Erreur lors de la sauvegarde')
+      toast.error(error instanceof Error && error.message ? error.message : 'Erreur lors de la sauvegarde')
     } finally {
       setSaving(false)
     }
@@ -163,8 +173,8 @@ export default function LyricsSyncEditor({
 
   const importFromText = (text: string) => {
     const lines = text.split('\n').filter(line => line.trim())
-    const newLyrics = lines.map(line => ({ text: line.trim(), timestamp: -1 }))
-    setLyrics(newLyrics.length > 0 ? newLyrics : [{ text: '', timestamp: -1 }])
+    const newLyrics: LyricLine[] = lines.map(line => ({ text: line.trim(), timestamp: -1 }))
+    setLyrics(toEditable(newLyrics))
     toast.success(`${newLyrics.length} lignes importées`)
   }
 
@@ -223,6 +233,9 @@ export default function LyricsSyncEditor({
                     ref={playerRef}
                     url={youtubeUrl}
                     playing={isPlaying}
+                    onPlay={handlePlay}
+                    onPause={() => setIsPlaying(false)}
+                    onEnded={() => setIsPlaying(false)}
                     onProgress={handleProgress}
                     onDuration={handleDuration}
                     width="100%"
@@ -240,7 +253,8 @@ export default function LyricsSyncEditor({
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
                     <button
-                      onClick={() => setIsPlaying(!isPlaying)}
+                      onClick={() => (isPlaying ? setIsPlaying(false) : handlePlay())}
+                      aria-label={isPlaying ? 'Mettre en pause' : 'Lire'}
                       className="bg-accent w-12 h-12 rounded-full flex items-center justify-center text-accent-contrast transition hover:scale-105"
                     >
                       {isPlaying ? <Pause size={20} /> : <Play size={20} className="ml-0.5" />}
@@ -321,7 +335,7 @@ export default function LyricsSyncEditor({
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold theme-text">Paroles</h3>
               <button
-                onClick={() => addLine(lyrics.length - 1)}
+                onClick={() => addLine(lyrics[lyrics.length - 1].id)}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-lg theme-hover transition-colors text-sm font-semibold theme-text-accent"
               >
                 <Plus size={16} />
@@ -332,7 +346,7 @@ export default function LyricsSyncEditor({
             <div className="flex-1 overflow-y-auto space-y-2 pr-2">
               {lyrics.map((line, index) => (
                 <div
-                  key={index}
+                  key={line.id}
                   className={`theme-card p-3 rounded-lg transition-all ${
                     activeLineIndex === index ? 'ring-2 ring-accent bg-accent bg-opacity-10' : ''
                   }`}
@@ -343,14 +357,14 @@ export default function LyricsSyncEditor({
                       <input
                         type="text"
                         value={line.text}
-                        onChange={(e) => updateLineText(index, e.target.value)}
+                        onChange={(e) => updateLineText(line.id, e.target.value)}
                         placeholder="Texte de la ligne..."
                         className="theme-input w-full"
                       />
                       <div className="flex items-center gap-2">
                         {line.timestamp === -1 ? (
                           <button
-                            onClick={() => markTimestamp(index)}
+                            onClick={() => markTimestamp(line.id)}
                             disabled={!youtubeUrl}
                             className="bg-accent flex items-center gap-1 px-3 py-1 rounded text-xs font-semibold text-accent-contrast transition-all disabled:opacity-50"
                           >
@@ -367,7 +381,7 @@ export default function LyricsSyncEditor({
                               {formatTime(line.timestamp)}
                             </button>
                             <button
-                              onClick={() => clearTimestamp(index)}
+                              onClick={() => clearTimestamp(line.id)}
                               className="p-1 rounded theme-hover transition-colors text-danger"
                               title="Effacer le timestamp"
                             >
@@ -376,7 +390,7 @@ export default function LyricsSyncEditor({
                           </>
                         )}
                         <button
-                          onClick={() => removeLine(index)}
+                          onClick={() => removeLine(line.id)}
                           className="ml-auto p-1 rounded theme-hover transition-colors text-danger"
                           title="Supprimer la ligne"
                         >

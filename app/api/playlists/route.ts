@@ -14,6 +14,7 @@ export const GET = withAuth(async (request: NextRequest) => {
     }
 
     const id_utilisateur = parseInt(session.user.id)
+    const { searchParams } = new URL(request.url)
 
     const playlists = await prisma.playlist.findMany({
       where: { id_utilisateur },
@@ -42,7 +43,30 @@ export const GET = withAuth(async (request: NextRequest) => {
       orderBy: { date_creation: 'desc' }
     })
 
-    return apiSuccess(playlists)
+    // BUG-19 : avec ?chanson_id, on indique en UNE requête quelles playlists contiennent déjà
+    // la chanson. La modale interrogeait l'API une fois par playlist, et séquentiellement.
+    const chansonIdParam = searchParams.get('chanson_id')
+    const chansonId = chansonIdParam && /^\d+$/.test(chansonIdParam) ? Number(chansonIdParam) : null
+
+    if (chansonId === null || playlists.length === 0) {
+      return apiSuccess(playlists)
+    }
+
+    const entrees = await prisma.playlistChanson.findMany({
+      where: {
+        id_chanson: chansonId,
+        id_playlist: { in: playlists.map(p => p.id_playlist) },
+      },
+      select: { id_playlist: true },
+    })
+    const avecLaChanson = new Set(entrees.map(e => e.id_playlist))
+
+    return apiSuccess(
+      playlists.map(playlist => ({
+        ...playlist,
+        contientChanson: avecLaChanson.has(playlist.id_playlist),
+      }))
+    )
   } catch (error) {
     console.error('Erreur GET /api/playlists:', error)
     return apiError('Erreur lors de la récupération des playlists', 500)

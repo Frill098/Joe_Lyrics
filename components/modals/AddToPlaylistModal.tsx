@@ -14,6 +14,8 @@ interface Playlist {
   _count: {
     chansons: number
   }
+  /** Renvoyé par l'API quand ?chanson_id est fourni (BUG-19) */
+  contientChanson?: boolean
 }
 
 interface AddToPlaylistModalProps {
@@ -30,62 +32,61 @@ export default function AddToPlaylistModal({
   chansonTitre
 }: AddToPlaylistModalProps) {
   const { data: session } = useSession()
+  const userId = session?.user?.id
   const router = useRouter()
   const toast = useToast()
   const [playlists, setPlaylists] = useState<Playlist[]>([])
   const [selectedPlaylists, setSelectedPlaylists] = useState<Set<number>>(new Set())
+  /** Playlists qui contenaient déjà la chanson à l'ouverture : sert à savoir ce qui a changé */
+  const [etatInitial, setEtatInitial] = useState<Set<number>>(new Set())
+  const [loadError, setLoadError] = useState(false)
+  /** Incrémenté par « Réessayer » pour relancer le chargement */
+  const [rechargement, setRechargement] = useState(0)
   const [loading, setLoading] = useState(false)
   const [loadingPlaylists, setLoadingPlaylists] = useState(true)
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [newPlaylistName, setNewPlaylistName] = useState('')
 
+  /**
+   * BUG-19 : une seule requête. L'API renvoie `contientChanson` par playlist ; avant, la
+   * modale interrogeait `/api/playlists/{id}` une fois par playlist, séquentiellement.
+   * ERR-02 : l'état est réinitialisé à chaque ouverture, et une erreur laisse la modale
+   * ouverte avec un message plutôt que de la fermer sur un état faux.
+   */
   useEffect(() => {
-    if (isOpen && session) {
-      fetchPlaylists()
-    }
-  }, [isOpen, session])
+    if (!isOpen || !userId) return
 
-  const fetchPlaylists = async () => {
-    try {
-      const response = await fetch('/api/playlists')
-      if (!response.ok) {
-        throw new Error('Erreur lors du chargement des playlists')
-      }
-      const data = await response.json()
-      setPlaylists(data.data || [])
-      
-      // Vérifier quelles playlists contiennent déjà cette chanson
-      await checkExistingPlaylists(data.data || [])
-    } catch (error) {
-      console.error('Erreur:', error)
-      toast.error('Erreur lors du chargement des playlists')
-    } finally {
-      setLoadingPlaylists(false)
-    }
-  }
+    const controller = new AbortController()
+    setLoadingPlaylists(true)
+    setLoadError(false)
+    setPlaylists([])
+    setSelectedPlaylists(new Set())
+    setEtatInitial(new Set())
 
-  const checkExistingPlaylists = async (playlistsList: Playlist[]) => {
-    const existing = new Set<number>()
-    
-    for (const playlist of playlistsList) {
-      try {
-        const response = await fetch(`/api/playlists/${playlist.id_playlist}`)
-        if (response.ok) {
-          const data = await response.json()
-          const hasChansons = data.data.chansons.some(
-            (pc: any) => pc.chanson.id_chanson === chansonId
-          )
-          if (hasChansons) {
-            existing.add(playlist.id_playlist)
-          }
-        }
-      } catch (error) {
-        console.error('Erreur vérification playlist:', error)
-      }
-    }
-    
-    setSelectedPlaylists(existing)
-  }
+    fetch(`/api/playlists?chanson_id=${chansonId}`, { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error()
+        const data = await response.json()
+        const liste: Playlist[] = data.data ?? []
+        setPlaylists(liste)
+        const dejaDedans = new Set(
+          liste.filter(p => p.contientChanson).map(p => p.id_playlist)
+        )
+        setSelectedPlaylists(dejaDedans)
+        // Mémorisé pour savoir, à l'enregistrement, ce qui a réellement changé
+        setEtatInitial(dejaDedans)
+      })
+      .catch(error => {
+        if (error instanceof DOMException && error.name === 'AbortError') return
+        console.error('Erreur:', error)
+        setLoadError(true)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingPlaylists(false)
+      })
+
+    return () => controller.abort()
+  }, [isOpen, userId, chansonId, rechargement])
 
   const togglePlaylist = (playlistId: number) => {
     const newSelected = new Set(selectedPlaylists)
@@ -123,8 +124,14 @@ export default function AddToPlaylistModal({
       // Ajouter la chanson à la nouvelle playlist
       await addToPlaylist(newPlaylist.id_playlist)
 
-      // Rafraîchir la liste
-      await fetchPlaylists()
+      // La playlist vient d'être créée avec la chanson dedans : on l'ajoute localement
+      // plutôt que de recharger toute la liste.
+      setPlaylists(prev => [
+        { id_playlist: newPlaylist.id_playlist, nom: newPlaylist.nom, _count: { chansons: 1 }, contientChanson: true },
+        ...prev,
+      ])
+      setSelectedPlaylists(prev => new Set(prev).add(newPlaylist.id_playlist))
+      setEtatInitial(prev => new Set(prev).add(newPlaylist.id_playlist))
       setNewPlaylistName('')
       setShowCreateForm(false)
       toast.success(`Playlist "${newPlaylist.nom}" créée et chanson ajoutée`)
@@ -189,18 +196,13 @@ export default function AddToPlaylistModal({
       let addedCount = 0
       let removedCount = 0
 
+      // BUG-19 : plus aucune requête de vérification ici — l'état initial, connu au
+      // chargement, suffit à savoir ce qui a changé. L'ancien code comparait deux fois la
+      // MÊME valeur (wasSelected et isNowSelected lisaient selectedPlaylists), donc il
+      // refaisait une requête par playlist pour retrouver l'information déjà chargée.
       for (const playlist of playlists) {
-        const wasSelected = selectedPlaylists.has(playlist.id_playlist)
         const isNowSelected = selectedPlaylists.has(playlist.id_playlist)
-
-        // Vérifier si la chanson était déjà dans la playlist
-        const response = await fetch(`/api/playlists/${playlist.id_playlist}`)
-        if (!response.ok) continue
-        
-        const data = await response.json()
-        const wasInPlaylist = data.data.chansons.some(
-          (pc: any) => pc.chanson.id_chanson === chansonId
-        )
+        const wasInPlaylist = etatInitial.has(playlist.id_playlist)
 
         if (isNowSelected && !wasInPlaylist) {
           // Ajouter
@@ -272,6 +274,19 @@ export default function AddToPlaylistModal({
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 mx-auto mb-4"
                  style={{ borderColor: 'var(--primary)' }}></div>
             <p className="theme-text-muted">Chargement...</p>
+          </div>
+        ) : loadError ? (
+          /* ERR-02 : la modale reste ouverte avec un message, au lieu d'afficher une liste
+             vide qui laisserait croire que l'utilisateur n'a aucune playlist. */
+          <div className="text-center py-8 px-4">
+            <p className="theme-text-muted mb-4">Vos playlists n&apos;ont pas pu être chargées.</p>
+            <button
+              type="button"
+              onClick={() => setRechargement(n => n + 1)}
+              className="btn-secondary"
+            >
+              Réessayer
+            </button>
           </div>
         ) : playlists.length === 0 ? (
           <div className="text-center py-8">
