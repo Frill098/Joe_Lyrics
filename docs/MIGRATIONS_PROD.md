@@ -17,6 +17,9 @@ Chaque étape ci-dessous est à exécuter dans l'ordre. Les étapes 1 à 4 ne mo
 Supprimer le fichier ne l'efface pas de l'historique git : **seul un changement de mot
 de passe neutralise la fuite.**
 
+> ✅ **Fait le 23 décembre 2026** : mot de passe réinitialisé par Godpeace, variables de la
+> production mises à jour. Reste à contrôler les journaux (point 3).
+
 1. Supabase → projet `erzyxlywfahzjemeovdq` → *Project Settings* → *Database* →
    *Reset database password*.
 2. Mettre à jour `DATABASE_URL` et `DIRECT_URL` partout où elles sont utilisées
