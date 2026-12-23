@@ -236,7 +236,7 @@ Conseil : extraire la logique de file d'attente de `MusicPlayerProvider.tsx` dan
 - [-] **BUG-10** (P0) — déjà fait (`startTrack` de lib/player/queue.ts) — Lancer une chanson seule doit remplacer la file (ou l'insérer comme courante) ; « Suivant » cohérent ; état restauré cohérent au rechargement.
 - [-] **BUG-11** (P0) — déjà fait (`goTo` relance via seekTo(0) si même piste) — Titre seul en « répéter tout » / shuffle sur le même titre : relancer la lecture (seek 0 + play) au lieu de rester bloqué.
 - [-] **BUG-12** (P0) — déjà fait (`shuffledOrder`, Fisher-Yates à l'activation) — Shuffle : ordre mélangé une fois (Fisher-Yates) au moment de l'activation, fin de file respectée, pas de répétition.
-- [ ] **BUG-13** (P1) — Retrait d'un titre avant le courant : ajuster l'index. Doublons : identifiant d'entrée de file unique (`queueItemId`) pour les clés React.
+- [x] **BUG-13** (P1) — Retrait d'un titre avant le courant : ajuster l'index. Doublons : identifiant d'entrée de file unique (`queueItemId`) pour les clés React.
 - [x] **BUG-14** (P0) — Séparer le contexte : `PlayerStateContext` (piste, file, mode) mémoïsé et `PlayerProgressContext` (temps courant) consommé seulement par la barre de progression. ✅ Plus de re-rendu global toutes les 500 ms (vérifier avec React DevTools Profiler).
 - [x] **BUG-14b / BUG-25** (P1) — Lecture du stockage navigateur via un helper `safeJsonParse` + validation Zod ; repli sur l'état par défaut.
 - [x] **BUG-17** (P0) — voir journal (le dernier cas est volontaire) — Remplacer tous les `window.location.href` internes par `<Link>` ou `router.push` (`albums/page.tsx`, `chansons/page.tsx`, `ChansonCard.tsx`, `settings/page.tsx`…). ✅ La musique continue en naviguant vers un artiste.
@@ -737,4 +737,14 @@ l'ouverture, et autant à l'enregistrement.
 
 **636 tests**, `typecheck`, `lint` (0 erreur), `build`.
 
-**Reste au Lot 6** : BUG-13, BUG-15, BUG-16.
+**BUG-13** `[x]` — Presque entièrement déjà fait dans `lib/player/queue.ts`, avec des tests
+portant ce nom : retrait d'un titre avant le courant (index décalé), retrait du dernier titre
+(index borné), ordre aléatoire réajusté. Les doublons sont impossibles (`addToQueue` refuse un
+titre présent, `startTrack` passe par `dedupe`), donc un `queueItemId` n'est pas nécessaire.
+Seul reste corrigé : `QueueList` utilisait `${track.id}-${index}` comme clé React. La position
+dans la clé change pour tous les titres suivants à chaque retrait, et React les recrée au lieu
+de les déplacer. Clé ramenée à `track.id`.
+
+**643 tests**, `typecheck`, `lint` (0 erreur), `build`.
+
+**Reste au Lot 6** : BUG-15, BUG-16.
