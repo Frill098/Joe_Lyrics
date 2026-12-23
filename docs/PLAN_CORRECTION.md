@@ -241,8 +241,8 @@ Conseil : extraire la logique de file d'attente de `MusicPlayerProvider.tsx` dan
 - [x] **BUG-14b / BUG-25** (P1) — Lecture du stockage navigateur via un helper `safeJsonParse` + validation Zod ; repli sur l'état par défaut.
 - [x] **BUG-17** (P0) — voir journal (le dernier cas est volontaire) — Remplacer tous les `window.location.href` internes par `<Link>` ou `router.push` (`albums/page.tsx`, `chansons/page.tsx`, `ChansonCard.tsx`, `settings/page.tsx`…). ✅ La musique continue en naviguant vers un artiste.
 - [x] **BUG-18** (P1) — Favoris : un seul état partagé (contexte `FavoritesProvider` chargé une fois, mise à jour optimiste) utilisé par `GlobalMusicBar` et `FavoriteButton`. Supprime aussi la requête « tous les favoris » par carte.
-- [ ] **BUG-15** (P1) — `LyricsSyncEditor` : copie locale des lignes (immutabilité), « Annuler » restaure l'original, clés stables (id de ligne).
-- [ ] **BUG-16** (P1) — Bouton lecture de l'éditeur dérivé de l'état réel du player ; mettre en pause le lecteur global quand l'éditeur joue. Supprimer `LyricsPlayer.tsx` (code mort).
+- [x] **BUG-15** (P1) — `LyricsSyncEditor` : copie locale des lignes (immutabilité), « Annuler » restaure l'original, clés stables (id de ligne).
+- [x] **BUG-16** (P1) — Bouton lecture de l'éditeur dérivé de l'état réel du player ; mettre en pause le lecteur global quand l'éditeur joue. Supprimer `LyricsPlayer.tsx` (code mort).
 - [x] **BUG-19 / ERR-02** (P1) — « Ajouter à une playlist » : une route qui renvoie les playlists avec un booléen `contientChanson` (1 requête) ; réinitialiser l'état à l'ouverture ; un seul rendu ; si tout échoue → message d'erreur, la modale reste ouverte.
 - [x] **BUG-20** (P1) — Notifications : intervalle stable (dépendance sur `session?.user?.id`), suspendu quand l'onglet est caché (`visibilitychange`), 60 s.
 - [x] **BUG-21** (P1) — Dépendances d'effets sur `session?.user?.id` et non sur l'objet `session` ; abonnements chargés en lot sur les pages listes.
@@ -747,4 +747,25 @@ de les déplacer. Clé ramenée à `track.id`.
 
 **643 tests**, `typecheck`, `lint` (0 erreur), `build`.
 
-**Reste au Lot 6** : BUG-15, BUG-16.
+**BUG-15** `[x]` — L'éditeur de paroles synchronisées modifiait les lignes **en place**
+(`newLyrics[index].text = …` après une simple copie du tableau) et utilisait `key={index}`.
+- La mutation n'atteignait pas les données du parent, qui passe `previewLines.map(...)`, donc
+  des copies neuves : défaut **latent**, contraire à la règle d'immutabilité, prêt à fuir dès
+  qu'un parent passerait son propre état. « Annuler » rendait donc déjà l'original.
+- La clé par position, elle, avait un effet réel : insérer une ligne au milieu décalait la clé
+  de toutes les suivantes, et le focus pouvait passer sur la mauvaise ligne.
+- `lib/lyrics-editing.ts` (8 tests) : copie éditable sans objet partagé, identifiant stable par
+  ligne, mises à jour immuables, identifiants retirés avant l'envoi au serveur.
+
+**BUG-16** `[x]` — Le bouton lecture reposait sur un état local que le lecteur YouTube ne mettait
+jamais à jour : il restait sur « Pause » après un arrêt depuis les contrôles de la vidéo ou à la
+fin. Il suit maintenant `onPlay` / `onPause` / `onEnded`. La musique du site est mise en pause
+quand l'éditeur démarre, sinon les deux jouent ensemble. `LyricsPlayer.tsx` était déjà supprimé ;
+un test empêche son retour.
+
+**657 tests**, `typecheck`, `lint` (0 erreur, 268 avertissements), `build`.
+
+#### Lot 6 terminé
+Corrigés : BUG-13 (clé de file), BUG-14, BUG-14b/25, BUG-15, BUG-16, BUG-17, BUG-18, BUG-19/ERR-02,
+BUG-20, BUG-21, BUG-22, BUG-23, BUG-24, ERR-09. Constatés déjà faits : BUG-10, BUG-11, BUG-12,
+BUG-26, ERR-03/04/05, ERR-06 ; ERR-07 sans objet (GNews retiré).
